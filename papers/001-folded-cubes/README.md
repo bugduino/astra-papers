@@ -42,6 +42,10 @@ The [earlier upper bound](https://github.com/skishore23/Oli-Research/blob/b95ed0
 
 The proposed contribution is the **matching upper bound for the full family**. The binary construction and the exact 16-vertex case were known. The [literature notes](PRIOR-WORK.md) explain the comparison and its limits. This draft has not been peer reviewed, and priority has not been established.
 
+## External verification
+
+I shared the proof with Oli Research in [issue #46](https://github.com/skishore23/Oli-Research/issues/46). They compared our recovery rules and confirmed that the 36-bit limit answers their open question, even for nonlinear recovery. They also independently rebuilt the Lean proofs and replayed all 423 theorem declarations through Lean’s kernel. Their [verification note and scripts](https://github.com/skishore23/Oli-Research/blob/dca78510b0e8ac72088bb11d541c19e3fe9b360e/conjectures/odd-folded-cube-storage/BERGAMO.md) explain how to repeat the checks.
+
 ## My contribution
 
 I wrote and refined the prompts that guided this study. I asked for a broader search across storage codes, guessing games and index coding. That search helped clarify what was new here. The binary construction was already known. The contribution is the matching upper bound, even for nonlinear recovery rules.
