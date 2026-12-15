@@ -1,0 +1,27 @@
+# Astra Papers
+
+**William Bergamo** · Independent Researcher
+
+Astra Papers is my collection of AI-assisted research in mathematics and theoretical computer science. I include results that appear to be new after a search of the literature. Each study has its own paper, a plain-language explanation, and the materials needed to check the work.
+
+## Research drafts
+
+| Study | Main result | Materials |
+| --- | --- | --- |
+| 001 · 15 December 2026 | [Optimal storage and index coding on odd folded cubes](papers/001-folded-cubes/README.md) | [PDF](papers/001-folded-cubes/paper.pdf) · [LaTeX](papers/001-folded-cubes/paper.tex) · [Lean](papers/001-folded-cubes/lean/README.md) · [Python](papers/001-folded-cubes/code/verify.py) · [BibTeX](papers/001-folded-cubes/CITATION.bib) |
+
+**How much information can 64 devices store?** Suppose each device holds one bit. If it loses that bit, it must recover it by reading seven particular neighbors. On the folded 7-cube, researchers already knew how to store 36 independent bits this way. The first paper shows that 36 is the maximum, even with arbitrary recovery rules. The same proof gives a formula for the entire family of odd folded cubes.
+
+## How I direct the research
+
+I design and refine the prompts, track which approaches the AI has tried, and redirect the investigation when an approach stalls or starts repeating. In the first study, I asked which results might be original and requested a deeper literature review. That review helped separate the proposed new bound from earlier discoveries.
+
+I use OpenAI Astra to explore mathematical arguments, search the literature, write code and formal proofs, and draft papers. Each study describes the model used, the work it performed and the scope of the checks.
+
+## Review and citation
+
+The literature search may have missed an earlier proof or an equivalent result stated in different terms. I welcome corrections and references to prior work. The [literature notes for study 001](papers/001-folded-cubes/PRIOR-WORK.md) explain which result appears new and why.
+
+These papers are unreviewed research drafts. The proof checks apply to the specific statements listed in each study. Independent review and confirmation of priority remain open.
+
+Please cite the individual study using its BibTeX entry. The repository also includes [machine-readable citation metadata](CITATION.cff).

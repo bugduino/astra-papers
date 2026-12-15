@@ -1,0 +1,7 @@
+dimension	vertices	comparison_upper	binary_storage	binary_broadcast
+3	4	3	3	1
+5	16	10	10	6
+7	64	38	36	28
+9	256	146	136	120
+11	1024	572	528	496
+13	4096	2248	2080	2016

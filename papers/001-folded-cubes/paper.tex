@@ -1,0 +1,427 @@
+\documentclass[11pt,a4paper]{article}
+% Keep the manuscript date in the text and omit local build metadata.
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=29mm,top=28mm,bottom=28mm,headheight=15pt,headsep=9mm]{geometry}
+\usepackage{microtype,booktabs,xcolor,fancyhdr}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{123E46}
+\definecolor{link}{HTML}{006660}
+\hypersetup{colorlinks=true,urlcolor=link,citecolor=link,linkcolor=link,
+ pdftitle={Optimal storage and index coding on odd folded cubes},
+ pdfauthor={William Bergamo},
+ pdfsubject={An entropy upper bound for locally recoverable codes},
+ pdfkeywords={folded cubes, storage codes, index coding, polymatroids}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Optimal storage and index coding on odd folded cubes}
+\fancyhead[R]{\small\color{ink}William Bergamo}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\ones}{\mathbf 1}
+\newcommand{\given}{\mid}
+\newcommand{\I}{\mathrm I}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\field}[1]{\textbf{\color{ink}#1.}\enspace}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{2.5pt}
+\raggedbottom
+\linespread{1.15}
+\begin{document}
+\thispagestyle{plain}
+\linespread{1.02}\selectfont
+\begin{center}
+  {\small\sffamily\color{link} ASTRA PAPERS \quad / \quad 001 \quad / \quad RESEARCH DRAFT\par}
+  \vspace{4mm}
+  {\LARGE\bfseries\color{ink} Optimal storage and index coding\\[3pt] on odd folded cubes\par}
+  \vspace{3mm}
+  {\large William Bergamo\par}
+  {\small\itshape Independent Researcher\par}
+  \vspace{2mm}
+  {\small 15 December 2026\par}
+\end{center}
+\begin{abstract}
+On the folded $(2k+1)$-cube with $N=4^k$ vertices, a code in which
+each symbol is recoverable from its neighbors stores at most
+$(N+\sqrt N)/2$ symbols. The proof groups vertices by the signs of
+paired coordinates and applies a recursive inequality for submodular
+functions. The bound matches a known binary construction even when
+nonlinear recovery is allowed. The minimum binary broadcast length
+for zero-error index coding is $(N-\sqrt N)/2$ bits. On the folded
+7-cube these optima are 36 stored bits and 28 broadcast bits.
+\end{abstract}
+
+\section{The coding problems}
+For $k\ge 1$, let $F_{2k+1}$ be the graph obtained by identifying
+antipodal vertices of the $(2k+1)$-dimensional cube. Write $W$ for
+its vertex set and $\Gamma(v)$ for the neighbors of $v$. Each vertex
+carries one symbol from the same alphabet $Q$, with $|Q|=q\ge2$.
+
+A \emph{storage code} is a nonempty set $C\subseteq Q^W$ such that
+two codewords agreeing on $\Gamma(v)$ agree at $v$, for every $v$.
+It stores $\log_q |C|$ symbols. In \emph{index coding}, every input
+$x\in Q^W$ is possible. A sender broadcasts $L(x)$ to all vertices.
+Receiver $v$ must determine $x_v$ from the broadcast and
+$x_{\Gamma(v)}$ for every input. The cost is $\log_q|\operatorname{im} L|$.
+These are standard graph coding problems \cite{AK}.
+
+\begin{theorem}\label{thm:main}
+For every $k\ge1$ and every finite alphabet as above,
+\[
+ \log_q |C| \le \frac{4^k+2^k}{2}
+ \qquad\text{and}\qquad
+ \log_q|\operatorname{im} L| \ge \frac{4^k-2^k}{2}.
+\]
+Both bounds are attained for $q=2$ and hence for binary blocks.
+\end{theorem}
+
+The binary construction and its dimension are known \cite{BZ,BSY}.
+The contribution here is a matching upper bound for arbitrary recovery
+functions. Theorem~\ref{thm:rank} proves a more general inequality.
+Section~\ref{sec:context} compares it with earlier bounds.
+
+\subsection*{Methodology and AI assistance}
+\noindent\field{Research direction}
+William Bergamo initiated and directed the investigation. He designed
+and refined the prompts, monitored progress, and redirected the search
+when the AI repeated unsuccessful approaches. He requested a broader
+literature review to distinguish the general bound from the known
+construction and earlier special cases.
+
+\noindent\field{AI assistance}
+OpenAI Astra (\code{gpt-6.3-astra}, accessed through Codex) developed
+the mathematical argument, searched the literature, drafted the
+manuscript, and wrote the Lean proofs and Python checks.
+Section~\ref{sec:context} describes what these checks establish.
+
+\newpage
+\linespread{1.15}\selectfont
+\section{A recursive inequality for local recovery}
+\subsection{Coordinates and information}
+Choose the representative ending in zero from each antipodal pair.
+Deleting its last bit identifies $W$ with $\F^{2k}$. Flipping a bit
+of the original cube either flips one retained bit or, for the last
+bit, requires complementing all retained bits to return to our chosen
+representatives. The edge differences are therefore $e_1,\ldots,e_{2k}$
+and the all-ones vector $\ones$.
+
+We will also use coordinates in which neighbors agree in at most one
+bit. The change of labels is
+\[
+  T(x)=x+\left(\sum_{i=1}^{2k}x_i\right)\ones \qquad\text{over }\F .
+\]
+Since $\ones$ has even weight, $T$ preserves parity and $T^2$ is the
+identity. Linearity sends the edge differences to $\ones+e_i$ and
+$\ones$. These are exactly the differences of weight $2k-1$ or $2k$.
+
+\medskip
+\noindent\field{Information functions}
+Let $h$ be a real-valued, monotone, submodular function on subsets of a
+finite ground set, with $h(\varnothing)=0$. Write commas for unions and
+put
+\[
+ h(A\given B)=h(A,B)-h(B),\qquad
+ \I(A;B\given D)=h(A\given D)-h(A\given B,D).
+\]
+We omit empty conditioning sets. Submodularity makes $\I$ nonnegative,
+and expanding it shows symmetry in $A,B$. In particular conditioning can
+only decrease $h(A\given D)$. Both $h$ and $\I$ obey the chain rule by
+telescoping. The function $A\mapsto h(A\given D)$ again satisfies all
+three hypotheses.
+
+\subsection{An inequality with a recovery term}
+Let $G$ have finite vertex set $S$ and neighborhoods $N_G(i)$. Attach a
+block $X_i$ of ground elements to each vertex, allowing overlap. Write
+$X_D=\bigcup_{i\in D} X_i$. Define the residual at $i$ by
+$d_G(i)=h(X_i\given X_{N_G(i)})$. Consider the property that for all such
+functions and blocks,
+\begin{equation}\label{eq:half}
+ 2h(X_S)\ \le\ \sum_{i\in S}\bigl(h(X_i)+d_G(i)\bigr).
+\end{equation}
+When each block is determined by its neighbors, the residuals vanish.
+Keeping them in the inequality lets us apply it to a smaller graph even
+when its vertices need information from outside that graph.
+
+The graph with no vertices satisfies \eqref{eq:half}. Deleting edges
+preserves the property because each residual can only increase.
+Conditioning every term on a fixed block is also valid, by applying the
+property to the conditioned function. We next show how to generate a
+family of graphs satisfying \eqref{eq:half}.
+
+\medskip
+\noindent\field{How this will be used}
+The relabeled vertices will be grouped into blocks indexed by words
+over three signs. One exceptional block, of size $2^k$, will be given
+as side information. On the other blocks \eqref{eq:half} will charge
+at most half a symbol per vertex. This accounts for the two terms
+in the storage bound.
+
+\newpage
+\subsection{The extension step}
+From $G$ form a graph with vertices $U_i,V_i,R_i$ for $i\in S$, and
+two more vertices $U_*,V_*$. Write $U,V$ for the two full sides,
+including the starred vertices, and $R$ for the third layer.
+Connect $U_*$ to every vertex in $V$ and $V_*$ to every vertex in $U$.
+Join $U_i$ to $V_j$ when $j\in N_G(i)$. Put a copy of $G$ on $R$ and
+join each $R_i$ to $U_i$ and $V_i$. These are all the edges.
+
+\begin{lemma}\label{lem:extend}
+If $G$ satisfies \eqref{eq:half}, then so does its extension.
+\end{lemma}
+\begin{proof}
+Identify vertices with their blocks. Write $d$ for residuals in the
+extension. Set $J_i^V=\{V_*\}\cup\{V_j:j\in N_G(i)\}$ and define
+$J_i^U$ symmetrically. Apply \eqref{eq:half} to the blocks $U_i$
+indexed by $G$, conditioning on $V,U_*$. The chain rule gives
+\begin{equation}\label{eq:side}
+ 2h(U\given V)\le 2d(U_*)+
+ \sum_i\bigl(h(U_i\given V,U_*)+h(U_i\given V,J_i^U)\bigr).
+\end{equation}
+There is a second inequality with $U,V$ exchanged. To control the sums,
+expand $\I(R_i;U,V)$ by revealing $J_i^V,U_i,U,V_i,V$ in order.
+Retain the second and fourth increments, which gives
+\begin{align}
+ \I(R_i;U,V)
+ &\ge \I(R_i;U_i\given J_i^V)+\I(R_i;V_i\given U,J_i^V) \notag\\
+ &\ge h(U_i\given V,U_*)+h(V_i\given U,J_i^V)
+        -d(U_i)-d(V_i). \label{eq:couple}
+\end{align}
+Indeed $J_i^V\subseteq V$, and $h(U_i\given J_i^V,R_i)=d(U_i)$.
+Also $h(V_i\given U,J_i^V,R_i)\le d(V_i)$ since $U$ contains $J_i^U$.
+These observations give the second line by symmetry of $\I$.
+
+Add \eqref{eq:couple} to its exchanged version. The four positive
+terms are exactly the four summands at $i$ in the two versions of
+\eqref{eq:side}. Summing over $i$ and dividing by two yields
+\begin{equation}\label{eq:twosides}
+ h(U\given V)+h(V\given U)\le
+ \sum_{p\in U\cup V}d(p)+\sum_i\I(R_i;U,V).
+\end{equation}
+Apply \eqref{eq:half} to $R$ given $U,V$. Every $R_i$ has all its
+external neighbors in the conditioning set, so
+\[
+ 2h(R\given U,V)\le\sum_i\bigl(h(R_i\given U,V)+d(R_i)\bigr).
+\]
+Add this inequality to \eqref{eq:twosides} and use
+$\I(R_i;U,V)+h(R_i\given U,V)=h(R_i)$. Finally add
+$h(U)+h(V)\le\sum_{p\in U\cup V}h(p)$, observing that
+\[
+ h(U)+h(V)+h(U\given V)+h(V\given U)=2h(U,V).
+\]
+The resulting left side is $2h(U,V,R)$, as required.
+\end{proof}
+
+\newpage
+\section{Grouping the cube by signs}
+\begin{lemma}\label{lem:signed}
+For each $s\ge 0$, let $G_s$ have all nonzero words of
+$\{-1,0,1\}^s$ as vertices. Join $a,b$ if $\|a+b\|_1\le 1$.
+Then $G_s$ satisfies \eqref{eq:half}.
+\end{lemma}
+\begin{proof}
+The graph $G_0$ is empty. Given $G_{s-1}$, label the vertices of
+its extension by
+\[
+ U_i=(1,i),\quad V_i=(-1,i),\quad R_i=(0,-i),
+ \qquad U_*=(1,0),\quad V_*=(-1,0),
+\]
+where $i$ ranges over the nonzero suffixes. Two words in $U$, or
+two in $V$, contribute 2 at the first coordinate alone. Between
+$U$ and $V$ the suffixes decide adjacency, and a zero suffix is
+covered by a starred vertex. Inside $R$ the test is that of $G_{s-1}$.
+Between $R$ and either other layer the first coordinate uses the
+entire allowance of 1, so the suffixes must cancel. Hence every edge
+of $G_s$ occurs in the extension. Apply Lemma~\ref{lem:extend} and
+delete any extra edges.
+\end{proof}
+
+\begin{theorem}[Recoverable information]\label{thm:rank}
+Let $h$ be as in Section 2 on the vertices $W$ of $F_{2k+1}$.
+If $h(\{v\})\le1$ and $h(\{v\}\given\Gamma(v))=0$ at every vertex,
+then $2h(W)\le 4^k+2^k$.
+\end{theorem}
+\begin{proof}
+Use the labels given by $T$. Group the $2k$ bits into consecutive
+pairs. For a pair $(a,b)$ use its integer sign $\sigma(a,b)=a+b-1$.
+Thus the label $\lambda(x)$ of a vertex is a word of $k$ signs.
+\[
+\begin{array}{c|cccc}
+\text{pair}&00&01&10&11\\ \hline
+\sigma&-1&0&0&1
+\end{array}
+\qquad
+\begin{aligned}
+|\sigma(a,b)+\sigma(c,d)|
+&\le |a+c-1|+|b+d-1|\\
+&=\mathbf 1_{a=c}+\mathbf 1_{b=d}.
+\end{aligned}
+\]
+Summing over pairs shows that adjacent $x,y$ satisfy
+$\|\lambda(x)+\lambda(y)\|_1\le1$. In particular two vertices with
+the same nonzero label cannot be neighbors.
+
+Let $B=\lambda^{-1}(0)$ and $X_i=\lambda^{-1}(i)$ for $i\ne0$.
+There are two mixed pairs at each position, so $|B|=2^k$. For
+$v\in X_i$, all its neighbors lie in $B\cup X_{N_{G_k}(i)}$.
+By diminishing returns, conditioning on this union leaves zero
+residual at $v$. Exposing the vertices of $X_i$ one by one leaves
+zero residual for the whole block, by the chain rule.
+
+Apply Lemma~\ref{lem:signed} to $G_k$ with $h$ conditioned on $B$.
+Subadditivity and the singleton bounds give
+\[
+  2h(W\given B)\le \sum_{i\ne0} h(X_i\given B)
+       \le \sum_{i\ne0}|X_i|=4^k-2^k.
+\]
+Adding $2h(B)\le 2\cdot 2^k$ proves the assertion.
+\end{proof}
+
+\begin{corollary}[Unequal capacities]\label{cor:unequal}
+Assume local recovery but drop the singleton bounds. Then
+$2h(W)\le (1+2^{-k})\sum_{v\in W} h(\{v\})$.
+\end{corollary}
+\begin{proof}
+Average $h$ over all translations of the cube. Translations preserve
+adjacency, so the average still has local recovery. It has total value
+$h(W)$ and constant singleton value $c=4^{-k}\sum_v h(\{v\})$.
+For $c>0$ divide by $c$ and apply Theorem~\ref{thm:rank}. If $c=0$,
+subadditivity gives $h(W)=0$.
+\end{proof}
+
+\newpage
+\section{From the inequality to optimal codes}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Choose $X$ uniformly from $C$. For $D\subseteq W$ put
+$h(D)=H_q(X_D)$, the Shannon entropy of the coordinates in $D$ with
+logarithms to base $q$. This function is normalized, monotone and
+submodular, with singleton values at most one. Local recovery gives
+$h(\{v\}\given\Gamma(v))=0$. Thus Theorem~\ref{thm:rank} bounds
+$h(W)=\log_q|C|$ by $(4^k+2^k)/2$.
+
+Now fix a possible broadcast value $\ell$. Each receiver uses the
+same value $\ell$ on all inputs in $L^{-1}(\ell)$, so that fiber is
+a storage code. Summing the size bound over all fibers gives
+\[
+ q^{4^k}\le |\operatorname{im} L|\,q^{(4^k+2^k)/2}.
+\]
+This proves the claimed lower bound, even for nonlinear encoders.
+
+\medskip
+\noindent\field{The matching binary scheme}
+Use the original coordinates and let $A$ be the adjacency matrix.
+Over $\F$ take $M=I+A$. In $\ker M$, each bit is the sum of its
+neighbors' bits. For the broadcast, send the parities indexed by a
+basis of the row space of $M$. Every receiver can form its own row
+parity and subtract the known neighbors to recover its bit. Hence
+rank $r_k$ gives a broadcast of $r_k$ bits and storage of $4^k-r_k$
+bits. We include a derivation of the known rank \cite{BZ,BSY}.
+
+\medskip
+\noindent\field{Rank computation}
+In the group algebra $\mathcal R_k=\F[\F^{2k}]$, let $g_i$ be the
+basis element for translation by $e_i$. Multiplication by
+$D_k=1+\sum_{i=1}^{2k}g_i+\prod_{i=1}^{2k}g_i$ represents $M$.
+Since the generators commute and square to 1, $D_k^2=0$ in
+characteristic two. For the recursion use $D_0=1+1=0$.
+
+Set $D=D_{k-1}$, $p=\prod_{i=1}^{2k-2}g_i$, $x=1+g_{2k-1}$ and
+$y=1+g_{2k}$. Over $\mathcal R_{k-1}$ the elements $1,x,y,xy$ form
+a basis. Replacing $x,y$ by $X=x+1+p$, $Y=y+1+p$ is triangular with
+unit diagonal. As $p^2=1$, we have $X^2=Y^2=0$ and
+\[
+ D_k=D+(1+p)(x+y)+pxy=D+pXY.
+\]
+On coefficients in $1,X,Y,XY$ the map is
+$(a,b,c,d)\mapsto (Da,Db,Dc,Dd+pa)$. On the $(a,d)$ block the kernel
+consists of arbitrary $d$ and $a=pDd$, since $D^2=0$. This block
+therefore has rank $4^{k-1}$. Each remaining block has rank $r_{k-1}$.
+Consequently
+\[
+ r_0=0,\qquad r_k=4^{k-1}+2r_{k-1}
+ \qquad\Longrightarrow\qquad r_k=(4^k-2^k)/2 .
+\]
+This attains both bounds. Applying the same binary scheme separately
+to each bit of a block gives equality for $q=2^m$, $m\ge1$.
+\end{proof}
+
+\newpage
+\linespread{1.0}\selectfont
+\section{Comparison and verification}\label{sec:context}
+The folded 3-cube is $K_4$. For the folded 5-cube, also called the
+Clebsch graph, Cameron, Dang and Riis \cite{CDR} gave bounds of 10 and
+11 on its guessing number. Two subsequent repository manuscripts
+\cite{H4,Oli5} prove the exact value 10. For the larger graphs, a
+uniform bound in \cite{Oli} is
+\[
+ h(W)\le \tfrac12\left(4^k+\tbinom{2s}{s}\tbinom{2t}{t}\right),
+ \qquad s=\lfloor k/2\rfloor,\quad t=k-s .
+\]
+Choosing one element from each of $r$ disjoint pairs gives $2^r$ of
+the $\binom{2r}{r}$ subsets of size $r$. There are more such subsets
+for $r\ge2$. Theorem~\ref{thm:rank} thus improves this particular
+bound for every $k\ge3$.
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}crrrr@{}}
+\toprule
+Graph & Vertices & Upper bound \cite{Oli} & Exact storage & Min.\ broadcast\\
+\midrule
+$F_3$ & 4 & 3 & 3 & 1\\
+$F_5$ & 16 & 10 & 10 & 6\\
+$F_7$ & 64 & 38 & 36 & 28\\
+$F_9$ & 256 & 146 & 136 & 120\\
+$F_{11}$ & 1,024 & 572 & 528 & 496\\
+$F_{13}$ & 4,096 & 2,248 & 2,080 & 2,016\\
+\bottomrule
+\end{tabular}\\[4pt]
+\emph{All coding quantities are in bits for a binary alphabet.}
+\end{center}
+
+\noindent\field{Verification and materials}
+The accompanying Lean 4.19.0 proofs establish Theorem~\ref{thm:rank}
+in the one-agreement coordinates and both bounds in
+Theorem~\ref{thm:main}. The coordinate change, Corollary~\ref{cor:unequal}
+and the matching binary construction, including its rank, have written
+proofs. The Python script checks the relabeling, ranks and decoding
+identities for the six rows above. The study README gives build
+instructions and links each result to the relevant files.
+
+\noindent\field{Status}
+This research draft has not been peer reviewed. The literature search
+found no earlier matching general upper bound. Priority remains open.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}
+\bibitem{AK} F.~Arbabjolfaei and Y.-H.~Kim.
+\href{https://arxiv.org/abs/1511.01050}{Three stories on a two-sided coin: Index coding, locally recoverable distributed storage, and guessing games on graphs}. 2015.
+\bibitem{BZ} A.~Barg and G.~Z\'emor.
+\href{https://arxiv.org/abs/2110.02378}{High-rate storage codes on triangle-free graphs}.
+\emph{IEEE Trans.\ Inf.\ Theory} 68 (2022), 7787--7797. See Proposition 4.
+\bibitem{BSY} A.~Barg, M.~Schwartz and L.~Yohananov.
+\href{https://arxiv.org/abs/2212.12117}{Storage codes on coset graphs with asymptotically unit rate}.
+arXiv:2212.12117v3, 2024. See Proposition 13.
+\bibitem{CDR} P.~J.~Cameron, A.~N.~Dang and S.~Riis.
+\href{https://arxiv.org/abs/1410.2405}{Guessing games on triangle-free graphs}.
+arXiv:1410.2405v2, 2015. See Proposition 5.9 and Problem 5.11.
+\bibitem{H4} HansBrende/papers.
+\href{https://github.com/HansBrende/papers/blob/81174b522cec957b19f0dcbf9a75b088ec647fce/Curved-Motion-Depth-Reduction-and-Storage-Codes-for-Matrix-Transposition-on-Tapes/paper/sections/codes.tex}{Storage codes on sparse side information}, Corollary H4.
+Repository manuscript, revision 81174b5, 23 October 2026.
+\bibitem{Oli5} Oli-Research.
+\href{https://github.com/skishore23/Oli-Research/blob/04588e71e3aec4d531db25192f886e4599f5724b/studies/folded-cube-storage/README.md}{Ten units of recoverable storage on the folded 5-cube}.
+Research note, revision 04588e7, 8 December 2026.
+\bibitem{Oli} Oli-Research.
+\href{https://github.com/skishore23/Oli-Research/blob/b95ed0b86ebc4a34275a812cbf24dd4f5b8113ee/studies/odd-folded-cube-uniform/README.md}{Dimension-uniform storage bounds on odd folded cubes}
+and \href{https://github.com/skishore23/Oli-Research/blob/b95ed0b86ebc4a34275a812cbf24dd4f5b8113ee/conjectures/odd-folded-cube-storage/README.md}{associated open question}. Research notes, revision b95ed0b,
+15 December 2026.
+\end{thebibliography}
+\endgroup
+\end{document}

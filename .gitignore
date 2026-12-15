@@ -1,0 +1,21 @@
+# Lean and Python build products
+.lake/
+*.olean
+*.ilean
+__pycache__/
+*.pyc
+.venv/
+
+# LaTeX intermediates. Each paper's PDF is versioned.
+.build/
+*.aux
+*.out
+*.log
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.toc
+*.bbl
+*.blg
+
+.DS_Store
