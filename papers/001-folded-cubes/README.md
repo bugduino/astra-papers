@@ -56,11 +56,11 @@ Run these commands from this study directory. You can read the [checked-in PDF](
 | --- | --- | --- |
 | `make check` | Python 3.10+ and Make | Recomputes the table, checks every graph difference and verifies the binary decoder at each vertex, then compares with [results.tsv](code/results.tsv). |
 | `make deps` | Git, curl, Make and Lean via [elan](https://github.com/leanprover/elan) | Downloads the pinned Lean dependencies and the mathlib cache for the imported modules. Requires network access on first use. |
-| `make proof` | Lean 4.19.0 with Lake, after `make deps` | Builds both Lean files and reports the axioms of the three main theorems. |
+| `make proof` | Lean 4.19.0 with Lake, after `make deps` | Builds all proof modules and checks the axioms used by every theorem. |
 | `make pdf` | Make and pdfLaTeX with the packages in [paper.tex](paper.tex) | Runs LaTeX twice to resolve cross-references and replaces `paper.pdf`. |
 | `make clean` | Make | Removes the local `.build/` directory. Keeps the PDF and Lean packages. |
 
-The [Lean guide](lean/README.md) maps the paper to its formal statements. The coordinate change, unequal-capacity corollary and binary rank calculation are written proofs. The [Python script](code/verify.py) checks examples through 4,096 vertices. The all-dimensional result rests on the proofs.
+The [Lean supplement](lean/README.md) extends the verification described in the original PDF. [The main theorem](lean/Optimal.lean#L10-L20) checks both bounds for arbitrary finite alphabets and proves equality for binary blocks. It uses the actual broadcast image and the original graph. The supplement also checks the coordinate change, the signed graph lemma, unequal capacities, binary rank via image cardinality and the strict comparison with the earlier estimate. The [Python script](code/verify.py) independently checks examples through 4,096 vertices.
 
 ## Citation
 

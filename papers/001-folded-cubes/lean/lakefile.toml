@@ -1,9 +1,6 @@
 name = "folded_cubes"
 version = "1.0.0"
-defaultTargets = ["HintLowerBound", "Storage"]
-
-[[lean_lib]]
-name = "HintLowerBound"
+defaultTargets = ["Audit"]
 
 [[require]]
 name = "mathlib"
@@ -11,4 +8,34 @@ git = "https://github.com/leanprover-community/mathlib4"
 rev = "c44e0c8ee63ca166450922a373c7409c5d26b00b"
 
 [[lean_lib]]
+name = "HintLowerBound"
+
+[[lean_lib]]
 name = "Storage"
+
+[[lean_lib]]
+name = "Folded"
+
+[[lean_lib]]
+name = "Bounds"
+
+[[lean_lib]]
+name = "Signs"
+
+[[lean_lib]]
+name = "Unequal"
+
+[[lean_lib]]
+name = "Binary"
+
+[[lean_lib]]
+name = "Comparison"
+
+[[lean_lib]]
+name = "Recovery"
+
+[[lean_lib]]
+name = "Optimal"
+
+[[lean_lib]]
+name = "Audit"

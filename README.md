@@ -18,6 +18,18 @@ Astra Papers is my collection of AI-assisted research in mathematics and theoret
 
 **Can moving one prerequisite change the number of schedules?** A new task has to precede either task B or task C. Do both choices allow the same number of valid schedules? The third paper shows how to turn any equality test between counts of efficiently checkable solutions into one such comparison. A related result classifies the difficulty of testing whether B precedes C in exactly half of all valid schedules.
 
+## Formal verification
+
+I require a complete Lean verification and a review of the mathematical statement before releasing a new study. The review checks the definitions, hypotheses, quantifiers and conclusions against the original question. Three drafts were already public when I adopted this requirement.
+
+| Draft | Verification available in this repository |
+| --- | --- |
+| [001 · Folded cubes](papers/001-folded-cubes/lean/README.md) | The supplement covers the main theorem, the construction attaining the bounds, the auxiliary results and the comparison with the earlier bound. |
+| [002 · Hazard-free circuits](papers/002-hazard-free-circuits/lean/README.md) | The elementary fixed-parameter bound has a Lean proof. The sharper size and running-time theorem remains a written argument. |
+| [003 · Linear extensions](papers/003-linear-extensions/README.md) | The complexity theorem has a written proof and finite examples. A complete Lean proof is still missing. |
+
+Lean checks deductions from formal definitions and assumptions. Judging whether those definitions express the intended mathematics requires separate review. I welcome reports of any discrepancy.
+
 ## How I direct the research
 
 I design and refine the prompts, track which approaches the AI has tried, and redirect the investigation when an approach stalls or starts repeating. In the first study, I asked which results might be original and requested a deeper literature review. That review helped separate the proposed new bound from earlier discoveries.
