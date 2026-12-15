@@ -1,0 +1,4 @@
+cases (CNF and DNF combined) n<=3 exhaustive, n=4 sampled: 37944 35968
+empty parity, bisections, states, restarts: 40 232 1658 14780
+bit-parallel AND or OR operations: 1273054
+curve tests, slots, old collisions with i, rejected parameters: 300 2799 441 101

@@ -1,0 +1,538 @@
+\documentclass[11pt,a4paper]{article}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=29mm,top=28mm,bottom=28mm,headheight=15pt,headsep=9mm]{geometry}
+\usepackage{microtype,booktabs,xcolor,fancyhdr}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{123E46}
+\definecolor{link}{HTML}{006660}
+\hypersetup{colorlinks=true,urlcolor=link,citecolor=link,linkcolor=link,
+ pdftitle={Fixed-parameter bounds for hazard-free Boolean circuits},
+ pdfauthor={William Bergamo},
+ pdfsubject={Eliminating hazards under a bound on the number of unstable inputs},
+ pdfkeywords={circuit complexity, hazard-free computation, fixed-parameter tractability, Lean}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Fixed-parameter bounds for hazard-free Boolean circuits}
+\fancyhead[R]{\small\color{ink}William Bergamo}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\field}[1]{\textbf{\color{ink}#1.}\enspace}
+\newcommand{\st}{\mathord{*}}
+\newcommand{\cost}{2^{O(k)}(n+1)^{O(1)}}
+\newcommand{\size}{\operatorname{size}}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\parity}{\operatorname{par}}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{2.5pt}
+\raggedbottom
+\linespread{1.05}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+  {\small\sffamily\color{link} ASTRA PAPERS \quad / \quad 002 \quad / \quad RESEARCH DRAFT\par}
+  \vspace{4mm}
+  {\LARGE\bfseries\color{ink} Fixed-parameter bounds for\\[3pt] hazard-free Boolean circuits\par}
+  \vspace{3mm}
+  {\large William Bergamo\par}
+  {\small\itshape Independent Researcher\par}
+  \vspace{2mm}
+  {\small 15 December 2026\par}
+\end{center}
+\begin{abstract}
+A Boolean circuit may return an unstable output even when every way
+of resolving its unstable inputs gives the same answer. We show that
+a circuit of size $s$ on $n$ inputs can be made free of these hazards
+for up to $k$ unstable inputs using $\cost(s+1)$ nodes. The positions
+of the unstable inputs need not be known in advance. This answers the
+size question of Ikenmeyer et al.\ (2019) and gives polynomial overhead
+for $k=O(\log n)$. The proof uses parity to repair tentative completions
+and reuses subcircuits after forgetting earlier choices. A separate
+Lean proof verifies a fixed-parameter size bound with larger dependence on $k$.
+\end{abstract}
+
+\section{The question and the bounds}
+A partial word $x\in\{0,1,\st\}^n$ has a \emph{star} at each unstable
+position. Its completions replace stars independently by bits. A gate
+evaluates to the answer forced by its immediate inputs, or to $\st$
+if neither answer is forced. Thus $0\wedge\st=0$, $1\wedge\st=\st$
+and $\neg\st=\st$. For example, $x\vee\neg x$ gives $\st$ at $x=\st$,
+although both completions give 1. This is a hazard. A stable gate value
+agrees with that gate on every completion, by induction.
+
+Call a circuit \emph{$k$-hazard-free} if it has no hazard on any word
+with at most $k$ stars. We allow binary AND and OR, unary NOT, constants
+and unrestricted reuse. Size counts distinct nodes including inputs.
+All logarithms are binary unless marked otherwise.
+
+\begin{theorem}\label{main}
+Given a circuit of size $s$ on $n\ge1$ inputs and $1\le k\le n$, one
+can construct an equivalent $k$-hazard-free circuit of size at most
+$\cost(s+1)$ in deterministic time $2^{O(k)}(n+s+1)^{O(1)}$.
+\end{theorem}
+
+For $k=0$ the original circuit suffices. For $k>n$ use $k=n$.
+The earlier upper bound $(\mathrm e n/k)^{2k}(|C|+7)$ of
+\cite[Corollary 1.10]{IK} has an exponent of $n$ depending on $k$.
+Section 7 of that paper asks whether one can make this exponent
+absolute. Theorem~\ref{main} does so. It makes no claim to the
+depth guarantee of the earlier construction.
+
+\medskip
+\noindent\field{Methodology and AI assistance}
+William Bergamo directed the research, refined the prompts, redirected
+stalled work and requested a wider search for prior results. OpenAI
+Astra (\texttt{gpt-6.3-astra} in Codex) developed the arguments,
+searched the literature, drafted the paper and wrote the Lean and
+Python files. Section~\ref{scope} details the checks and their limits.
+
+\newpage
+\linespread{1.18}\selectfont
+\section{Separating two sets of partial inputs}\label{separate}
+
+Let $f$ be the function computed by the original circuit. Alice has
+a word in $X$, the set of words with at most $k$ stars on which every
+completion gives 1. Bob has a word in $Y$, defined in the same way
+with answer 0. We seek a circuit returning a stable 1 on $X$ and a
+stable 0 on $Y$. These requirements include the complete inputs.
+On a word with disagreeing completions the output must already be
+$\st$ by soundness.
+
+This separation viewpoint is related to the restricted hazard-free
+Karchmer--Wigderson game \cite[Proposition 32]{IKS}. We spell out
+the circuit rules since sharing is crucial here. A subproblem is
+an ordered pair $(P,Q)$ of subsets of $X,Y$. A circuit separating
+larger sets can be reused for smaller sets. Keeping both sets
+separately also handles an empty side. For $P=\varnothing$ a
+constant 0 works, and for $Q=\varnothing$ a constant 1 works.
+
+\medskip
+\noindent\field{Private announcements}
+If Alice partitions $P$ by a function of her own word, take the
+OR of the circuits for the parts against the same $Q$. For Bob use
+AND and keep $P$ fixed. The gates do not compute the message.
+For each Alice word some child is stably 1, while for each Bob
+word all children are stably 0. The dual reasoning proves the
+AND rule. Announcements depend only on the speaker's word and the
+public choices made so far.
+
+\medskip
+\noindent\field{Using the original circuit}
+Push negations to signed literals, keeping both polarities of
+every node. The new size $s'$ is at most $2s$ in the convention
+where signed literals are terminals. Fix a transcript of messages.
+Each party now chooses a completion of its own word by a prescribed
+rule. Write $c_A(x)$ and $c_B(y)$ for these completions. For each
+node $g$ of the ordinary circuit we want to separate
+\[
+ P_g=\{x\in P:g(c_A(x))=1\},\qquad
+ Q_g=\{y\in Q:g(c_B(y))=0\}.
+\]
+An OR gate takes the union on Alice's side and the intersection on
+Bob's. An AND gate does the reverse. Thus the original gates work
+unchanged as soon as we have a separator for each signed literal.
+Constants cause no difficulty. At the output, $P_g=P$ and $Q_g=Q$.
+
+\medskip
+\noindent\field{What is left at a literal}
+The sign of a literal fixes a position $i$ and a bit $a$.
+Alice's completed bit there is $a$, Bob's is $1-a$. When both
+bits were stable, the original literal suffices. The obstruction
+is that the difference may have arisen by filling a star.
+The next section gives a repair that preserves sharing. In
+particular, the separator built for one literal works for all
+ordinary gates using it in the same transcript.
+
+\medskip
+\noindent\field{Example}
+The circuit $(x_1\vee\neg x_1)\wedge x_2$ computes $x_2$.
+Take Alice's word $(\st,1)$ and Bob's word $(1,0)$. Filling the
+star with 0 gives opposite values of $\neg x_1$, but $\neg x_1$
+itself would be unstable for Alice. In this example both completed
+words have odd parity. Their disagreement in the first position
+therefore forces a disagreement in the second, where both words
+are stable. The literal $x_2$ separates the two original words.
+We will arrange for this parity argument to work on suitable
+sets of positions.
+
+\newpage
+\section{Parity repair and restarts}\label{repair}
+
+A state has a family of sets of positions called \emph{masks}.
+Each mask has an owner, Alice or Bob. Only the owner may have
+a star in the mask, and the owner may have at most one. A position
+in no mask is \emph{uncovered}. Two counters $u,v$ bound the
+numbers of uncovered stars of Alice and Bob, respectively.
+Initially the family is empty and $u=v=k$. Each condition on
+stars concerns just one side of the separating problem.
+
+For each covered position $i$ fix a containing mask $M_i$ publicly.
+In every mask the nonowner announces the parity of its bits.
+An uncovered star is filled with 0. A covered star at $i$ is filled by
+\begin{equation}\label{fill}
+ p_i\ \oplus\ \parity(M_i\setminus\{i\}),
+\end{equation}
+where $p_i$ is the nonowner's parity on $M_i$ and the remaining
+parity is taken on the owner's word. This is a private completion
+once the announcements are fixed. Even for overlapping masks the
+rule only uses stable bits and asks for agreement on the selected
+mask at the star being filled.
+
+Apply Section~\ref{separate}. At a literal with completed bits
+$a,1-a$, split privately on whether the bit was a star. The two
+sides cannot both have a star there. Within a mask one side is
+stable, and uncovered stars were all filled with 0. If an
+announcement is impossible on one side, use the constant required
+on the other side. The two remaining cases are as follows.
+
+\medskip
+\noindent\field{Covered star}
+Both parties have total completed parity $p_i$ in $M_i$, since
+the owner has its unique star at $i$. On deleting $i$ the
+respective parities are $p_i\oplus a$ and $p_i\oplus(1-a)$.
+All remaining bits in the mask are stable. Test whether their
+parity equals $p_i\oplus a$. This separates the required sets.
+It also works for an empty remainder, whose parity is 0.
+One can compute parity and its complement together from the empty
+prefix by adjoining each bit with two ANDs and one OR for each
+polarity, using at most $10n+2$ nodes with signed literals.
+
+\medskip
+\noindent\field{Uncovered star}
+Only the side with completed bit 0 can have a star. If that
+side's bound is zero, it has an empty domain in this branch.
+Otherwise protect $i$ by a mask owned by that side and decrease
+only its counter. The new masks must respect the ownership and
+one-star conditions, and all previously covered stars must remain
+covered. Then the new state contains both sets of words in this
+branch. Reuse its separator, forgetting the earlier parity reports.
+The sum $u+v$ decreases, so these dependencies are acyclic.
+
+Sections~\ref{simple} and~\ref{fast} give two ways to implement
+the last step. The first uses overlapping masks and gives the
+formalized bound. The second keeps a short description of a partition
+and gives Theorem~\ref{main}. The distinction matters when $k$
+grows with $n$. Recording the identities of $k$ individual stars
+can already require $\log\binom{n}{k}$ bits. A description using
+$O(k+\log(2n))$ bits instead will allow us to store all possible
+states in the desired circuit size.
+
+\newpage
+\section{An elementary fixed-parameter bound}\label{simple}
+
+\begin{theorem}\label{lean}
+For all $n,k\ge0$, there is an equivalent $k$-hazard-free circuit
+of size at most $C(k)(s+1)(n+1)^2$ with signed literals counted
+as terminals, where $C(k)=2^{O((k+1)^2\log(k+2))}$.
+\end{theorem}
+\begin{proof}
+Write $\ell=1+\lfloor\log(n+1)\rfloor$ and $r=(2\ell+1)^k$.
+Assign distinct $\ell$-bit names to the positions. Make a list of
+$r$ sets by imposing $k$ conditions on a name, each a prescribed
+value of one bit or a vacuous condition. Given $i$ and up to $k$
+stars on one side, a set in the list contains $i$ and no star
+other than possibly $i$. For each other star choose a bit
+distinguishing it from $i$ and require the bit of $i$.
+
+On an uncovered star at $i$, have each side announce such a set
+against its own stars. Add their intersection as the new mask.
+It contains $i$ and no other star on either side. The other party
+was stable there. Old masks remain valid. The successor state
+depends only on the current state, the owner and the two list
+indices. In particular it need not store $i$. At most $2k$ masks
+are ever used.
+
+For an explicit count, if each of $r$ possible messages requires
+at most $z$ new nodes, combining the choices costs at most
+$r(z+1)+1$ nodes, allowing a default constant. Two successive
+messages therefore cost at most $E(r,z)=r(r(z+1)+2)+1$. Set
+\[
+ W=10n+4+E(r,0),\qquad H=E(2^{2k},s'W).
+\]
+Build the at most $2r^2$ possible successors once each. If the
+chosen counter is zero, use a constant in that slot. Relative
+to this library an uncovered literal uses one split between the
+ordinary literal and the two announcements, and a covered literal
+uses one split between the literal and the parity test. Only the
+possible star owner needs to split. Both costs are at most $W$.
+A whole copy costs at most $s'W$. Each side can send at most
+$2k$ parity bits, so the additional cost per state is at most $H$.
+
+With $t=u+v$ the total cost is at most $(2r^2+1)^{t+1}(H+1)$.
+Indeed for $t=0$ the library needs at most $2r^2$ constants.
+For $t>0$ the bound follows by paying for $2r^2$ copies of the
+preceding bound and adding $H$. Now $2r^2+1\le 3r^2$,
+$E(r,z)+1\le(r+2)^2(z+1)$ and $W+1\le19(n+1)r^2$.
+At $t=2k$ the total is thus at most
+\[
+ 3^{2k+1}(2^{2k}+2)^2\,19(s'+1)(n+1)\,r^{4k+4}.
+\]
+Put $q=k(4k+4)$. Then $r^{4k+4}\le3^q\ell^q$ and
+$\ell^q\le q!\binom{\ell+q}{q}\le q!\,2^{1+q}(n+1)$.
+Using $s'\le2s$ gives the claim, with
+$C(k)=38\cdot3^{2k+1+q}(2^{2k}+2)^2 q!\,2^{1+q}$.
+\end{proof}
+
+\newpage
+\section{A smaller family of states}\label{fast}
+
+To prove Theorem~\ref{main} we replace the list of overlapping masks
+by a coloring. Write $I,J$ for the sets of stars of Alice and Bob.
+The first step makes each set sparse within every block.
+
+\begin{lemma}\label{hash}
+For $1\le w\le n$ one can list a family of maps $[n]\to[w]$
+such that every set of size at most $w$ is mapped injectively by
+some member. The family has $2^{O(w)}(w\log(2n))^{O(1)}$ compact
+descriptions, generated in the same time bound.
+\end{lemma}
+\begin{proof}
+Write $L=\lceil\log(2n)\rceil$. For $w=1$ the constant map works.
+Otherwise use the $L$ bits of each position name as the coefficients
+of a polynomial of degree less than $L$. Work over a field of size
+a power of two in $(w^2L,2w^2L]$. Among all evaluation points one
+separates the chosen names, since fewer than $\binom{w}{2}L$ values
+are forbidden by collisions. Fields of size $Q$ used here can be
+constructed in time polynomial in $Q$ by trial division to find
+an irreducible binary polynomial of degree $\log Q$.
+
+Compress this image of size $m\le 2w^2L$ further. Send the binary
+names to $b'=\lceil\log(2w^2)\rceil$ bits by listing all binary
+Toeplitz matrices of the appropriate dimensions, constant on each
+diagonal. With $a=\lceil\log m\rceil$ input bits there are
+$2^{a+b'-1}$ choices, polynomial in $m,w$. For each nonzero
+difference vector, its image
+under a uniformly chosen matrix is uniform. Indeed, the first nonzero
+column in the sum gives one fresh diagonal per output row, in order
+from top to bottom. A union bound over pairs again gives an injective
+choice on the desired set.
+
+Split the ordered image of fewer than $4w^2$ values at every possible
+cut. Some cut separates any $w$ distinguished images into parts of
+sizes $\lfloor w/2\rfloor$ and $\lceil w/2\rceil$. Recurse separately
+on both sides using Toeplitz compression and cuts, with disjoint output
+ranges. Skip cuts with insufficient capacity. Smaller target sets can
+be padded to size $w$ initially. At each recursive node requiring $v$
+images the domain has size $O(v^2)$, so there are $(2v)^{O(1)}$
+local choices. The sum of $\log(2v)$ over the tree is $O(w)$, by
+summing $O(2^j\log(2+w/2^j))$ over its levels. This proves the
+description and generation bounds.
+\end{proof}
+
+\noindent\field{Initial partition}
+Set $b=\max(2,\lceil\log(2L)\rceil)$. The parties announce maps
+$h_A,h_B$ from Lemma~\ref{hash} for $w=k$, injective on $I,J$
+respectively. Group $h_A$ colors in batches of at most $b$.
+Bob announces the counts of his stars in these $\lceil k/b\rceil$
+sets. For each count $v>b$ he announces a fresh map as in the
+lemma for those $v$ stars and subdivides by batches of $b$ colors.
+This gives at most $\lceil k/b\rceil+k/b$ blocks, each having at
+most $b$ stars per side. The cost is counted in Section~\ref{count}.
+
+\newpage
+\section{Changing one star's color}\label{change}
+
+Use colors $A,B,U$ for positions where only Alice can have a star,
+only Bob can have one, or either can. The coloring describes
+permissions, so it may change arbitrarily on positions with no stars.
+
+\begin{lemma}\label{colors}
+For each block there is a public list of $2^{O(b)}$ colorings,
+including the constant $U$ coloring. Suppose $i$ has color $U$
+and exactly one party has a star there. Using $b^{O(1)}$ bits of
+private announcements one can select a new listed coloring giving
+$i$ its owner's color and preserving all other stars' colors. The
+list and the announcement tree are constructible in polynomial
+time in $n$.
+\end{lemma}
+\begin{proof}
+Let $K$ be a field of size a power of two in $(16b^5,32b^5]$,
+and $r=\lceil b/\log(b+1)\rceil$. Encode each position $i$ by a
+polynomial $p_i$ in $r$ variables over $K$ of individual degree
+at most $b$. Use its $L$ name bits as coefficients on distinct
+monomials. This is possible since $(b+1)^r\ge2^b\ge L$. The total
+degree is at most $b^2$. Distinct names give polynomials that differ
+at some point of $K^r$, by repeated use of the univariate root bound.
+
+Use colorings $i\mapsto\theta(p_i(P))$ with $P\in K^r$ and a
+family of maps $\theta:K\to\{A,B,U\}$ realizing every prescription
+on at most $2b$ field elements. There are $|K|^r=2^{O(b)}$
+points. To obtain the family, greedily cover the at most
+$(1+3|K|)^{2b}$ prescriptions. A random map covers any fixed one
+with probability at least $3^{-2b}$, so some map covers that
+fraction of the remaining list at each round. Thus $2^{O(b)}$
+maps suffice. Include the constant $U$ map. Exhaustive search for
+each greedy choice takes $2^{b^{O(1)}}$ time.
+
+Let $P_0$ be the old evaluation point. Each party lists its stars
+in a private order and announces their count. The owner marks its
+slot for $i$. For every other slot, at position $j$, the speaker
+gives a point separating $p_i$ and $p_j$. There is no need to send
+$j$. Include $P_0$ and interpolate a curve $\gamma:K\to K^r$
+through the resulting at most $2b$ points at distinct fixed parameters.
+Each coordinate has degree at most $2b$. Each speaker sends the
+polynomials $p_j\circ\gamma$ for its slots, of degree at most $2b^3$,
+and the desired colors, using $b^{O(1)}$ bits.
+
+Slots requesting different colors have different polynomials. For
+two unmarked slots use $P_0$ and their old colors. For the marked
+slot use the separating witness. Repeated positions across parties
+therefore cause no conflict. At most $\binom{2b}{2}2b^3<|K|$
+parameters can give a conflicting collision. Choose the first good
+parameter and the first suitable $\theta$. These choices depend only
+on the transcript. For the message count, each point costs
+$O(b)$ bits and each univariate polynomial costs
+$O(b^3\log |K|)$ bits. The entire binary announcement tree has
+at most $2^{b^{O(1)}}$ nodes. Finally $2^{b^{O(1)}}=n^{O(1)}$ for $n\ge2$,
+as $b=O(1+\log\log(2n))$. The case $n=1$ has constant cost.
+\end{proof}
+
+\newpage
+\section{Assembly and cost}\label{count}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Fix a transcript of the initial partition. Keep it throughout.
+A state consists of one listed coloring per block and counters
+$0\le u,v\le k$. Write $A,B,U$ also for the three color classes
+over all blocks. Beyond the initial partition conditions the
+requirements on the two words are exactly
+\[
+  I\cap B=\varnothing,\quad |I\cap U|\le u,\qquad
+  J\cap A=\varnothing,\quad |J\cap U|\le v.
+\]
+Use the all-$U$ state with $u=v=k$ at the start. Partition $A$
+into masks by $h_A$, owned by Alice. Do the same for $B$ using
+$h_B$ and Bob. Injectivity gives the one-star condition in
+Section~\ref{repair} and there are at most $k$ masks per owner.
+
+After the parity reports and the ordinary circuit, a covered
+star is handled by the parity test. For a star in $U$ use
+Lemma~\ref{colors} in its block to give the position the owner's
+color. Decrease that owner's counter. Every other star retains
+its color. Thus both ownership conditions hold and the appropriate
+uncovered count drops by one. This proves the required containment
+of each side in the successor. Old parity reports are discarded.
+
+\medskip
+\noindent\field{Initial choices}
+The two initial hash indices cost $\cost$ possibilities. For
+$m=\lceil k/b\rceil$ the count vector has at most $\binom{k+m}{m}$
+choices. There are at most $k/b$ heavy parts, with counts $v_j$
+summing to at most $k$. By Lemma~\ref{hash} their additional map
+indices together have at most
+\[
+  \prod_{j:\,v_j>b} 2^{O(v_j)}(v_j L)^{O(1)}
+       \le 2^{O(k)} L^{O(k/b)}=2^{O(k)}
+\]
+possibilities, using $\log L\le b$. Compact descriptions can be
+expanded on all $n$ positions once the transcript is fixed.
+
+\medskip
+\noindent\field{Sharing}
+Per initial transcript the number of states is at most
+$(k+1)^2(2^{O(b)})^{O(1+k/b)}=\cost$. A state needs at most
+$2^{2k}$ transcripts of parity reports, one copy of the ordinary
+circuit per transcript, and polynomially many extra nodes per
+literal for the splits, parity test and recoloring. Successors are
+shared and constructed in increasing order of $u+v$. Multiplying
+these bounds proves the size estimate. Each negative terminal
+can be implemented using one ordinary NOT gate.
+
+\medskip
+\noindent\field{Uniformity}
+Generate all syntactic choices, using OR and AND as in
+Section~\ref{separate}. It is unnecessary to test whether a
+particular word exists. In Lemma~\ref{colors} validate the slot
+counts, marked slot and its polynomial, degrees, old colors at
+$P_0$ for unmarked slots, and each claimed difference from $p_i$
+at the witness. These checks are per speaker against public data.
+Failure implies an empty side. Passing suffices for the root bound,
+even on fictitious messages. All indices and gate addresses use
+polynomially many bits, giving the asserted generation time.
+\end{proof}
+
+\newpage
+\linespread{1.05}\selectfont
+\section{Comparison and verification}\label{scope}
+
+The parameter $k$ bounds the number of unstable positions in
+each input. A circuit must work for every placement of those
+positions. Specifying their locations to the designer would
+change the problem.
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Construction & Dependence on $n,k$ & Guarantee\\
+\midrule
+Ikenmeyer et al.\ \cite{IK} & $(\mathrm e n/k)^{2k}$ & Size and depth bounds\\
+Theorem~\ref{lean} & $C(k)(n+1)^2$ & Size, verified in Lean\\
+Theorem~\ref{main} & $\cost$ & Size and construction time$^\dagger$\\
+\bottomrule
+\end{tabular}\\[4pt]
+\begin{minipage}{0.94\linewidth}
+\footnotesize
+The middle column gives size factors up to constants, suppressing the
+linear dependence on original size plus one. $^\dagger$The time bound
+is polynomial in original size for fixed $k$.
+\end{minipage}
+\end{center}
+
+\noindent\field{Related work}
+Theorem 34 of \cite{IKS} bounds formula size using a factor
+$4^k(\sum_{i=0}^k\binom ni)^2$. Unfolding our shared states
+into a formula can duplicate them many times. Our estimates concern
+circuits. Formula complexity \cite{LS} and the cost of querying
+uncertain inputs \cite{BKS} use different resources. The accompanying
+prior-work notes compare the exact claims and record the search limits.
+
+\medskip
+\noindent\field{Formal verification}
+The file \texttt{HazardFPT.lean} proves Theorem~\ref{lean}.
+The declaration \texttt{Hazard.compile} gives the explicit bound
+using $2s+1$ and half the displayed $C(k)$.
+The declaration \texttt{Hazard.fixed\_parameter} quantifies the
+overhead function before the input type and circuit. The cost counts
+distinct subexpressions, equivalent to maximal sharing. Unfolding
+a circuit into an expression and merging identical subexpressions
+cannot increase the number of nodes. Both stable answers and the
+ordinary truth table are covered. The formal proof does not verify
+the sharper bound or the construction time of Theorem~\ref{main}.
+
+\medskip
+\noindent\field{Finite checks}
+The Python checks use truth tables through three variables
+and a sample on four variables. They test an explicit coloring
+of all positions, then test the polynomial recoloring step separately.
+The README gives reproduction instructions. These checks do not
+establish the asymptotic bounds. This draft has not been peer
+reviewed. No matching earlier general size bound was found in the
+search of 15 December 2026. Priority remains subject to correction.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{3pt}
+\bibitem{IK} C.~Ikenmeyer, B.~Komarath, C.~Lenzen, V.~Lysikov,
+A.~Mokhov and K.~Sreenivasaiah.
+\href{https://doi.org/10.1145/3320123}{On the complexity of hazard-free circuits}.
+\emph{Journal of the ACM} 66(4), article 25, 2019.
+See Corollary 1.10, Theorem 5.3 and Section 7.
+\bibitem{IKS} C.~Ikenmeyer, B.~Komarath and N.~Saurabh.
+\href{https://doi.org/10.4230/LIPIcs.ITCS.2023.74}{Karchmer--Wigderson
+games for hazard-free computation}. \emph{ITCS}, 2023, article 74,
+Section 8.
+\bibitem{LS} L.~London Arazi and A.~Shpilka.
+\href{https://doi.org/10.4230/LIPIcs.ICALP.2025.115}{On the complexity
+of hazard-free formulas}. \emph{ICALP}, 2025, article 115.
+\bibitem{BKS} D.~Benson, B.~Komarath, J.~Sarma and N.~S.~Soumya.
+\href{https://arxiv.org/abs/2501.00831}{Hazard-free decision trees}.
+arXiv:2501.00831, 2025.
+\end{thebibliography}
+\endgroup
+\end{document}

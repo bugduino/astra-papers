@@ -9,8 +9,11 @@ Astra Papers is my collection of AI-assisted research in mathematics and theoret
 | Study | Main result | Materials |
 | --- | --- | --- |
 | 001 · 15 December 2026 | [Optimal storage and index coding on odd folded cubes](papers/001-folded-cubes/README.md) | [PDF](papers/001-folded-cubes/paper.pdf) · [LaTeX](papers/001-folded-cubes/paper.tex) · [Lean](papers/001-folded-cubes/lean/README.md) · [Python](papers/001-folded-cubes/code/verify.py) · [BibTeX](papers/001-folded-cubes/CITATION.bib) |
+| 002 · 15 December 2026 | [Fixed-parameter bounds for hazard-free Boolean circuits](papers/002-hazard-free-circuits/README.md) | [PDF](papers/002-hazard-free-circuits/paper.pdf) · [LaTeX](papers/002-hazard-free-circuits/paper.tex) · [Lean](papers/002-hazard-free-circuits/lean/README.md) · [Python](papers/002-hazard-free-circuits/code/check_hazards.py) · [BibTeX](papers/002-hazard-free-circuits/CITATION.bib) |
 
 **How much information can 64 devices store?** Suppose each device holds one bit. If it loses that bit, it must recover it by reading seven particular neighbors. On the folded 7-cube, researchers already knew how to store 36 independent bits this way. The first paper shows that 36 is the maximum, even with arbitrary recovery rules. The same proof gives a formula for the entire family of odd folded cubes.
+
+**When can a circuit give a definite answer with unknown inputs?** A bit OR its opposite is always 1. Yet a circuit evaluating that expression gate by gate can return “unknown” when the bit is missing. The second paper shows how to prevent failures like this without knowing which inputs will be missing. Even if the number of missing bits grows logarithmically with the input length, the circuit needs only polynomial overhead.
 
 ## How I direct the research
 
@@ -20,7 +23,7 @@ I use OpenAI Astra to explore mathematical arguments, search the literature, wri
 
 ## Review and citation
 
-The literature search may have missed an earlier proof or an equivalent result stated in different terms. I welcome corrections and references to prior work. The [literature notes for study 001](papers/001-folded-cubes/PRIOR-WORK.md) explain which result appears new and why.
+The literature search may have missed an earlier proof or an equivalent result stated in different terms. I welcome corrections and references to prior work. The literature notes for [study 001](papers/001-folded-cubes/PRIOR-WORK.md) and [study 002](papers/002-hazard-free-circuits/PRIOR-WORK.md) compare each claim with the closest earlier results.
 
 These papers are unreviewed research drafts. The proof checks apply to the specific statements listed in each study. Independent review and confirmation of priority remain open.
 

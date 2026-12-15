@@ -5,13 +5,22 @@ type: software
 authors:
   - family-names: Bergamo
     given-names: William
-preferred-citation:
-  type: unpublished
-  title: "Optimal storage and index coding on odd folded cubes"
-  authors:
-    - family-names: Bergamo
-      given-names: William
-  year: 2026
-  month: 12
-  notes: "Astra Papers, study 001. Research draft dated 15 December 2026."
-  filename: "papers/001-folded-cubes/paper.pdf"
+references:
+  - type: unpublished
+    title: "Optimal storage and index coding on odd folded cubes"
+    authors:
+      - family-names: Bergamo
+        given-names: William
+    year: 2026
+    month: 12
+    notes: "Astra Papers, study 001. Research draft dated 15 December 2026."
+    filename: "papers/001-folded-cubes/paper.pdf"
+  - type: unpublished
+    title: "Fixed-parameter bounds for hazard-free Boolean circuits"
+    authors:
+      - family-names: Bergamo
+        given-names: William
+    year: 2026
+    month: 12
+    notes: "Astra Papers, study 002. Research draft dated 15 December 2026."
+    filename: "papers/002-hazard-free-circuits/paper.pdf"
