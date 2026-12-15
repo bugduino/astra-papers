@@ -1,0 +1,545 @@
+\documentclass[11pt,a4paper]{article}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=29mm,top=28mm,bottom=28mm,headheight=15pt,headsep=9mm]{geometry}
+\usepackage{microtype,booktabs,xcolor,fancyhdr}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{123E46}
+\definecolor{link}{HTML}{006660}
+\hypersetup{colorlinks=true,urlcolor=link,citecolor=link,linkcolor=link,
+ pdftitle={Comparing linear extension counts at height two},
+ pdfauthor={William Bergamo},
+ pdfsubject={The coincidence problem and the order of two maximal elements},
+ pdfkeywords={posets, linear extensions, counting complexity, exact comparison}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Comparing linear extension counts at height two}
+\fancyhead[R]{\small\color{ink}William Bergamo}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\field}[1]{\textbf{\color{ink}#1.}\enspace}
+\newcommand{\ce}{\mathsf{C}_{=}\mathsf P}
+\newcommand{\pp}{\mathsf{PP}}
+\newcommand{\gp}{\mathsf{GapP}}
+\newcommand{\shp}{\#\mathsf P}
+\newcommand{\bit}{\{0,1\}}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{2.5pt}
+\raggedbottom
+\linespread{1.06}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+  {\small\sffamily\color{link} ASTRA PAPERS \quad / \quad 003 \quad / \quad RESEARCH DRAFT\par}
+  \vspace{4mm}
+  {\LARGE\bfseries\color{ink} Comparing linear extension counts\\[3pt] at height two\par}
+  \vspace{3mm}
+  {\large William Bergamo\par}
+  {\small\itshape Independent Researcher\par}
+  \vspace{2mm}
+  {\small 15 December 2026\par}
+\end{center}
+\begin{abstract}
+We give a deterministic polynomial-time many-one reduction from
+testing whether a counting gap is zero to equality of the numbers
+of linear extensions of two posets. They have height two and differ
+only in the placement of one leaf. This proves the completeness
+conjecture of Chan and Pak for the coincidence problem. A second
+version asks whether two maximal elements are equally likely to come
+first relative to each other. In both problems equality is
+$\ce$-complete and strict comparison is $\pp$-complete.
+The construction preserves the sign of the gap by summing over
+orientations of pairs in an order polytope.
+\end{abstract}
+
+\section{One change to a precedence constraint}
+A linear extension of a finite partially ordered set $Q$ is a listing
+of its elements respecting every required precedence. Write $e(Q)$
+for the number of such listings. Suppose a new task must precede
+just one of two terminal tasks. Can we tell whether the choice
+changes the number of valid schedules?
+
+\begin{theorem}\label{main}
+Let $Q$ be a connected height-two poset with distinct maximal elements
+$p_0,p_1$. Let $Q_j$ add a single element below $p_j$ and incomparable
+with all other elements of $Q$. Each of the tests
+\[
+ e(Q_1)=e(Q_0),\qquad
+ \Pr_Q[p_0\text{ precedes }p_1]=1/2
+\]
+is $\ce$-complete under polynomial-time many-one reductions. Replacing
+equality by $>$ in either test gives a $\pp$-complete problem.
+The probability is uniform over linear extensions of $Q$.
+Hardness holds even when all three cover graphs have maximum
+degree at most $82$ and lower-level degrees at most four.
+\end{theorem}
+
+Height counts elements in a largest chain. Connectedness and degrees
+refer to the undirected graph of cover relations. The first result
+also applies if the input consists of the two posets themselves.
+Chan and Pak conjectured completeness for general posets under
+Turing reductions \cite[\S12.4]{survey}.
+
+\medskip
+\noindent\field{Methodology and AI assistance}
+William Bergamo directed the investigation, designed and refined
+the prompts, redirected stalled work and requested a broader
+literature review. OpenAI Astra (\texttt{gpt-6.3-astra} in Codex) developed the reduction and proof,
+searched the literature, drafted the paper and wrote the tests.
+The proof is unreviewed. Section~\ref{checks} describes the checks.
+
+\newpage
+\linespread{1.15}\selectfont
+\section{Encoding a signed count}\label{encoding}
+
+\noindent\field{Proof outline}
+Assign a value to each task and sort by value. The order of
+the two values in a pair will encode one bit. A sequence of
+overlapping triples of pairs lets a single comparison at its
+end detect the parity of selected bits. We use this parity
+to cancel assignments that violate any clause, and to give
+the remaining assignments their prescribed signs.
+
+\medskip
+\noindent\field{The starting problem}
+
+A $\shp$ function counts fixed-length binary witnesses accepted by
+a polynomial-time test. The length is polynomial in the input size.
+We use the gap characterizations \cite{gaps}. Differences of two
+such counts form $\gp$. Their zero tests define $\ce$, and their
+strict positivity tests define $\pp$.
+
+Given $g\in\gp$ and input $x$, take a circuit with a distinguished
+bit $s$ that selects between the two verifiers for $g$, with $x$
+hardwired. Use a common witness register, requiring unused bits
+to be zero. Thus $g(x)$ is the sum of $(-1)^s$ over accepting inputs.
+The verifier circuits can be produced in polynomial time by
+unrolling the two polynomial-time computations.
+
+Our aim is to represent each accepting input by an equal positive
+weight, with only $s$ affecting its sign. To achieve equal weights
+we first convert the predicate to a collection of lists of literals.
+Each list must contain exactly one true literal.
+
+\medskip
+\noindent\field{Gate constraints}
+Take binary AND and unary NOT, allowing constants and reuse.
+For $z=\neg a$ use $(a,z)$. Pin constants and the accepting
+output by one-entry lists. For $z=a\wedge b$ take fresh bits
+$y_{ij}$ for $i,j\in\bit$ and require
+\[
+\begin{gathered}
+ (y_{00},y_{01},y_{10},y_{11}),\qquad (\neg z,y_{11}),\\
+ (\neg a,y_{10},y_{11}),\qquad (\neg b,y_{01},y_{11}).
+\end{gathered}
+\]
+The only allowed indicator equal to one is $y_{ab}$, so the correct
+gate values extend uniquely. Include $(v,\neg v)$ for any unused
+input bit, including $s$ if needed.
+
+Split a four-entry list $(a,b,c,d)$ into $(a,b,w)$ and $(\neg w,c,d)$
+with fresh $w$. Exactly one true entry in the original list is
+necessary and sufficient, and then $w$ is forced. Replace every
+variable by a separate copy at each occurrence, preserving signs.
+For consecutive copies $u,v$ add the list $(u,\neg v)$ enforcing
+equality. Read $s$ at one designated copy. Every variable now
+occurs at most three times, each list has length at most three,
+and the signed count is unchanged.
+
+\medskip
+\noindent\field{Ordinary clauses}
+For each list of length $h$ use the disjunction of its entries
+and one binary clause forbidding each pair from being true together.
+A satisfying list has one true literal in its main clause.
+Of the binary clauses, $h-1$ have one true literal and
+$\binom{h-1}{2}$ have two. This distribution depends only on
+$h$. An invalid list has an unsatisfied clause. Section~\ref{clauses}
+uses this property to make every valid choice contribute equally.
+
+\newpage
+\section{From orders to products of minima}\label{path}
+
+Give the elements of a poset independent uniform values in $(0,1)$.
+A listing obtained by sorting the values is uniform, with ties
+of probability zero. The probability of respecting the order of an
+$N$-element poset is $e(Q)/N!$, the familiar volume interpretation
+of the order polytope \cite{stanley}.
+
+For two levels, fix the values of the upper elements. A lower
+element that must precede upper elements with values $a,b,c$
+contributes $\min(a,b,c)$ to the conditional probability.
+All such factors multiply by independence. We specify lower
+elements by their factors, using the same name for an upper
+element and its value. A repeated factor always uses a fresh
+lower element. A singleton factor $a$ means one leaf below $a$.
+
+\medskip
+\noindent\field{Two ways to take a difference}
+The common order $Q$ will have $N$ elements. Its two distinguished
+maxima are $p_0,p_1$. Integrate the product of lower factors over
+the upper values, inserting one of the following terminal factors.
+\[
+\begin{array}{cl}
+ p_1-p_0 & \text{gives }\big(e(Q_1)-e(Q_0)\big)/(N+1)!,\\[3pt]
+ \operatorname{sgn}(p_1-p_0)&
+ \text{gives }\big(e_{01}(Q)-e_{10}(Q)\big)/N!.
+\end{array}
+\]
+Here $e_{ij}$ counts extensions placing $p_i$ before $p_j$.
+Our goal is for each integral to equal $g(x)$ times a strictly
+positive number. The second sign then also compares the
+probability in Theorem~\ref{main} with $1/2$.
+
+\medskip
+\noindent\field{Pairs and orientations}
+Group some upper elements into named pairs $A=(A_0,A_1)$.
+Write the sorted values as $a^-<a^+$ and define the orientation
+bit to be the index of the smaller entry. For integration we
+can first fix the sorted values and sum over both orientations.
+This splits the original square into two triangles, so no
+normalization is needed.
+
+For three named pairs $A,B,C$, a cap $z$ and $d\in\bit$, put
+\[
+ H_{d,z}(A,B,C)=
+ \prod_{\substack{i,j,k\in\bit\\ i+j+k\equiv d\pmod 2}}
+          \min(A_i,B_j,C_k,z).
+\]
+The cap is a single upper element or the number 1, in which
+case it is omitted from the neighbor sets. Each product costs
+four lower elements. Reversing any one pair interchanges the
+two parities.
+
+\medskip
+\noindent\field{Example}
+In $H_{1,1}$ the four triples of subscripts are $001,010,100,111$.
+If each sorted pair takes the values $(1/4,3/4)$, the four
+minima are $1/4,1/4,1/4,3/4$. Reversing any one pair replaces
+the last multiset by four copies of $1/4$. Reversing two
+restores the original product. We next use this symmetry to
+carry a sign along a sequence of pairs.
+
+\newpage
+\section{A path that transmits a sign}\label{links}
+
+In each of the products below the three arguments of $H$ are
+the same. Use three types of links,
+\[
+ L_r=H_{1,r},\qquad R_q=H_{1,1}H_{0,q},\qquad D=H_{1,1}.
+\]
+For a link $F$ let $\delta F$ be its value when all three
+orientations are zero minus its value when one is reversed.
+Write $v$ for the largest of the three smaller entries and $w$
+for the smallest of the three larger entries.
+
+\begin{lemma}\label{linksign}
+All three differences are nonnegative. They are positive exactly
+under the following conditions, respectively,
+\[
+ v<\min(w,r),\qquad \max(v,q)<w,\qquad v<w .
+\]
+\end{lemma}
+\begin{proof}
+Consider sorted pairs and omit the cap. For a threshold $u$,
+the number of minima at least $u$ in the odd product minus
+the number in the even product equals
+\[
+ \prod_{a\in\{A,B,C\}}
+   \big(\mathbf 1_{\{a_1\ge u\}}-\mathbf 1_{\{a_0\ge u\}}\big)
+       =\mathbf 1_{\{v<u\le w\}}.
+\]
+This follows by expanding the product. If $v\ge w$ the multisets
+of minima coincide. Otherwise the odd multiset replaces one copy
+of $v$ by $w$. Capping preserves the other three common factors.
+For $v<w$ the odd-to-even ratio at cap $z$ is therefore
+$\min(w,z)/\min(v,z)$. For $R_q$ divide the uncapped ratio by
+the ratio at $q$. All three conditions follow.
+\end{proof}
+
+\noindent\field{The path sum}
+Use pairs $U_0,\ldots,U_m$. Add the initial factor $U_{0,1}$.
+Link $j$ uses $U_{j-1},U_j$ and a third pair with orientation
+$\alpha_j$, which can recur. Set $(p_0,p_1)=U_m$. Write $d_i>0$
+for the difference between the sorted values of $U_i$.
+Summing the initial factor, all links and the terminal factor
+as a product over all path orientations gives
+\begin{equation}\label{pathsum}
+ d_0\,B\,(-1)^{\sum_j \alpha_j}\prod_{j=1}^m\delta F_j,
+ \qquad B=d_m\ \text{or}\ 1,
+\end{equation}
+in the two respective comparisons. Indeed, writing the path bits
+as $b_i$, use independent summation coordinates $b_0$ and
+$b_{j-1}\oplus b_j$. Their parity is $b_m$, which supplies
+the terminal sign. The alternating sum over $b_0$ gives $d_0$.
+Each other coordinate contributes the equal-bit link value
+minus the unequal-bit value, namely $(-1)^{\alpha_j}\delta F_j$.
+
+\medskip
+\noindent\field{Choosing the sign}
+A third pair used twice contributes no sign. Using it three
+times gives its orientation a sign. This lets two links
+enforce the inequalities $a^-<r$ and $a^+>q$ for a third
+pair $A$. An optional third link then includes its orientation
+in the parity. The path pairs are fresh and appear nowhere
+else except in their incident links and endpoint factors.
+
+\newpage
+\section{Enforcing the clauses}\label{clauses}
+
+Use an upper pair $T$ for each Boolean variable. Its orientation
+is the truth value. A positive occurrence reads $\tau=T_1$,
+a negative occurrence reads $\tau=T_0$. Thus $\tau$ is the
+smaller entry exactly when the literal is true. Let $\bar\tau$
+denote the other entry.
+
+Each exact-one list gets two private upper vertices $r,q$.
+Each ordinary clause derived from it gets a private auxiliary
+pair $A$. Build one path as in Section~\ref{links}. The table
+gives consecutive links to append for each indicated item,
+using one designated third pair per item.
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Item & Third pair & Links\\
+\midrule
+Each entry of the list & Variable $T$ & $L_r,\ R_q$\\
+Each derived clause, including the main one & Auxiliary $A$ & $L_r,\ R_q,\ D$\\
+Once at the end of the entire path & Sign variable & $D$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The sign in \eqref{pathsum} is now $(-1)^s$ times one minus
+sign for each reversed auxiliary. A nonzero product of link
+differences forces every variable and auxiliary pair at a list
+to have smaller value below $r$ and larger value above $q$.
+
+\medskip
+\noindent\field{Six lower vertices per literal}
+Write $\ell=\min(r,q)$. For each literal in each ordinary clause
+add lower vertices for these six factors,
+\begin{equation}\label{six}
+\begin{array}{lll}
+ \min(A_1,q), & \min(A_1,\tau,\ell), & \min(A_0,\ell),\\
+ \min(A_0,\tau,q), & \min(A_0,\bar\tau,\ell), &
+ \min(A_1,\bar\tau,\ell).
+\end{array}
+\end{equation}
+Every occurrence of $\ell$ expands to the two neighbors $r,q$.
+If $r\ge q$, the six factors as a multiset are invariant under
+swapping the auxiliary entries. The alternating sum over that
+auxiliary vanishes.
+
+Otherwise assume $r<q$ and the link differences are nonzero.
+Let $a^-<a^+$ be the auxiliary values. Put
+\[
+ C=a^-\prod_{t\in\{\tau,\bar\tau\}}\min(a^-,t)\min(r,t).
+\]
+This quantity is independent of both orientations.
+Substituting $a^-<r<q<a^+$ and the analogous inequalities for
+$T$ gives the following products of the six factors.
+\begin{center}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Literal & $A_0=a^-$ & $A_0=a^+$\\
+\midrule
+True  & $Cq$ & $Cr$\\
+False & $Cq$ & $Cq$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In particular the table allows either ordering of the two small
+values. Their minimum occurs in $C$.
+
+\newpage
+\section{Proof of the reduction}\label{assemble}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Fix the singleton and sorted pair values. We may assume all
+link differences are positive and $r<q$ in every list, since
+otherwise the contribution after summation is zero.
+An ordinary clause of length $b$ with $d$ true literals has
+one auxiliary shared by all its literals. Summing its two
+orientations with opposite signs in the table gives
+\begin{equation}\label{clausevalue}
+   \left(\prod_{\text{literals}} C\right)
+       q^{b-d}(q^d-r^d).
+\end{equation}
+This expression vanishes exactly for $d=0$.
+
+For a satisfying assignment every list contributes the same
+product regardless of which entry is true. Indeed, each $C$
+is fixed and the multiset of pairs $(b,d)$ is fixed by
+Section~\ref{encoding}. The use of common $r,q$ for all clauses
+of one list is essential. For example, a valid three-entry list
+has the four pairs $(3,1),(2,1),(2,1),(2,2)$.
+A violated list kills the entire product.
+
+It follows from \eqref{pathsum} and \eqref{clausevalue} that
+summing over the variable orientations leaves a nonnegative
+common weight times the signed number $g(x)$. The common weight
+is defined from the prescribed valid patterns even when there
+is no satisfying assignment. It has positive integral in both
+comparisons. Take all smaller entries in $(0,1/4)$, all $r$ in
+$(1/4,1/2)$, all $q$ in $(1/2,3/4)$ and all larger entries in
+$(3/4,1)$. This open region makes every link difference and
+every prescribed valid clause factor positive.
+
+In particular, there are constants $\lambda,\mu>0$, allowed to
+depend on the instance, for which
+\[
+ e(Q_1)-e(Q_0)=\lambda g(x),\qquad e_{01}(Q)-e_{10}(Q)=\mu g(x).
+\]
+Both signs agree with that of $g(x)$, including zero. The reduction only writes down the
+cover relations. It never evaluates the integrals.
+
+\medskip
+\noindent\field{Size and degrees}
+Each link connects all its upper vertices through its lower
+vertices, since each two of the three pairs occur together in
+all four combinations of entries. The path thus connects the
+whole graph. All relations go from lower to upper. Each lower
+element has at most four neighbors. A path entry has at most
+eight, allowing for the endpoint leaves. An auxiliary entry
+has at most $2+4+2+3\cdot3=17$. A variable entry has at most
+$3(2+4+3\cdot2)+2=38$. Indeed each original occurrence is in
+at most three ordinary clauses, each using that entry twice.
+At most seven pairs receive capped links per list and there
+are at most nine ordinary literal occurrences. Either singleton
+has degree at most $4\cdot7+6\cdot9=82$.
+
+The construction uses linearly many vertices and edges in
+the normalized input length. Finally, all counts compared are
+in $\shp$ by testing canonical encodings of permutations.
+Thus the two differences are in $\gp$. Starting with any zero
+test or strict positivity test of a gap we have produced one
+instance with the same answer, as required.
+\end{proof}
+
+\newpage
+\section{An example and reproducible checks}\label{checks}
+
+\noindent\field{The smallest pin}
+Take the sign bit alone, with the single list $(\neg s)$.
+There is just one accepting input and $g=1$. The upper vertices
+are the pair $T$ for $s$, a clause pair $A$, two singleton
+cutoffs $r,q$, and seven pairs $U_0,\ldots,U_6$. The six
+links in order are as follows.
+\begin{center}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Link number & 1 & 2 & 3 & 4 & 5 & 6\\
+\midrule
+Third pair & $T$ & $T$ & $A$ & $A$ & $A$ & $T$\\
+Type & $L_r$ & $R_q$ & $L_r$ & $R_q$ & $D$ & $D$\\
+Lower elements & 4 & 8 & 4 & 8 & 4 & 4\\
+\bottomrule
+\end{tabular}
+\end{center}
+The common order has $20$ upper elements and $32+1+6=39$
+lower elements, including the initial leaf and the literal
+factors. Each of the two orders compared has $60$ elements.
+Exact counting gives $e(Q_1)>e(Q_0)$ and $e_{01}>e_{10}$.
+Replacing the pin by $(s)$ reverses both inequalities.
+The integer differences are in \texttt{code/expected.txt}.
+
+\medskip
+\noindent\field{Counting without the sign calculation}
+For a subset $S$ of the upper level, retain just $S$ and its
+lower neighbors. Let $n(S)$ be their total number of vertices
+and $f(S)$ the extension count. Then $f(\varnothing)=1$ and
+\[
+ f(S)=\sum_{v\in S} f(S\setminus\{v\})
+             \frac{(n(S)-1)!}{n(S\setminus\{v\})!}.
+\]
+The last element must be an upper vertex $v$. Removing it
+leaves the smaller instance and some isolated lower vertices.
+The factorial ratio counts ways to insert these distinct vertices
+before the last position. To require $p_0$ before $p_1$, set
+$f(S)=0$ whenever $p_1\in S$ and $p_0\notin S$.
+This removes exactly the forbidden upper orders.
+
+\medskip
+\noindent\field{Scope of the checks}
+The accompanying program compares this recurrence with direct
+permutation enumeration on 49 small graphs. It constructs both
+pin examples, checks the degree and connectivity conditions,
+and evaluates the recurrence on their actual neighbor lists.
+It also tests the Boolean encoding, the link signs, the literal
+table and sums of products on finite grids. These include signed
+counts of $-2,-1,0,1,2$ and cases in which the cutoffs coincide.
+The enumeration is exponential and is used only for testing.
+The general result rests on the written proof. There is no
+machine-checked proof of this theorem in the study.
+
+\newpage
+\linespread{1.08}\selectfont
+\section{Comparison with earlier work}
+
+\noindent\field{Exact evaluation}
+Brightwell and Winkler \cite{bw} established the hardness of
+counting linear extensions and computing relative-order
+probabilities. Dittmer and Pak \cite[Theorem 1.1]{dp} proved
+$\shp$-completeness of counting at height two. Their reduction
+combines residues from multiple counts. Arenas, Schild and
+Subercaseaux \cite[\S4]{ass} give a different reduction using
+interpolation. Neither recovery procedure by itself maps equality
+of two arbitrary witness counts to equality of two extension counts.
+In particular, recovering a number from several oracle answers
+does not say how to preserve the sign of a difference in one instance.
+
+\medskip
+\noindent\field{Coincidence}
+Chan and Pak \cite[Theorem 1.4 and Example 5.15]{coincidence}
+established a polynomial-hierarchy consequence for the coincidence
+problem, including posets of dimension two.
+Dimension two means an intersection of two linear orders.
+Height two means that every chain has at most two elements.
+Their paper points out the separate difficulty for height two.
+Their survey \cite[\S12.4]{survey} conjectures $\ce$-completeness
+for general posets under Turing reductions.
+Theorem~\ref{main} gives a single many-one reduction at height
+two. It leaves the dimension of the output unrestricted.
+
+\medskip
+\noindent\field{Limits}
+No bound separating a nonzero probability gap from zero by an
+inverse polynomial is claimed. The reduction concerns exact
+comparison. It does not show that every sufficiently large integer
+occurs as an extension count at height two.
+The literature search of 15 December 2026 found no earlier proof
+of the comparison result. Priority remains subject to correction.
+The accompanying prior-work notes give the search scope and links.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{3pt}
+\bibitem{ass} M.~Arenas, M.~A.~Schild and B.~Subercaseaux.
+\href{https://arxiv.org/abs/2606.29157}{Hardness of counting orderings:
+taking gadget amplification to the limit}. arXiv:2606.29157, v2, 2026.
+\bibitem{bw} G.~Brightwell and P.~Winkler.
+\href{https://doi.org/10.1007/BF00383444}{Counting linear extensions}.
+\emph{Order} 8 (1991), 225--242.
+\bibitem{coincidence} S.~H.~Chan and I.~Pak.
+\href{https://doi.org/10.1016/j.tcs.2024.114776}{Computational complexity
+of counting coincidences}.
+\emph{Theoretical Computer Science} 1015 (2024), 114776.
+\bibitem{survey} S.~H.~Chan and I.~Pak.
+\href{https://doi.org/10.4171/EMSS/97}{Linear extensions of finite posets}.
+\emph{EMS Surveys in Mathematical Sciences}, published online in 2025.
+\bibitem{dp} S.~Dittmer and I.~Pak.
+\href{https://doi.org/10.37236/8552}{Counting linear extensions of
+restricted posets}. \emph{Electronic Journal of Combinatorics} 27 (2020).
+\bibitem{gaps} S.~A.~Fenner, L.~Fortnow and S.~A.~Kurtz.
+\href{https://www.cse.sc.edu/~fenner/papers/gaps.pdf}{Gap-definable
+counting classes}. \emph{Journal of Computer and System Sciences}
+48 (1994), 116--148.
+\bibitem{stanley} R.~P.~Stanley.
+\href{https://doi.org/10.1007/BF02187680}{Two poset polytopes}.
+\emph{Discrete \& Computational Geometry} 1 (1986), 9--23.
+\end{thebibliography}
+\endgroup
+\end{document}

@@ -1,0 +1,11 @@
+AND gate, splitting, copies and graph structure: passed
+Link tests including ties: 55566
+Literal table and reversed cuts: 27302
+Path and clause sums: 48 signed counts [-2, -1, 0, 1, 2]
+Counter vs permutations on 49 small graphs: passed
+Pin -1 upper 20 lower before leaf 39
+  e(Q1) - e(Q0) = 734096677727548184346808009556393037900688538075136000
+  forward - reverse = 36448795502056859027244088952598659035026352924262400
+Pin 1 upper 20 lower before leaf 39
+  e(Q1) - e(Q0) = -734096677727548184346808009556393037900688538075136000
+  forward - reverse = -36448795502056859027244088952598659035026352924262400

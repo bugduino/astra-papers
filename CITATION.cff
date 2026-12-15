@@ -24,3 +24,12 @@ references:
     month: 12
     notes: "Astra Papers, study 002. Research draft dated 15 December 2026."
     filename: "papers/002-hazard-free-circuits/paper.pdf"
+  - type: unpublished
+    title: "Comparing linear extension counts at height two"
+    authors:
+      - family-names: Bergamo
+        given-names: William
+    year: 2026
+    month: 12
+    notes: "Astra Papers, study 003. Research draft dated 15 December 2026."
+    filename: "papers/003-linear-extensions/paper.pdf"
