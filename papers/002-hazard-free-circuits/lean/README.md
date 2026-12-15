@@ -8,7 +8,7 @@ Theorem 1, which gives a sharper single-exponential dependence on $k$ and a dete
 
 Install [elan](https://github.com/leanprover/elan) and run `make deps` followed by `make proof` from the parent study directory. The [toolchain](lean-toolchain), [configuration](lakefile.toml) and [manifest](lake-manifest.json) pin the dependencies. From this folder, `lake build` rechecks changed sources after setup.
 
-The file ends with two `#print axioms` commands. The checked declarations depend only on `propext`, `Classical.choice` and `Quot.sound`. The development is an existence proof. It uses classical choice to select circuits and is not an executable compiler.
+The two `#print axioms` commands at the end of [HazardFPT.lean](HazardFPT.lean) report which axioms the proofs use. The checked declarations depend only on `propext`, `Classical.choice` and `Quot.sound`. The proof uses classical choice to establish that suitable circuits exist.
 
 ## Reading the code
 

@@ -2,7 +2,7 @@
 
 **William Bergamo** · Independent Researcher
 
-Research draft · 15 December 2026 · [Methodology and AI assistance](#methodology-and-ai-assistance)
+Research draft · 15 December 2026 · [My contribution](#my-contribution)
 
 [Read the paper](paper.pdf) · [LaTeX source](paper.tex) · [Formal proof](lean/README.md) · [Run the checks](#reproduce-the-results) · [Prior work](PRIOR-WORK.md) · [Cite this draft](#citation)
 
@@ -42,11 +42,11 @@ The [earlier upper bound](https://github.com/skishore23/Oli-Research/blob/b95ed0
 
 The proposed contribution is the **matching upper bound for the full family**. The binary construction and the exact 16-vertex case were known. The [literature notes](PRIOR-WORK.md) explain the comparison and its limits. This draft has not been peer reviewed, and priority has not been established.
 
-## Methodology and AI assistance
+## My contribution
 
-**Research direction.** William Bergamo initiated and directed the project. He designed and refined a series of prompts, monitored the investigation, and redirected it when the AI repeated unsuccessful approaches. He asked which results might be original and requested a broader literature search. The review compared results across storage codes, guessing games and index coding.
+I wrote and refined the prompts that guided this study. I asked for a broader search across storage codes, guessing games and index coding. That search helped clarify what was new here. The binary construction was already known. The contribution is the matching upper bound, even for nonlinear recovery rules.
 
-**AI assistance.** Bergamo used OpenAI Astra (`gpt-6.3-astra`) through Codex. The AI developed the mathematical argument, searched the literature, drafted the paper, formalized the bounds in Lean, and wrote the Python checks.
+I used OpenAI Astra (`gpt-6.3-astra`) in Codex to develop the argument, search the literature, draft the paper and write the Lean proofs and Python checks.
 
 ## Reproduce the results
 

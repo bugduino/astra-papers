@@ -2,7 +2,7 @@
 
 **William Bergamo** · Independent Researcher
 
-Research draft · 15 December 2026 · [Methodology and AI assistance](#methodology-and-ai-assistance)
+Research draft · 15 December 2026 · [My contribution](#my-contribution)
 
 [Paper](paper.pdf) · [LaTeX](paper.tex) · [Construction](code/reduction.py) · [Checks](code/verify.py) · [Prior work](PRIOR-WORK.md) · [BibTeX](CITATION.bib)
 
@@ -62,11 +62,11 @@ print(order.lower(0)[-1], order.lower(1)[-1])
 
 A positive integer denotes a variable and a negative one its negation. Each list must have exactly one true literal. `normalize` handles list lengths one through four and bounds the occurrence count by making copies. Each tuple returned by `lower` describes a distinct lower vertex by its upper neighbors. Upper vertices are numbered from zero. The two optional arguments 0 and 1 choose the attachment point of the extra leaf.
 
-## Methodology and AI assistance
+## My contribution
 
-William Bergamo directed the investigation, designed and refined the prompts, monitored the work, redirected repeated attempts and requested deeper literature checks. OpenAI Astra (`gpt-6.3-astra` in Codex) developed the mathematical argument, searched the literature, drafted the paper and wrote the construction and checks.
+I wrote and refined the prompts for this investigation and redirected the work when it started to repeat. I asked for a broader search of earlier results, particularly on the difference between computing a count and deciding whether two counts agree.
 
-The general result has a written proof. The Python checks cover finite instances and are separate from the proof. This study has no formal proof in a theorem prover. The draft has not been peer reviewed, and priority remains subject to correction.
+I used OpenAI Astra (`gpt-6.3-astra`) in Codex to develop the reduction, search the literature, draft the paper and write the Python implementation and tests. The general argument is in the [paper](paper.pdf). The code here checks specific cases.
 
 ## Citation
 

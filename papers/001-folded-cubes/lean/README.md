@@ -2,7 +2,7 @@
 
 The [original question](https://github.com/skishore23/Oli-Research/blob/b95ed0b86ebc4a34275a812cbf24dd4f5b8113ee/conjectures/odd-folded-cube-storage/README.md) asks whether storage codes can reach the earlier upper bound in every odd dimension. **No.** [`no_attainment`](Comparison.lean#L46) rules this out for every dimension from seven onward. On the folded 7-cube the earlier estimate allowed 38 bits. [`folded_seven`](Optimal.lean#L37) proves the maximum is 36 and the minimum broadcast cost is 28. It includes examples attaining both numbers.
 
-This supplement extends the Lean coverage described in the [original PDF](../paper.pdf). The Lean proofs cover the stated mathematical results, including the matching construction, the auxiliary lemmas and the unequal-capacity corollary. The PDF preserves the original account of what was available when the draft was written.
+The Lean proofs cover the main theorem, the matching construction, the auxiliary lemmas and the unequal-capacity corollary in the [paper](../paper.pdf).
 
 ## What the main theorem says
 
@@ -46,4 +46,4 @@ make check
 
 The [toolchain](lean-toolchain), [configuration](lakefile.toml) and [manifest](lake-manifest.json) pin Lean 4.19.0, mathlib and its dependencies. The first command retrieves the imported dependencies. The second runs Lake with [Audit](Audit.lean) as its default target. It imports the ten proof modules and fails if a theorem depends on any axiom outside `propext`, `Classical.choice` and `Quot.sound`. The printed axiom reports let a reader inspect the main statements separately.
 
-The Lean file [Optimal](Optimal.lean) also checks the six table rows and rules out reading the failed vertex itself. The Python check recomputes the example table through dimension 13. Lean checks the general results independently of those computations. Reviewing how the definitions capture the intended problem remains a separate mathematical judgment. Neither the formal proofs nor the examples establish priority or peer review.
+The Lean file [Optimal](Optimal.lean) also checks the six table rows and rules out reading the failed vertex itself. The Python check recomputes the example table through dimension 13. Lean checks the general results independently of those computations.

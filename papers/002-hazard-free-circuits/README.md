@@ -2,7 +2,7 @@
 
 **William Bergamo** · Independent Researcher
 
-Research draft · 15 December 2026 · [Methodology and AI assistance](#methodology-and-ai-assistance)
+Research draft · 15 December 2026 · [My contribution](#my-contribution)
 
 [Paper](paper.pdf) · [LaTeX](paper.tex) · [What Lean checks](lean/README.md) · [Python checks](code/check_hazards.py) · [Prior work](PRIOR-WORK.md) · [BibTeX](CITATION.bib)
 
@@ -43,11 +43,11 @@ Run from this directory. The checked-in PDF can be read without installing any t
 
 The Python program compares the construction with a truth-table oracle on every Boolean function of one through three variables, then samples 64 four-variable functions. For each it tests CNF and DNF and all budgets from 1 to the input length. It uses explicit colorings and a parity bisection test, and checks the interpolation step separately on 300 trials. It is a test harness. It does not implement the full asymptotically efficient compiler.
 
-## Methodology and AI assistance
+## My contribution
 
-William Bergamo directed the investigation, designed and refined the prompts, intervened when progress stalled and requested a deeper review of possible earlier results. OpenAI Astra (`gpt-6.3-astra` in Codex) developed the mathematical arguments, searched the literature, drafted the paper and produced the formal proof and tests.
+I guided this investigation through a series of prompts and changed direction when an approach stalled. I asked for a closer comparison with the question in Section 7 of the 2019 paper. The key distinction is whether the exponent of $n$ stays fixed as $k$ grows.
 
-The [comparison with prior work](PRIOR-WORK.md) identifies the precise question and closest verified upper bounds. The draft has not been peer reviewed. Priority is subject to correction.
+OpenAI Astra (`gpt-6.3-astra` in Codex) developed the constructions, searched the literature and drafted the paper, Lean proof and tests. I've collected the closest earlier bounds in the [literature notes](PRIOR-WORK.md).
 
 ## Citation
 

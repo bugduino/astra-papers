@@ -2,7 +2,9 @@
 
 **William Bergamo** · Independent Researcher
 
-Astra Papers is my collection of AI-assisted research in mathematics and theoretical computer science. I include results that appear to be new after a search of the literature. Each study has its own paper, a plain-language explanation, and the materials needed to check the work.
+This is my collection of research drafts in mathematics and theoretical computer science. I worked on these problems with OpenAI Astra. Each study includes a short explanation, a paper and code you can run to check the results.
+
+I believe these results are new based on the literature I've found so far. I'm not a specialist in either field, so I'd especially appreciate pointers to earlier proofs.
 
 ## Research drafts
 
@@ -18,28 +20,24 @@ Astra Papers is my collection of AI-assisted research in mathematics and theoret
 
 **Can moving one prerequisite change the number of schedules?** A new task has to precede either task B or task C. Do both choices allow the same number of valid schedules? The third paper shows how to turn any equality test between counts of efficiently checkable solutions into one such comparison. A related result classifies the difficulty of testing whether B precedes C in exactly half of all valid schedules.
 
-## Formal verification
+## What's been checked
 
-I require a complete Lean verification and a review of the mathematical statement before releasing a new study. The review checks the definitions, hypotheses, quantifiers and conclusions against the original question. Three drafts were already public when I adopted this requirement.
-
-| Draft | Verification available in this repository |
+| Study | Evidence included here |
 | --- | --- |
-| [001 · Folded cubes](papers/001-folded-cubes/lean/README.md) | The supplement covers the main theorem, the construction attaining the bounds, the auxiliary results and the comparison with the earlier bound. |
-| [002 · Hazard-free circuits](papers/002-hazard-free-circuits/lean/README.md) | The elementary fixed-parameter bound has a Lean proof. The sharper size and running-time theorem remains a written argument. |
-| [003 · Linear extensions](papers/003-linear-extensions/README.md) | The complexity theorem has a written proof and finite examples. A complete Lean proof is still missing. |
+| [001 · Folded cubes](papers/001-folded-cubes/lean/README.md) | Lean proofs of the bounds and the constructions that attain them for binary blocks. The Python examples go up to 4,096 devices. |
+| [002 · Hazard-free circuits](papers/002-hazard-free-circuits/lean/README.md) | A Lean proof of Theorem 2. The paper gives the sharper size and running-time bounds in Theorem 1. |
+| [003 · Linear extensions](papers/003-linear-extensions/README.md) | A written proof and Python examples that count schedules exactly for small orders. |
 
-Lean checks deductions from formal definitions and assumptions. Judging whether those definitions express the intended mathematics requires separate review. I welcome reports of any discrepancy.
+## My role
 
-## How I direct the research
+I set the direction for each study. I wrote and refined the prompts, followed the arguments as they developed and steered the work in a different direction when it began to repeat. I also asked for broader literature searches to check which results were already known.
 
-I design and refine the prompts, track which approaches the AI has tried, and redirect the investigation when an approach stalls or starts repeating. In the first study, I asked which results might be original and requested a deeper literature review. That review helped separate the proposed new bound from earlier discoveries.
+I used OpenAI Astra (`gpt-6.3-astra`) in Codex to develop the arguments, search the literature, draft the papers and write the code and Lean proofs.
 
-I use OpenAI Astra to explore mathematical arguments, search the literature, write code and formal proofs, and draft papers. Each study describes the model used, the work it performed and the scope of the checks.
+## Feedback and citation
 
-## Review and citation
+These drafts haven't been peer reviewed. If you spot a mistake or know of related work, please [open an issue](https://github.com/bugduino/astra-papers/issues).
 
-The literature search may have missed an earlier proof or an equivalent result stated in different terms. I welcome corrections and references to prior work. The literature notes for [study 001](papers/001-folded-cubes/PRIOR-WORK.md), [study 002](papers/002-hazard-free-circuits/PRIOR-WORK.md) and [study 003](papers/003-linear-extensions/PRIOR-WORK.md) compare each claim with the closest earlier results.
+The literature notes for [001](papers/001-folded-cubes/PRIOR-WORK.md), [002](papers/002-hazard-free-circuits/PRIOR-WORK.md) and [003](papers/003-linear-extensions/PRIOR-WORK.md) explain what I believe each paper adds to the existing results.
 
-These papers are unreviewed research drafts. The proof checks apply to the specific statements listed in each study. Independent review and confirmation of priority remain open.
-
-Please cite the individual study using its BibTeX entry. The repository also includes [machine-readable citation metadata](CITATION.cff).
+Please cite the individual study using its BibTeX entry. The repository also includes [citation metadata](CITATION.cff).
