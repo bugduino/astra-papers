@@ -33,3 +33,12 @@ references:
     month: 12
     notes: "Astra Papers, study 003. Research draft dated 15 December 2026."
     filename: "papers/003-linear-extensions/paper.pdf"
+  - type: unpublished
+    title: "The leading constant for explicit affine witness isolation"
+    authors:
+      - family-names: Bergamo
+        given-names: William
+    year: 2026
+    month: 12
+    notes: "Astra Papers, study 004. Research draft dated 16 December 2026."
+    filename: "papers/004-witness-isolation/paper.pdf"

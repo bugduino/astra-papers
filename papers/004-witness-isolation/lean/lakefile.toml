@@ -1,0 +1,104 @@
+name = "study004_checks"
+version = "1.0.0"
+defaultTargets = ["Audit"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "c44e0c8ee63ca166450922a373c7409c5d26b00b"
+
+[[lean_lib]]
+name = "Binary"
+
+[[lean_lib]]
+name = "Boost"
+
+[[lean_lib]]
+name = "Chance"
+
+[[lean_lib]]
+name = "Circuit"
+
+[[lean_lib]]
+name = "Combine"
+
+[[lean_lib]]
+name = "Detect"
+
+[[lean_lib]]
+name = "Dots"
+
+[[lean_lib]]
+name = "Draws"
+
+[[lean_lib]]
+name = "Eliminate"
+
+[[lean_lib]]
+name = "Encoded"
+
+[[lean_lib]]
+name = "Endpoint"
+
+[[lean_lib]]
+name = "FromUnique"
+
+[[lean_lib]]
+name = "Hybrid"
+
+[[lean_lib]]
+name = "IsolationList"
+
+[[lean_lib]]
+name = "Main"
+
+[[lean_lib]]
+name = "Margins"
+
+[[lean_lib]]
+name = "Moments"
+
+[[lean_lib]]
+name = "Observer"
+
+[[lean_lib]]
+name = "Potential"
+
+[[lean_lib]]
+name = "Question"
+
+[[lean_lib]]
+name = "Region"
+
+[[lean_lib]]
+name = "Resolve"
+
+[[lean_lib]]
+name = "RowCost"
+
+[[lean_lib]]
+name = "Sizes"
+
+[[lean_lib]]
+name = "SolverCost"
+
+[[lean_lib]]
+name = "Sources"
+
+[[lean_lib]]
+name = "Syntax"
+
+[[lean_lib]]
+name = "Tags"
+
+[[lean_lib]]
+name = "Tape"
+
+[[lean_lib]]
+name = "Unroll"
+
+[[lean_lib]]
+name = "Vote"
+
+[[lean_lib]]
+name = "Audit"

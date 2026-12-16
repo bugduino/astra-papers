@@ -1,0 +1,496 @@
+\documentclass[11pt,a4paper]{article}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=28mm,top=27mm,bottom=27mm,headheight=15pt,headsep=9mm]{geometry}
+\usepackage{microtype,booktabs,xcolor,fancyhdr}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{123E46}
+\definecolor{link}{HTML}{006660}
+\hypersetup{colorlinks=true,urlcolor=link,citecolor=link,linkcolor=link,
+ pdftitle={The leading constant for explicit affine witness isolation},
+ pdfauthor={William Bergamo},
+ pdfsubject={An implication of singleton probability C/n for every fixed C greater than one},
+ pdfkeywords={witness isolation, circuit complexity, affine hashing, Lean}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Explicit affine witness isolation}
+\fancyhead[R]{\small\color{ink}William Bergamo}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\field}[1]{\textbf{\color{ink}#1.}\enspace}
+\newcommand{\np}{\mathsf{NP}}
+\newcommand{\pp}{\mathsf P/\mathsf{poly}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\E}{\mathbb E}
+\newcommand{\ind}[1]{\mathbf 1\{#1\}}
+\newcommand{\Sol}{\operatorname{Sol}}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{2.8pt}
+\raggedbottom
+\linespread{1.06}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+  {\small\sffamily\color{link} ASTRA PAPERS \quad / \quad 004 \quad / \quad RESEARCH DRAFT\par}
+  \vspace{4mm}
+  {\LARGE\bfseries\color{ink} The leading constant for explicit\\[3pt] affine witness isolation\par}
+  \vspace{3mm}
+  {\large William Bergamo\par}
+  {\small\itshape Independent Researcher\par}
+  \vspace{1mm}
+  {\small With research assistance from OpenAI Astra\par}
+  \vspace{2mm}
+  {\small 16 December 2026\par}
+\end{center}
+\begin{abstract}
+Suppose a randomized polynomial-size circuit reads a Boolean circuit
+on $n$ witness bits and selects a system of binary linear equations.
+If it retains exactly one witness with probability at least $C/n$ on
+every nonempty affine solution set, for any fixed $C>1$, then
+$\np\subseteq\pp$. This answers the constant-scale question of Ben
+Daniel in this range. We combine many source instances on a single
+witness register. An affine filter has a short description regardless
+of the number of sources. A bound on singleton intersections then
+gives a distinguishing test that needs only one known witness.
+\end{abstract}
+
+\section{The question}
+
+A satisfying assignment is a \emph{witness}. Valiant and Vazirani
+\cite{vv} used random hashing to reduce satisfiability to distinguishing
+one witness from none. Their isolation probability has order
+$1/n$. How much can a procedure improve this guarantee by reading the
+entire circuit before choosing its equations?
+
+For general pruning procedures, Dell, Kabanets, van Melkebeek and
+Watanabe \cite{dkmw} proved a circuit consequence for success above
+$2/3$. Ben Daniel \cite{bdc} obtained it for every positive constant.
+For explicit affine filters, Ben Daniel \cite{bda} reached
+$\Omega(n^{-\delta})$ for each fixed $\delta<1$ and asked about $C/n$.
+
+\begin{theorem}\label{main}
+Fix a real $C>1$. Suppose a randomized nonuniform polynomial-size
+isolator outputs explicit $A,b$ over $\F$ and, for all sufficiently
+large $n$ and every circuit $H$ with nonempty affine
+$\Sol(H)\subseteq\F^n$, satisfies
+\[
+  \Pr\bigl[\,|\Sol(H)\cap\{z:Az=b\}|=1\,\bigr]\ \ge\ C/n.
+\]
+Then $\np\subseteq\pp$.
+\end{theorem}
+
+The implication is conditional. We construct no isolator meeting the
+hypothesis and make no claim at $C=1$.
+
+\newpage
+\section{One witness register}
+
+\field{Model}
+The $n$ witness coordinates are ordered. Circuit size, advice, seed
+length and output length are polynomial in the input description
+length. The seed consists of independent fair bits. All coefficients
+and the number of rows may depend on the input and seed. We can pad
+unused rows with $0=0$. No basis of the solution set is supplied.
+Two descriptions of the same predicate may yield different filters.
+
+Fix a two-input-gate verifier $H(u,x)$ with $a$ parameter bits and
+$q$ witness bits. Let $L$ bound $a,q$ and its gate count. Our first
+goal is a polynomial-size circuit separating $Y$ from $N$, where
+\[
+  Y=\{u:|\{x:H(u,x)=1\}|=1\},\qquad
+  N=\{u:|\{x:H(u,x)=1\}|=0\}.
+\]
+It may answer arbitrarily elsewhere. For $u\in Y$ write $w(u)$ for
+the unique witness. We use $m$ independent random regions
+$R_1,\ldots,R_m\subseteq\F^d$, each given by affine equations. For
+parameter strings $u_1,\ldots,u_m$ compile
+\begin{equation}\label{pool}
+     G(v,x)=\bigvee_{j=1}^m \bigl([v\in R_j]\wedge H(u_j,x)\bigr).
+\end{equation}
+The same $x$ occurs in every term. The arity is $n=d+q$, even when
+$m$ is a large polynomial in $L$. The description uses a fixed layout
+for each region list, with the $u_j$ written into literal slots. All
+sizes below are polynomial in $L$ for fixed $C$ and a fixed isolator.
+
+\field{The test}
+Let $F$ be the affine set described by the output, possibly empty.
+For a designated $i$ with $u_i\in Y$ use the bit
+\begin{equation}\label{score}
+    S_i(F)=\ind{|F\cap(R_i\times\{w(u_i)\})|=1}.
+\end{equation}
+The compiler never designates $i$. Given its witness, the test
+simply appends the region equations and fixes $x=w(u_i)$.
+
+\begin{lemma}\label{compress}
+There are at most $2^b$ possible retained sets, where
+$b=1+n(n+1)$. The test in \eqref{score} has polynomial circuit size.
+\end{lemma}
+\begin{proof}
+A consistent system has an affine retraction $T$ onto its solutions.
+Store a consistency bit, $T(0)$ and $T(e_i)$ for all unit vectors.
+These determine $T$, and its fixed points are exactly the solutions.
+
+Start with the identity. To add $r(z)=0$ let $g=r\circ T$. If $g$
+is constant, keep the map and record inconsistency if $g=1$.
+Otherwise choose $j$ with $g(e_j)\ne g(0)$. Replace $T(z)$ by
+\[
+       T(z)+g(z)\bigl(T(e_j)+T(0)\bigr).
+\]
+The added direction preserves all old equations and flips the new
+one. Every common solution stays fixed. Each step uses polynomially
+many Boolean gates on the stored values. The final set is a singleton
+exactly when consistent with a constant retraction.
+\end{proof}
+\newpage
+\section{Singleton intersections with a random region}
+
+We need an upper bound for a fixed slice of a filter. A convenient
+way to get the leading constant is to expose the equations one by
+one and charge each singleton to a decrease in a potential.
+
+\begin{lemma}\label{region}
+Let $k,t$ be positive integers and $d\ge 3k+t$. Choose $j$ uniformly
+from $\{0,\ldots,t-1\}$. Define $R$ by $2k+j$ independent uniform
+affine equations in $d$ bits. Then
+\[
+  \Pr[R\ne\varnothing]\ge 1-1/k,\qquad
+  \Pr[|B\cap R|=1]\le \frac{1+1/k}{t}
+\]
+for every fixed affine $B\subseteq\F^d$, including the empty set.
+\end{lemma}
+
+\begin{proof}
+A random row has a uniform coefficient vector and an independent
+uniform right-hand side. It retains each point with probability $1/2$
+and each distinct pair with probability $1/4$. For a set of size $s$,
+write $X$ for the number of survivors. Thus
+\begin{equation}\label{mom}
+       \E X=s/2,\qquad \E X^2=(s^2+s)/4 .
+\end{equation}
+After $a$ rows the mean is $s/2^a$ and the expected number of ordered
+distinct surviving pairs is $s(s-1)/4^a$. In particular the variance is
+at most the mean. Starting with the entire space and using
+$a=2k+j$, the mean is at least $2^k\ge k$. Chebyshev's inequality gives
+the claim about emptiness.
+
+For the other claim define $\Phi(s)=2s/(2s-1)$, including $\Phi(0)=0$.
+An affine set can be cut to zero, half or all of its size. For $s\ge2$,
+on these three values of $X$ we have
+\[
+    \Phi(X)=\frac{(6s-2)X-4X^2}{(2s-1)(s-1)}.
+\]
+Substitution of \eqref{mom} gives $\E\Phi(X)=\Phi(s)$. For $s=1$
+the expected potential drops from two to one. For $s=0$ it stays
+zero. Thus, writing $S_a$ for the number left from $B$ after $a$ rows,
+\[
+   \Pr[S_a=1]=\E\Phi(S_a)-\E\Phi(S_{a+1}).
+\]
+The sum of these probabilities over $2k\le a<2k+t$ is at most
+$\E\Phi(S_{2k})$. If $|B|>k$, this is at most
+$\Phi(|B|)\le 1+1/k$. If $|B|\le k$, use $\Phi(s)\le2s$ to bound it by
+$2k/2^{2k}\le1$. Divide by $t$.
+\end{proof}
+
+The $2k$ initial rows control very small slices. The extra $k$
+ambient coordinates protect the nonempty promise. The distribution
+is a proof device. Its exact uniform choice of $j$ requires no
+bounded-bit implementation in the final circuit.
+
+\newpage
+\section{Choosing a filter after seeing the regions}
+
+Fix $u_1,\ldots,u_m\in Y$. For a fixed $F$ the $m$ scores in
+\eqref{score} are independent, even when some witnesses coincide.
+Lemma~\ref{region} bounds their means by
+$\mu=(1+1/k)/t$, since the slice of $F$ at each witness is affine
+or empty. We need to allow the actual filter to depend on every
+region and on the source descriptions.
+
+\begin{lemma}\label{selection}
+If at most $2^b$ choices of $F$ are available, any rule selecting
+one of them after observing the regions satisfies, for $0<\tau\le1$,
+\begin{equation}\label{upper}
+    \tau\,\E\sum_{i=1}^m S_i(F)\ \le\ b+m(\tau\mu+\tau^2).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For $|z|\le1$ we have $e^z\le1+z+z^2$ by the exponential series.
+For a fixed $F$ this gives
+\[
+   \E\exp\left(\tau\sum_i S_i(F)\right)
+     =\prod_i\E e^{\tau S_i(F)}
+     \le \exp\bigl(m(\tau\mu+\tau^2)\bigr).
+\]
+Pointwise the exponential for the selected filter is bounded by the
+sum of the exponentials for all choices. Since $2^b\le e^b$, the
+expectation of this sum is at most $\exp(b+m(\tau\mu+\tau^2))$.
+The conclusion follows from convexity. Equivalently, if
+$\E e^Z\le e^r$, apply $1+Z-r\le e^{Z-r}$ and average.
+\end{proof}
+
+In particular the bound holds for the output of the isolator on
+\eqref{pool}. No correctness guarantee has been used here. When
+several source strings lie in $Y$, the union in \eqref{pool} need
+not be affine.
+
+\field{The other experiment}
+For each $i$, keep $u_i$ and replace every other entry by a string in
+$N$. The full solution set is now $R_i\times\{w(u_i)\}$. If the region
+is nonempty this set meets the promise, and \eqref{score} is exactly
+the event of successful isolation. If the region is empty we use the
+lower bound zero. Thus in this experiment the mean score is at least
+\begin{equation}\label{lower}
+       v=\frac Cn\left(1-\frac1k\right).
+\end{equation}
+There are $m$ different final experiments. In the initial experiment
+all $m$ scores refer to the same output. That distinction lets us use
+Lemma~\ref{selection} only where its joint bound is needed.
+
+\field{The cost of observing the sample}
+Dividing \eqref{upper} by $\tau m$ gives
+\[
+  \E\left[\frac1m\sum_i S_i(F)\right]
+       \le \mu+\tau+\frac{b}{\tau m}.
+\]
+It is the number of bits needed to specify the \emph{set} $F$ that
+matters. The raw output may have far more than $m$ bits, because
+the description of $G$ grows with $m$. The retraction in
+Lemma~\ref{compress} removes that dependence.
+
+\newpage
+\section{From the gap to a circuit test}
+
+Take an arbitrary distribution $p$ on $Y\times N$ and draw
+$m$ independent pairs $(u_j^+,u_j^-)$ from it. Draw the regions
+independently of these pairs. For each protected index $i$, start
+with the list of positive entries. At step $j$ replace $u_j^+$ by
+$u_j^-$ unless $j=i$. Run the isolator at each stage and evaluate
+the score at $i$ using $w(u_i^+)$. Only the expectations matter, so
+the runs can share their random bits.
+
+For a Boolean test $f$ on a parameter string put
+\[
+          D_f(u^+,u^-)= f(u^+)-f(u^-).
+\]
+
+\begin{lemma}\label{hybrid}
+Suppose $\eta>0$ and $0<\tau\le1$ satisfy
+\begin{equation}\label{gap}
+   b + m(\tau\mu+\tau^2)+2\tau m^2\eta < \tau m v .
+\end{equation}
+For every $p$ there is a polynomial-size Boolean circuit $f$ with
+$\E_p D_f\le-2\eta$. The size bound is independent of $p$.
+\end{lemma}
+
+\begin{proof}
+Consider a step $j\ne i$. Fix the other pairs, all regions and the
+isolator's coins. In the resulting experiment a circuit $f$ can place
+its input string in position $j$, run the isolator and compute
+\eqref{score} using Lemma~\ref{compress}. It has the witness of the
+unchanged entry $i$ as advice. It needs no witness for position $j$.
+
+The conditional expected score before the replacement minus the one
+after it is $\E_p D_f$. Indeed, the unfixed pair still has law $p$,
+and the same circuit tests either of its entries. If every such test
+had $\E_p D_f>-2\eta$, the expected score could increase by at most
+$2\eta$ at each step. The skipped step has zero change.
+
+Summing over all $m$ steps and $m$ protected indices bounds the
+increase by $2m^2\eta$. The initial sum satisfies \eqref{upper}, even
+after averaging over all positive lists. The final sum is at least
+$mv$ by \eqref{lower}. This contradicts \eqref{gap}.
+\end{proof}
+
+\field{Why advice stays small}
+Each individual test hardwires one list of regions, one setting of
+the other input strings, one witness and one seed. It uses just one
+specialized isolator circuit. The argument does not store a table
+of choices for every possible region list. In the next step we select
+only polynomially many tests.
+
+\field{An example with three entries}
+Protect the second entry. With the skipped step suppressed the lists are
+\[
+  (u_1^+,u_2^+,u_3^+)
+  \ \longrightarrow\ (u_1^-,u_2^+,u_3^+)
+  \ \longrightarrow\ (u_1^-,u_2^+,u_3^-).
+\]
+In both comparisons the test intersects the output with exactly
+$R_2\times\{w(u_2^+)\}$. The first two lists may fall outside the
+promise. At the last list the score necessarily equals the indicator
+of isolating a witness of the whole circuit.
+
+\newpage
+\section{Parameters and exact separation}
+
+Choose an integer $k\ge10$ with $1+10/k\le C$. Let $n_0$ be the
+arity threshold of the isolator. For a verifier of size bound $L$ put
+\[
+  t=k(3k+L+n_0+1),\qquad d=3k+t,\qquad
+  n=d+q,\qquad n_* = d+L .
+\]
+Then $n\ge n_0$ and $nk\le t(k+1)$. Write
+\[
+  b_* = 1+n_*(n_*+1),\qquad
+  m=(b_*+1)(kt)^2,\qquad \tau=\frac1{kt},\qquad \eta=\frac{\tau}{m}.
+\]
+In particular $b<m\tau^2$. From $(k+1)(k+6)\le(k+10)(k-1)$ we get
+\[
+ v\ge \frac{(k+10)(k-1)}{kt(k+1)}
+      \ge \frac{k+6}{kt}=\mu+5\tau.
+\]
+The left side of \eqref{gap} is strictly less than
+$\tau m(\mu+4\tau)$, so Lemma~\ref{hybrid} applies. Both $m$ and
+$1/\eta$ are polynomial in $L$.
+
+\begin{lemma}\label{boost}
+Let $X$ be a set of size at most $2^B$ and let a nonempty family of
+functions $D:X\to[-1,1]$ satisfy the following condition. For every
+distribution $p$ on $X$ some member has $\E_p D\le-2\eta$, with
+$0<\eta\le1$. For any integer $T>B/\eta^2$ there are $T$ members
+whose sum is strictly negative at every point.
+\end{lemma}
+\begin{proof}
+The empty case is immediate. Otherwise start every point at weight
+one. Normalize the current weights to a distribution $p$, choose
+$D$ as in the hypothesis, and multiply the weight at $x$ by
+$e^{\eta D(x)}$. The factor by which total weight changes satisfies
+\[
+  \E_p e^{\eta D}\le 1+\eta\,\E_p D+\eta^2\le e^{-\eta^2}.
+\]
+After $T$ rounds the sum of weights is at most
+$2^B e^{-T\eta^2}<1$. Every individual weight is then less than
+one, which proves the assertion.
+\end{proof}
+
+Apply the lemma to $X=Y\times N$ with $B=2L$ and the differences
+$D_f$ of Lemma~\ref{hybrid}. We may include constant tests.
+For example, take $T=(2L+1)(ktm)^2$. The sum of test outputs at every positive string is strictly smaller
+than at every negative string. Compare it to the smallest negative
+count, accepting precisely the smaller counts. If $N$ is empty use a
+constant acceptor. Counts can be compared by maintaining the bits
+$[\text{count}<j]$ for all $j$ in parallel. This uses polynomially many
+gates and supplies an exact promise decider.
+
+\newpage
+\section{Removing the promise}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Keep the same verifier $H(u,x)$ and restrict its witnesses using
+additional random affine equations. For a parameter string
+with $s\ge1$ witnesses there is a number $j\le q+1$ for which
+$\lambda=s/2^j\in[1/4,1/2]$. For example, take the least $j$ with
+$2^j\ge2s$. With $X$ the number of survivors, pairwise independence
+gives
+\[
+    \Pr[X=1]\ \ge\ \E X-\E[X(X-1)]
+             \ \ge\ \lambda-\lambda^2\ \ge\ 1/8 .
+\]
+Choose $j$ uniformly among $0,\ldots,q+1$ and pad shorter systems
+with tautologies. Every positive string now has singleton probability
+at least $1/(8(q+2))$. This is the hashing step of Valiant and
+Vazirani \cite{vv}.
+
+To fix one list of systems for all positive strings, use
+Lemma~\ref{boost} with the negative singleton indicators as costs.
+For every distribution on positive strings the mean over systems
+is at most $-1/(8(q+2))$, so some system attains that bound. Take
+$\eta'=1/(16(q+2))$ and $(L+1)(16(q+2))^2$ rounds. Every positive
+string is isolated by at least one system in the resulting list.
+
+For each listed system construct the promise decider for the
+restricted verifier. OR the answers. An empty input remains empty
+in every test. A nonempty input has a test with exactly one witness,
+which forces acceptance regardless of all answers outside the
+promise. All restricted verifiers have polynomial size. The bounds
+in the preceding sections depend only on size parameters and on
+the fixed isolator, so the final circuit has polynomial size too.
+
+This proves closure of polynomial-size verifier circuits under
+existential quantification of polynomially many bits. Unrolling a
+fixed polynomial-time deterministic verifier yields such a circuit
+family. Hence every language in $\np$ belongs to $\pp$.
+\end{proof}
+
+\field{Scope}
+The premise requires one explicit affine system on each invocation.
+If a procedure instead supplies a circuit recognizing an affine
+subset, Lemma~\ref{compress} no longer gives a polynomial-time way to
+compute the score from that representation. The argument also uses
+nonuniform choices of tests. It establishes no uniform randomized
+SAT algorithm.
+
+\field{Where the constant enters}
+The potential argument spends at most $1+1/k$ in total over $t$
+possible scales. Sharing the witness register makes $t/n$ approach
+one as $k$ increases, while increasing the number of independent
+regions leaves $n$ unchanged.
+
+\newpage
+\section{Formal statement and reproducibility}
+
+\field{Proof in Lean}
+In \texttt{Main.lean}, the declaration
+\texttt{Iso.witness\_isolation} proves Theorem~\ref{main}.
+The stronger statement for verifier families is
+\texttt{Iso.circuit\_endpoint}. Both take the success guarantee as a hypothesis.
+In the formal model, a nonempty solution set is affine exactly when
+it is closed under $x+y+z$. Translating by any of its elements gives
+a binary vector space.
+
+\field{Circuit descriptions}
+For $a$ literal slots, $n$ witness slots and gate capacity $L$,
+there are $R=2+a+n+L$ references including two constants. Each
+instruction chooses two references and one of 16 Boolean operations.
+A binary description uses $a+R+L(16R^2+1)$ bits, with one-hot blocks
+for the output and instructions. Unwritten references read zero.
+Specialization fixes the program and leaves the $a$ bits available
+as inputs. The isolator may inspect all syntax bits.
+
+The formal encoding indexes bit arrays by their shape $(a,n,L)$.
+To pass from the length convention in \cite[\S2]{bda}, fix the order
+of the slots and a common header for the shape. A length-indexed
+isolator on this encoding specializes by fixing those header bits.
+Equivalently, translate the instructions to ordinary gates at one
+padded length, preserving unused witness inputs. This encoding
+convention costs polynomial overhead. The Lean proof checks the
+concrete array format and the polynomial bound for specialization.
+
+\field{Verification}
+The verifier model has a finite control and a two-way binary tape.
+The formal proof unrolls its polynomial clock and compiles the result
+to bounded-fan-in gates. The included build audits dependencies of
+all study theorems. The Python checks exercise finite examples.
+
+\field{Contributions}
+William Bergamo directed the investigation, designed and refined the
+prompts, redirected stalled searches and requested independent checks
+of the theorem and prior work. OpenAI Astra (\texttt{gpt-6.3-astra}
+in Codex) developed the proof, searched the literature and prepared
+the manuscript, Lean development and tests. This is a research draft.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}
+\bibitem{bda} S. Ben Daniel.
+\href{https://arxiv.org/abs/2610.11432v1}{Near-Inverse-Linear Barriers
+for Explicit Affine Witness Isolation}. arXiv:2610.11432, 2026.
+See especially \S14, question 1.
+\bibitem{bdc} S. Ben Daniel.
+\href{https://arxiv.org/abs/2609.29302v1}{Constant-Probability Witness
+Isolation Implies $\np\subseteq\pp$}. arXiv:2609.29302, 2026.
+\bibitem{dkmw} H. Dell, V. Kabanets, D. van Melkebeek and O. Watanabe.
+\href{https://doi.org/10.1007/s00037-013-0059-7}{Is Valiant--Vazirani's
+isolation probability improvable?}
+\emph{Computational Complexity} 22 (2013), 345--383.
+\bibitem{vv} L. G. Valiant and V. V. Vazirani.
+\href{https://doi.org/10.1016/0304-3975(86)90135-0}{NP is as easy as
+detecting unique solutions}. \emph{Theoretical Computer Science} 47 (1986), 85--93.
+\end{thebibliography}
+\endgroup
+\end{document}

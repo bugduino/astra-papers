@@ -1,0 +1,9 @@
+d=0  nonempty affine sets=1  one-row cuts=2
+d=1  nonempty affine sets=3  one-row cuts=12
+d=2  nonempty affine sets=11  one-row cuts=88
+d=3  nonempty affine sets=51  one-row cuts=816
+d=4  nonempty affine sets=307  one-row cuts=9824
+d=5  nonempty affine sets=2451  one-row cuts=156864
+Exhaustive systems through dimension 3 and length 3: 5054
+Seeded systems in dimensions 4 through 9: 1000
+All checks passed.
