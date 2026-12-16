@@ -1,7 +1,7 @@
 PYTHON ?= python3
 PDFLATEX ?= pdflatex
 LATEXFLAGS = -halt-on-error -file-line-error -interaction=nonstopmode -output-directory=.build
-IMPORTS = $(shell sed -n 's/^import //p' lean/HazardFPT.lean)
+IMPORTS = $(shell sed -n 's/^import Mathlib\./Mathlib./p' lean/*.lean | sort -u)
 
 .PHONY: pdf check proof deps clean
 

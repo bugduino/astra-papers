@@ -25,7 +25,7 @@ I believe these results are new based on the literature I've found so far. I'm n
 | Study | Evidence included here |
 | --- | --- |
 | [001 · Folded cubes](papers/001-folded-cubes/lean/README.md) | Lean proofs of the bounds and the constructions that attain them for binary blocks. The Python examples go up to 4,096 devices. |
-| [002 · Hazard-free circuits](papers/002-hazard-free-circuits/lean/README.md) | A Lean proof of Theorem 2. The paper gives the sharper size and running-time bounds in Theorem 1. |
+| [002 · Hazard-free circuits](papers/002-hazard-free-circuits/lean/README.md) | Lean proofs of both size bounds and the time it takes one fixed program to construct the circuit on a pointer machine. |
 | [003 · Linear extensions](papers/003-linear-extensions/lean/README.md) | Lean proofs of membership, polynomial-time hardness and the graph restrictions for the four comparisons. I also formalized the version with two explicit order matrices of the same size. |
 
 ## My role

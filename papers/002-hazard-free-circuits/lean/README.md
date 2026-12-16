@@ -1,28 +1,47 @@
-# Scope of the formal proof
+# Hazard-free circuits in Lean
 
-The accompanying Lean 4 development proves **Theorem 2** of the [paper](../paper.pdf), including the existence of a single overhead function that works for every finite input type. In the code the parameter is `d`, called $k$ in the paper.
+[Paper](../paper.pdf) · [Study overview](../README.md) · [Mathematical statements](STATEMENTS.md)
 
-Theorem 1, which gives a sharper single-exponential dependence on $k$ and a deterministic generation time, has a separate written proof. Its compressed coloring and interpolation argument are outside this Lean development.
+Can one circuit handle every placement of up to $k$ unknown bits without an exponent of $n$ that grows with $k$? The answer is yes. The construction also has polynomial overhead when $k$ is at most a fixed multiple of $\log n$.
 
-## Check the theorem
+## Where to start
 
-Install [elan](https://github.com/leanprover/elan) and run `make deps` followed by `make proof` from the parent study directory. The [toolchain](lean-toolchain), [configuration](lakefile.toml) and [manifest](lake-manifest.json) pin the dependencies. From this folder, `lake build` rechecks changed sources after setup.
-
-The two `#print axioms` commands at the end of [HazardFPT.lean](HazardFPT.lean) report which axioms the proofs use. The checked declarations depend only on `propext`, `Classical.choice` and `Quot.sound`. The proof uses classical choice to establish that suitable circuits exist.
-
-## Reading the code
-
-| Declaration | What to check |
+| Question | Lean result |
 | --- | --- |
-| [`E.stable`](HazardFPT.lean#L66) | A controlling value at one input suffices. For the other value both inputs must be stable. |
-| [`E.nodes`](HazardFPT.lean#L89) | Distinct subexpressions count once. Signed input literals count as terminals. |
-| [`complete_and_run`](HazardFPT.lean#L300) | Substituting separators at literal leaves lets the ordinary circuit be reused. |
-| [`selectors`](HazardFPT.lean#L447) | A small family isolates a specified input against the stars of one party. |
-| [`promote`](HazardFPT.lean#L586) | An uncovered star moves into an owned mask and reduces one of the two counters. |
-| [`covered`](HazardFPT.lean#L685) | Parity after deleting the covered star separates the two sets. |
-| [`induct_cost`](HazardFPT.lean#L835) | The recursion pays for shared successors once. |
-| [`factor`](HazardFPT.lean#L928) | The explicit numerical function is $C(k)/2$ in the paper's notation. |
-| [`Correct` and `compile`](HazardFPT.lean#L1047) | All complete inputs agree, and stability on every allowed partial input is equivalent to agreement of all completions. |
-| [`fixed_parameter`](HazardFPT.lean#L1080) | The existential function precedes the universal quantifiers over input type, budget and circuit. |
+| What does it mean for every completion to agree? | [Safe](Question.lean#L47) for circuits and [Correct](PairResult.lean#L8) for instruction lists |
+| Does the bound answer Section 7 of the 2019 journal paper? | [journal_question](Question.lean#L66) and [network_bound](Network.lean#L131) |
+| What is the explicit factor in Theorem 2? | [theorem_two](Question.lean#L53) and [factor_growth](Growth.lean#L23) |
+| How large is the circuit in Theorem 1? | [strong_size](Strong.lean#L56), [strong_program](Addressed.lean#L12) and [logarithmic_size](Strong.lean#L89) |
+| Can a single algorithm build it within the claimed time? | [uniform](Uniform.lean#L16) for the program and [construction](Construction.lean#L25) for its execution on a heap |
 
-The formal argument includes $n=0$, $k=0$ and $k>n$. To count NOT gates on negative literals explicitly one can add at most one gate per input, preserving fixed-parameter size.
+## What the program does
+
+I use a list of instructions so a gate can refer to an earlier result many times. A single program takes $n$, $k$ and this list. It builds a second list. If the source has $s$ instructions, two absolute constants $c,d$ give
+
+$$
+\text{output length}\le 2^{dk}(n+1)^d(s+1),\qquad
+\text{time}\le 2^{ck}(n+s+1)^c.
+$$
+
+The main argument has four parts.
+
+1. [Generate partitions](PairSchedule.lean). A family of hashes separates small sets of input positions. The program enumerates possible group sizes, then combines local hashes using the total budget. Every choice needed by either side occurs in a bounded list.
+2. [Construct the colorings](PairGreedy.lean). The program builds the [finite field](PairField.lean), enumerates prescriptions and chooses maps that cover a guaranteed fraction of the remaining requests. It [evaluates the name of a position](PairName.lean) over this field.
+3. [Resolve the messages](PairRespond.lean). The program builds both [lists of announcements](PairSend.lean), [interpolates](PairCurve.lean) and tests the candidates in order. Even fictitious messages have a specified response.
+4. [Write the circuit](PairCompiler.lean). The program copies both signs of the input circuit, builds parity tests and reuses previously written gates. [Uniform.lean](Uniform.lean) supplies the concrete partition and color programs.
+
+The [machine](PairMachine.lean) uses immutable pairs. [Heap.lean](Heap.lean) represents them by numeric addresses and [HeapTime.lean](HeapTime.lean#L60) proves that the address interpreter has the same clock. [Tape.lean](Tape.lean) bounds the size of the input and output encodings. The theorem includes loading the input and traversing the output.
+
+Appendix A describes the small differences between the two constructions. The Lean result is a proof of existence of a single program in this model. The [Python examples](../code/check_hazards.py) are independent tests.
+
+## Reproduce the checks
+
+Install [elan](https://github.com/leanprover/elan), Git, curl and Make. From the study directory run
+
+```sh
+make deps
+make proof
+make check
+```
+
+[Audit.lean](Audit.lean) checks the axiom dependencies of every theorem in the study modules. The allowed axioms are `propext`, `Classical.choice` and `Quot.sound`. The [toolchain](lean-toolchain), [configuration](lakefile.toml) and [manifest](lake-manifest.json) pin Lean and its dependencies. The last command checks the Python output against [expected.txt](../code/expected.txt).

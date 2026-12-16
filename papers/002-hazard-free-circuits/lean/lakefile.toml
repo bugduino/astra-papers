@@ -1,11 +1,617 @@
 name = "hazard_free"
 version = "1.0.0"
-defaultTargets = ["HazardFPT"]
-
-[[lean_lib]]
-name = "HazardFPT"
+defaultTargets = ["Audit"]
 
 [[require]]
 name = "mathlib"
 git = "https://github.com/leanprover-community/mathlib4"
 rev = "c44e0c8ee63ca166450922a373c7409c5d26b00b"
+
+[[lean_lib]]
+name = "Addressed"
+
+[[lean_lib]]
+name = "Arithmetic"
+
+[[lean_lib]]
+name = "Bank"
+
+[[lean_lib]]
+name = "BinaryField"
+
+[[lean_lib]]
+name = "BitClock"
+
+[[lean_lib]]
+name = "BitField"
+
+[[lean_lib]]
+name = "BitScan"
+
+[[lean_lib]]
+name = "BitSearch"
+
+[[lean_lib]]
+name = "BitTables"
+
+[[lean_lib]]
+name = "Buffers"
+
+[[lean_lib]]
+name = "Build"
+
+[[lean_lib]]
+name = "CachePlan"
+
+[[lean_lib]]
+name = "CachedRows"
+
+[[lean_lib]]
+name = "ChoiceOrder"
+
+[[lean_lib]]
+name = "ChoiceStream"
+
+[[lean_lib]]
+name = "ColorClock"
+
+[[lean_lib]]
+name = "ColorSweep"
+
+[[lean_lib]]
+name = "Colors"
+
+[[lean_lib]]
+name = "Compare"
+
+[[lean_lib]]
+name = "Construction"
+
+[[lean_lib]]
+name = "ControlVisits"
+
+[[lean_lib]]
+name = "Cover"
+
+[[lean_lib]]
+name = "Cuts"
+
+[[lean_lib]]
+name = "DigitJobs"
+
+[[lean_lib]]
+name = "DigitLevels"
+
+[[lean_lib]]
+name = "DigitLiterals"
+
+[[lean_lib]]
+name = "DigitReads"
+
+[[lean_lib]]
+name = "DigitSchedule"
+
+[[lean_lib]]
+name = "Direct"
+
+[[lean_lib]]
+name = "Emit"
+
+[[lean_lib]]
+name = "Extension"
+
+[[lean_lib]]
+name = "Factory"
+
+[[lean_lib]]
+name = "Fast"
+
+[[lean_lib]]
+name = "FastBound"
+
+[[lean_lib]]
+name = "FieldAllowance"
+
+[[lean_lib]]
+name = "FieldList"
+
+[[lean_lib]]
+name = "FirstHash"
+
+[[lean_lib]]
+name = "GateCost"
+
+[[lean_lib]]
+name = "GateLine"
+
+[[lean_lib]]
+name = "GateNumber"
+
+[[lean_lib]]
+name = "GateOutput"
+
+[[lean_lib]]
+name = "GateStream"
+
+[[lean_lib]]
+name = "Gates"
+
+[[lean_lib]]
+name = "Generated"
+
+[[lean_lib]]
+name = "Greedy"
+
+[[lean_lib]]
+name = "Growth"
+
+[[lean_lib]]
+name = "Handles"
+
+[[lean_lib]]
+name = "HashAssembly"
+
+[[lean_lib]]
+name = "HashOutput"
+
+[[lean_lib]]
+name = "HashSchedule"
+
+[[lean_lib]]
+name = "HashTree"
+
+[[lean_lib]]
+name = "HazardFPT"
+
+[[lean_lib]]
+name = "Heap"
+
+[[lean_lib]]
+name = "HeapTime"
+
+[[lean_lib]]
+name = "IndexPolynomial"
+
+[[lean_lib]]
+name = "InitialSweep"
+
+[[lean_lib]]
+name = "KeyClock"
+
+[[lean_lib]]
+name = "KeyLevels"
+
+[[lean_lib]]
+name = "KeyMeter"
+
+[[lean_lib]]
+name = "KeyProgram"
+
+[[lean_lib]]
+name = "KeyRows"
+
+[[lean_lib]]
+name = "KeyScan"
+
+[[lean_lib]]
+name = "LocalStream"
+
+[[lean_lib]]
+name = "LookupTable"
+
+[[lean_lib]]
+name = "Mask"
+
+[[lean_lib]]
+name = "Menu"
+
+[[lean_lib]]
+name = "MenuCalls"
+
+[[lean_lib]]
+name = "MenuKeys"
+
+[[lean_lib]]
+name = "MessageRows"
+
+[[lean_lib]]
+name = "NameTable"
+
+[[lean_lib]]
+name = "Naming"
+
+[[lean_lib]]
+name = "Network"
+
+[[lean_lib]]
+name = "OffsetCopy"
+
+[[lean_lib]]
+name = "OffsetFlow"
+
+[[lean_lib]]
+name = "OffsetOutput"
+
+[[lean_lib]]
+name = "OffsetWork"
+
+[[lean_lib]]
+name = "OrderCost"
+
+[[lean_lib]]
+name = "OrderStream"
+
+[[lean_lib]]
+name = "PaidOutput"
+
+[[lean_lib]]
+name = "PaidSurvey"
+
+[[lean_lib]]
+name = "PairArray"
+
+[[lean_lib]]
+name = "PairAssembly"
+
+[[lean_lib]]
+name = "PairBit"
+
+[[lean_lib]]
+name = "PairBranch"
+
+[[lean_lib]]
+name = "PairBucket"
+
+[[lean_lib]]
+name = "PairChoices"
+
+[[lean_lib]]
+name = "PairCompiler"
+
+[[lean_lib]]
+name = "PairComposition"
+
+[[lean_lib]]
+name = "PairCopy"
+
+[[lean_lib]]
+name = "PairCurve"
+
+[[lean_lib]]
+name = "PairDependent"
+
+[[lean_lib]]
+name = "PairDimensions"
+
+[[lean_lib]]
+name = "PairDistinct"
+
+[[lean_lib]]
+name = "PairDivide"
+
+[[lean_lib]]
+name = "PairEquality"
+
+[[lean_lib]]
+name = "PairEvery"
+
+[[lean_lib]]
+name = "PairField"
+
+[[lean_lib]]
+name = "PairFlat"
+
+[[lean_lib]]
+name = "PairGreedy"
+
+[[lean_lib]]
+name = "PairHashes"
+
+[[lean_lib]]
+name = "PairInk"
+
+[[lean_lib]]
+name = "PairInstruction"
+
+[[lean_lib]]
+name = "PairJoin"
+
+[[lean_lib]]
+name = "PairKeys"
+
+[[lean_lib]]
+name = "PairKit"
+
+[[lean_lib]]
+name = "PairLevels"
+
+[[lean_lib]]
+name = "PairLists"
+
+[[lean_lib]]
+name = "PairLogic"
+
+[[lean_lib]]
+name = "PairLoop"
+
+[[lean_lib]]
+name = "PairMachine"
+
+[[lean_lib]]
+name = "PairMasks"
+
+[[lean_lib]]
+name = "PairMemo"
+
+[[lean_lib]]
+name = "PairMenu"
+
+[[lean_lib]]
+name = "PairModulus"
+
+[[lean_lib]]
+name = "PairMonomial"
+
+[[lean_lib]]
+name = "PairName"
+
+[[lean_lib]]
+name = "PairNodes"
+
+[[lean_lib]]
+name = "PairNumbers"
+
+[[lean_lib]]
+name = "PairPalette"
+
+[[lean_lib]]
+name = "PairParity"
+
+[[lean_lib]]
+name = "PairParts"
+
+[[lean_lib]]
+name = "PairPicks"
+
+[[lean_lib]]
+name = "PairPolynomial"
+
+[[lean_lib]]
+name = "PairProduct"
+
+[[lean_lib]]
+name = "PairProfiles"
+
+[[lean_lib]]
+name = "PairReport"
+
+[[lean_lib]]
+name = "PairRespond"
+
+[[lean_lib]]
+name = "PairResult"
+
+[[lean_lib]]
+name = "PairRow"
+
+[[lean_lib]]
+name = "PairSaved"
+
+[[lean_lib]]
+name = "PairScale"
+
+[[lean_lib]]
+name = "PairSchedule"
+
+[[lean_lib]]
+name = "PairSection"
+
+[[lean_lib]]
+name = "PairSelect"
+
+[[lean_lib]]
+name = "PairSend"
+
+[[lean_lib]]
+name = "PairShrink"
+
+[[lean_lib]]
+name = "PairSquare"
+
+[[lean_lib]]
+name = "PairStage"
+
+[[lean_lib]]
+name = "PairStartup"
+
+[[lean_lib]]
+name = "PairStates"
+
+[[lean_lib]]
+name = "PairToeplitz"
+
+[[lean_lib]]
+name = "PairTrial"
+
+[[lean_lib]]
+name = "PairUpdate"
+
+[[lean_lib]]
+name = "PairVote"
+
+[[lean_lib]]
+name = "PairWalk"
+
+[[lean_lib]]
+name = "PairWords"
+
+[[lean_lib]]
+name = "PairWriter"
+
+[[lean_lib]]
+name = "PartStream"
+
+[[lean_lib]]
+name = "Partition"
+
+[[lean_lib]]
+name = "Pipeline"
+
+[[lean_lib]]
+name = "ProfileStream"
+
+[[lean_lib]]
+name = "Public"
+
+[[lean_lib]]
+name = "Question"
+
+[[lean_lib]]
+name = "RawProfiles"
+
+[[lean_lib]]
+name = "ReadLevels"
+
+[[lean_lib]]
+name = "ReadLiterals"
+
+[[lean_lib]]
+name = "ReadOutput"
+
+[[lean_lib]]
+name = "ReadStore"
+
+[[lean_lib]]
+name = "Recolor"
+
+[[lean_lib]]
+name = "Requests"
+
+[[lean_lib]]
+name = "ResolverAction"
+
+[[lean_lib]]
+name = "ResolverBits"
+
+[[lean_lib]]
+name = "ResolverBound"
+
+[[lean_lib]]
+name = "ResolverCost"
+
+[[lean_lib]]
+name = "ResolverCurve"
+
+[[lean_lib]]
+name = "ResolverField"
+
+[[lean_lib]]
+name = "ResolverNames"
+
+[[lean_lib]]
+name = "ResolverSum"
+
+[[lean_lib]]
+name = "ResolverTests"
+
+[[lean_lib]]
+name = "Result"
+
+[[lean_lib]]
+name = "ScanAnswers"
+
+[[lean_lib]]
+name = "ScanCompiler"
+
+[[lean_lib]]
+name = "ScanKit"
+
+[[lean_lib]]
+name = "ScanMenu"
+
+[[lean_lib]]
+name = "ScanNames"
+
+[[lean_lib]]
+name = "ScanOutput"
+
+[[lean_lib]]
+name = "ScanRates"
+
+[[lean_lib]]
+name = "ScanTests"
+
+[[lean_lib]]
+name = "Schedule"
+
+[[lean_lib]]
+name = "ScheduledOutput"
+
+[[lean_lib]]
+name = "SeedFamily"
+
+[[lean_lib]]
+name = "SeedRows"
+
+[[lean_lib]]
+name = "SeedTree"
+
+[[lean_lib]]
+name = "SourceClock"
+
+[[lean_lib]]
+name = "SourceLevels"
+
+[[lean_lib]]
+name = "SourceMeter"
+
+[[lean_lib]]
+name = "SourcePass"
+
+[[lean_lib]]
+name = "SourceProbe"
+
+[[lean_lib]]
+name = "StateStream"
+
+[[lean_lib]]
+name = "StateWorking"
+
+[[lean_lib]]
+name = "Steps"
+
+[[lean_lib]]
+name = "Strong"
+
+[[lean_lib]]
+name = "Synthesis"
+
+[[lean_lib]]
+name = "TableWork"
+
+[[lean_lib]]
+name = "Tables"
+
+[[lean_lib]]
+name = "Tape"
+
+[[lean_lib]]
+name = "TemplateReads"
+
+[[lean_lib]]
+name = "Toeplitz"
+
+[[lean_lib]]
+name = "Transcript"
+
+[[lean_lib]]
+name = "TreeClock"
+
+[[lean_lib]]
+name = "Uniform"
+
+[[lean_lib]]
+name = "Visits"
+
+[[lean_lib]]
+name = "Audit"

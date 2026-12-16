@@ -51,8 +51,8 @@ for up to $k$ unstable inputs using $\cost(s+1)$ nodes. The positions
 of the unstable inputs need not be known in advance. This answers the
 size question of Ikenmeyer et al.\ (2019) and gives polynomial overhead
 for $k=O(\log n)$. The proof uses parity to repair tentative completions
-and reuses subcircuits after forgetting earlier choices. A separate
-Lean proof verifies a fixed-parameter size bound with larger dependence on $k$.
+and reuses subcircuits after forgetting earlier choices. Lean verifies both size bounds and a deterministic construction
+in the stated time bound on a pointer machine.
 \end{abstract}
 
 \section{The question and the bounds}
@@ -214,7 +214,7 @@ The sum $u+v$ decreases, so these dependencies are acyclic.
 
 Sections~\ref{simple} and~\ref{fast} give two ways to implement
 the last step. The first uses overlapping masks and gives the
-formalized bound. The second keeps a short description of a partition
+bound of Theorem~\ref{lean}. The second keeps a short description of a partition
 and gives Theorem~\ref{main}. The distinction matters when $k$
 grows with $n$. Recording the identities of $k$ individual stars
 can already require $\log\binom{n}{k}$ bits. A description using
@@ -451,7 +451,7 @@ counts, marked slot and its polynomial, degrees, old colors at
 $P_0$ for unmarked slots, and each claimed difference from $p_i$
 at the witness. These checks are per speaker against public data.
 Failure implies an empty side. Passing suffices for the root bound,
-even on fictitious messages. All indices and gate addresses use
+even on fictitious messages. In binary, indices and gate addresses use
 polynomially many bits, giving the asserted generation time.
 \end{proof}
 
@@ -472,15 +472,14 @@ change the problem.
 Construction & Dependence on $n,k$ & Guarantee\\
 \midrule
 Ikenmeyer et al.\ \cite{IK} & $(\mathrm e n/k)^{2k}$ & Size and depth bounds\\
-Theorem~\ref{lean} & $C(k)(n+1)^2$ & Size, verified in Lean\\
-Theorem~\ref{main} & $\cost$ & Size and construction time$^\dagger$\\
+Theorem~\ref{lean} & $C(k)(n+1)^2$ & Size\\
+Theorem~\ref{main} & $\cost$ & Size and time$^\dagger$\\
 \bottomrule
 \end{tabular}\\[4pt]
 \begin{minipage}{0.94\linewidth}
 \footnotesize
 The middle column gives size factors up to constants, suppressing the
-linear dependence on original size plus one. $^\dagger$The time bound
-is polynomial in original size for fixed $k$.
+linear dependence on original size plus one. $^\dagger$Lean verifies both theorems, including the time bound on a pointer machine.
 \end{minipage}
 \end{center}
 
@@ -494,16 +493,15 @@ prior-work notes compare the exact claims and record the search limits.
 
 \medskip
 \noindent\field{Formal verification}
-The file \texttt{HazardFPT.lean} proves Theorem~\ref{lean}.
-The declaration \texttt{Hazard.compile} gives the explicit bound
-using $2s+1$ and half the displayed $C(k)$.
-The declaration \texttt{Hazard.fixed\_parameter} quantifies the
-overhead function before the input type and circuit. The cost counts
-distinct subexpressions, equivalent to maximal sharing. Unfolding
-a circuit into an expression and merging identical subexpressions
-cannot increase the number of nodes. Both stable answers and the
-ordinary truth table are covered. The formal proof does not verify
-the sharper bound or the construction time of Theorem~\ref{main}.
+The declaration \texttt{Hazard.journal\_question} answers the
+question as printed in Section~7 of \cite{IK}. One function
+$\phi$ works for all $n,k$ and all $n$-input Boolean functions $f$.
+The bound is $\phi(k)(L(f)+n+3)(n+1)^2$, where $L(f)$ counts
+ordinary gates. For Theorem~\ref{lean}, \texttt{Hazard.compile}
+uses $2s+1$ and half the displayed $C(k)$.
+For Theorem~\ref{main}, \texttt{Hazard.Machine.construction}
+gives one program that achieves both bounds. Appendix~\ref{machine}
+describes the model and the differences from the construction above.
 
 \medskip
 \noindent\field{Finite checks}
@@ -513,7 +511,7 @@ of all positions, then test the polynomial recoloring step separately.
 The README gives reproduction instructions. These checks do not
 establish the asymptotic bounds. This draft has not been peer
 reviewed. No matching earlier general size bound was found in the
-search of 15 December 2026. Priority remains subject to correction.
+search through 16 December 2026. Priority remains subject to correction.
 
 \begingroup\small
 \begin{thebibliography}{9}
@@ -535,4 +533,64 @@ of hazard-free formulas}. \emph{ICALP}, 2025, article 115.
 arXiv:2501.00831, 2025.
 \end{thebibliography}
 \endgroup
+\newpage
+\appendix
+\linespread{1.15}\selectfont
+\section{The construction checked in Lean}\label{machine}
+
+The formal proof of Theorem~\ref{main} uses a variant of the
+construction. Its starting point is a list of $s$ instructions.
+The first instruction is the output. Each instruction is a constant,
+an input, a negation or a binary AND or OR. Gate references index
+the remaining suffix of the list. Evaluation proceeds from the end,
+so any number of gates can reuse a previous result. This convention
+counts every record, even an unused one. A topological ordering gives
+one record per node of a circuit.
+
+\medskip
+\noindent\field{The statement}
+There are a finite deterministic program and absolute integers $c,d$
+such that for every $1\le k\le n$ and every valid nonempty source list,
+the program returns a valid nonempty list of length $S$ with
+\[
+  S\le 2^{dk}(n+1)^d(s+1),\qquad
+  T\le 2^{ck}(n+s+1)^c.
+\]
+The only inputs are $n$, $k$ and the list. On every Boolean word the
+two outputs agree. For each partial word with at most $k$ stars
+and each bit $v$, the new output is $v$ if and only if every Boolean
+completion makes the original output $v$. In particular, if the
+completions disagree then the new output is a star.
+
+\medskip
+\noindent\field{Choices of parameters}
+Write $\ell(t)=1+\lfloor\log(t+1)\rfloor$. The formal construction
+takes $b=\ell(\ell(n))$ and uses $b+1$ for the field and degree
+bounds. It reserves one public slot for the marked position and
+$b$ private slots for each party. A private entry may be empty.
+Each party sends a padded parity report of $2k$ bits, giving at
+most $2^{4k}$ pairs. These choices leave the asymptotic bounds
+unchanged. The program generates the hash tables, field arithmetic
+and greedy color maps from the input. It also handles transcripts
+that arise from no pair of words.
+
+\medskip
+\noindent\field{Accounting for time}
+The machine stores immutable pairs of addresses, with address zero
+reserved for the empty value. Reading a field or allocating a pair
+costs constant time. The instruction set includes composition,
+a test for emptiness and a fold along a list. A fold pays for each
+cell and for every execution of its body. The proof in
+\texttt{HeapTime.lean} relates the functional semantics to this
+address machine and bounds heap growth by the clock.
+
+The bound on $T$ includes building the input heap and traversing
+the entire output. Unary addresses give an input representation of
+size $O((n+s+1)^2)$ and an output of size $O(S(n+S+1))$.
+The formal time statement concerns pointer operations. To simulate
+them with bits, one may store the heap and stack sequentially,
+using binary pointers and scanning to the addressed record on each
+access. Both lists grow at most linearly in the clock, so this adds
+only a polynomial overhead and preserves the form of the bound.
+This last simulation is a separate observation.
 \end{document}
