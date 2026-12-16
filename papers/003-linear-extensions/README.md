@@ -4,7 +4,7 @@
 
 Research draft · 15 December 2026 · [My contribution](#my-contribution)
 
-[Paper](paper.pdf) · [LaTeX](paper.tex) · [Construction](code/reduction.py) · [Checks](code/verify.py) · [Prior work](PRIOR-WORK.md) · [BibTeX](CITATION.bib)
+[Paper](paper.pdf) · [LaTeX](paper.tex) · [What Lean checks](lean/README.md) · [Construction](code/reduction.py) · [Checks](code/verify.py) · [Prior work](PRIOR-WORK.md) · [BibTeX](CITATION.bib)
 
 ## Can moving one prerequisite change the number of schedules?
 
@@ -36,6 +36,10 @@ Both results use polynomial-time many-one reductions. They hold for connected or
 
 The theorem concerns exact comparisons. It gives no promise about how far the probability is from one half in a non-tie. The [literature notes](PRIOR-WORK.md) explain the distinction between counting and comparing.
 
+## Formal results
+
+I formalized the four comparisons and the version that takes two order matrices of the same size. The [main theorem](lean/Completeness.lean) proves both membership and polynomial-time many-one hardness using fixed binary machines. The [statement guide](lean/STATEMENTS.md) explains the input formats, graph restrictions and clocks. The [proof guide](lean/README.md) traces the construction from the source machines to the two outputs.
+
 ## Reproduce the checks
 
 From the study directory, run the following commands as needed.
@@ -43,6 +47,8 @@ From the study directory, run the following commands as needed.
 | Command | Requirements and outcome |
 | --- | --- |
 | `make check` | Make and Python 3.10+ using only the standard library. Runs the checks and compares all results with [expected.txt](code/expected.txt). |
+| `make deps` | Git, curl, Make and [elan](https://github.com/leanprover/elan). Fetches pinned dependencies for Lean. |
+| `make proof` | Lean 4.19.0 with Lake after `make deps`. Builds the proofs, checks the axioms and runs the Lean examples. |
 | `make pdf` | Make and pdfLaTeX with the packages listed in [paper.tex](paper.tex). Builds twice to resolve cross-references. |
 | `make clean` | Removes the local `.build/` directory and keeps the PDF. |
 
@@ -66,7 +72,7 @@ A positive integer denotes a variable and a negative one its negation. Each list
 
 I wrote and refined the prompts for this investigation and redirected the work when it started to repeat. I asked for a broader search of earlier results, particularly on the difference between computing a count and deciding whether two counts agree.
 
-I used OpenAI Astra (`gpt-6.3-astra`) in Codex to develop the reduction, search the literature, draft the paper and write the Python implementation and tests. The general argument is in the [paper](paper.pdf). The code here checks specific cases.
+I used OpenAI Astra (`gpt-6.3-astra`) in Codex to develop the reduction, search the literature, draft the paper and write the Lean proofs and Python examples.
 
 ## Citation
 

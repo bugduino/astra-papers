@@ -1,0 +1,452 @@
+name = "study003_checks"
+version = "1.0.0"
+defaultTargets = ["Audit"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "c44e0c8ee63ca166450922a373c7409c5d26b00b"
+
+[[lean_lib]]
+name = "Addresses"
+
+[[lean_lib]]
+name = "Agreement"
+
+[[lean_lib]]
+name = "Alignment"
+
+[[lean_lib]]
+name = "Allocation"
+
+[[lean_lib]]
+name = "BinaryMembership"
+
+[[lean_lib]]
+name = "BinaryReduction"
+
+[[lean_lib]]
+name = "Bounded"
+
+[[lean_lib]]
+name = "CheckCode"
+
+[[lean_lib]]
+name = "Comparison"
+
+[[lean_lib]]
+name = "Compiler"
+
+[[lean_lib]]
+name = "Completeness"
+
+[[lean_lib]]
+name = "DeleteVertex"
+
+[[lean_lib]]
+name = "Dense"
+
+[[lean_lib]]
+name = "Density"
+
+[[lean_lib]]
+name = "Deterministic"
+
+[[lean_lib]]
+name = "Domain"
+
+[[lean_lib]]
+name = "Emission"
+
+[[lean_lib]]
+name = "EmitBits"
+
+[[lean_lib]]
+name = "EmitBound"
+
+[[lean_lib]]
+name = "EmitTest"
+
+[[lean_lib]]
+name = "Emitter"
+
+[[lean_lib]]
+name = "EndToEnd"
+
+[[lean_lib]]
+name = "Endpoints"
+
+[[lean_lib]]
+name = "Execute"
+
+[[lean_lib]]
+name = "Families"
+
+[[lean_lib]]
+name = "FeedControl"
+
+[[lean_lib]]
+name = "FeedInput"
+
+[[lean_lib]]
+name = "FeedRead"
+
+[[lean_lib]]
+name = "FeedRun"
+
+[[lean_lib]]
+name = "FeedSweep"
+
+[[lean_lib]]
+name = "FeedTape"
+
+[[lean_lib]]
+name = "Gadget"
+
+[[lean_lib]]
+name = "GateCells"
+
+[[lean_lib]]
+name = "GateClock"
+
+[[lean_lib]]
+name = "GateFragments"
+
+[[lean_lib]]
+name = "GateInitial"
+
+[[lean_lib]]
+name = "GateLayer"
+
+[[lean_lib]]
+name = "GateNames"
+
+[[lean_lib]]
+name = "GatePrograms"
+
+[[lean_lib]]
+name = "GateRegisters"
+
+[[lean_lib]]
+name = "GateRemap"
+
+[[lean_lib]]
+name = "GateRows"
+
+[[lean_lib]]
+name = "GateSeries"
+
+[[lean_lib]]
+name = "GateStep"
+
+[[lean_lib]]
+name = "GateTree"
+
+[[lean_lib]]
+name = "Gates"
+
+[[lean_lib]]
+name = "Graph"
+
+[[lean_lib]]
+name = "GraphBits"
+
+[[lean_lib]]
+name = "GraphDegrees"
+
+[[lean_lib]]
+name = "GraphLayout"
+
+[[lean_lib]]
+name = "GraphOrder"
+
+[[lean_lib]]
+name = "GraphShape"
+
+[[lean_lib]]
+name = "GraphSigns"
+
+[[lean_lib]]
+name = "Grid"
+
+[[lean_lib]]
+name = "InputRows"
+
+[[lean_lib]]
+name = "Integration"
+
+[[lean_lib]]
+name = "IsolatedRanks"
+
+[[lean_lib]]
+name = "Languages"
+
+[[lean_lib]]
+name = "LayoutAddresses"
+
+[[lean_lib]]
+name = "LayoutBatch"
+
+[[lean_lib]]
+name = "LayoutBits"
+
+[[lean_lib]]
+name = "LayoutChains"
+
+[[lean_lib]]
+name = "LayoutChunks"
+
+[[lean_lib]]
+name = "LayoutCompress"
+
+[[lean_lib]]
+name = "LayoutEmit"
+
+[[lean_lib]]
+name = "LayoutExpand"
+
+[[lean_lib]]
+name = "LayoutIndex"
+
+[[lean_lib]]
+name = "LayoutMatrix"
+
+[[lean_lib]]
+name = "LayoutNamed"
+
+[[lean_lib]]
+name = "LayoutNormalize"
+
+[[lean_lib]]
+name = "LayoutNumber"
+
+[[lean_lib]]
+name = "LayoutOccurrences"
+
+[[lean_lib]]
+name = "LayoutOffset"
+
+[[lean_lib]]
+name = "LayoutPlan"
+
+[[lean_lib]]
+name = "LayoutPrefix"
+
+[[lean_lib]]
+name = "LayoutProgram"
+
+[[lean_lib]]
+name = "LayoutRef"
+
+[[lean_lib]]
+name = "LayoutRows"
+
+[[lean_lib]]
+name = "LayoutScan"
+
+[[lean_lib]]
+name = "LayoutSlots"
+
+[[lean_lib]]
+name = "LayoutTemplates"
+
+[[lean_lib]]
+name = "LayoutTicket"
+
+[[lean_lib]]
+name = "LayoutTokens"
+
+[[lean_lib]]
+name = "Levels"
+
+[[lean_lib]]
+name = "Link"
+
+[[lean_lib]]
+name = "LinkAssembly"
+
+[[lean_lib]]
+name = "LinkWeights"
+
+[[lean_lib]]
+name = "Majority"
+
+[[lean_lib]]
+name = "MatrixOutput"
+
+[[lean_lib]]
+name = "MatrixTest"
+
+[[lean_lib]]
+name = "Membership"
+
+[[lean_lib]]
+name = "Normalize"
+
+[[lean_lib]]
+name = "Occupancy"
+
+[[lean_lib]]
+name = "Orbits"
+
+[[lean_lib]]
+name = "Orders"
+
+[[lean_lib]]
+name = "OutputTrack"
+
+[[lean_lib]]
+name = "PairLayout"
+
+[[lean_lib]]
+name = "PairOrder"
+
+[[lean_lib]]
+name = "PairTransfer"
+
+[[lean_lib]]
+name = "Program"
+
+[[lean_lib]]
+name = "Programs"
+
+[[lean_lib]]
+name = "Raw"
+
+[[lean_lib]]
+name = "RawThreshold"
+
+[[lean_lib]]
+name = "ReaderPlan"
+
+[[lean_lib]]
+name = "ReaderPrefix"
+
+[[lean_lib]]
+name = "ReaderSquare"
+
+[[lean_lib]]
+name = "Readout"
+
+[[lean_lib]]
+name = "Recognize"
+
+[[lean_lib]]
+name = "Reduction"
+
+[[lean_lib]]
+name = "RegisterBox"
+
+[[lean_lib]]
+name = "RegisterCase"
+
+[[lean_lib]]
+name = "RegisterCode"
+
+[[lean_lib]]
+name = "RegisterFrame"
+
+[[lean_lib]]
+name = "RegisterHalt"
+
+[[lean_lib]]
+name = "RegisterLoops"
+
+[[lean_lib]]
+name = "RegisterScan"
+
+[[lean_lib]]
+name = "RegisterVerifier"
+
+[[lean_lib]]
+name = "Representation"
+
+[[lean_lib]]
+name = "Rounds"
+
+[[lean_lib]]
+name = "SourceWork"
+
+[[lean_lib]]
+name = "StackArith"
+
+[[lean_lib]]
+name = "StackAtoms"
+
+[[lean_lib]]
+name = "StackForms"
+
+[[lean_lib]]
+name = "StackLink"
+
+[[lean_lib]]
+name = "StackOps"
+
+[[lean_lib]]
+name = "StackSyntax"
+
+[[lean_lib]]
+name = "StackVerifier"
+
+[[lean_lib]]
+name = "StackWires"
+
+[[lean_lib]]
+name = "Stream"
+
+[[lean_lib]]
+name = "StreamWork"
+
+[[lean_lib]]
+name = "Study003Checks"
+
+[[lean_lib]]
+name = "SubsetCounts"
+
+[[lean_lib]]
+name = "SubsetOrder"
+
+[[lean_lib]]
+name = "SweepBinary"
+
+[[lean_lib]]
+name = "SweepLayout"
+
+[[lean_lib]]
+name = "SweepRule"
+
+[[lean_lib]]
+name = "SweepStack"
+
+[[lean_lib]]
+name = "SweepTape"
+
+[[lean_lib]]
+name = "Tape"
+
+[[lean_lib]]
+name = "TapeBlocks"
+
+[[lean_lib]]
+name = "TapeSimulation"
+
+[[lean_lib]]
+name = "Transfers"
+
+[[lean_lib]]
+name = "Uniform"
+
+[[lean_lib]]
+name = "UniformWork"
+
+[[lean_lib]]
+name = "Unroll"
+
+[[lean_lib]]
+name = "Witness"
+
+[[lean_lib]]
+name = "Work"
+
+[[lean_lib]]
+name = "Audit"

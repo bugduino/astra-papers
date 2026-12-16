@@ -12,7 +12,7 @@ I believe these results are new based on the literature I've found so far. I'm n
 | --- | --- | --- |
 | 001 · 15 December 2026 | [Optimal storage and index coding on odd folded cubes](papers/001-folded-cubes/README.md) | [PDF](papers/001-folded-cubes/paper.pdf) · [LaTeX](papers/001-folded-cubes/paper.tex) · [Lean](papers/001-folded-cubes/lean/README.md) · [Python](papers/001-folded-cubes/code/verify.py) · [BibTeX](papers/001-folded-cubes/CITATION.bib) |
 | 002 · 15 December 2026 | [Fixed-parameter bounds for hazard-free Boolean circuits](papers/002-hazard-free-circuits/README.md) | [PDF](papers/002-hazard-free-circuits/paper.pdf) · [LaTeX](papers/002-hazard-free-circuits/paper.tex) · [Lean](papers/002-hazard-free-circuits/lean/README.md) · [Python](papers/002-hazard-free-circuits/code/check_hazards.py) · [BibTeX](papers/002-hazard-free-circuits/CITATION.bib) |
-| 003 · 15 December 2026 | [Comparing linear extension counts at height two](papers/003-linear-extensions/README.md) | [PDF](papers/003-linear-extensions/paper.pdf) · [LaTeX](papers/003-linear-extensions/paper.tex) · [Python](papers/003-linear-extensions/code/reduction.py) · [Checks](papers/003-linear-extensions/code/verify.py) · [BibTeX](papers/003-linear-extensions/CITATION.bib) |
+| 003 · 15 December 2026 | [Comparing linear extension counts at height two](papers/003-linear-extensions/README.md) | [PDF](papers/003-linear-extensions/paper.pdf) · [LaTeX](papers/003-linear-extensions/paper.tex) · [Lean](papers/003-linear-extensions/lean/README.md) · [Python](papers/003-linear-extensions/code/reduction.py) · [Checks](papers/003-linear-extensions/code/verify.py) · [BibTeX](papers/003-linear-extensions/CITATION.bib) |
 
 **How much information can 64 devices store?** Suppose each device holds one bit. If it loses that bit, it must recover it by reading seven particular neighbors. On the folded 7-cube, researchers already knew how to store 36 independent bits this way. The first paper shows that 36 is the maximum, even with arbitrary recovery rules. The same proof gives a formula for the entire family of odd folded cubes.
 
@@ -26,7 +26,7 @@ I believe these results are new based on the literature I've found so far. I'm n
 | --- | --- |
 | [001 · Folded cubes](papers/001-folded-cubes/lean/README.md) | Lean proofs of the bounds and the constructions that attain them for binary blocks. The Python examples go up to 4,096 devices. |
 | [002 · Hazard-free circuits](papers/002-hazard-free-circuits/lean/README.md) | A Lean proof of Theorem 2. The paper gives the sharper size and running-time bounds in Theorem 1. |
-| [003 · Linear extensions](papers/003-linear-extensions/README.md) | A written proof and Python examples that count schedules exactly for small orders. |
+| [003 · Linear extensions](papers/003-linear-extensions/lean/README.md) | Lean proofs of membership, polynomial-time hardness and the graph restrictions for the four comparisons. I also formalized the version with two explicit order matrices of the same size. |
 
 ## My role
 

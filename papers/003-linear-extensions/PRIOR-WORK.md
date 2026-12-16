@@ -1,6 +1,6 @@
 # The linear extension coincidence problem
 
-[Paper](paper.pdf) · [Study overview](README.md) · Literature review on 15 December 2026
+[Paper](paper.pdf) · [Study overview](README.md) · Literature review through 16 December 2026
 
 ## What the conjecture asks
 
@@ -19,6 +19,8 @@ The same construction compares the two possible relative orders of two maximal e
 | [Chan and Pak, 2024](https://arxiv.org/abs/2308.10214), Theorem 1.4, Example 5.15 and Section 6.18 | Placing the coincidence test for dimension-two posets in the polynomial hierarchy would collapse that hierarchy. The introduction separates the height-two case. The authors also explain why counting hardness alone is insufficient. | Dimension two means an intersection of two linear orders. Height two means that a chain has at most two elements. Neither the restriction nor the complexity conclusion is the same. |
 | [Arenas, Schild and Subercaseaux, 2026](https://arxiv.org/abs/2606.29157), version 2, Section 4 | An alternative counting reduction for height-two posets via amplification and interpolation from exact covers. | It recovers the answer using evaluations at several parameter values. It gives no direct sign identity for a single comparison. |
 | [Lee, 2026](https://hal.science/hal-05793069v1), Theorem 1 | Counting extensions of incidence posets of bipartite graphs is hard under Turing reductions, recombining answers at many primes. | The incidence restriction is different. The present reduction allows four neighbors per lower vertex and makes no claim to a graph incidence representation. |
+
+[Aires and Kahn](https://arxiv.org/abs/2509.11549) study how closely a poset can approach perfect balance for some pair of elements. The decision problem here specifies two maximal elements in advance and tests for an exact tie or a strict inequality. An asymptotic guarantee that a pair is nearly balanced can hold without a tie.
 
 ## Why the reduction works for equality
 
