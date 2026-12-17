@@ -1,0 +1,893 @@
+\def\paperTitle{Depth and degree at any finite factor}
+\def\shortTitle{\paperTitle}
+\def\seriesNo{006}
+\documentclass[11pt,a4paper]{article}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\usepackage[margin=26mm,top=27mm,bottom=26mm,headheight=16pt,headsep=13pt,footskip=32pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype,graphicx,amsmath,amssymb,mathtools,amsthm,booktabs}
+\usepackage{xcolor,etoolbox,fancyhdr}
+\definecolor{ink}{HTML}{142F43}
+\definecolor{lake}{HTML}{006957}
+\definecolor{ocean}{HTML}{076381}
+\definecolor{slate}{HTML}{546979}
+\definecolor{hair}{HTML}{ACC7C9}
+\usepackage[colorlinks=true,linkcolor=lake,citecolor=lake,urlcolor=ocean,pdfborder={0 0 0},pdfdisplaydoctitle=true,bookmarksopen=true,bookmarksopenlevel=1,bookmarksnumbered=true,unicode]{hyperref}
+\usepackage{bookmark}
+\pdfstringdefDisableCommands{\def\mathrm#1{#1}\def\mathbb#1{#1}\def\textrm#1{#1}\def\Theta{Theta}\def\Omega{Omega}\def\lambda{lambda}\def\log{log}\def\sqrt#1{sqrt(#1)}\def\to{ to }\def\ge{ >= }\def\le{ <= }\def\oplus{ XOR }\def\vee{ OR }\def\wedge{ AND }\def\neg{ NOT }}
+\hypersetup{pdftitle={\paperTitle},pdfsubject={Astra Papers. Research preprint with OpenAI Astra. Not peer reviewed.},pdfauthor={William Bergamo},pdfkeywords={computational complexity, positive circuits, weighted counting}}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{1.3pt plus .6pt minus .5pt}
+\linespread{1.035}
+\setcounter{tocdepth}{2}
+\setcounter{secnumdepth}{2}
+\setlength{\emergencystretch}{1.8em}
+\clubpenalty=9000\widowpenalty=9500\displaywidowpenalty=8000
+\raggedbottom
+\allowdisplaybreaks[2]
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\footnotesize\sffamily\bfseries\color{ink}\MakeUppercase{\shortTitle}}
+\fancyhead[R]{\footnotesize\sffamily\color{slate}\hyperlink{contents}{Contents}\quad\textcolor{hair}{/}\quad \hyperlink{refs}{References}}
+\fancyfoot[L]{\footnotesize\sffamily\color{slate}Astra Papers\quad\textcolor{hair}{/}\quad Research preprint \quad\textcolor{lake}{\seriesNo}}
+\fancyfoot[R]{\sffamily\bfseries\color{ink}\thepage}
+\renewcommand{\headrulewidth}{.45pt}
+\renewcommand{\headrule}{{\color{hair}\hrule height \headrulewidth width \headwidth\vskip-\headrulewidth}}
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}{-3.0ex \@plus -1ex \@minus -.2ex}
+ {1.5ex \@plus.2ex}{\normalfont\LARGE\sffamily\bfseries\raggedright\color{ink}}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{-2.5ex \@plus -.8ex \@minus -.2ex}
+ {1.05ex \@plus .2ex}{\normalfont\large\sffamily\bfseries\raggedright\color{lake}}}
+\renewcommand\subsubsection{\@startsection{subsubsection}{3}{\z@}{-2ex \@plus -.5ex \@minus -.2ex}
+ {.85ex \@plus .2ex}{\normalfont\normalsize\sffamily\bfseries\raggedright\color{ink}}}
+\renewcommand\paragraph{\@startsection{paragraph}{4}{\z@}{1.85ex \@plus .65ex \@minus .2ex}
+ {-.65em}{\normalfont\normalsize\sffamily\bfseries\color{ink}}}
+\renewcommand{\@seccntformat}[1]{\textcolor{lake}{\csname the#1\endcsname}\hspace{.78em}}
+\renewcommand{\@dotsep}{2.8}
+\makeatother
+\newtheoremstyle{bound}{9pt}{8pt}{\itshape}{}{\sffamily\bfseries\color{lake}}{.}{.5em}{}
+\theoremstyle{bound}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\numberwithin{equation}{section}
+\renewcommand\proofname{\textsf{\textbf{\textcolor{ink}{Proof}}}}
+\renewcommand{\qedsymbol}{\textcolor{lake}{$\square$}}
+\newcommand{\contentspage}{\hypertarget{contents}{}\pdfbookmark[1]{Contents}{directory}\tableofcontents}
+\newcommand{\startrefs}{\hypertarget{refs}{}\phantomsection\addcontentsline{toc}{section}{References}}
+
+\newtheorem{definition}[theorem]{Definition}
+\DeclareMathOperator{\Newt}{Newt}
+\DeclareMathOperator{\conv}{conv}
+
+\begin{document}
+\thispagestyle{empty}
+\pdfbookmark[1]{\paperTitle}{title}
+\noindent{\sffamily\bfseries\color{lake}ASTRA PAPERS\quad / \quad \seriesNo\hfill RESEARCH PREPRINT}\par
+\vspace{2mm}\noindent{\color{hair}\rule{\linewidth}{.8pt}}\par
+\vspace{10mm}
+{\sffamily\bfseries\fontsize{31}{35}\selectfont\color{ink}\raggedright Depth and degree\\at any finite factor\par}
+\vspace{7mm}
+\noindent{\Large\sffamily William Bergamo\quad{\color{lake}with OpenAI Astra}}\par
+\smallskip\noindent{\sffamily\color{slate}Independent researcher\hfill 17 December 2026}\par
+\vspace{10mm}
+\noindent{\large\sffamily\bfseries\color{lake}Abstract}\par
+\smallskip\noindent We construct a sequence of bounded-width, bounded-occurrence CNFs with easy unweighted counts. On every positive input, even approximation of the weighted count within an arbitrary finite factor requires linear binary depth, at least order $n\log n$ additions and exponential formula size. A separate tradeoff relates the size of a monotone numerator circuit to both polynomial degrees in a quotient. The proof uses the survival of a face under successive coordinate maximizations. A third component of the construction makes uniform factor-two approximation equivalent to $\mathsf P=\mathsf{NP}$.\par
+\bigskip\noindent{\large\sffamily\bfseries\color{lake}Reading guide}\par
+\smallskip\noindent Section 2 builds a sparse code. Sections 3 and 4 prove the depth and degree bounds. Section 5 combines three families. Large common factors can survive division clearing, so a degree bound on a reduced denominator alone need not suffice.\par
+\vspace{9mm}
+\noindent{\color{lake}\rule[-11mm]{1.4pt}{24mm}}\hspace{4mm}\begin{minipage}{.93\linewidth}\color{ink}
+\textbf{The tradeoff.} If the numerator has a monotone circuit of size $s$, the following holds separately for $D=\deg P$ and $D=\deg Q$ in the representation $P/Q$.
+\[
+ \log_2(s+2)\big(1+\log_2(1+D/n)\big)=\Omega(n).
+\]
+\end{minipage}
+\vfill
+\noindent{\color{hair}\rule{\linewidth}{.5pt}}\par
+\smallskip
+{\small\noindent\textbf{Status.} Research preprint. No peer review. Lean checks the finite survival and depth inequalities. The construction, reductions to this inequality, asymptotic bounds and degree tradeoff have written proofs.
+The accompanying code tests finite examples.\par
+\medskip\noindent\textbf{Contributions.} William Bergamo directed the study, designed and refined the prompts, redirected repeated lines of investigation and requested checks against prior work. OpenAI Astra assisted with mathematical development, literature searches, drafting, code and formal proofs.\par
+\medskip\noindent\href{https://github.com/bugduino/astra-papers/tree/main/papers/006-depth-and-degree}{\sffamily\bfseries Source, checks and literature notes}\par}
+\clearpage
+\contentspage
+\clearpage
+
+\section{A lower bound that does not require precision}
+
+For a nonempty family $F\subseteq\{0,1\}^n$ define
+\[
+  Z_F(X)=\sum_{v\in F}X^v,\qquad
+  X^v=\prod_i X_i^{v_i},\qquad h_F(y)=\max_{v\in F}v\cdot y.
+\]
+We work on \emph{all} strictly positive real inputs. An approximation
+within a finite factor means that there exists $1\le K<\infty$ with
+\begin{equation}\label{eq:finite}
+          K^{-1}Z_F(X)\le R(X)\le K Z_F(X)
+\end{equation}
+wherever the rational function is defined. The factor may depend
+on the entire circuit and the dimension. In particular all lower
+bounds apply with $K=2$. There is no assumption of small relative
+error.
+
+A positive rational circuit has binary addition, multiplication
+and division, input variables and positive real constants.
+A monotone polynomial circuit uses addition and multiplication.
+A formula has no reuse of an intermediate result. A signed tropical
+circuit uses maximum, addition and subtraction. We will permit
+arbitrary affine combinations of two wires in the depth result.
+Binary depth counts all gates on a longest path above a leaf, including
+linear gates. We do not count an unbounded affine layer as a single
+binary gate.
+
+\begin{theorem}[Finite distortion]\label{th:main}
+There is a polynomial-time constructible sequence of nonempty
+$F_n\subseteq\{0,1\}^n$, with membership specified by bounded-width,
+bounded-occurrence CNFs of linear size, satisfying the following.
+All asymptotics hold at every sufficiently large dimension.
+\begin{enumerate}
+\item Every positive rational circuit satisfying~\eqref{eq:finite}
+has binary depth $\Omega(n)$ and uses $\Omega(n\log n)$ addition
+gates. Every such formula has size $2^{\Omega(n)}$. There is
+no degree restriction in this assertion. The same depth, maximum
+gate and formula bounds hold for signed tropical computation of
+$h_{F_n}$ with arbitrary real scalar weights and biases.
+\item Suppose $P$ has monotone polynomial circuit size $s$,
+$Q$ is any nonzero real \emph{polynomial}, and $P/Q$ satisfies
+\eqref{eq:finite}. The coefficients of $Q$ may have arbitrary
+signs. For $D=\deg Q$ and also for $D=\deg P$ one has
+\begin{equation}\label{eq:trade}
+     \log_2(s+2)\left(1+\log_2(1+D/n)\right)=\Omega(n).
+\end{equation}
+Consequently linear degree forces exponential size. Polynomial
+degree forces size at least $2^{\Omega(n/\log n)}$. Polynomial
+size requires degree at least $n\,2^{\Omega(n/\log n)}$.
+\item The sequence can be chosen so that a uniform polynomial-size
+positive rational circuit family for factor two exists if and
+only if $\mathsf P=\mathsf{NP}$. Independently of that equality the unweighted
+count $|F_n|$ is computable in deterministic polynomial time.
+\end{enumerate}
+\end{theorem}
+
+We give more local versions of~\eqref{eq:trade}, including a bound
+on the variation of a common factor if cancellation leaves low
+degree. Converting a general positive circuit to a single quotient
+produces a monotone numerator and denominator with linear overhead.
+It may produce exponential degree. The bound concerns that
+representation. It also applies directly to a reduced representation
+if the reduced numerator has a small monotone circuit.
+
+\paragraph{The distinction from counting.}
+The decision equivalence uses the result of Study~005~\cite{Study005}
+for the forward construction. Its high-precision counterpart
+concerns exact witness counts. No high-precision premise or counting
+assumption is needed for either lower bound in Theorem~\ref{th:main}.
+The lower bounds do not depend on the decision equivalence.
+
+\paragraph{Related work.}
+The model matters for both parts of the bound.
+Depth results for integer-weight ReLU networks~\cite{HHL}
+count layers of a different kind. Monotone tropical circuits with
+positive scaling~\cite{HS} and monotone or input convex
+networks~\cite{Bakaev} restrict the signs or the positions of weights.
+Here arbitrary signed binary affine operations are allowed in the
+support computation and count toward depth. The bound is for equality
+on real inputs, as distinct from the binary-input setting of
+Krishnan and Mossel~\cite{KM}. We use the circuit balancing idea of
+Valiant et al.~\cite{VSBR} with a projected width in place of formal
+degree. The width is measured on the exposed slice, so the resulting
+bound also accounts for common factors in a quotient.
+
+\subsection{The geometric condition}
+
+For a nonempty polytope $A$, write $h_A$ for its support function
+and $A^c$ for its face maximizing $c$. The Newton polytope
+$\Newt P$ is the convex hull of exponents of all nonzero terms.
+If $R=P/Q$ satisfies~\eqref{eq:finite}, then
+\begin{equation}\label{eq:sum}
+                 \Newt P=\conv F+\Newt Q
+\end{equation}
+where $+$ denotes Minkowski addition. To see this take
+$X_i=2^{t y_i}$ with $y$ avoiding ties between distinct monomials
+of each polynomial. For large $t$ the leading terms are unique,
+the denominator is nonzero and the quotient is positive.
+Dividing its base-two logarithm by $t$ and sending $t$ to infinity
+gives $h_{\Newt P}(y)-h_{\Newt Q}(y)=h_F(y)$. Continuity gives
+this equality everywhere. Support functions add under Minkowski
+addition and determine compact convex sets.
+
+An exposed face of a Minkowski sum is the sum of the corresponding
+faces. Taking the convex hull of a union will be denoted by
+$A\vee B$. To take an exposed face of $A\vee B$, keep the
+maximizing child faces, taking their convex hull in case of a tie.
+A linear projection distributes over both operations.
+This is the circuit calculus used below.
+
+A monotone polynomial circuit gives a polytope circuit with
+operations $+$ and $\vee$ on point inputs, replacing multiplication
+and addition respectively. There is no cancellation of terms.
+A succession of face restrictions and coordinate projections
+can be carried out in this circuit without increasing size or
+depth, pruning unused children and projecting the input points.
+If the original denominator is signed we project its polytope
+directly. Projecting exponents by setting variables to one in a
+signed polynomial could cancel terms.
+
+\begin{definition}\label{def:fiber}
+A binary family has the required fiber if a face of its convex
+hull projects by keeping $m$ coordinates onto $\conv E$ for a set
+$E\subseteq\{0,1\}^m$ with $|E|\ge2$ satisfying the following.
+There are a real matrix $H$, a vector $a$ and $1\le d\le m$
+with
+\[
+    Hx=a\quad(x\in E),\qquad
+    z\in\ker H,\ z\ne0 \ \Longrightarrow\
+       |\{i:z_i\ne0\}|\ge d .
+\]
+\end{definition}
+
+The requirement on \emph{real} vectors matters. It controls
+the differences of exponent vectors that never correspond to
+binary witnesses. We construct examples with $m$, $d$ and
+$\log_2|E|$ all of order $n$.
+
+Apply the indicated face and projection to both sides of
+\eqref{eq:sum}, and let $R$ be the resulting image of $\Newt Q$.
+For any vertex $\beta$ of $HR$, further expose by $H^{\mathsf T}z$
+where $z$ exposes $\beta$ in $HR$. This keeps the whole of $E$
+and gives on the numerator side
+\begin{equation}\label{eq:K}
+   K=\conv E+R_\beta,\qquad R_\beta=\{x\in R:Hx=\beta\}.
+\end{equation}
+All differences of points of $K$ lie in $\ker H$. Every surviving
+gate of a polytope circuit for $K$ has the same property. Indeed,
+a translate of its polytope lies in $K$. Follow any path to the
+output and at each sum fix a point of the other input. This
+argument permits sharing, since a Minkowski sum allows independent
+choices even when both inputs are the same polytope.
+
+\section{Sparse integer checks with a large fiber}
+\label{sec:checks}
+
+We give details of a uniform construction to avoid an advice
+parameter in the choice of a matrix. The ingredients are a
+constant-degree expander built by the zig-zag product~\cite{RVW}
+and local checks as in expander codes~\cite{SS}. We include the
+needed estimates. The constants in this construction are very
+large. They serve to exhibit one asymptotic family.
+
+\subsection{The underlying walks}
+
+Put $a=21$, $d_0=2^a$. On the vector space of $4a$ bits there is
+a symmetric walk $B$ averaging $d_0$ translations, with norm at
+most $1/100$ on the orthogonal complement of the constants.
+Indeed choose the shifts independently and uniformly, with
+repetition allowed. Each nonconstant character
+$x\mapsto(-1)^{u\cdot x}$ has eigenvalue the average of $d_0$
+independent fair signs. The chance of magnitude greater than
+$1/100$ is at most $2\exp(-d_0/20000)$, by the exponential
+moment bound $\cosh t\le e^{t^2/2}$ and Markov's inequality
+on each tail. A union bound works since
+$2d_0^4\exp(-d_0/20000)<1$. These characters together with
+the constant form an orthogonal basis by pairing each sum with
+a flipped bit. Fix the first successful list by finite search.
+Each shift is its own inverse.
+
+Begin with one vertex and $d_0^2$ indexed loops. At every stage
+let $A$ be the symmetric transition matrix of the current
+$d_0^2$-regular walk. Use ports for the outgoing choices and
+record the reverse port of each step. The two-step walk has
+$d_0^4$ ports per vertex, identified with $4a$ bits.
+Let $J$ be the involution of vertex-port pairs taking a two-step
+walk to its endpoint and reverse two-step port. Form the next walk
+on vertex-port pairs by
+\[
+                       (I\otimes B)\,J\,(I\otimes B).
+\]
+Its $d_0^2$ ports specify two shifts. Reversing their order
+gives the reverse port. This proves symmetry with all multiplicities.
+
+Let $U$ be the isometric embedding as constants in each port
+fiber and let $\Pi=UU^{\mathsf T}$. Then $U^{\mathsf T}JU=A^2$
+by averaging over two-step choices. Consequently on the
+orthogonal complement of the global constants the norm of
+$\Pi J\Pi$ is at most $\lambda_0^2$ if $\lambda_0$ bounds the
+corresponding norm of $A$. Write $I\otimes B=\Pi+D_0$ with
+$\|D_0\|\le1/100$. The new norm there is at most
+$\lambda_0^2+2/100+1/10000$. Starting with zero it stays below
+$1/4$. The sizes obtained are $N=d_0^{4i}$, $i\ge0$.
+
+Take the bipartite graph on two copies of $N$ vertices whose edges
+are all length-ten walks, from a left start to a right endpoint.
+All occurrences are separate. Its degree at either side is
+$D=d_0^{20}=2^{420}$. Its normalized biadjacency is $A^{10}$,
+so the norm on the complements of the constants is at most
+$\lambda=4^{-10}$. Every incidence has a definite port on
+each side.
+
+\subsection{Local constraints over the integers}
+
+Set $\ell=421=\lceil\log_2(D+1)\rceil$,
+$r=\lfloor D/(8\ell)\rfloor$ and $\tau=1/\ell^2$. We have
+$\lambda\le\tau/2$. Fix an $r$ by $D$ binary matrix such that
+every set of at most $\tau D$ columns is independent over the
+binary field. To see existence take a uniform matrix. A nonempty
+set of columns sums to zero with probability $2^{-r}$. The
+expected number of offending sets is at most
+\[
+           2^{-r+D\mathcal H(\tau)}<1 ,
+\]
+where $\mathcal H$ is binary entropy in bits. The usual binomial
+sum bound follows by weighting terms of index $j\le\tau D$
+by $\tau^j(1-\tau)^{D-j}\ge2^{-D\mathcal H(\tau)}$.
+Here $\mathcal H(\tau)\le\tau\log_2(e/\tau)<20/\ell^2$
+and $r\ge D/(16\ell)$. A fixed exhaustive search suffices.
+Each of these sets of columns is also independent over
+$\mathbb R$, by a square minor of odd determinant.
+
+Put one variable on each of the $m=ND$ edge positions. Apply
+the local matrix at every vertex, in the designated port order,
+now taking the $r$ sums as \emph{ordinary integer} sums. Stack
+the resulting maps to make $H$. For a nonzero vector in
+$\ker H$ with support $S$, let $X,Y$ be the sets of vertices
+it touches on the two sides. Each touched vertex has more than
+$\tau D$ incident positions of $S$. On the other hand the number
+of edges between $X$ and $Y$ is bounded using the normalized
+biadjacency on the constant and mean-zero parts of their
+indicator vectors. Thus
+\[
+  \tau D\max\{|X|,|Y|\}
+       \le |S|\le
+  D\left(\frac{|X|\,|Y|}{N}+\lambda\sqrt{|X|\,|Y|}\right).
+\]
+Division gives $\min\{|X|,|Y|\}\ge\tau N/2$ and hence
+$|S|\ge\tau^2 m/2$. We may take $d=\lceil\tau^2m/2\rceil$.
+
+\subsection{The binary family}
+
+Take the graph of $x\mapsto Hx$ for every binary $x$ of length
+$m$, writing each local sum in $\ell$ bits. This uses
+$m+2rN\ell\le5m/4$ bits. There are at most $2^{m/4}$ output
+patterns, so \emph{some} output $a$ has at least $2^{3m/4}$
+preimages. Expose that output by giving its bit positions signs
+$+1$ for ones and $-1$ for zeros, and the other positions weight
+zero. Keeping the edge positions gives Definition~\ref{def:fiber}.
+The large output fiber enters only the lower-bound proof.
+The verifier works with all outputs.
+
+The tables of ports at each successive size can be constructed
+in polynomial time by two moves in the preceding table and the
+two fixed shifts. Both preliminary finite searches are independent
+of $N$. Membership involves local relations of constant size,
+each converted to a CNF by excluding its invalid assignments.
+Each position occurs in only a constant number of these relations.
+The number of clauses is $O(m)$ and the width and occurrences
+are bounded by absolute constants. The output bits are individually
+functions of a constant number of input bits.
+
+For a prescribed length budget use the largest fitting size and
+pad with zeros. Consecutive sizes have a fixed ratio, so $m$
+remains proportional to the budget for all sufficiently large
+budgets. Very small dimensions can use a singleton. This also
+allows the graph to occupy a fixed fraction of a larger family.
+
+\section{Linear depth without a degree restriction}
+\label{sec:depth}
+
+\begin{lemma}[Survival under coordinate restrictions]\label{lem:depth}
+Let $K$ be as in~\eqref{eq:K}. If a binary polytope circuit over
+$\vee,+$ with point inputs has depth $h$ and outputs $K$, then
+for each integer $t\ge0$ with $2^t<|E|$,
+\begin{equation}\label{eq:lean}
+             (2m)^t\le 4^h(2m-d)^t .
+\end{equation}
+This holds for arbitrary real point inputs, even when the circuit
+shares intermediate results.
+\end{lemma}
+\begin{proof}
+At each step choose an independent uniform coordinate among the
+$m$ positions. Maximize or minimize this coordinate according to
+which of its two values is now more frequent among the remaining
+members of $E$. Fix any rule for ties. If only one value occurs,
+retain it. A binary set keeps at least half its members. Take
+the corresponding face of every gate, including gates no longer
+needed higher up. Successive faces of the output agree with
+this calculation after discarding children lost at earlier
+unions. In particular a sum keeps both child faces and a union
+keeps at most the convex hull of the two current child faces.
+
+Let $I_g(j)$ indicate that the face of gate $g$ after $j$ steps
+contains more than one point. Put $\rho=d/m$. If both children
+are points but $g$ still varies, it must be a segment with the
+two points as endpoints. They differ on at least $d$ coordinates.
+Whichever sign is chosen, a fresh coordinate separates them
+with probability at least $\rho$. A point always remains a point.
+If either child varies, use the upper bound one for a still
+varying parent. Thus for children $a,b$,
+\[
+ \mathbb E[I_g(j+1)\mid\text{history}]
+ \le (1-\rho) I_g(j)+\rho\big(I_a(j)+I_b(j)\big).
+\]
+No independence between gates is required. With $h_g$ the
+depth up to the gate, induction on $j$ gives
+\[
+           \mathbb E I_g(j)\le4^{h_g}(1-\rho/2)^j.
+\]
+It holds at $j=0$ and at leaves. For an internal gate the two
+children contribute at most $2\rho/4$ times the common bound
+for their parent at the preceding step.
+
+After $t$ steps at least two members of $E$ remain. Their convex
+hull is still a Minkowski summand of the current output face,
+so the output indicator is one. Rearrangement gives~\eqref{eq:lean}.
+\end{proof}
+
+Taking $t=\lceil\log_2|E|\rceil-1$ gives
+$h\ge td/(2m\ln4)$. On the fibers of Section~\ref{sec:checks}
+this is $\Omega(m)$.
+
+\paragraph{Signed tropical gates.}
+A circuit computing a homogeneous support function can first
+lose its affine offsets by evaluating at $ty$, dividing by $t$
+and letting $t\to\infty$ at every wire. Represent each remaining
+wire as a difference of two support functions. A linear combination
+of two wires takes the appropriate scaled sums of their positive
+and negative parts, reversing the two for a negative coefficient.
+The maximum of $h_A-h_B$ and $h_C-h_D$ is
+\[
+                 h_{(A+D)\vee(C+B)}-h_{B+D}.
+\]
+Scalings of nonnegative size can be passed to the point inputs
+after unfolding. Thus a depth-$h$ circuit gives a pair of
+polytope expressions of depth at most $2h$ and point inputs,
+allowing an arbitrary increase in size for this argument.
+The first polytope equals the second plus the target by support
+equality. Taking the faces in Section~1 and applying
+Lemma~\ref{lem:depth} proves the depth assertion.
+
+\paragraph{Positive rational gates.}
+Take $\lim_{t\to\infty}t^{-1}\log_2 R(2^{ty})$ gate by gate.
+Constants give zero, products and divisions become sums and
+differences, and additions become maxima since the error against
+the larger log is at most one before division by $t$.
+The bound~\eqref{eq:finite} forces output $h_F$.
+This conversion does not increase depth or formula size.
+It also preserves the number of addition gates as the number of
+maxima.
+
+\subsection{Expressions without reuse}
+
+We supply a balancing argument because a depth lower bound alone
+would allow a long thin formula. Every binary signed tropical
+formula on $L$ leaves can be evaluated by a binary circuit of
+depth $O(\log(L+1))$. Unary affine gates can be combined or
+counted with a dummy leaf. Minimum is available by negation.
+
+Along a path with one subtree treated as a variable $z$, each
+ancestor is a unary operation involving the sibling value.
+It has the form
+\[
+            z\longmapsto
+            \min\{U,\max\{L_0,az+b\}\},\qquad L_0\le U,
+\]
+where $a$ is a fixed real, the other parameters may be wires
+and either bound may be absent. Such maps compose at constant
+depth in their parameters. For $g\circ f$ the new affine part
+is the composition of the affine parts. The new endpoints are
+the images under $g$ of the two endpoints for $f$, reversing
+order if the slope of $g$ is negative. This follows by truncating
+the line on its two sides and then truncating its image again.
+For a zero outer slope use the constant value. Missing bounds
+are treated by their limits, which only requires omitting
+operations or using a finite endpoint. No variable slope
+multiplication is used.
+
+Descend to a subtree of size between $L/3$ and $2L/3$, using
+leaf count. For $L\ge2$ one can follow a child larger than
+$2L/3$ until there is none, then take the larger child.
+Recursively evaluate this subtree and all siblings along its
+path. Compose the unary maps for those siblings by a tree in
+path order, giving a sibling of size $w$ distance
+$O(1+\log_2(L/w))$ from the root of the composition.
+For clarity, at any interval of total weight $W$, put the
+first item crossing $W/2$ alone between the left and right
+subintervals and recurse on those subintervals. Each remaining
+subinterval has weight at most $W/2$ and the three compositions
+cost constant depth. The bound follows. Apply the composite to
+the selected subtree.
+
+Every recursive call has at most $2L/3$ leaves. Along any
+dependency path the successive logarithms of parent-to-child
+size ratios telescope, and the number of calls is $O(\log(L+1))$.
+The claimed depth follows. Therefore either kind of formula
+in Theorem~\ref{th:main} has $2^{\Omega(n)}$ leaves.
+The same reasoning bounds the number of input-to-output wire
+paths of a circuit by unfolding it, with duplicate wires counted
+separately. This path count can be exponential in a small DAG.
+
+\subsection{What was checked in Lean}
+
+The finite version~\eqref{eq:lean} is the theorem
+\texttt{FaceDepth.depth\_inequality} in
+\texttt{FaceDepth.lean}, checked with Lean 4.19 and Mathlib.
+The expression tree uses finite sets of real vectors, union and
+pairwise addition. These give exactly the same support functions
+as convex hull and Minkowski addition. A DAG unfolds to a tree
+of the same depth. The hypothesis on the root set requires
+every distinct pair to differ on at least $d$ coordinates.
+The other geometric hypothesis is equality of support functions
+with $E$ plus a nonempty finite set. Every polytope summand
+can be represented by its finite vertex set.
+
+The proof checks that support equality passes to coordinate
+faces, proves the finite recurrence and keeps a majority of
+witnesses at each step. The reported axioms are propositional
+extensionality, classical choice and quotient soundness.
+The construction of the checks, the circuit conversions,
+the formula balancing and the degree result below are written
+arguments outside this formalization.
+
+\section{How much exponent variation a small numerator needs}
+\label{sec:degree}
+
+Use the circuit for $K$ from~\eqref{eq:K} obtained from a
+monotone polynomial numerator. Its input points have integer
+coordinates. Count all gates including leaves in $s$, which
+changes the asymptotic bounds by at most a constant factor
+for a connected binary circuit.
+
+\subsection{A translation-invariant measure}
+
+For each fixed $\sigma\in\{-1,1\}^m$ and nonempty polytope $A$
+put
+\[
+  w_\sigma(A)=\max_{x\in A}\sum_i\sigma_i x_i
+                   -\sum_i\min_{z\in A}\sigma_i z_i .
+\]
+This is monotone under inclusion, additive under Minkowski
+addition and invariant under translation. For the all-positive
+sign on a Newton polytope it gives total degree after removing
+all common variable powers.
+
+If $A$ is a lattice polytope with differences in $\ker H$
+and is not a point, take distinct vertices $a,b$. After changing
+signs and shifting all coordinate minima to zero, the two
+nonnegative integer vectors have combined coordinate sum at
+least $\|a-b\|_1\ge d$. Hence $w_\sigma(A)\ge d/2$.
+Write $w$ for this measure with the sign fixed.
+
+\begin{theorem}[Every exposed slice]\label{th:width}
+Under the hypotheses of Definition~\ref{def:fiber} and the
+monotone numerator condition of Theorem~\ref{th:main}, let
+$K$ be obtained by any of the choices of $\beta$ in~\eqref{eq:K}.
+Set
+\[
+     T=\left\lceil\frac{m}{d}\ln(8s^4)\right\rceil,\qquad
+     B=1+\left\lfloor\log_2\left(\frac{2w(K)}{d}\right)\right\rfloor .
+\]
+For every sign vector,
+\begin{equation}\label{eq:width}
+                          \log_2|E|\le 2 B T .
+\end{equation}
+\end{theorem}
+
+\subsection{Balancing a circuit using the measure}
+
+Here is the required balancing argument. It follows the idea
+of cutting a computation by degree. We include the details
+for a measure on polytopes that need not equal formal degree.
+Denote by $K_g$ the polytope at gate $g$, and put $w_g=w(K_g)$.
+A directed path in this proof goes from a gate towards its
+inputs. At a union gate permit both outgoing edges and label
+them by the origin. At a Minkowski gate permit only the edge
+to the child with larger $w$, breaking ties once. Label that
+edge by the other child's polytope. Write $L_e$ for a label.
+Along a permitted edge $e=(a,b)$,
+\[
+  w_a\ge w_b,\qquad
+  w(L_e)\le w_a-w_b,\qquad w(L_e)\le w_a/2 .
+\]
+
+For each reachable pair $p,q$ take the convex hull $K_{p:q}$
+of the union over permitted paths from $p$ to $q$ of the
+Minkowski sums of their labels. The empty path contributes
+the origin. One has
+\[
+        K_{p:q}+K_q\subseteq K_p,\qquad
+        w(K_{p:q})\le w_p-w_q .
+\]
+The inclusion follows along a path and then by convexity.
+Thus these auxiliary polytopes are lattice polytopes with
+differences in $\ker H$ as well.
+
+Give $K_g$ weight $w_g$ and $K_{p:q}$ weight $w_p-w_q$.
+Everything of weight below $d/2$ is a point. Use the bands
+\[
+           [2^j d/2,2^{j+1}d/2),\qquad 0\le j<B .
+\]
+Two layers of unions suffice per band. Here a union takes the
+convex hull of at most $2s$ alternatives, each a Minkowski sum
+of at most three already available polytopes.
+
+\paragraph{First layer.}
+For each $g$ in the band, use the union of
+\[
+                   K_{g:a}+L_e+K_b
+\]
+over permitted edges $e=(a,b)$ reachable from $g$ with
+$w_a>w_g/2\ge w_b$. Every path from $g$ to a leaf crosses
+this level once. At a Minkowski gate the whole contribution
+of the other child is in the label. At a union gate the
+two alternatives are allowed. Distributing Minkowski sums
+over convex hulls proves equality with $K_g$. All three
+weights are at most $w_g/2$ and therefore lie below the band.
+
+\paragraph{Second layer.}
+For $K_{p:q}$ in the band take the union of
+\[
+                    K_{p:a}+L_e+K_{b:q}
+\]
+over permitted edges on paths from $p$ to $q$ crossing
+$w_a>(w_p+w_q)/2\ge w_b$. Each path has just one such crossing,
+and any compatible initial and terminal paths concatenate.
+The two auxiliary weights are at most $(w_p-w_q)/2$.
+The middle label has weight at most $w_p-w_q$, so the first
+layer has supplied it if needed. This finishes the construction.
+
+\subsection{One batch of coordinates per layer}
+
+Take the successive coordinate faces with signs preserving
+at least half the witnesses, as in Lemma~\ref{lem:depth}.
+Suppose the earlier layers have collapsed to points. A surviving
+alternative in each union of the next layer is now a point,
+since it is a sum of earlier points. Each pair of distinct
+such points in a common union differs in at least $d$ places.
+There are at most $s+s^2$ objects and at most $2s$ alternatives
+per object, hence at most $4s^4$ pairs to consider.
+
+With $T$ independent uniform coordinates the probability of
+missing any fixed difference is at most $\exp(-Td/m)$.
+By a union bound some batch meets every difference. Fix such
+a batch and impose its coordinates successively, choosing the
+signs by the current witnesses. Two alternatives still present
+at the end must have agreed at every selected coordinate,
+regardless of the signs. Each union has therefore collapsed.
+The choice of a new batch can depend on all earlier face
+restrictions. The bound just proved counts only the alternatives
+at that step.
+
+After $2BT$ choices the output is a point, so at most one
+witness remains. Since the choices kept at least $|E|2^{-2BT}$
+witnesses, this proves Theorem~\ref{th:width}.
+
+\subsection{Degree and common factors}
+
+For any signs, $w_\sigma(K)\le m+w_\sigma(R_\beta)$.
+For the all-positive sign, $w_+(K)\le\deg P$ and
+$w_+(R_\beta)\le\deg Q$. These inequalities hold under
+projection and face restriction since the exponents are
+nonnegative. With $d=\Omega(m)$, $\log_2|E|=\Omega(m)$
+and $m=\Omega(n)$ we obtain~\eqref{eq:trade}. More strongly,
+if $s\le n^{O(1)}$, for every such $\beta$ and every $\sigma$
+\[
+                    w_\sigma(R_\beta)\ge n\,2^{\Omega(n/\log n)}.
+\]
+
+Suppose $P=G P_0$ and $Q=G Q_0$ where $P_0,Q_0$ are coprime.
+Then $\Newt Q=\Newt G+\Newt Q_0$ even if some coefficients have
+negative signs. For every objective the product of the two
+leading forms is nonzero. Taking the same faces and projection
+as above preserves the Minkowski sum. Thus on every indicated
+slice, if $\deg Q_0$ is polynomial, the image of the common
+factor $G$ must itself have
+$w_+\ge n\,2^{\Omega(n/\log n)}$. A common monomial contributes
+zero. This identifies the amount of nonmonomial cancellation
+required in that case.
+
+A positive rational circuit can be converted to a monotone
+numerator and denominator by carrying a pair at every gate.
+For $A/B+C/D$ use $(AD+BC,BD)$, for a product use $(AC,BD)$
+and for a quotient use $(AD,BC)$. Sharing keeps size linear.
+Repeated squaring can produce exponential degree in this
+conversion. A small monotone circuit for a reduced numerator
+does not follow by this argument.
+
+\section{One family with the exact decision quantifiers}
+\label{sec:target}
+
+We now complete all three assertions of Theorem~\ref{th:main}.
+Use independent blocks of coordinates, each occupying at most
+a third of the length budget, and pad any remaining coordinates
+with zeros. Take the Cartesian product of their binary families.
+All blocks are nonempty. Keeping the positions of one block
+and projecting away the others gives exactly that block.
+Equivalently one can set every other input price to one for
+the support calculation. Use the family of Section~\ref{sec:checks}
+for the first block. It supplies the preceding depth, formula
+and degree lower bounds.
+
+\subsection{Many faces with a simple generating rule}
+
+Take $u$ bits $x$ and record the binary digits of $|x|_1^2$.
+Include also a unique trace computing the latter by a linear-size
+bounded-fan-in Boolean circuit. To obtain such a circuit, start
+with the $u$ individual bits in a column of weight one. Turn
+three bits of the same weight into a sum bit of that weight and
+a carry of twice that weight. Every operation decreases the
+number of live bits by one. Stop when at most two remain per
+column and add the resulting two words. All columns have
+weight at most $u$, since the total capacity by positional
+weight is conserved by the three-to-two replacement. Squaring
+the final word uses $O(\log^2(u+2))$ more gates by ordinary
+binary multiplication. Fan-out can be made bounded by copying
+along trees with linear total overhead. The local gate truth
+tables give a bounded-width, bounded-occurrence CNF, with one
+trace for each $x$. We can take $u=\Theta(n)$ by a fixed
+choice of constants.
+
+Project away the internal trace. For any permutation of the
+$u$ positions assign coefficient $-(2i-1)$ to its $i$th
+position. Assign the ordinary binary place values to the
+square output. Among words of weight $j$ the best choice is
+exactly the prefix of length $j$. Its score is
+\[
+                        j^2-\sum_{i=1}^j(2i-1)=0.
+\]
+Thus all prefixes, and only the prefixes, are maximizers.
+The maximizing set recovers the permutation, so the support
+function has at least $u!$ distinct maximizing faces.
+
+For a signed tropical circuit with $a$ maxima, record at
+each maximum whether the first argument is smaller, equal
+or larger. Each fixed record describes a relatively open
+convex polyhedral set of objectives where all wires are affine.
+This follows by deciding the maxima in order and imposing
+linear equalities and strict inequalities. On such a set
+the maximizing face of the output support function is fixed.
+Indeed the difference between the output and the score of a
+particular vertex is affine and nonnegative. If it vanishes
+anywhere on the relatively open set it is identically zero
+there. Consequently
+\[
+                       3^a\ge u!,\qquad a=\Omega(n\log n).
+\]
+Minimum gates, if present, count as maxima after negation.
+This counting argument also applies to the addition gates
+of positive rational circuits by the limit in Section~\ref{sec:depth}.
+The square example by itself admits efficient optimization
+by sorting.
+
+\subsection{A total verifier with an acceptance bit}
+
+Fix the SAT encoding and use a deterministic polynomial-time
+predicate $V(x,r)$ on $l$ input bits with a specified polynomial
+number of witness bits. Reject invalid encodings. Choose ordinary
+assignment witnesses, requiring any padding to be zero.
+For each $l$ construct a bounded-fan-in, bounded-fan-out Boolean
+circuit for this predicate by unrolling the verifier and using
+copy gates. Use as the third block the graph of its full
+computation on \emph{all} pairs $(x,r)$, including its output
+bit. Each local gate again has constant-size CNF constraints.
+There is one trace per pair even when the answer is no.
+
+Take a strictly increasing polynomial budget $p(l)$ including
+inputs, all gates and padding. At total length $n$ use the
+largest $l$ with $p(l)\le\lfloor n/3\rfloor$ and fill unused
+places with zeros. If a block cannot yet be used, fill it
+with zeros. The entire construction is uniform in polynomial
+time. The number of words is exactly two to the number of free
+input bits in the three blocks, so its binary representation
+is easy to compute.
+
+Given any $x$ of length $l$, use $n=3p(l)$ and assign integer
+prices in the logarithmic objective as follows. Give position
+$i$ in the verifier input coefficient $2(2x_i-1)$, the acceptance
+bit coefficient one, and all other coordinates zero.
+The best input must be $x$ because changing it loses at least
+two. The optimum is $2|x|_1+\mathrm{SAT}(x)$. Thus uniform
+polynomial-size circuits at any finite factor give a single
+deterministic polynomial-time decision algorithm by taking the
+tropical limit and evaluating on these integers. Binary additions
+and subtractions increase the needed bit length by at most one
+per gate. Finitely many small cases can be included directly.
+
+Conversely, if $\mathsf P=\mathsf{NP}$, Study~005,
+Theorem~1.2~\cite{Study005}, supplies uniform positive rational
+approximation to log error $1/2$ for these polynomial-time
+membership families. This suffices for factor two.
+Polynomial-time uniformity here means an algorithm that outputs
+the circuit, including its binary rational constants, in time
+polynomial in the dimension. The decision implication absorbs
+all fixed factors in a bound $(|x|+2)^k$ for a single integer $k$.
+This completes the proof of Theorem~\ref{th:main}.
+
+\subsection{The original assignment encoding}
+
+The first block's results also transfer directly to the
+dummy-augmented family of Study~005 for an assignment verifier.
+Encode the CNF from Section~\ref{sec:checks}. At the input of
+that family fix this particular satisfiable formula by the signs
+of its bits, give the acceptance flag coefficient one and all
+witness positions zero. Its accepting assignments strictly
+outscore every other encoding and the dummy. Project to the
+graph's assignment variables, ignoring zero padding and any
+uniquely constrained auxiliaries. Then expose the desired fiber
+as before. This argument requires a verifier with the assignment
+coordinates present.
+
+For binary variable indices a linear-clause fixed-width formula
+uses $O(m\log(m+2))$ bits. With input length $l$ and witness
+budget $O(l^c)$ for $c\ge1$, the dimension $M$ of the encoded
+family is $O((m\log(m+2))^c)$. Hence the linear-depth bound and
+the right hand side of the degree tradeoff hold with
+$\Omega(M^{1/c}/\log(M+2))$ in place of $\Omega(n)$ along the
+corresponding lengths. Unused dimensions containing only the
+dummy do not carry that conclusion.
+
+\section{What remains open}
+
+Two features of a candidate polynomial-size circuit are now
+necessary. It must reuse computations enough to have exponentially
+many paths, and its monotone representation after clearing
+divisions must contain exponentially large variation up to the
+logarithmic loss in the exponent. The circuit can meet both
+requirements in principle by repeated use of the same intermediate
+polynomials. Even a very small reduced denominator would leave
+the possibility of a large common factor in that representation.
+
+The central missing assertion is the following. For the single
+family of Section~\ref{sec:target}, for every deterministic
+polynomial-time circuit constructor, some length and some
+strictly positive input violate the factor-two bound or the
+constructor fails to produce a valid circuit. By the decision
+equivalence, proving this assertion would settle $\mathsf P$
+versus $\mathsf{NP}$ in the negative. A stronger, nonuniform
+superpolynomial size bound would also suffice. We have neither
+conclusion.
+
+There is a reason to consider the two circuits in a quotient
+jointly. Study~007 constructs one polynomial with a small
+monotone circuit whose power, with a coordinate adjustment if
+needed, can serve as numerator for every binary family at a given dimension and precision, allowing unrestricted
+denominator \emph{size}. Its degree can be very large.
+Consequently the restriction on the other circuit will matter
+in any argument based on numerator complexity alone.
+
+\paragraph{Additional verification.}
+A separate implementation in
+\texttt{code/verify.py} tested 144 combinations
+of shared circuits and weights. It checked 3,414 gate decompositions,
+14,142 path decompositions, 540 layer restrictions and 500
+objective steps. These finite checks supplement the proofs.
+The Lean calculation in Section~\ref{sec:depth} is independent
+of these experiments.
+
+\clearpage
+\startrefs
+\begin{thebibliography}{99}
+\bibitem{RVW} Omer Reingold, Salil Vadhan and Avi Wigderson.
+\href{https://dash.harvard.edu/entities/publication/73120378-8053-6bd4-e053-0100007fdf3b}{Entropy
+waves, the zig-zag graph product, and new constant-degree
+expanders and extractors}. Annals of Mathematics, 2002.
+\bibitem{SS} Michael Sipser and Daniel A. Spielman.
+\href{https://cs-www.cs.yale.edu/homes/spielman/PAPERS/expandersIT.pdf}{Expander
+codes}. IEEE Transactions on Information Theory, 1996.
+\bibitem{Study005} William Bergamo. \href{https://github.com/bugduino/astra-papers/tree/main/papers/005-weighted-counts}{Astra Papers, Study 005},
+\emph{From bits to arbitrary weights}, especially Theorem~1.2
+and Section~8.
+\bibitem{HHL} Christian Haase, Christoph Hertrich and Georg Loho.
+\href{https://arxiv.org/abs/2302.12553}{Lower bounds on the depth of integral ReLU neural networks via lattice polytopes}.
+\bibitem{HS} Christoph Hertrich and Moritz Stargalla.
+\href{https://arxiv.org/abs/2607.11540}{Tropical circuits with scalar multiplication gates}.
+\bibitem{Bakaev} Egor Bakaev, Florestan Brunck, Christoph Hertrich, Daniel Reichman and Amir Yehudayoff.
+\href{https://arxiv.org/abs/2505.06169}{On the depth of monotone ReLU neural networks and ICNNs}.
+\bibitem{KM} Neil Krishnan and Elchanan Mossel.
+\href{https://arxiv.org/abs/2606.18540}{Depth lower bounds for ReLU networks with binary inputs}.
+\bibitem{VSBR} Leslie G. Valiant, Sven Skyum, Stuart Berkowitz and Charles Rackoff.
+\href{https://doi.org/10.1137/0212043}{Fast parallel computation of polynomials using few processors}. SIAM Journal on Computing, 1983.
+\end{thebibliography}
+\end{document}

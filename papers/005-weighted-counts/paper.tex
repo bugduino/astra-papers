@@ -1,0 +1,1164 @@
+\def\paperTitle{From bits to arbitrary weights}
+\def\shortTitle{\paperTitle}
+\def\seriesNo{005}
+\documentclass[11pt,a4paper]{article}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\usepackage[margin=26mm,top=27mm,bottom=26mm,headheight=16pt,headsep=13pt,footskip=32pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype,graphicx,amsmath,amssymb,mathtools,amsthm,booktabs}
+\usepackage{xcolor,etoolbox,fancyhdr}
+\definecolor{ink}{HTML}{142F43}
+\definecolor{lake}{HTML}{006957}
+\definecolor{ocean}{HTML}{076381}
+\definecolor{slate}{HTML}{546979}
+\definecolor{hair}{HTML}{ACC7C9}
+\usepackage[colorlinks=true,linkcolor=lake,citecolor=lake,urlcolor=ocean,pdfborder={0 0 0},pdfdisplaydoctitle=true,bookmarksopen=true,bookmarksopenlevel=1,bookmarksnumbered=true,unicode]{hyperref}
+\usepackage{bookmark}
+\pdfstringdefDisableCommands{\def\mathrm#1{#1}\def\mathbb#1{#1}\def\textrm#1{#1}\def\Theta{Theta}\def\Omega{Omega}\def\lambda{lambda}\def\log{log}\def\sqrt#1{sqrt(#1)}\def\to{ to }\def\ge{ >= }\def\le{ <= }\def\oplus{ XOR }\def\vee{ OR }\def\wedge{ AND }\def\neg{ NOT }}
+\hypersetup{pdftitle={\paperTitle},pdfsubject={Astra Papers. Research preprint with OpenAI Astra. Not peer reviewed.},pdfauthor={William Bergamo},pdfkeywords={computational complexity, positive circuits, weighted counting}}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{1.3pt plus .6pt minus .5pt}
+\linespread{1.035}
+\setcounter{tocdepth}{2}
+\setcounter{secnumdepth}{2}
+\setlength{\emergencystretch}{1.8em}
+\clubpenalty=9000\widowpenalty=9500\displaywidowpenalty=8000
+\raggedbottom
+\allowdisplaybreaks[2]
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\footnotesize\sffamily\bfseries\color{ink}\MakeUppercase{\shortTitle}}
+\fancyhead[R]{\footnotesize\sffamily\color{slate}\hyperlink{contents}{Contents}\quad\textcolor{hair}{/}\quad \hyperlink{refs}{References}}
+\fancyfoot[L]{\footnotesize\sffamily\color{slate}Astra Papers\quad\textcolor{hair}{/}\quad Research preprint \quad\textcolor{lake}{\seriesNo}}
+\fancyfoot[R]{\sffamily\bfseries\color{ink}\thepage}
+\renewcommand{\headrulewidth}{.45pt}
+\renewcommand{\headrule}{{\color{hair}\hrule height \headrulewidth width \headwidth\vskip-\headrulewidth}}
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}{-3.0ex \@plus -1ex \@minus -.2ex}
+ {1.5ex \@plus.2ex}{\normalfont\LARGE\sffamily\bfseries\raggedright\color{ink}}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{-2.5ex \@plus -.8ex \@minus -.2ex}
+ {1.05ex \@plus .2ex}{\normalfont\large\sffamily\bfseries\raggedright\color{lake}}}
+\renewcommand\subsubsection{\@startsection{subsubsection}{3}{\z@}{-2ex \@plus -.5ex \@minus -.2ex}
+ {.85ex \@plus .2ex}{\normalfont\normalsize\sffamily\bfseries\raggedright\color{ink}}}
+\renewcommand\paragraph{\@startsection{paragraph}{4}{\z@}{1.85ex \@plus .65ex \@minus .2ex}
+ {-.65em}{\normalfont\normalsize\sffamily\bfseries\color{ink}}}
+\renewcommand{\@seccntformat}[1]{\textcolor{lake}{\csname the#1\endcsname}\hspace{.78em}}
+\renewcommand{\@dotsep}{2.8}
+\makeatother
+\newtheoremstyle{bound}{9pt}{8pt}{\itshape}{}{\sffamily\bfseries\color{lake}}{.}{.5em}{}
+\theoremstyle{bound}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\numberwithin{equation}{section}
+\renewcommand\proofname{\textsf{\textbf{\textcolor{ink}{Proof}}}}
+\renewcommand{\qedsymbol}{\textcolor{lake}{$\square$}}
+\newcommand{\contentspage}{\hypertarget{contents}{}\pdfbookmark[1]{Contents}{directory}\tableofcontents}
+\newcommand{\startrefs}{\hypertarget{refs}{}\phantomsection\addcontentsline{toc}{section}{References}}
+
+\begin{document}
+\thispagestyle{empty}
+\pdfbookmark[1]{\paperTitle}{title}
+\noindent{\sffamily\bfseries\color{lake}ASTRA PAPERS\quad / \quad \seriesNo\hfill RESEARCH PREPRINT}\par
+\vspace{2mm}\noindent{\color{hair}\rule{\linewidth}{.8pt}}\par
+\vspace{10mm}
+{\sffamily\bfseries\fontsize{31}{35}\selectfont\color{ink}\raggedright \paperTitle\par}
+\vspace{7mm}
+\noindent{\Large\sffamily William Bergamo\quad{\color{lake}with OpenAI Astra}}\par
+\smallskip\noindent{\sffamily\color{slate}Independent researcher\hfill 17 December 2026}\par
+\vspace{10mm}
+\noindent{\large\sffamily\bfseries\color{lake}Abstract}\par
+\smallskip\noindent A set of binary witnesses gives a weighted sum of monomials. Can an algorithm that receives short binary inputs handle arbitrary positive real weights through one circuit? We prove an equivalence at two precision costs, with uniform and nonuniform versions. One final division suffices. The crucial step keeps the distribution of nearly optimal witnesses close in total variation while replacing an unbounded objective by a short dyadic one. For polynomial-time verifiers the two costs lead to distinct characterizations in terms of decision and exact counting.\par
+\bigskip\noindent{\large\sffamily\bfseries\color{lake}Reading guide}\par
+\smallskip\noindent Sections 2--5 recover exact optimization. Section 6 controls the distribution, Section 7 proves both conversions and Section 8 applies them to complexity classes. The equivalences leave the separations open.\par
+\vspace{9mm}
+\noindent{\color{lake}\rule[-11mm]{1.4pt}{24mm}}\hspace{4mm}\begin{minipage}{.93\linewidth}\color{ink}
+\textbf{The replacement guarantee.} For a strict majority of trials the short input $y'$ preserves both the log sum above its maximum, $D$, and the normalized witness law $\mu$.
+\[
+ \max\big\{|D(y')-D(y)|,\ \|\mu_{y'}-\mu_y\|_{\rm TV}\big\}
+ \le 2^{-b-4}.
+\]
+\end{minipage}
+\vfill
+\noindent{\color{hair}\rule{\linewidth}{.5pt}}\par
+\smallskip
+{\small\noindent\textbf{Status.} Research preprint. No peer review. Lean checks the shift bound and a conditional total variation estimate. The face construction, distribution estimate, circuit conversions and complexity consequences have written proofs.
+The accompanying code tests finite examples.\par
+\medskip\noindent\textbf{Contributions.} William Bergamo directed the study, designed and refined the prompts, redirected repeated lines of investigation and requested checks against prior work. OpenAI Astra assisted with mathematical development, literature searches, drafting, code and formal proofs.\par
+\medskip\noindent\href{https://github.com/bugduino/astra-papers/tree/main/papers/005-weighted-counts}{\sffamily\bfseries Source, checks and literature notes}\par}
+\clearpage
+\contentspage
+\clearpage
+
+\section{A comparison of two ways to supply weights}
+\label{sec:models}
+
+Take a nonempty family $F\subseteq\{0,1\}^m$. For a positive vector
+$X$ and a real vector $y$, put
+\[
+ Z(X)=\sum_{v\in F}\prod_{i=1}^m X_i^{v_i},\qquad
+ f(y)=\log_2 Z(2^y),\qquad H(y)=\max_{v\in F}v\cdot y .
+\]
+Powers in vector arguments act coordinatewise. We study sequences
+$F=F_m$, $m\ge1$. We first make no assumption on membership in
+the family. In particular we do not need an efficient algorithm
+for listing its elements. The notation $f,H,Z$ suppresses $m$.
+
+\paragraph{Digital evaluation.}
+On a dyadic vector $y$ with each coordinate in $[-2^L,2^L]$
+and a multiple of $2^{-L}$, return a dyadic within $2^{-b}$ of
+$f(y)$. The exponent $y_i$ itself is given in binary. Both
+$L,b$ are positive integers. Allow a polynomial number of
+output bits and explicit fractional positions.
+The weighted sum itself might take exponentially many bits to
+write even to modest relative accuracy.
+
+\paragraph{Real evaluation.}
+For each $m,b$ construct a single arithmetic circuit $C$ using
+positive input weights, positive constants and binary gates
+$+,\times,\div$. We require
+\begin{equation}\label{eq:real}
+       |\log_2 C(2^y)-f(y)|\le 2^{-b}
+                    \qquad\text{for every } y\in\mathbb R^m.
+\end{equation}
+This includes weights of arbitrarily different magnitudes, with no
+separation promise between the values of any two monomials.
+An additive log error $u\le1$ implies relative error at most $u$
+since $2^u\le1+u$. Conversely, relative error $u\le1/2$ implies
+additive log error at most $3u$ by the mean value theorem.
+Thus a constant increase in $b$ suffices for either convention.
+No formal degree bound is imposed.
+
+\paragraph{Two precision costs.}
+Use either $p=2^b$ for a fully polynomial approximation scheme
+or $p=b$ for polynomial cost in the number of accuracy bits.
+The digital budget is polynomial in $m,L,p$ and the real budget
+polynomial in $m,p$. Uniform means a deterministic polynomial-time
+algorithm in the stated parameters, constructing the circuit in
+the real model. In particular it must supply its constants as
+positive binary rationals. Equivalently those constants can be
+built from one by doubling, adding and dividing. Nonuniform
+means polynomial-size circuits, Boolean in the digital model,
+allowing arbitrary positive real constants in the real model.
+The bounds are by a single polynomial across dimensions and
+precision requests for each sequence. Ordinary unrolling of a
+deterministic bit algorithm gives uniform Boolean circuits with
+polynomial overhead.
+
+\begin{theorem}[Conversion in both directions]\label{th:main}
+For every sequence of nonempty binary families, digital evaluation
+and real evaluation are equivalent. This holds separately at
+each of the two precision costs, both uniformly and nonuniformly.
+One final division suffices for real evaluation. The forward
+conversion works using only digital calls at bit lengths $L$
+bounded by a polynomial in $m,b$, with no dependence on the
+particular real inputs.
+\end{theorem}
+
+We also give an exact support calculation within the construction.
+This part is an alternative proof of the integral support result
+of Kolman, Kore\v cek and Tiwary~\cite[Theorems 1.1 and 5.1]{KKT}.
+It explains how we deal with arbitrarily small differences of
+real objectives. The main additional task is to preserve enough
+information about \emph{all} the nearly optimal points, with
+an explicit error estimate for their normalized weights.
+
+\begin{theorem}[Consequences for verification]\label{th:classes}
+Restrict to families for which membership is decidable in
+deterministic polynomial time.
+\begin{enumerate}
+\item $\mathsf P=\mathsf{NP}$ holds if and only if all such
+nonempty families have uniform real evaluation at cost polynomial
+in $m,2^b$. Already a uniform polynomial-size approximation within
+any finite multiplicative factor depending only on the dimension
+for each family implies $\mathsf P=\mathsf{NP}$.
+\item $\#\mathsf P\subseteq\mathsf{FP}$ holds if and only if
+all such families have uniform real evaluation at cost polynomial
+in $m,b$. Already one guarantee of log error $2^{-m^\gamma}$ per
+dimension by uniform polynomial-size circuits, for some $\gamma>0$
+possibly depending on the family, suffices for this inclusion.
+\item Replacing uniform circuits by nonuniform circuits gives
+the same equivalences with $\mathsf{NP}\subseteq\mathsf{P/poly}$
+and $\#\mathsf P\subseteq\mathsf{FP/poly}$ respectively.
+\end{enumerate}
+\end{theorem}
+
+The conclusions concern the exact quantifiers in the decision
+problem. In particular the first condition would give a single
+deterministic polynomial-time algorithm for SAT including rejection
+of invalid inputs. Conversely existence of that algorithm would
+give the specified circuit construction for every polynomial-time
+verifier. The theorems do not establish which of these conditions
+hold. No step treats an exact counting oracle as a decision oracle
+when constructing the fully polynomial scheme.
+
+\paragraph{Related work.}
+The support-function conversion is known. In particular, Barez~\cite[Section 6]{Barez}
+counts ambiguous shifts by grouping bounded forms into scales and uses a strict majority of shifts.
+Black et al.~\cite{Black} treat efficient continuous piecewise linear evaluation,
+and Kolman et al.~\cite{KKT} give a virtual formulation from optimization.
+We use these results as points of comparison for Sections 2--5.
+A maximum alone cannot distinguish a unique maximizer from a large tie.
+Our additional estimates preserve the log sum after removing the maximum
+and the entire normalized law, even at ties. The difference matters on an
+unbounded input domain. Approximation by differences of log-sum-exp
+functions on compact sets~\cite{CGP} gives a different type of guarantee.
+Fomin et al.~\cite{FGK} give exact subtraction-free constructions for
+specific polynomials. Our conversion is conditional on digital evaluation
+and applies to arbitrary sequences. Section 8 uses the approximate
+counting method of Stockmeyer~\cite{Stock}.
+\paragraph{Proof outline.}
+A fixed list of shifts handles every path of an adaptive
+calculation on real inputs. An integer projection then lets us
+reduce the dimension of a face while retaining \emph{all} the true
+maximizers. A running sum recovers the precise optimum. Stopping
+this procedure earlier keeps all points of appreciable probability.
+It gives a vector of polynomial bit length inducing nearly the
+same probability distribution. This is the reason a bounded
+digital calculation suffices in~\eqref{eq:real}.
+
+\section{Simultaneous rounding for adaptive comparisons}
+\label{sec:shift}
+
+A circuit over maximum, addition and subtraction will be called
+a tropical circuit here. We specify when constants are used.
+Minimum is available by negating both arguments and the result.
+Write $[z]_a=\min\{a,\max\{0,z\}\}$ for $a\ge0$. Known
+integer multiples take logarithmically many gates by binary
+doubling. Large integers in such formulas need only have
+polynomial bit length.
+
+\subsection{How many different scales can occur?}
+
+Fix an arbitrary $x\in\mathbb R^r$ and an integer height bound
+$B\ge1$. Consider the positive numbers $v\cdot x$ for integer
+$v$ with $\|v\|_\infty\le B$. There may be a huge number of
+distinct values, and their smallest positive member can be
+arbitrarily small. Use
+\[
+     D=(2(r+1)B+1)^r,\qquad L_0=(r+1)D.
+\]
+
+\begin{lemma}\label{lem:cover}
+There is a list of at most $r$ such values so that every positive
+value lies between $a/L_0$ and $L_0a$ for some list member $a$.
+\end{lemma}
+\begin{proof}
+Choose an inclusion-maximal set of values in which the larger
+of any two distinct members exceeds $L_0$ times the smaller.
+Maximality gives coverage. Suppose the set has $r+1$ members
+represented by rows $v_i$. There is a nontrivial integer relation
+among these rows with coefficients of absolute value at most $D$.
+Indeed take all linear combinations with integer coefficients from
+zero through $D$. There are $(D+1)^{r+1}$ choices, and at most
+\[
+ \big(2(r+1)BD+1\big)^r
+ \le \big((2(r+1)B+1)D\big)^r=D^{r+1}
+\]
+possible resulting vectors. Subtract two equal combinations.
+Apply the relation to $x$ and take the largest value with
+nonzero coefficient. Its contribution has magnitude at least
+this value, while all other contributions together have magnitude
+at most $rD/L_0$ times it. This is impossible.
+\end{proof}
+
+\begin{lemma}[One list for all comparisons]\label{lem:shifts}
+Take a power of two $C>4L_0^4$ and shifts $\rho_t=C^{-t}$ for
+$1\le t\le2r^2+1$. For any fixed $x$, at most $r^2$ of these
+shifts admit any pair of positive values $a,b$ as above with
+\[
+                           \rho_t/2\le a/b\le2\rho_t .
+\]
+\end{lemma}
+\begin{proof}
+Assign $a,b$ to a pair of list members of Lemma~\ref{lem:cover}.
+The ratio differs from the ratio of these members by a factor at
+most $L_0^2$ in either direction. Thus two shifts using the same
+pair are within a factor $4L_0^4$ of one another. Each ordered
+pair accounts for at most one shift.
+\end{proof}
+
+The assertion first fixes the shifts. For \emph{every} input,
+a strict majority of shifts work for \emph{all} bounded integer
+forms simultaneously. In particular the forms tested in a
+calculation may depend on previous answers and on the shift used.
+There is no need to take a union bound over the paths. The bit
+lengths of $C^t$ are polynomial in $r,\log(B+1)$ when the first
+permissible power of two is used.
+
+\subsection{Boolean calculations at a variable scale}
+
+For an amplitude $M>0$ represent a Boolean bit by zero or $M$.
+Use minimum and maximum for AND and OR and $M-a$ for NOT.
+A bounded real $u$, $|u|\le M$, can be selected by a bit $a$ using
+\[
+                  [u]_a-[-u]_a .
+\]
+This gives $u$ on a true bit and zero otherwise. To multiply
+$u$ by an integer given by bits, first select $u$ for each digit
+and only then use binary doubling and addition. One may use
+separate nonnegative and negative magnitudes and subtract.
+If the amplitude changes to $M'\le K M$ for a fixed positive
+integer $K$, transmit each bit $a$ as $\min\{M',Ka\}$. Every
+operation has the claimed meaning for genuine bits. If $M=0$,
+Boolean calculations at that amplitude produce zeros and
+the selector is zero for every $u$.
+
+For a real value $u$ with $|u|\le M$ and an integer $Q\ge1$
+we need an integer $w$ with $|w-Qu/M|\le2$. On trial $t$ compare
+$Qu/M$ to $j+\rho_t$ for integer $j$. Use the following output
+at amplitude $M$, where $D_t=C^t$
+\begin{equation}\label{eq:comparator}
+                  \big[\,2(D_t(Qu-jM)-M)\,\big]_M .
+\end{equation}
+Suppose $Qu-jM$ and $M$ are bounded-height integer forms on the
+given $x$. If $Qu-jM\le0$, the result is zero. On a shift
+without the ambiguity of Lemma~\ref{lem:shifts}, a positive
+ratio $(Qu-jM)/M$ is below $\rho_t/2$ or above $2\rho_t$.
+The result is always the correct Boolean comparison.
+The choice of $j$ in a binary search can itself be supplied by
+bits at amplitude $M$, using the preceding multiplication rule.
+Use endpoints $-Q-1,Q+1$ for $j$ and return one more than the
+last integer whose threshold was exceeded. Then $|w|\le Q+1$
+and the error bound holds. Using $Q+2$ throughout as a bound
+will suffice. We will also use this rule at unit amplitude for
+bounded $u$ with a correspondingly enlarged interval of $j$.
+Only the product $jM$ uses a variable bit selection in
+\eqref{eq:comparator}.
+
+Run an entire computation separately at each shift and take
+the median of the final answers by a fixed comparison sort.
+If every good trial gives the desired value, the median is
+exact. If good trials all lie in a prescribed interval, the
+median lies there as well. Bad trials need only be defined.
+All maximum, addition and subtraction gates are defined on
+arbitrary real arguments.
+
+\section{Integer information about a face}
+\label{sec:projection}
+
+Write $\mathcal F(z)=\{v\in F:z\cdot v=H(z)\}$
+for the vertices on an exposed face, where $z\in\mathbb Z^m$.
+A face in the construction is identified by its set of points.
+Its direction space $W$ is the span of $v-p$ for $v$ on the
+face, for any one fixed member $p$. All basis differences used
+below have entries in $\{-1,0,1\}$. Put $A=m!$ and choose
+\[
+             J=(4A)^{\lceil\log_2(A+1)\rceil+5}.
+\]
+
+\subsection{Access with an integer objective}
+
+Suppose we can evaluate $H$ on integer vectors. An optimizer on
+an integer objective $z$ is obtained from the value on
+$2^m z+(2^{m-1},\ldots,1)$. The nonnegative remainder modulo
+$2^m$ spells a maximizing word. To optimize $w$ on $\mathcal F(z)$,
+optimize $\Lambda z+w$ on $F$, with
+$\Lambda>m\|w\|_\infty$ integral. A loss of one in the first
+integer score cannot be compensated by the second. These
+operations use only polynomially many additional bits.
+
+We will use small integer vectors spanning the orthogonal
+complement of any space $U$ given by $j$ independent differences.
+They can be taken to have entries of magnitude at most $A$.
+Indeed in the $j$ equations for orthogonality choose $j$ pivot
+columns with nonzero determinant. For each free coordinate in
+turn put that determinant in the coordinate, make the other free
+ones zero, and solve for the pivots. The resulting coordinates
+are signed determinants with entries of magnitude at most one.
+These vectors span by their free coordinates. Include both signs.
+For $j=0$ use the signed unit vectors. Starting with one point
+$p$ on a face, repeatedly maximize each such signed normal
+relative to $p$, for the span of differences obtained so far.
+A positive value gives a new independent difference. When no
+positive value occurs, the entire face lies in the affine space
+found. This computes a basis of its direction space with
+polynomially many calls. In particular we can start with $z=0$.
+
+\subsection{An integer projection by a short list of minors}
+
+\begin{lemma}\label{lem:projection}
+Given a matrix $D$ of independent difference columns spanning $W$,
+one can construct in deterministic polynomial time an integer
+matrix $P_W$ with entries of magnitude at most $J$, having image
+$W$ and restricting to the identity on $W$.
+\end{lemma}
+\begin{proof}
+For rank zero take the zero matrix. Otherwise let the rank be
+$r$. For an ordered list $I$ of $r$ row indices let $E_I$ select
+those rows. For each nonsingular $D_I=E_I D$ put
+\[
+   d_I=\det D_I,\qquad C_I=\operatorname{adj}(D_I)E_I.
+\]
+We have $C_I D=d_I I_r$. Each entry of $DC_I$ is zero or an
+$r$-row minor of $D$ up to sign. Indeed it replaces the indicated
+row of $D_I$ by a row of $D$ and expands the determinant there.
+
+Start with one nonsingular minor by elimination. Maintain a
+list of such minors, their positive greatest common divisor
+$g$, and a B\'ezout combination $C=\sum_I c_I C_I$ with
+$CD=g I_r$. If $DC/g$ is integral, it has the required image
+and fixes all columns of $D$. Otherwise take an entry of $DC$
+not divisible by $g$. Some corresponding entry of a listed
+$DC_I$ is not divisible by $g$. The row replacement thus gives
+a new nonsingular minor. Append it and update the combination
+by the extended Euclidean algorithm. Each update reduces $g$
+by at least a factor two.
+
+Initially $g\le A$. There are at most $\lceil\log_2(A+1)\rceil$
+updates. Each combines the old matrix with one new $C_I$ using
+coefficients of magnitude at most $2A$, since both input integers
+have magnitude at most $A$. Each entry of a $C_I$ is bounded
+by $A$ by cofactor expansion. The stated $J$ therefore bounds
+all output entries, including the final multiplication by $D$.
+The number of entries, the determinant computations and all
+bit lengths are polynomial in $m$.
+\end{proof}
+
+The projection need not be orthogonal. Two properties matter.
+The residual $d=P_W^{\mathsf T}y$ agrees with $y$ on all differences
+in $W$. If a later space $U$ is contained in $W$, then
+\begin{equation}\label{eq:nestedproj}
+       P_U^{\mathsf T}d=P_U^{\mathsf T}y ,
+\end{equation}
+since $P_W P_U=P_U$. This lets a circuit form the next residual
+from the current one, even when the original objective is
+arbitrarily large compared with the current residual.
+
+\section{Dropping a dimension without breaking ties}
+\label{sec:step}
+
+Let $R$ be the first power of two greater than
+$100(m+1)^6 A^2(J+1)$ and put $Q=R^{m+3}$. They have polynomial
+bit lengths. Take a current face $F_0=\mathcal F(z)$ and its
+direction space $W$, with $d=P_W^{\mathsf T}y$ and $M=\|d\|_\infty>0$.
+Let $w\in\mathbb Z^m$ satisfy
+\begin{equation}\label{eq:rough}
+             \|w-Qd/M\|_\infty\le 2 .
+\end{equation}
+
+\begin{lemma}\label{lem:step}
+Using only $z,w$ and integer optimization over $F$, a deterministic
+polynomial calculation finds a new integer objective exposing
+a proper subface $F_1$ of $F_0$, a point $p\in F_1$ and a
+basis of its direction space $U$. Every point dropped has original
+score at least $M/Q$ below the maximum on $F_0$. In particular
+all maximizers of $y$ on $F_0$ remain. Moreover
+\[
+             \|P_U^{\mathsf T}y\|_\infty\le M/R^2 .
+\]
+Each update to the exposing objective adds at most a polynomial
+in $m$ to its bit length, independently of the size of the real
+objective.
+\end{lemma}
+\begin{proof}
+Maximize $w$ on $F_0$ and take a maximizing point $p$.
+Write $\ell(v)=w\cdot(p-v)$ for the integer loss.
+Start with $U=0$. At dimension $j$ put $D_j=R^{j+1}$.
+For every signed normal $a$ of the spanning list for $U^\perp$
+from Section~\ref{sec:projection}, maximize
+\[
+                 (w+D_j a)\cdot(v-p)
+                      \qquad(v\in F_0).
+\]
+If any maximum is positive, append that maximizing difference
+$v-p$ to the basis of $U$ and restart at the new dimension.
+Otherwise stop. A positive value requires $a\cdot(v-p)>0$,
+so the difference is independent. Also $\ell(v)\le mA D_j$
+for this added point. At termination, with $j=\dim U$,
+\begin{align}
+  |w\cdot u|&\le mA R^j &&\text{for each selected difference } u,
+                                              \label{eq:in}\\
+  \ell(v)&\ge D_j &&\text{if }v\in F_0,\ v-p\notin U .
+                                              \label{eq:out}
+\end{align}
+The second assertion holds because some signed integer normal
+has scalar product at least one with any such difference.
+
+Any vector in $U$ with coordinates bounded by $J$ is a linear
+combination of the selected differences with coefficients of
+magnitude at most $AJ$. Use Cramer's rule with a nonsingular
+minor of the selected columns. The denominator is a nonzero
+integer, and each determinant in the numerator has only one
+column bounded by $J$, the others bounded by one.
+Hence the absolute value of its pairing with $w$ is at most
+\[
+                  E_j=jmA^2 J R^j.
+\]
+In particular $\|P_U^{\mathsf T}w\|_\infty\le E_j$ and
+$mE_j<D_j/10$.
+
+If $U=W$, this bound applies also to the columns of the original
+$P_W$, whereas $P_W^{\mathsf T}d=d$ and~\eqref{eq:rough} give
+\[
+                   \|P_W^{\mathsf T}w\|_\infty\ge Q-2mJ.
+\]
+This is impossible for $j\le m$. We have strict dimension loss.
+For $w'=w-P_U^{\mathsf T}w$ the pairing with every difference
+in $U$ vanishes. On $v-p$ outside $U$ it is at most
+$-D_j+mE_j<0$ by~\eqref{eq:out}. Thus $w'$ exposes on $F_0$
+exactly $F_1=F_0\cap(p+U)$. This contains $p$ and each point
+added in the calculation. Its direction space is precisely $U$.
+
+Use the new integer objective $\Lambda z+w'$ with
+$\Lambda=1+m(1+mJ)(Q+2)$. This suffices for the priority of $z$
+because $\|w'\|_\infty\le(1+mJ)(Q+2)$, proving the bit bound.
+The trial objectives for the normal tests have polynomial
+additional length by the same reasoning.
+
+For every excluded point $v$ we have
+\[
+          y\cdot(p-v)=d\cdot(p-v)
+                \ge (M/Q)(D_j-2m)\ge M/Q .
+\]
+Finally~\eqref{eq:nestedproj} and~\eqref{eq:rough} give
+\[
+        \|P_U^{\mathsf T}y\|_\infty
+            \le (M/Q)(E_j+2mJ)\le M/R^2 ,
+\]
+where $E_j+2mJ\le R^{m+1}$. This proves all assertions.
+\end{proof}
+
+\section{An exact circuit for the maximum}
+\label{sec:exact}
+
+\begin{theorem}\label{th:exact}
+There is a fixed polynomial $q$ such that a Boolean circuit for
+$H$ on integer objectives of $q(m)$ bits per coordinate suffices
+to construct a constant-free tropical circuit for $H$ on
+\emph{all} real objectives. Construction time and size are
+polynomial in $m$ and the supplied circuit size.
+\end{theorem}
+\begin{proof}
+Compute one representative $p_0$ of $F$ and a direction basis
+for $F$ as in Section~\ref{sec:projection}. These are static
+data independent of $y$. Start the running answer at $p_0\cdot y$,
+and use the initial projection to form $d$ and $M$ by integer
+linear operations, absolute values and maxima. Zero is available
+as $y_1-y_1$. The exposing objective starts at zero.
+
+At each step store the current exposing objective, representative
+and direction basis in bits of amplitude $M$. Form the rounded
+$w$ by~\eqref{eq:comparator}. Run Lemma~\ref{lem:step} in
+Boolean gates at that amplitude, including the integer
+optimization calls. This can be done by unrolling the bit
+algorithm with the supplied Boolean circuit as a subroutine.
+The number of steps is limited to $m$ since each genuine step
+lowers dimension. The bounds on all bit lengths, including the
+successive objectives, are therefore polynomial in $m$ alone.
+Choose $q$ above the bound for all optimization calls including
+those for lexicographic recovery. There is no recursive increase
+of the required input length to the supplied circuit.
+
+For the old representative $p_0$ and the new point $p$ add
+\[
+                            d\cdot(p-p_0)
+\]
+to the running answer. This uses only selection of the bounded
+coordinates of $d$ by bits at amplitude $M$. Since the difference
+lies in $W$, the answer changes from $p_0\cdot y$ to $p\cdot y$.
+Update $d$ using $P_U^{\mathsf T}d$ by signed digit selection,
+again with inputs of magnitude at most $M$. Compute the new
+amplitude $M'$ and pass bits of the updated state by
+$a\mapsto\min(M',a)$ using the contraction in Lemma~\ref{lem:step}.
+This exact accounting is useful when $M'$ is positive but
+arbitrarily small. Trying to reselect the original $y_i$ by these
+smaller bits would have no such guarantee.
+
+If $M=0$, all points of the current face tie. All further
+corrections, residuals and bits are zero because they use inputs
+$d_i=0$ and bits at amplitude zero. We still use the same
+fixed number of stages. On a correct trial the final representative
+therefore attains the true optimum, including when there are
+arbitrarily many maximizers.
+
+To justify correctness of the trials, take $x=y$ in
+Lemma~\ref{lem:shifts}. Before any ambiguity, $d_i$ is an integer
+linear form of height at most $J$ by~\eqref{eq:nestedproj},
+and $M$ is one of these forms up to sign. Thus every comparison
+uses forms of height at most $(2Q+3)J$, also for later choices
+of $w$ in a binary search. This bound is fixed before $C$ and
+the shifts are chosen. Induction shows that the strict majority
+of good trials have exact Boolean bits at every positive amplitude.
+The median is exactly $H(y)$. Even the largest multiplier $C^t$
+has polynomial bit length. This proves the circuit and construction
+claims.
+\end{proof}
+
+In the other direction any tropical circuit of this type can be
+evaluated on $L$-bit integer inputs by ordinary Boolean circuits
+of polynomial size. The maximum absolute value can at most double
+at a gate, so integer bit length increases by at most one per gate.
+Together these facts recover the integral binary case of the
+support criterion of~\cite{KKT}. The proof above uses neither
+lattice basis reduction nor an algorithm for solving linear
+programs.
+
+\section{Replacing an unbounded objective by a short one}
+\label{sec:finite}
+
+Let
+\[
+  \mu_y(v)=\frac{2^{v\cdot y}}{\sum_{w\in F}2^{w\cdot y}},\qquad
+  D(y)= f(y)-H(y)
+       =\log_2\sum_{v\in F}2^{v\cdot y-H(y)}.
+\]
+We have $0\le D(y)\le m$. We use total variation distance
+$\|\mu-\nu\|_{\rm TV}=\frac12\sum_v|\mu(v)-\nu(v)|$.
+
+\begin{theorem}\label{th:short}
+Given integer optimization as in Theorem~\ref{th:exact},
+with a sufficiently large polynomial input length,
+there are tropical circuits with constants zero and one which
+on $y\in\mathbb R^m$ output $2(m+1)^2+1$ lists of real numbers.
+For a strict majority of lists the entries are exactly bits.
+They encode dyadic vectors $y'$ of bit length polynomial in
+$m,b$ satisfying
+\[
+      |D(y')-D(y)|\le 2^{-b-4},\qquad
+      \|\mu_{y'}-\mu_y\|_{\rm TV}\le 2^{-b-4}.
+\]
+The same lists satisfy both inequalities. The good lists may
+depend on $y$. Size and construction cost are polynomial in
+$m,b$ and the supplied digital optimization circuit size.
+\end{theorem}
+
+\begin{proof}
+Put
+\[
+   B_0=m+b+10,\qquad T=Q B_0,\qquad
+   p_0=b+10+\lceil\log_2(m+1)\rceil,\qquad q_0=2^{p_0}.
+\]
+Run the preceding procedure with amplitude $M=\max(1,\|d\|_\infty)$
+and the additional real input $x_{m+1}=1$ for the scale argument.
+Use one common shift for an entire trial.
+At each stage use the face reduction only if
+\[
+                         M>T(1+\rho_t).
+\]
+Otherwise keep the state fixed. Test this by the bit at amplitude
+$M$ given by
+\[
+                  [\,8(D_t(M-T)-T)\,]_M .
+\]
+On a good trial, if $M>T$ then $(M-T)/T$ is below $\rho_t/2$
+or above $2\rho_t$. The former gives zero. In the latter range
+$D_t(M-T)-T\ge D_t(M-T)/2$, and the displayed value saturates
+at $M$ by $D_t\ge1$ and $D_t(M-T)>2T$.
+If $M\le T$ the result is zero.
+
+All genuine steps therefore have $M=\|d\|_\infty$ and drop
+only points with original gap at least $B_0$. Keeping the
+state fixed uses ordinary Boolean selection for the discrete
+data. For the residual one may select the old or the new
+projection matrix in bits before applying it to $d$, using
+the identity matrix when keeping the state. Use a fixed
+polynomial clock with arbitrary default Boolean answers for
+unused calls. The new amplitude is at most the old one.
+After $m$ stages either the test has stopped the process or
+the direction space is zero. In both cases $M\le 2T$ on
+a good trial.
+
+Pass discrete data to unit amplitude by $a\mapsto\min(1,a)$.
+Round the final residual to a dyadic $e$ with
+$\|e-d\|_\infty\le 2/q_0$ by comparing $q_0d_i$ with $j+\rho_t$
+at unit amplitude over $|j|\le 2Tq_0+2$. These comparisons
+use~\eqref{eq:comparator}. For the entire trial the integer forms
+in Lemma~\ref{lem:shifts} have bounded height, for example
+\[
+           (2Q+3)J+2T+q_0(J+2T)+10.
+\]
+This covers the stop test, the comparisons at every active stage
+and the final rounding. The fixed height has polynomial bit length
+and does not depend on $C^t$. Thus the majority guarantee holds
+simultaneously for all operations on the good trials.
+
+Let $F_*$ be the final face, exposed by the accumulated integer
+objective $z$. In bits form the dyadic vector
+\[
+            y'=L_*z+e,\qquad
+            L_*=B_0+m(2T+1)+1 .
+\]
+Every point outside $F_*$ loses at least $B_0$ under $y'$ because
+the integer loss for $z$ is at least one, and the loss from
+the $e$ part in either direction is at most $m(2T+1)$.
+Under $y$ the same lower bound on the gap holds by the history
+of deletions. On $F_*$, scores for $y$ differ by a common
+constant from those for $d$, and scores for $y'$ by a common
+constant from those for $e$. This uses the residual identity
+also if the procedure stopped early.
+
+For either objective the discarded probability is at most
+$2^{m-B_0}$, since the retained sum after maximum normalization
+is at least one. Removing the outside points changes $D$ by
+at most $2^{m-B_0}/\ln2$ and the law in total variation by at
+most $2^{m-B_0}$. On the retained face the change from $d$ to
+$e$ changes each score by at most $2m/q_0$. The change in $D$
+is at most $4m/q_0$ since both the log sum and the maximum change
+by at most the largest individual change. The ratio of any two
+corresponding conditional probabilities is bounded in both
+directions by $2^{4m/q_0}$, so the total variation change is at
+most $2^{4m/q_0}-1\le4m/q_0$. The resulting sums of errors are
+smaller than the claimed bounds.
+\end{proof}
+
+This finite replacement also controls expectations of every
+function $F\to[0,1]$ simultaneously. It does not require the
+circuit to identify which lists are good. For any one scalar
+observable admitting accurate digital evaluation, a median
+after that evaluation suffices.
+
+\section{Converting between bits and positive real gates}
+\label{sec:lift}
+
+\subsection{The forward direction}
+
+We first recover exact integer optimization from digital log
+evaluation. For an integer vector $z$ and $a=2m+4$,
+\[
+                 aH(z)\le f(az)\le aH(z)+m .
+\]
+An answer of absolute error at most $1/2$, divided by $a$ and
+rounded to the nearest integer, gives $H(z)$. Thus all the
+preceding constructions apply. Obtain $H(y)$ exactly by
+Theorem~\ref{th:exact}. On each list from Theorem~\ref{th:short}
+use Boolean gates at unit amplitude to compute
+$f(y')$ within $2^{-b-5}$ and $H(y')$ exactly. The latter uses
+integer optimization after multiplying by the common dyadic
+denominator. All the digital calls are for polynomial input
+lengths in $m,b$. One can pad these lengths to a fixed bound.
+For bad lists, the Boolean circuit unrolled in minimum, maximum
+and subtraction still defines a real output.
+
+In bits subtract the two values, clip to $[0,m]$ and round to
+$b+5$ fractional places. Convert this output to a single real.
+For a true unit bit its contribution of weight $2^{-j}$ is the
+minimum of the bit and that dyadic constant. Use doubling for
+integer places. Take the median across lists and add $H(y)$.
+The total error is at most
+$2^{-b-4}+2\cdot2^{-b-5}=2^{-b-3}$.
+This constructs a tropical circuit for an additive approximation
+of $f$, using only small dyadic constants besides zero and one.
+
+\paragraph{Lifting the circuit.}
+Regard the tropical wires as base-two logarithms. Addition and
+subtraction become multiplication and division. In place of
+$\max\{\log_2 A,\log_2 B\}$ use the logarithm of
+\begin{equation}\label{eq:smooth}
+                   \frac{A^{P+1}+B^{P+1}}{A^P+B^P}.
+\end{equation}
+For $A\ge B>0$ the relative shortfall from $A$ is
+$(1-u)u^P/(1+u^P)\le1/(P+1)$ for $u=B/A$. For $P\ge2$ the
+log error is at most $3/P$. A power of two $P$ takes only
+$O(\log P)$ gates. A tropical constant $c\in[0,1]$ is supplied
+by a positive rational approximation to $2^c$.
+
+For a tropical circuit of size $s$, suppose each lifted constant
+and each maximum contributes log error at most $\delta$ on
+exact operands. A maximum is 1-Lipschitz in the sup norm,
+and a sum or difference is 2-Lipschitz. Thus the log error
+after depth $s$ is at most $2^{s+1}\delta$. Use
+$\delta=2^{-s-b-5}$ and $P=2^{s+b+8}$. This is a uniform
+estimate across the entire positive orthant. In particular
+one need not simulate discrete branches reliably after lifting.
+The estimate applies to the whole fixed tropical circuit.
+The constants can be produced with polynomial bit complexity
+as detailed below.
+
+All positive divisions can be cleared internally, keeping a
+pair of positive polynomials for each gate. For example, when
+adding $A/B$ and $C/D$ use $(AD+BC,BD)$, and for division
+use $(AD,BC)$. Sharing of the two polynomial outputs of each
+gate keeps the overhead linear. This gives one final division
+and proves the forward direction of Theorem~\ref{th:main}.
+
+\subsection{Bit calculations used in both directions}
+
+We give details to account for large exponents. A logarithm of
+a positive rational given in binary can be computed to $t$
+fractional places in polynomial time in $t$ and its description
+length. Remove a power of two to reduce to $[1,2]$ and use
+\[
+       \ln(1+x)=2\sum_{j\ge0}\frac{z^{2j+1}}{2j+1},
+              \qquad z=\frac{x}{2+x}\le\frac13,\quad 0\le x\le1 .
+\]
+The tail after $k$ terms is at most $3\cdot3^{-(2k+1)}$.
+This also gives $\ln2>1/2$ and permits conversion to base
+two with constant guard precision. To compute $2^u$ for
+$0\le u\le1$ use the Taylor series for $\exp(u\ln2)$.
+On $[0,1]$ the tail after $k$ terms is at most $3/k!$.
+The input error in the exponential is amplified by at most
+three. A linear number of terms in $t+1$ suffices for both
+series and the rational calculations have polynomial bit length
+by adding the lengths of the individual numerator and denominator
+products. For an exponent of polynomial numerical magnitude
+split off the integer part and allow that many additional
+guard places if necessary. These procedures give prescribed
+absolute errors by rounding a few places later.
+
+For arbitrary dyadics $a,b'$ with large integer parts one can
+compute
+\[
+    \mathcal L(a,b')=\log_2(2^a+2^{b'})
+       =\max\{a,b'\}+\log_2(1+2^{-|a-b'|})
+\]
+to absolute error $2^{-t}$ with $t$ output fractional places.
+When the gap exceeds $t+4$, the correction is below $2^{-t-3}$.
+Otherwise the exponent in the correction has polynomial
+numerical magnitude, so the preceding calculation applies.
+Use enough guard places for error below $2^{-t-2}$ before the
+final rounding. This costs polynomial time in the input bit
+lengths and $t$, including when $\max\{|a|,|b'|\}$ is exponential.
+
+\subsection{The converse, including unbounded real constants}
+
+Take a positive circuit for accuracy $b+2$ and let $s$ bound
+its depth. Use $t=s+b+8$ fractional bits and put $e=2^{-t}$.
+For uniform circuits we may simply compute all gate logarithms,
+using addition and subtraction for products and quotients and
+$\mathcal L$ for sums. If a positive rational constant has
+description length at most $U$, its log has magnitude at most
+$U$. At depth $j$ the true magnitudes are bounded by
+$2^j(2^L+U+1)$ since $\mathcal L$ lies between the larger
+operand and that operand plus one. Thus only polynomially
+many bits are needed. Errors are bounded by the recurrence below.
+
+For nonuniform circuits even real constants of unbounded magnitude
+are allowed. For the value $A_g$ of a gate $g$, instead evaluate
+\[
+             \ell_g(y)=\log_2\frac{A_g(2^y)}{A_g(\mathbf1)}.
+\]
+At inputs these are the $y_i$ or zero. At products and divisions
+use addition and subtraction. At a sum of gates $i,j$ use
+\[
+       \mathcal L(\ell_i+\log_2 p_i,\ell_j+\log_2 p_j),
+       \qquad p_i=\frac{A_i(\mathbf1)}
+                          {A_i(\mathbf1)+A_j(\mathbf1)}
+\]
+with $p_j$ defined symmetrically. Since $p_i+p_j=1$, the
+result lies between the two normalized child logarithms.
+Consequently all normalized values have magnitude at most
+$M=2^s(2^L+1)$.
+
+Take $K=2M+t+4$. Give as advice the graph, each log weight
+clipped below at $-K$ and rounded to $t$ fractional places,
+and the output offset $\log_2 C(\mathbf1)$ rounded to the same
+precision. The offset lies in $[-1,m+1]$ by the guarantee at
+the all-ones input. For exact normalized children, replacing
+each $p_i$ by $\max\{p_i,2^{-K}\}$ adds at most $2^{1+M-K}$
+to a sum of magnitude at least $2^{-M}$. The change in its
+logarithm is at most $2^{2+2M-K}\le e$. The clipped weights
+need not be renormalized. The dependence of $K$ on $t$ allows
+an accuracy request of arbitrary length even for a fixed
+circuit depth.
+
+The function $\mathcal L$ is 1-Lipschitz in the sup norm by
+monotonicity and simultaneous translation. Rounding the two
+log weights adds at most $e$ to the error at the gate, and
+evaluating $\mathcal L$ adds at most $e$ more. With $E_j$
+the maximum error through depth $j$ we may use
+\[
+           E_0\le e,\qquad E_{j+1}\le2E_j+3e,\qquad
+           E_s\le4\cdot2^s e.
+\]
+This covers direct uniform evaluation as well. The original
+accuracy $2^{-b-2}$, the gate error and the offset rounding
+together cost less than $2^{-b}$. All advice and bit operations
+have polynomial length since even $K$ has $O(s+L+\log(t+1))$
+bits. This completes Theorem~\ref{th:main}.
+
+\section{Decision, witness counts and precision}
+\label{sec:classes}
+
+We prove Theorem~\ref{th:classes}. We use $\#\mathsf P$ for
+counts of binary witnesses of a prescribed polynomial length
+under a deterministic polynomial-time predicate. Padding an
+encoding with a required zero suffix preserves its count.
+
+\subsection{Digital evaluation from decision or counting}
+
+Let $F_m$ have polynomial-time membership. Under any of the
+hypotheses $\mathsf P=\mathsf{NP}$, $\mathsf{NP}\subseteq
+\mathsf{P/poly}$ or the corresponding exact counting inclusions,
+we have integer optimization in the respective model.
+Use binary search on the integer objective with an existential
+threshold test. For a dyadic $y$, clear a common power of two
+to get $H(y)$ exactly. All integers involved have polynomial
+description length. The nonuniform version can use the same
+circuit for a padded threshold query at every step.
+
+Put $B=m+b+10$, and consider the sum with its maximum removed
+as a scale,
+\[
+                     S=\sum_{v\in F_m}2^{v\cdot y-H(y)}\ge1 .
+\]
+For each $v\in F_m$ compute an integer $w(v)$ in $[0,2^B]$
+within two of $2^{B+v\cdot y-H(y)}$. Use zero if the gap below
+the maximum exceeds $B+1$. Otherwise the exponent has polynomial
+numerical magnitude and the procedures of Section~\ref{sec:lift}
+suffice. Use $2^B$ on a maximizer. Then
+\[
+        T=\sum_{v\in F_m}w(v),\qquad
+                   |2^{-B}T-S|\le2^{m+1-B}=2^{-b-9}.
+\]
+It suffices to approximate $\log_2 T$ to error $2^{-b-3}$ and
+use $H(y)+\log_2 T-B$. The change due to rounding the summands
+is at most $3\cdot2^{-b-9}$ in the logarithm.
+
+This $T$ counts pairs $(v,i)$ with $v\in F_m$ and $0\le i<w(v)$.
+Use $B+1$ bits for $i$ and call the length of the pair $q$.
+With $H(y)$ supplied as part of the instance, this is a
+polynomial-time predicate. Under the exact counting inclusions
+compute $T$ itself, then its logarithm as before. In the
+nonuniform setting this is composition of polynomial-size circuits.
+All requested input and witness lengths can be padded to fixed
+polynomial bounds using the explicit precision budget in unary.
+
+\paragraph{The approximate calculation.}
+We give the decision-based argument explicitly. It uses the
+hashing method of approximate counting~\cite{Stock}.
+For a nonempty set $\mathcal A$ of $Q$-bit words, ask for
+each $a=0,\ldots,Q+1$ whether some $Q+1$ binary linear maps
+to $a$ bits isolate every member at least once. Here isolation
+of $u$ by $h$ means that no different member has image $h(u)$.
+With the maps fixed, failure has an existential certificate
+consisting of a member $u$ and one distinct competitor to $u$
+for each map. A competitor may serve several maps. Thus
+$\mathsf P=\mathsf{NP}$ suffices to answer the outer existence
+question as well. If $\mathsf{NP}\subseteq\mathsf{P/poly}$,
+hardwire the polynomial-size circuit for the inner failure
+test at a padded length. Its negation with the instance
+substituted is a Boolean circuit in the map bits. Feed its
+description to a polynomial-size circuit for circuit
+satisfiability, obtaining the same outer test. This explains
+the second quantifier in the nonuniform case.
+
+If $|\mathcal A|\le2^{a-1}$, the maps exist. For a fixed
+member and one uniformly random matrix, the collision probability
+is at most $(|\mathcal A|-1)2^{-a}\le1/2$. Take the matrices
+independently and sum over at most $2^Q$ members.
+Conversely successful maps imply $|\mathcal A|\le(Q+1)2^a$,
+since the first isolating map index and its image identify the
+member. Therefore the smallest accepted $a$ exists and satisfies
+\[
+                 a-2\le\log_2|\mathcal A|\le a+\log_2(Q+1).
+\]
+The lower bound uses the preceding failure when $a>0$ and
+nonemptiness otherwise.
+
+Apply this to the $d$-fold Cartesian power of the set of pairs
+counted by $T$, where
+\[
+             d=2^{\,2b+10+2\lceil\log_2(q+1)\rceil},
+             \qquad Q=dq .
+\]
+Membership is checked separately in each factor.
+The estimate $a/d$ for $\log_2 T$ has error at most
+\[
+          \frac{2+\log_2(dq+1)}d\le 2^{-b-3}.
+\]
+For example, the numerator is at most $2b+14+3\log_2(q+1)$
+and $d\,2^{-b-3}\ge128\cdot2^b(q+1)^2$. The matrices, tests
+and scan of candidate lengths cost polynomial time or size
+in $m,L,2^b$. This is the fully polynomial digital approximation
+scheme. Theorem~\ref{th:main} now gives all the asserted
+positive circuits in the forward directions.
+
+\subsection{Why any finite factor gives decision}
+
+If a single positive circuit for a fixed family has output within
+a finite two-sided multiplicative factor of $Z$ everywhere,
+take at each gate the limit
+\[
+          \lim_{t\to\infty}\frac1t\log_2 A_g(2^{ty}).
+\]
+Positive constants become zero, variables become their coordinates,
+products and quotients become addition and subtraction, and sums
+become maxima. For a sum the log of the sum differs from the
+larger log by at most one. These observations prove existence
+of the limits by induction over the gates. The output limit is
+$H(y)$ because $t H(y)\le f(ty)\le t H(y)+m$ and the log of
+the approximation factor is independent of $t$. We obtain an
+exact tropical circuit without using or reading the magnitudes
+of the constants. Polynomial-time constructibility is preserved.
+The same reasoning would require only $o(t)$ log error on
+each fixed ray for each dimension.
+
+Let $V(x,r)$ be any polynomial-time verifier on $n$-bit inputs
+and $a(n)$-bit witnesses. Take an increasing polynomial witness
+length by requiring any extra bits to be zero. At dimension
+$m=n+a(n)+1$ define the family
+\begin{equation}\label{eq:code}
+ F_m=\{0^m\}\ \cup\
+      \{(z,r,1):|z|=n,\ |r|=a(n),\ V(z,r)=1\}.
+\end{equation}
+Use just the dummy at unused dimensions. This is a uniform
+nonempty family with polynomial-time membership. For a given
+$x$ use the objective $y$ with first coordinates $J(2x_i-1)$,
+zero on the witness, and $J$ at the last flag, with $J=m+5$.
+For $D=J(|x|_1+1)$ every real witness word scores
+$D-J\,\operatorname{dist}(x,z)$, and the dummy scores zero.
+Here $\operatorname{dist}$ is Hamming distance. Thus $H(y)=D$
+precisely when $x$ has a witness. Integer evaluation of the
+tropical circuit gives the decision conclusion in the uniform
+or nonuniform model as appropriate.
+
+\subsection{How far the exact counting converse goes}
+
+Write $K$ for the number of witnesses of $x$. With the same
+code and objective,
+\[
+         2^{f(y)-D}=K+\eta,\qquad
+                          0\le\eta\le 2^{m-J}=1/32 .
+\]
+An evaluation of $f(y)$ within $2^{-m-5}$ introduces at most
+$1/32$ additional absolute error in this scaled sum since
+it is at most $2^m$. The exponent is between $-D-1$ and
+$m+1$. We can exponentiate to absolute error $1/16$ by the
+bit calculations of Section~\ref{sec:lift}. Rounding to the
+nearest integer recovers $K$, including when $K=0$.
+This proves the counting conclusion given the high-precision
+circuits.
+
+For the assertion about one accuracy per dimension, use a
+single padded verifier \emph{before} obtaining its $\gamma$.
+It accepts inputs of the form $1^n0x0^j$ with $|x|=n$,
+of total length $N\ge2n+1$. Its witness has length $a(N)$,
+with zeros required after the first $a(n)$ bits, and the
+original predicate is used on $x$ and this prefix. Reject
+malformed inputs. Apply~\eqref{eq:code} to this one verifier.
+After obtaining $\gamma>0$, choose a fixed integer $c\ge1$
+with $c\gamma\ge1$. On the original input take
+$N=(2n+a(n)+12)^c$ with the corresponding padding.
+At $m=N+a(N)+1$ the promised log error is at most
+$2^{-a(n)-12}$. The circuit evaluation procedure of
+Section~\ref{sec:lift} can use this single circuit with
+desired error $2^{-a(n)-6}$. The scaled sum for this input
+is at most $2^{a(n)}+1/32$, so the same rounding recovers
+the original count. The padding exponent is fixed for the
+predicate and the cost remains polynomial. This finishes
+Theorem~\ref{th:classes}.
+
+\section{Extensions and limits}
+\label{sec:lim}
+
+\paragraph{Finite factor for one family.}
+The calculation also shows exactly when a fixed sequence can
+be approximated within some finite factor. It suffices to have
+efficient integer linear optimization on that sequence.
+Apply Theorem~\ref{th:exact} and lift just the support circuit
+to log error at most one. Since $0\le f-H\le m$, this gives
+factor $2^{m+1}$. The converse is the gatewise limit. Across
+all polynomial-time verifiers, the decision equivalence then
+supplies inverse-polynomial relative error. For a single
+sequence the stronger approximation requires the corresponding
+digital information in Theorem~\ref{th:main}.
+
+\paragraph{Bounded integer exponents.}
+Theorem~\ref{th:main} also holds for a nonempty
+$F\subseteq[-U,U]^m\cap\mathbb Z^m$, with $U\ge1$ a supplied
+binary bound and budgets polynomial also in $\log_2(U+1)$.
+Negative exponents are implemented by positive division. We give
+the parameter changes to clarify the dependence on binary length.
+Let $L_1=2U$, $a=2U+1$ and $N=m\lceil\log_2 a\rceil$.
+The number of points is at most $2^N$. To recover an optimizing
+point, perturb the objective $z$ to
+$a^m z+(a^{m-1},\ldots,1)$. Add the offset
+$U\sum_{j=0}^{m-1}a^j$ to the answer and take the nonnegative
+remainder modulo $a^m$. Its digits encode the coordinates
+increased by $U$. The low digits span at most $a^m-1$ so
+priority is preserved.
+
+Use $A=m! L_1^m$ and the same formula for $J$ as in
+Section~\ref{sec:projection}. The determinant, cofactor,
+normal and projection estimates still hold by the determinant
+expansion. Enlarge the lower bound on $R$ by $(L_1+1)^2$.
+The selected differences in~\eqref{eq:in} have pairing at
+most $mL_1 A R^j$ and one can use
+$E_j=jmL_1 A^2 J R^j$. Then $mL_1 E_j<D_j/10$ and
+$E_j+2mJ\le R^{m+1}$ as before. The rounding loss in the
+test for dropped points is at most $2mL_1$ in place of $2m$.
+Scale priorities for integer objectives by using
+$mL_1$ in place of $m$ in the domination bound.
+The telescoping update uses bounded integer coefficients of
+magnitude at most $L_1$ by signed digit selection. The initial
+representative uses fixed signed integer weights.
+This proves the integral support construction even if some of
+the listed points are not vertices.
+
+For the bounded-bit replacement use $B_0=N+b+10$,
+$p_0=b+10+\lceil\log_2(mU+1)\rceil$ and
+$L_*=B_0+mL_1(2T+1)+1$. The Lipschitz bounds for the log sum
+and support are now $mU$. Use $2N+4$ for the multiplier
+in recovering integer optimization, and $N$ in place of
+the log cardinality bound throughout the digital evaluation.
+All heights still have polynomial bit length.
+For the normalized circuit converse the input coordinates
+are unchanged and only the output offset bound increases
+from $m+1$ to $N+1$.
+
+\paragraph{Degree.}
+Theorem~\ref{th:main} has no small-degree guarantee.
+For an explicit sequence with tight restrictions on the degrees
+in any representation with a small monotone numerator circuit,
+see Study~006, Theorem~1.1. That bound concerns the displayed
+polynomials. Cancelling common factors can change the monotone
+complexity of the numerator.
+
+\paragraph{Checks.}
+The file \texttt{ShiftGrid.lean} checks the bounded integer
+relation, the covering by at most $r$ scales and the bound of
+$r^2$ simultaneously ambiguous shifts, for arbitrary real inputs.
+The declarations \texttt{bounded\_relation}, \texttt{scale\_cover}
+and \texttt{simultaneous} were checked with Lean 4.19 and Mathlib.
+Their reported axioms are propositional extensionality, classical
+choice and quotient soundness. This is a formal check of the
+scale and ambiguity bounds. Also, \texttt{WitnessLaw.tv\_transfer}
+bounds total variation from the two discarded masses and
+cross-multiplied conditional probability bounds. It applies
+to the final comparison in Section~6 once the estimates for
+the retained face are supplied. A separate exact-integer program
+\texttt{code/verify.py} tested all 255 nonempty binary families
+in dimension three on the 125 objectives with integer entries
+in $[-2,2]$, and further examples through dimension six.
+The tests also check contraction and priority after each update.
+These are finite tests. The arguments covering arbitrary dimensions
+and the circuit conversions are the proofs above.
+
+\paragraph{The remaining question.}
+For a fixed verifier for SAT, consider the nonempty family
+in~\eqref{eq:code}. A uniform polynomial-size positive circuit
+for any finite factor would decide SAT by the tropical limit,
+with the time bound absorbed into $(|x|+2)^k$ for a fixed $k$.
+Conversely such a SAT algorithm supplies the circuits by the
+decision theorem. Thus a lower bound sufficient for this purpose
+must handle the constant-factor question with arbitrary denominator
+degree, or otherwise rule out the implied fully polynomial scheme.
+A high-precision obstruction alone concerns the stronger counting
+question. We have no such unrestricted decision lower bound or
+polynomial-time SAT algorithm.
+
+\startrefs
+\begin{thebibliography}{99}
+\bibitem{KKT} Petr Kolman, Martin Kore\v cek and Hans Raj Tiwary.
+\href{https://arxiv.org/abs/2612.21167v1}{Virtual extended formulations
+from efficient optimization}. Preprint, 2026. See Theorems 1.1
+and 5.1 and Remark 7.1 for the integral support conversion.
+\bibitem{Stock} Larry Stockmeyer.
+\href{https://epubs.siam.org/doi/10.1137/0214060}{On approximation
+algorithms for \#P}. SIAM Journal on Computing, 1985.
+
+\bibitem{Barez} Sayed Barez.
+\href{https://hexagonmath.org/pdf/2611.01434v1}{Exact polynomial-size ReLU networks for maximum-weight matching}. Preprint, 2026, Section 6.
+\bibitem{Black} Alex Black, Christoph Hertrich, Stefan Kober, Georg Loho and Moritz Stargalla.
+\href{https://hexagonmath.org/pdf/2612.00451v1}{Two linear programs suffice for polynomial-time optimization}. Preprint, 2026, Theorem 1.1 and Corollary 1.2.
+\bibitem{CGP} Giuseppe C. Calafiore, St\'ephane Gaubert and Corrado Possieri.
+\href{https://arxiv.org/abs/1905.08503}{A universal approximation result for difference of log-sum-exp neural networks}.
+\bibitem{FGK} Sergey Fomin, Dima Grigoriev and Gleb Koshevoy.
+\href{https://arxiv.org/abs/1307.8425}{Subtraction-free complexity, cluster transformations, and spanning trees}.
+\end{thebibliography}
+\end{document}

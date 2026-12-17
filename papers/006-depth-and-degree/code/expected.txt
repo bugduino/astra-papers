@@ -1,0 +1,7 @@
+Explicit choice: a = 21 L = 10 ell = 421 D = 2^420
+Support fraction exceeds or equals 1/62828744162
+face projections / directions 500
+gates balanced 3414
+contexts balanced 14142
+restrictions 540
+circuit / weight pairs 144

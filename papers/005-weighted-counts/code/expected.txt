@@ -1,0 +1,2 @@
+all 255 nonempty 3-bit families over 125 objectives 31875
+strict multi-level objectives, random examples and projections {'chain length 0': 2225, 'gcd steps 0': 1080, 'chain length 1': 29884, 'chain length 2': 130, 'chain length 3': 37, 'chain length 4': 2, 'chain length 5': 1, 'gcd steps 1': 222, 'chain length 6': 1, 'gcd steps 2': 18}

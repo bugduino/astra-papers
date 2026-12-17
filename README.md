@@ -6,7 +6,9 @@ This is my collection of research drafts in mathematics and theoretical computer
 
 I believe these results are new based on the literature I've found so far. I'm not a specialist in either field, so I'd especially appreciate pointers to earlier proofs.
 
-## Research drafts
+## Studies
+
+Studies 005–007 are a connected series of research preprints about weighted counting. I give written proofs of the main results and use Lean for specific parts of the arguments. These papers have not been peer reviewed. None settles P versus NP.
 
 | Study | Main result | Materials |
 | --- | --- | --- |
@@ -14,6 +16,9 @@ I believe these results are new based on the literature I've found so far. I'm n
 | 002 · 15 December 2026 | [Fixed-parameter bounds for hazard-free Boolean circuits](papers/002-hazard-free-circuits/README.md) | [PDF](papers/002-hazard-free-circuits/paper.pdf) · [LaTeX](papers/002-hazard-free-circuits/paper.tex) · [Lean](papers/002-hazard-free-circuits/lean/README.md) · [Python](papers/002-hazard-free-circuits/code/check_hazards.py) · [BibTeX](papers/002-hazard-free-circuits/CITATION.bib) |
 | 003 · 15 December 2026 | [Comparing linear extension counts at height two](papers/003-linear-extensions/README.md) | [PDF](papers/003-linear-extensions/paper.pdf) · [LaTeX](papers/003-linear-extensions/paper.tex) · [Lean](papers/003-linear-extensions/lean/README.md) · [Python](papers/003-linear-extensions/code/reduction.py) · [Checks](papers/003-linear-extensions/code/verify.py) · [BibTeX](papers/003-linear-extensions/CITATION.bib) |
 | 004 · 16 December 2026 | [The leading constant for explicit affine witness isolation](papers/004-witness-isolation/README.md) | [PDF](papers/004-witness-isolation/paper.pdf) · [LaTeX](papers/004-witness-isolation/paper.tex) · [Lean](papers/004-witness-isolation/lean/README.md) · [Python](papers/004-witness-isolation/code/verify.py) · [BibTeX](papers/004-witness-isolation/CITATION.bib) |
+| 005 · 17 December 2026 | [From bits to arbitrary weights](papers/005-weighted-counts/README.md) | [PDF](papers/005-weighted-counts/paper.pdf) · [LaTeX](papers/005-weighted-counts/paper.tex) · [Lean](papers/005-weighted-counts/lean/README.md) · [Python](papers/005-weighted-counts/code/verify.py) · [BibTeX](papers/005-weighted-counts/CITATION.bib) |
+| 006 · 17 December 2026 | [Depth and degree at any finite factor](papers/006-depth-and-degree/README.md) | [PDF](papers/006-depth-and-degree/paper.pdf) · [LaTeX](papers/006-depth-and-degree/paper.tex) · [Lean](papers/006-depth-and-degree/lean/README.md) · [Python](papers/006-depth-and-degree/code/verify.py) · [BibTeX](papers/006-depth-and-degree/CITATION.bib) |
+| 007 · 17 December 2026 | [One numerator for every witness set](papers/007-common-numerator/README.md) | [PDF](papers/007-common-numerator/paper.pdf) · [LaTeX](papers/007-common-numerator/paper.tex) · [Lean](papers/007-common-numerator/lean/README.md) · [Python](papers/007-common-numerator/code/verify.py) · [BibTeX](papers/007-common-numerator/CITATION.bib) |
 
 **How much information can 64 devices store?** Suppose each device holds one bit. If it loses that bit, it must recover it by reading seven particular neighbors. On the folded 7-cube, researchers already knew how to store 36 independent bits this way. The first paper shows that 36 is the maximum, even with arbitrary recovery rules. The same proof gives a formula for the entire family of odd folded cubes.
 
@@ -23,7 +28,15 @@ I believe these results are new based on the literature I've found so far. I'm n
 
 **Can parity checks leave exactly one answer?** Consider a puzzle with $n$ bits whose solutions form a nonempty affine space. A procedure can read the entire circuit that checks answers before it chooses the parity checks. The fourth paper shows that even a success guarantee of $1.01/n$ on all sufficiently large puzzles would give polynomial-size circuits for every problem in NP. The implication holds for any fixed $C>1$ in place of $1.01$, provided the procedure uses polynomial-size circuits and outputs explicit equations.
 
+**How much of a weighted sum survives rounding?** I can replace the input by a short one while keeping the distribution of nearly tied witnesses close. This leads to a two-way conversion between digital log evaluation and a circuit for arbitrary positive prices.
+
+**How deep must an approximation circuit be?** I give a family with an easy unweighted count. Even a very loose approximation valid at every positive price needs linear binary depth. A separate bound trades the size of the numerator circuit against the degrees in a quotient.
+
+**Can every witness set use the same numerator?** One small circuit builds a base polynomial before the witness set is known. A sufficiently large power works for every set with zero coordinate minima. The denominator depends on the set and may be large.
+
 ## What's been checked
+
+Lean coverage varies by study. For 001–004, the linked guides describe the formal statements of the main results. For 005–007, only the parts listed below have Lean proofs. I include finite Python checks as examples and tests. They cannot establish a theorem in all dimensions.
 
 | Study | Evidence included here |
 | --- | --- |
@@ -31,6 +44,9 @@ I believe these results are new based on the literature I've found so far. I'm n
 | [002 · Hazard-free circuits](papers/002-hazard-free-circuits/lean/README.md) | Lean proofs of both size bounds and the time it takes one fixed program to construct the circuit on a pointer machine. |
 | [003 · Linear extensions](papers/003-linear-extensions/lean/README.md) | Lean proofs of membership, polynomial-time hardness and the graph restrictions for the four comparisons. I also formalized the version with two explicit order matrices of the same size. |
 | [004 · Witness isolation](papers/004-witness-isolation/lean/README.md) | Lean proof of the conditional implication, from explicit circuit descriptions to polynomial-size decision circuits. The [statement guide](papers/004-witness-isolation/lean/STATEMENTS.md) explains the model and quantifiers. |
+| [005 · Partial Lean proof](papers/005-weighted-counts/lean/README.md) | Shift and scale bounds, plus the total variation inequality given mass and ratio estimates. The conversion and complexity theorems have written proofs. |
+| [006 · Partial Lean proof](papers/006-depth-and-degree/lean/README.md) | The finite survival and depth inequalities under separation and support hypotheses. The circuit reductions, construction and degree bounds have written proofs. |
+| [007 · Partial Lean proof](papers/007-common-numerator/lean/README.md) | Local comparison penalties, AND errors, a degree inequality and a conditional prime-divisor lemma. The full construction, error bound and applications have written proofs. |
 
 ## My role
 
@@ -42,6 +58,6 @@ I used OpenAI Astra (`gpt-6.3-astra`) in Codex to develop the arguments, search 
 
 These drafts haven't been peer reviewed. If you spot a mistake or know of related work, please [open an issue](https://github.com/bugduino/astra-papers/issues).
 
-The literature notes for [001](papers/001-folded-cubes/PRIOR-WORK.md), [002](papers/002-hazard-free-circuits/PRIOR-WORK.md), [003](papers/003-linear-extensions/PRIOR-WORK.md) and [004](papers/004-witness-isolation/PRIOR-WORK.md) explain what I believe each paper adds to the existing results.
+The literature notes for [001](papers/001-folded-cubes/PRIOR-WORK.md), [002](papers/002-hazard-free-circuits/PRIOR-WORK.md), [003](papers/003-linear-extensions/PRIOR-WORK.md), [004](papers/004-witness-isolation/PRIOR-WORK.md), [005](papers/005-weighted-counts/PRIOR-WORK.md), [006](papers/006-depth-and-degree/PRIOR-WORK.md) and [007](papers/007-common-numerator/PRIOR-WORK.md) explain what I believe each paper adds to the existing results.
 
 Please cite the individual study using its BibTeX entry. The repository also includes [citation metadata](CITATION.cff).
