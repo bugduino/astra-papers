@@ -1,4 +1,4 @@
-# Lean coverage for Study 005
+# Study 005 · Lean checks for weighted counting and the common numerator
 
 [Paper](../paper.pdf) · [ShiftGrid.lean](ShiftGrid.lean) · [Guards.lean](Guards.lean) · Partial verification
 

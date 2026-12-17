@@ -1,4 +1,4 @@
-# Lean coverage for Study 006
+# Study 006 · Lean checks for the circuit depth bound
 
 [Paper](../paper.pdf) · [Source](FaceDepth.lean) · Partial verification
 
