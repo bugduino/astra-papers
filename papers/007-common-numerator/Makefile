@@ -1,28 +1,9 @@
-PYTHON ?= python3
-PDFLATEX ?= pdflatex
-LATEXFLAGS = -halt-on-error -file-line-error -no-shell-escape -interaction=nonstopmode -output-directory=.build
-IMPORTS = $(shell sed -n 's/^import Mathlib\./Mathlib./p' lean/*.lean | sort -u)
+# Old commands remain valid. Study 005 owns the source and build.
+.PHONY: pdf check deps proof clean
 
-.PHONY: pdf check proof deps clean
+pdf:
+	$(MAKE) -C ../005-weighted-counts pdf
+	cp ../005-weighted-counts/paper.pdf paper.pdf
 
-pdf: paper.tex
-	mkdir -p .build
-	$(PDFLATEX) $(LATEXFLAGS) paper.tex
-	$(PDFLATEX) $(LATEXFLAGS) paper.tex
-	$(PDFLATEX) $(LATEXFLAGS) paper.tex
-	cp .build/paper.pdf paper.pdf
-
-check:
-	mkdir -p .build
-	$(PYTHON) code/verify.py > .build/results.txt
-	diff -u code/expected.txt .build/results.txt
-	cat .build/results.txt
-
-deps:
-	cd lean && lake exe cache get $(IMPORTS)
-
-proof:
-	cd lean && lake build
-
-clean:
-	rm -rf .build
+check deps proof clean:
+	$(MAKE) -C ../005-weighted-counts $@

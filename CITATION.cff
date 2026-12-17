@@ -43,7 +43,7 @@ references:
     notes: "Astra Papers, study 004. Research draft dated 16 December 2026."
     filename: "papers/004-witness-isolation/paper.pdf"
   - type: unpublished
-    title: "From bits to arbitrary weights"
+    title: "Weighted counting with positive circuits and a common numerator"
     authors:
       - family-names: Bergamo
         given-names: William
@@ -60,12 +60,3 @@ references:
     month: 12
     notes: "Astra Papers, study 006. Research preprint with OpenAI Astra dated 17 December 2026. Partial Lean verification. No peer review."
     filename: "papers/006-depth-and-degree/paper.pdf"
-  - type: unpublished
-    title: "One numerator for every witness set"
-    authors:
-      - family-names: Bergamo
-        given-names: William
-    year: 2026
-    month: 12
-    notes: "Astra Papers, study 007. Research preprint with OpenAI Astra dated 17 December 2026. Partial Lean verification. No peer review."
-    filename: "papers/007-common-numerator/paper.pdf"

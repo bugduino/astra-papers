@@ -1,7 +1,1 @@
-Round and stop guard tests, totals and fractional subsets [5121, 511, 30725, 1089]
-Shifted searches, total, interrupted, saturated [44574, 4466, 40108]
-Two-bit chains, total, early stops, stages, checked deletions [77130, 37680, 65280, 1976]
-Asynchronous tie errors, 7 exact trials through t=8192
-Dyadic perturbations that create a common factor, 50 instances
-Odd majority polynomials, normalization and error 192
-Fixed-base amplification, quotient and root checks 645 224 21
+../../005-weighted-counts/code/expected_common.txt

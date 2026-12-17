@@ -1,6 +1,6 @@
 name = "study005_checks"
 version = "1.0.0"
-defaultTargets = ["ShiftGrid"]
+defaultTargets = ["ShiftGrid", "Guards"]
 
 [[require]]
 name = "mathlib"
@@ -9,3 +9,6 @@ rev = "c44e0c8ee63ca166450922a373c7409c5d26b00b"
 
 [[lean_lib]]
 name = "ShiftGrid"
+
+[[lean_lib]]
+name = "Guards"

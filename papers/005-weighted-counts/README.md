@@ -1,10 +1,10 @@
-# From bits to arbitrary weights
+# Weighted counting with positive circuits and a common numerator
 
 **William Bergamo** · Independent researcher · With **OpenAI Astra**
 
 Study 005 · 17 December 2026 · Research preprint · No peer review · Partial Lean verification
 
-[Paper](paper.pdf) · [LaTeX](paper.tex) · [Prior work](PRIOR-WORK.md) · [Lean](lean/README.md) · [Python](code/verify.py) · [BibTeX](CITATION.bib)
+[Paper](paper.pdf) · [LaTeX](paper.tex) · [Prior work](PRIOR-WORK.md) · [Lean](lean/README.md) · [Face checks](code/verify.py) · [Numerator checks](code/verify_common.py) · [BibTeX](CITATION.bib)
 
 ## How much of a very large input do we need?
 
@@ -32,17 +32,36 @@ The exact support calculation in Theorem 5.1 is [prior work](PRIOR-WORK.md). I u
 
 The proof of the first row uses approximate counting. The second row recovers an exact count by isolating the input with a large score gap and rounding. Neither equality nor separation follows without an additional argument.
 
-[006](../006-depth-and-degree/README.md) studies what these circuits must cost in depth and degree. [007](../007-common-numerator/README.md) gives a second proof of the forward implication for binary families, with a common polynomial base chosen before the witness set.
+## Can we choose one numerator in advance?
+
+The first construction uses an optimizer for a particular family. In the second construction the circuit reads the prices before it knows which witnesses are allowed. **Corollary 12.1** shows that one short objective works for all families on a valid trial.
+
+**Theorem 1.3** constructs a positive polynomial $P_{m,b}$ with a polynomial-size monotone circuit. The order of choices matters.
+
+1. Choose the dimension $m$ and the requested accuracy $b$. Construct the base polynomial.
+2. Choose a program budget $s$ and any $r$ at least the explicit threshold in Section 14.1.
+3. For each nonempty family $F$ with coordinate minima zero, choose its positive denominator $Q_F$.
+
+The ratio $P_{m,b}^{2^r}/Q_F$ approximates $Z_F$ with absolute base-two log error at most $2^{-b}$ at every positive input. The base and denominator are coprime over the complex numbers. Each coordinate must be zero in at least one witness, possibly a different witness for each coordinate. For other families a coordinate monomial accounts for the minima.
+
+**The denominator can be very large.** Small Boolean circuits for the specified integer optimizations and bounded log evaluations give a small monotone denominator circuit. For an arbitrary family the construction can use an exponential truth table.
+
+**Corollary 15.1** and **Proposition 15.2** specialize the construction to an encoded SAT family. **Proposition 15.3** shows that every binary polytope in dimension $m$ is a Minkowski summand of the Newton polytope of the unpowered base at $b=1$. Adding a suitable lattice polytope to each binary polytope gives the same fixed polytope.
+
+[Study 006](../006-depth-and-degree/README.md) gives lower bounds on the depth and degree required for a separate explicit family. The large degrees allowed in this paper are consistent with those bounds.
 
 ## What is verified
 
-Lean proves the bounded relations, scale cover and ambiguous-shift bound in Section 2, and the final total variation inequality of Section 6 given its mass and ratio estimates. The face algorithm, the estimates supplying those hypotheses, the conversion theorem and the complexity consequences rely on written arguments.
+The [Lean guide](lean/README.md) maps the 12 checked declarations to the paper. These cover the scale and shift bounds, a conditional total variation inequality, local comparison penalties, AND errors, degree slack and a conditional prime-divisor lemma. The main conversion, uniform error estimates, application to coprimality, complexity implications and geometric conclusion rely on written arguments.
 
-The integer tests check 31,875 combinations of a nonempty three-bit family and a small objective, then larger examples through six bits. They test the face updates, exact optimum, retention of ties, projection identities and contraction. They do not simulate the full approximation circuit.
+- [Face checks](code/verify.py) exercise all 31,875 combinations of a nonempty three-bit family and a small integer objective, plus further examples through six bits. They cover ties, updates, projections and contraction.
+- [Common numerator checks](code/verify_common.py) include 44,574 shifted searches, 77,130 full or partial two-bit runs and 192 exact evaluations of the majority polynomial. They also test ties, variants of amplification and clearing, and perturbations that can introduce a common factor.
+
+These finite checks do not build the full approximation circuits or establish the results in arbitrary dimension.
 
 ## Reproduce the checks
 
-Run these commands from this study directory. The Python checks use only the standard library and were tested with Python 3.10.12. Leave assertions enabled. Use [elan](https://github.com/leanprover/elan) for Lean, GNU Make and a TeX Live installation with pdfLaTeX and Latin Modern for the paper.
+Run these commands from this study directory. The checks use Python's standard library and were tested with Python 3.10.12 with assertions enabled. Use [elan](https://github.com/leanprover/elan) for Lean, GNU Make and TeX Live with pdfLaTeX and Latin Modern for the paper.
 
 ~~~sh
 make check
@@ -51,4 +70,8 @@ make proof
 make pdf
 ~~~
 
-The first command compares the output of [verify.py](code/verify.py) with [expected.txt](code/expected.txt). The [Lean guide](lean/README.md) maps each checked declaration to the paper. The PDF builds from [paper.tex](paper.tex).
+Both scripts run under `make check`. Their output is compared with [expected.txt](code/expected.txt) and [expected_common.txt](code/expected_common.txt). The proof command builds both Lean modules. The PDF builds from [paper.tex](paper.tex).
+
+## Earlier versions
+
+I combined *From bits to arbitrary weights* and *One numerator for every witness set* into this paper. The two constructions have a shared forward implication. The [version history](../007-common-numerator/README.md) links to the original drafts and gives the new theorem numbers. Please use the [merged citation](CITATION.bib) for this version.

@@ -14,7 +14,7 @@ I studied a family of formulas with precisely this feature. Each is a linear-siz
 
 ## Three different lower bounds
 
-**Theorem 1.1** combines three constructions. Sections 2–4 give the geometric arguments for the depth and degree bounds without assuming either companion paper. Sparse integer checks give the depth and degree bounds. A block recording the square of a Hamming weight gives the addition bound. A verifier block connects approximation to decision.
+**Theorem 1.1** combines three constructions. Sections 2–4 give the geometric arguments for the depth and degree bounds independently of the companion paper. Sparse integer checks give the depth and degree bounds. A block recording the square of a Hamming weight gives the addition bound. A verifier block connects approximation to decision.
 
 - Every positive rational circuit needs binary depth $\Omega(n)$ and $\Omega(n\log n)$ additions. Every formula without reuse has size $2^{\Omega(n)}$.
 - The support function also needs linear depth with binary maximum and arbitrary binary affine gates, counting the affine gates toward depth.
@@ -26,7 +26,7 @@ $$
 
 For example, linear degree forces exponential numerator size. The denominator may have signed coefficients. Cancelling common factors can change the monotone complexity of the numerator, so a small degree after cancellation alone does not give a general size lower bound.
 
-For this same family, uniform polynomial-size factor-two approximation is equivalent to $\mathsf P=\mathsf{NP}$. The construction uses [005](../005-weighted-counts/README.md) for the implication from a decision algorithm to approximation. The lower bounds are independent of that implication. [007](../007-common-numerator/README.md) explains how a small numerator can have extremely large degree.
+For this same family, uniform polynomial-size factor-two approximation is equivalent to $\mathsf P=\mathsf{NP}$. The construction uses [005](../005-weighted-counts/README.md) for the implication from a decision algorithm to approximation. The lower bounds are independent of that implication. The common numerator in [Theorem 1.3 of Study 005](../005-weighted-counts/README.md) illustrates how a small circuit can have extremely large degree.
 
 The expander parameters in Section 2 are asymptotic. Their fixed search spaces are far too large for a practical implementation.
 

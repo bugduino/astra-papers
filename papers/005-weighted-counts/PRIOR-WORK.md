@@ -16,8 +16,20 @@ Theorem 5.1 is a known result. I included a proof because the same face updates,
 
 The part I believe is new is the use of an early stop with a controlled gap to all discarded points, together with a short residual that preserves the distribution on the remaining face. Theorem 6.1 controls both total variation and the log sum above the maximum. Section 7 uses the latter estimate to pass back to positive arithmetic. The reverse implication also handles arbitrary real constants in nonuniform circuits by normalizing each wire before approximating its local weights.
 
-Section 8 applies the [Stockmeyer approximate counting method](https://doi.org/10.1137/0214060). The hashing argument is established machinery. The application here ties the two accuracy budgets to uniform positive arithmetic on all prices. I found no earlier proof of this combination, and I welcome references to any I missed.
+Section 8 applies the [Stockmeyer approximate counting method](https://doi.org/10.1137/0214060). The hashing argument is established machinery. The application here ties the two accuracy budgets to uniform positive arithmetic on all prices.
 
-## How this overlaps with Study 007
+## Choosing the numerator before the family
 
-[Study 007](../007-common-numerator/README.md) gives another proof of the forward conversion for binary families. The two versions have different uses. Here the face updates use integer optimization over the specified family. In 007 the short objective on each valid trial works for all families at once, and the numerator comes from a common base. The reverse conversion, the precision classifications and the extension to bounded integer exponents are developed here.
+Sections 10–12 use [Barez’s short directions, projected residuals and lexicographic optimization](https://hexagonmath.org/pdf/2611.01434v1#page=5), together with [Lenstra, Lenstra and Lovász, Proposition 1.39](https://pub.math.leidenuniv.nl/~lenstrahw/PUBLICATIONS/1982f/art.pdf#page=11). Barez’s directions can already be chosen without knowing the witness family. The extra step here is to stop with a bounded residual and use a second projection to measure score changes. Corollary 12.1 controls the whole distribution for every family on the same valid trial.
+
+The precise extra requirement in Theorem 1.3 is to fix a positive polynomial before either the witness set or the Boolean program budget is known. Sections 13–14 control errors in the reciprocal sum, clear a common list of rational inputs, and remove common factors. This proves the binary forward implication of Theorem 1.1 with the additional restriction on the numerator.
+
+[Hrubeš](https://users.math.cas.cz/~hrubes/PDFs/Epsilon.pdf#page=4) studies how adding a small multiple of another polynomial to a universal one affects monotone complexity. [Jukna, Seiwert and Sergeev](https://web.vu.lt/mif/s.jukna/ftp/recip-eccc.pdf) compare reciprocal inputs and division in arithmetic and tropical circuits.
+
+Our question asks for a common power in a ratio, uniformly accurate over all positive real prices, with a coprime denominator. A separate efficiency implication applies when the digital calculations have small circuits. In the general existence statement the denominator can have exponential size.
+
+## Geometric consequence
+
+There are finitely many binary polytopes in a fixed dimension, so their Minkowski sum has every one as a summand. The extra content in Proposition 15.3 is a **polynomial-size uniform monotone circuit** for a single base with this property, without powering it. The wall-crossing argument uses the primitive differences between distinct binary words. It asserts no efficient circuit for an arbitrary complementary summand.
+
+I found no prior proof with this order of choices, size bound and approximation guarantee. That assessment is provisional. The lower bounds in [Study 006](../006-depth-and-degree/README.md) leave room for the large degrees used here.

@@ -17,6 +17,9 @@ check:
 	$(PYTHON) code/verify.py > .build/results.txt
 	diff -u code/expected.txt .build/results.txt
 	cat .build/results.txt
+	$(PYTHON) code/verify_common.py > .build/common.txt
+	diff -u code/expected_common.txt .build/common.txt
+	cat .build/common.txt
 
 deps:
 	cd lean && lake exe cache get $(IMPORTS)
