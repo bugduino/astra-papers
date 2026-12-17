@@ -1,98 +1,63 @@
-\def\paperTitle{From bits to arbitrary weights}
-\def\shortTitle{\paperTitle}
-\def\seriesNo{005}
 \documentclass[11pt,a4paper]{article}
 \ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
 \ifdefined\pdftrailerid\pdftrailerid{}\fi
 \ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
-\usepackage[margin=26mm,top=27mm,bottom=26mm,headheight=16pt,headsep=13pt,footskip=32pt]{geometry}
 \usepackage[T1]{fontenc}
-\usepackage[utf8]{inputenc}
-\usepackage{lmodern}
-\usepackage{microtype,graphicx,amsmath,amssymb,mathtools,amsthm,booktabs}
-\usepackage{xcolor,etoolbox,fancyhdr}
-\definecolor{ink}{HTML}{142F43}
-\definecolor{lake}{HTML}{006957}
-\definecolor{ocean}{HTML}{076381}
-\definecolor{slate}{HTML}{546979}
-\definecolor{hair}{HTML}{ACC7C9}
-\usepackage[colorlinks=true,linkcolor=lake,citecolor=lake,urlcolor=ocean,pdfborder={0 0 0},pdfdisplaydoctitle=true,bookmarksopen=true,bookmarksopenlevel=1,bookmarksnumbered=true,unicode]{hyperref}
-\usepackage{bookmark}
-\pdfstringdefDisableCommands{\def\mathrm#1{#1}\def\mathbb#1{#1}\def\textrm#1{#1}\def\Theta{Theta}\def\Omega{Omega}\def\lambda{lambda}\def\log{log}\def\sqrt#1{sqrt(#1)}\def\to{ to }\def\ge{ >= }\def\le{ <= }\def\oplus{ XOR }\def\vee{ OR }\def\wedge{ AND }\def\neg{ NOT }}
-\hypersetup{pdftitle={\paperTitle},pdfsubject={Astra Papers. Research preprint with OpenAI Astra. Not peer reviewed.},pdfauthor={William Bergamo},pdfkeywords={computational complexity, positive circuits, weighted counting}}
-\setlength{\parindent}{1.2em}
-\setlength{\parskip}{1.3pt plus .6pt minus .5pt}
-\linespread{1.035}
-\setcounter{tocdepth}{2}
-\setcounter{secnumdepth}{2}
-\setlength{\emergencystretch}{1.8em}
-\clubpenalty=9000\widowpenalty=9500\displaywidowpenalty=8000
-\raggedbottom
-\allowdisplaybreaks[2]
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=29mm,top=28mm,bottom=28mm,headheight=15pt,headsep=9mm]{geometry}
+\usepackage{microtype,booktabs,xcolor,fancyhdr}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{123E46}
+\definecolor{link}{HTML}{006660}
+\hypersetup{colorlinks=true,urlcolor=link,citecolor=link,linkcolor=link,
+ pdftitle={From bits to arbitrary weights},
+ pdfauthor={William Bergamo},
+ pdfsubject={Research preprint with OpenAI Astra. Not peer reviewed.},
+ pdfkeywords={weighted counting, positive circuits, Gibbs distributions, approximation}}
 \pagestyle{fancy}\fancyhf{}
-\fancyhead[L]{\footnotesize\sffamily\bfseries\color{ink}\MakeUppercase{\shortTitle}}
-\fancyhead[R]{\footnotesize\sffamily\color{slate}\hyperlink{contents}{Contents}\quad\textcolor{hair}{/}\quad \hyperlink{refs}{References}}
-\fancyfoot[L]{\footnotesize\sffamily\color{slate}Astra Papers\quad\textcolor{hair}{/}\quad Research preprint \quad\textcolor{lake}{\seriesNo}}
-\fancyfoot[R]{\sffamily\bfseries\color{ink}\thepage}
-\renewcommand{\headrulewidth}{.45pt}
-\renewcommand{\headrule}{{\color{hair}\hrule height \headrulewidth width \headwidth\vskip-\headrulewidth}}
-\makeatletter
-\renewcommand\section{\@startsection{section}{1}{\z@}{-3.0ex \@plus -1ex \@minus -.2ex}
- {1.5ex \@plus.2ex}{\normalfont\LARGE\sffamily\bfseries\raggedright\color{ink}}}
-\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{-2.5ex \@plus -.8ex \@minus -.2ex}
- {1.05ex \@plus .2ex}{\normalfont\large\sffamily\bfseries\raggedright\color{lake}}}
-\renewcommand\subsubsection{\@startsection{subsubsection}{3}{\z@}{-2ex \@plus -.5ex \@minus -.2ex}
- {.85ex \@plus .2ex}{\normalfont\normalsize\sffamily\bfseries\raggedright\color{ink}}}
-\renewcommand\paragraph{\@startsection{paragraph}{4}{\z@}{1.85ex \@plus .65ex \@minus .2ex}
- {-.65em}{\normalfont\normalsize\sffamily\bfseries\color{ink}}}
-\renewcommand{\@seccntformat}[1]{\textcolor{lake}{\csname the#1\endcsname}\hspace{.78em}}
-\renewcommand{\@dotsep}{2.8}
-\makeatother
-\newtheoremstyle{bound}{9pt}{8pt}{\itshape}{}{\sffamily\bfseries\color{lake}}{.}{.5em}{}
-\theoremstyle{bound}
+\fancyhead[L]{\small\color{ink}From bits to arbitrary weights}
+\fancyhead[R]{\small\color{ink}William Bergamo}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
 \newtheorem{theorem}{Theorem}[section]
-\newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{corollary}[theorem]{Corollary}
 \numberwithin{equation}{section}
-\renewcommand\proofname{\textsf{\textbf{\textcolor{ink}{Proof}}}}
-\renewcommand{\qedsymbol}{\textcolor{lake}{$\square$}}
-\newcommand{\contentspage}{\hypertarget{contents}{}\pdfbookmark[1]{Contents}{directory}\tableofcontents}
-\newcommand{\startrefs}{\hypertarget{refs}{}\phantomsection\addcontentsline{toc}{section}{References}}
-
+\newcommand{\field}[1]{\textbf{\color{ink}#1.}\enspace}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{2.5pt}
+\setlength{\emergencystretch}{1.8em}
+\raggedbottom
+\linespread{1.06}
+\allowdisplaybreaks[2]
+\clubpenalty=9000\widowpenalty=9500\displaywidowpenalty=8000
 \begin{document}
-\thispagestyle{empty}
-\pdfbookmark[1]{\paperTitle}{title}
-\noindent{\sffamily\bfseries\color{lake}ASTRA PAPERS\quad / \quad \seriesNo\hfill RESEARCH PREPRINT}\par
-\vspace{2mm}\noindent{\color{hair}\rule{\linewidth}{.8pt}}\par
-\vspace{10mm}
-{\sffamily\bfseries\fontsize{31}{35}\selectfont\color{ink}\raggedright \paperTitle\par}
-\vspace{7mm}
-\noindent{\Large\sffamily William Bergamo\quad{\color{lake}with OpenAI Astra}}\par
-\smallskip\noindent{\sffamily\color{slate}Independent researcher\hfill 17 December 2026}\par
-\vspace{10mm}
-\noindent{\large\sffamily\bfseries\color{lake}Abstract}\par
-\smallskip\noindent A set of binary witnesses gives a weighted sum of monomials. Can an algorithm that receives short binary inputs handle arbitrary positive real weights through one circuit? We prove an equivalence at two precision costs, with uniform and nonuniform versions. One final division suffices. The crucial step keeps the distribution of nearly optimal witnesses close in total variation while replacing an unbounded objective by a short dyadic one. For polynomial-time verifiers the two costs lead to distinct characterizations in terms of decision and exact counting.\par
-\bigskip\noindent{\large\sffamily\bfseries\color{lake}Reading guide}\par
-\smallskip\noindent Sections 2--5 recover exact optimization. Section 6 controls the distribution, Section 7 proves both conversions and Section 8 applies them to complexity classes. The equivalences leave the separations open.\par
-\vspace{9mm}
-\noindent{\color{lake}\rule[-11mm]{1.4pt}{24mm}}\hspace{4mm}\begin{minipage}{.93\linewidth}\color{ink}
-\textbf{The replacement guarantee.} For a strict majority of trials the short input $y'$ preserves both the log sum above its maximum, $D$, and the normalized witness law $\mu$.
-\[
- \max\big\{|D(y')-D(y)|,\ \|\mu_{y'}-\mu_y\|_{\rm TV}\big\}
- \le 2^{-b-4}.
-\]
-\end{minipage}
-\vfill
-\noindent{\color{hair}\rule{\linewidth}{.5pt}}\par
-\smallskip
-{\small\noindent\textbf{Status.} Research preprint. No peer review. Lean checks the shift bound and a conditional total variation estimate. The face construction, distribution estimate, circuit conversions and complexity consequences have written proofs.
-The accompanying code tests finite examples.\par
-\medskip\noindent\textbf{Contributions.} William Bergamo directed the study, designed and refined the prompts, redirected repeated lines of investigation and requested checks against prior work. OpenAI Astra assisted with mathematical development, literature searches, drafting, code and formal proofs.\par
-\medskip\noindent\href{https://github.com/bugduino/astra-papers/tree/main/papers/005-weighted-counts}{\sffamily\bfseries Source, checks and literature notes}\par}
-\clearpage
-\contentspage
-\clearpage
+\thispagestyle{plain}
+\begin{center}
+  {\small\sffamily\color{link} ASTRA PAPERS \quad / \quad 005 \quad / \quad RESEARCH PREPRINT\par}
+  \vspace{4mm}
+  {\LARGE\bfseries\color{ink} From bits to arbitrary weights\par}
+  \vspace{3mm}
+  {\large William Bergamo\par}
+  {\small\itshape Independent Researcher\par}
+  {\small with OpenAI Astra\par}
+  \vspace{2mm}
+  {\small 17 December 2026\par}
+\end{center}
+\begin{abstract}
+For a nonempty family of binary words, consider the sum of the
+monomials indexed by those words. We prove that evaluating its logarithm
+on dyadic log weights and approximating the sum by a positive circuit
+on all positive real inputs are equivalent at two precision costs.
+One final division suffices. We replace the log weights by short dyadic
+vectors while controlling both the log sum above its maximum and the
+distribution on words in total variation. For log error $2^{-b}$ over
+all families with polynomial-time membership, uniform circuit
+construction in time polynomial in $m,2^b$ characterizes
+$\mathsf P=\mathsf{NP}$, where $m$ is the dimension. Polynomial
+time in $m,b$ characterizes $\#\mathsf P\subseteq\mathsf{FP}$.
+\end{abstract}
 
 \section{A comparison of two ways to supply weights}
 \label{sec:models}
@@ -108,7 +73,8 @@ $F=F_m$, $m\ge1$. We first make no assumption on membership in
 the family. In particular we do not need an efficient algorithm
 for listing its elements. The notation $f,H,Z$ suppresses $m$.
 
-\paragraph{Digital evaluation.}
+\medskip
+\noindent\field{Digital evaluation}
 On a dyadic vector $y$ with each coordinate in $[-2^L,2^L]$
 and a multiple of $2^{-L}$, return a dyadic within $2^{-b}$ of
 $f(y)$. The exponent $y_i$ itself is given in binary. Both
@@ -117,7 +83,8 @@ output bits and explicit fractional positions.
 The weighted sum itself might take exponentially many bits to
 write even to modest relative accuracy.
 
-\paragraph{Real evaluation.}
+\medskip
+\noindent\field{Real evaluation}
 For each $m,b$ construct a single arithmetic circuit $C$ using
 positive input weights, positive constants and binary gates
 $+,\times,\div$. We require
@@ -133,7 +100,8 @@ additive log error at most $3u$ by the mean value theorem.
 Thus a constant increase in $b$ suffices for either convention.
 No formal degree bound is imposed.
 
-\paragraph{Two precision costs.}
+\medskip
+\noindent\field{Two precision costs}
 Use either $p=2^b$ for a fully polynomial approximation scheme
 or $p=b$ for polynomial cost in the number of accuracy bits.
 The digital budget is polynomial in $m,L,p$ and the real budget
@@ -159,13 +127,10 @@ bounded by a polynomial in $m,b$, with no dependence on the
 particular real inputs.
 \end{theorem}
 
-We also give an exact support calculation within the construction.
-This part is an alternative proof of the integral support result
-of Kolman, Kore\v cek and Tiwary~\cite[Theorems 1.1 and 5.1]{KKT}.
-It explains how we deal with arbitrarily small differences of
-real objectives. The main additional task is to preserve enough
-information about \emph{all} the nearly optimal points, with
-an explicit error estimate for their normalized weights.
+The exact support calculation is known~\cite{Barez,Black,KKT}.
+We include it because the same face updates, stopped earlier,
+control the distribution of nearly optimal words in
+Theorem~\ref{th:short}. A maximum alone loses this information.
 
 \begin{theorem}[Consequences for verification]\label{th:classes}
 Restrict to families for which membership is decidable in
@@ -196,22 +161,17 @@ verifier. The theorems do not establish which of these conditions
 hold. No step treats an exact counting oracle as a decision oracle
 when constructing the fully polynomial scheme.
 
-\paragraph{Related work.}
-The support-function conversion is known. In particular, Barez~\cite[Section 6]{Barez}
-counts ambiguous shifts by grouping bounded forms into scales and uses a strict majority of shifts.
-Black et al.~\cite{Black} treat efficient continuous piecewise linear evaluation,
-and Kolman et al.~\cite{KKT} give a virtual formulation from optimization.
-We use these results as points of comparison for Sections 2--5.
-A maximum alone cannot distinguish a unique maximizer from a large tie.
-Our additional estimates preserve the log sum after removing the maximum
-and the entire normalized law, even at ties. The difference matters on an
-unbounded input domain. Approximation by differences of log-sum-exp
-functions on compact sets~\cite{CGP} gives a different type of guarantee.
-Fomin et al.~\cite{FGK} give exact subtraction-free constructions for
-specific polynomials. Our conversion is conditional on digital evaluation
-and applies to arbitrary sequences. Section 8 uses the approximate
-counting method of Stockmeyer~\cite{Stock}.
-\paragraph{Proof outline.}
+\medskip
+\noindent\field{Methodology and AI assistance}
+William Bergamo directed the investigation, designed and refined the
+prompts, redirected the work when arguments began to repeat and requested
+a broader literature review. OpenAI Astra assisted with developing the
+mathematics, searching the literature, drafting the paper and writing
+the tests and Lean proofs. This preprint has not been peer reviewed.
+Section~\ref{sec:checksfinal} describes the partial Lean verification.
+
+\medskip
+\noindent\field{Proof outline}
 A fixed list of shifts handles every path of an adaptive
 calculation on real inputs. An integer projection then lets us
 reduce the dimension of a face while retaining \emph{all} the true
@@ -223,6 +183,11 @@ digital calculation suffices in~\eqref{eq:real}.
 
 \section{Simultaneous rounding for adaptive comparisons}
 \label{sec:shift}
+
+The scale cover and count of ambiguous shifts below follow the
+argument of Barez~\cite[Lemma 6.1 and Proposition 6.2]{Barez}.
+We state them for bounded integer forms to use the same list of
+shifts for both the exact and stopped calculations.
 
 A circuit over maximum, addition and subtraction will be called
 a tropical circuit here. We specify when constants are used.
@@ -526,7 +491,11 @@ where $E_j+2mJ\le R^{m+1}$. This proves all assertions.
 \section{An exact circuit for the maximum}
 \label{sec:exact}
 
-\begin{theorem}\label{th:exact}
+\noindent The following is the binary case of the exact support results
+of Barez~\cite{Barez}, Black et al.~\cite{Black} and
+Kolman et al.~\cite{KKT}.
+
+\begin{theorem}[Exact support, binary case]\label{th:exact}
 There is a fixed polynomial $q$ such that a Boolean circuit for
 $H$ on integer objectives of $q(m)$ bits per coordinate suffices
 to construct a constant-free tropical circuit for $H$ on
@@ -744,7 +713,8 @@ $2^{-b-4}+2\cdot2^{-b-5}=2^{-b-3}$.
 This constructs a tropical circuit for an additive approximation
 of $f$, using only small dyadic constants besides zero and one.
 
-\paragraph{Lifting the circuit.}
+\medskip
+\noindent\field{Lifting the circuit}
 Regard the tropical wires as base-two logarithms. Addition and
 subtraction become multiplication and division. In place of
 $\max\{\log_2 A,\log_2 B\}$ use the logarithm of
@@ -918,7 +888,8 @@ nonuniform setting this is composition of polynomial-size circuits.
 All requested input and witness lengths can be padded to fixed
 polynomial bounds using the explicit precision budget in unary.
 
-\paragraph{The approximate calculation.}
+\medskip
+\noindent\field{The approximate calculation}
 We give the decision-based argument explicitly. It uses the
 hashing method of approximate counting~\cite{Stock}.
 For a nonempty set $\mathcal A$ of $Q$-bit words, ask for
@@ -1046,7 +1017,8 @@ Theorem~\ref{th:classes}.
 \section{Extensions and limits}
 \label{sec:lim}
 
-\paragraph{Finite factor for one family.}
+\medskip
+\noindent\field{Finite factor for one family}
 The calculation also shows exactly when a fixed sequence can
 be approximated within some finite factor. It suffices to have
 efficient integer linear optimization on that sequence.
@@ -1058,7 +1030,8 @@ supplies inverse-polynomial relative error. For a single
 sequence the stronger approximation requires the corresponding
 digital information in Theorem~\ref{th:main}.
 
-\paragraph{Bounded integer exponents.}
+\medskip
+\noindent\field{Bounded integer exponents}
 Theorem~\ref{th:main} also holds for a nonempty
 $F\subseteq[-U,U]^m\cap\mathbb Z^m$, with $U\ge1$ a supplied
 binary bound and budgets polynomial also in $\log_2(U+1)$.
@@ -1101,15 +1074,65 @@ For the normalized circuit converse the input coordinates
 are unchanged and only the output offset bound increases
 from $m+1$ to $N+1$.
 
-\paragraph{Degree.}
+\medskip
+\noindent\field{Degree}
 Theorem~\ref{th:main} has no small-degree guarantee.
-For an explicit sequence with tight restrictions on the degrees
+For an explicit sequence with restrictions on the degrees
 in any representation with a small monotone numerator circuit,
-see Study~006, Theorem~1.1. That bound concerns the displayed
+see Study~006~\cite[Theorem 1.1]{Study006}. That bound concerns the displayed
 polynomials. Cancelling common factors can change the monotone
 complexity of the numerator.
 
-\paragraph{Checks.}
+\medskip
+\noindent\field{The remaining question}
+For a fixed verifier for SAT, consider the nonempty family
+in~\eqref{eq:code}. A uniform polynomial-size positive circuit
+for any finite factor would decide SAT by the tropical limit,
+with the time bound absorbed into $(|x|+2)^k$ for a fixed $k$.
+Conversely such a SAT algorithm supplies the circuits by the
+decision theorem. Thus a lower bound sufficient for this purpose
+must handle the constant-factor question with arbitrary denominator
+degree, or otherwise rule out the implied fully polynomial scheme.
+A high-precision obstruction alone concerns the stronger counting
+question. We have no such unrestricted decision lower bound or
+polynomial-time SAT algorithm.
+
+\section{Comparison and verification}\label{sec:checksfinal}
+
+\noindent\field{Exact optimization}
+Barez~\cite[Theorem 1.3 and Section 6]{Barez} gives the scale argument
+underlying Section~2 and an exact support circuit. Black et al.~\cite[Theorem 1.1 and Corollary 1.2]{Black} treat homogeneous continuous
+piecewise linear functions with bounded integral slopes. Kolman et al.~\cite[Theorems 1.1 and 5.1]{KKT} obtain virtual extended formulations
+from efficient optimization. Theorem~\ref{th:exact} is a known result
+in the binary case. We give a proof using a face update that can also
+be stopped early.
+
+\medskip
+\noindent\field{Weighted sums}
+With witnesses $10,01$ the weights $(8,8)$ and $(8,1)$ give the same
+maximum, but their sums are $16$ and $9$. Theorem~\ref{th:short}
+controls both the sum relative to its largest term and the full
+normalized law when witnesses tie or nearly tie. Section~\ref{sec:lift}
+uses the former estimate and proves the reverse conversion, including
+the case of nonuniform circuits with arbitrary positive constants.
+Calafiore et al.~\cite{CGP} treat approximation on compact sets by
+differences of log-sum-exp functions. Fomin et al.~\cite{FGK} give
+exact subtraction-free constructions for particular polynomials.
+Section~\ref{sec:classes} applies Stockmeyer's approximate counting
+method~\cite{Stock} to distinguish the two precision costs.
+
+\medskip
+\noindent\field{Relation to the companion construction}
+Study~007~\cite[Theorem 1.1 and Corollary 4.1]{Study007} gives a
+second forward construction for binary families. Its short objective
+works for every family on the same valid trial, and its numerator
+has a common base. The face method here instead uses optimization
+over a specified family. Both proofs yield the forward
+implication. This paper also proves the converse, the precision
+classifications and the extension to bounded integer exponents.
+
+\medskip
+\noindent\field{Verification}
 The file \texttt{ShiftGrid.lean} checks the bounded integer
 relation, the covering by at most $r$ scales and the bound of
 $r^2$ simultaneously ambiguous shifts, for arbitrary real inputs.
@@ -1129,21 +1152,15 @@ The tests also check contraction and priority after each update.
 These are finite tests. The arguments covering arbitrary dimensions
 and the circuit conversions are the proofs above.
 
-\paragraph{The remaining question.}
-For a fixed verifier for SAT, consider the nonempty family
-in~\eqref{eq:code}. A uniform polynomial-size positive circuit
-for any finite factor would decide SAT by the tropical limit,
-with the time bound absorbed into $(|x|+2)^k$ for a fixed $k$.
-Conversely such a SAT algorithm supplies the circuits by the
-decision theorem. Thus a lower bound sufficient for this purpose
-must handle the constant-factor question with arbitrary denominator
-degree, or otherwise rule out the implied fully polynomial scheme.
-A high-precision obstruction alone concerns the stronger counting
-question. We have no such unrestricted decision lower bound or
-polynomial-time SAT algorithm.
+\medskip
+\noindent\field{Materials}
+The \href{https://github.com/bugduino/astra-papers/tree/main/papers/005-weighted-counts}{study directory}
+contains the source, reproducible checks, a guide to the Lean statements
+and further notes on prior work.
 
-\startrefs
+\begingroup\small
 \begin{thebibliography}{99}
+\setlength{\itemsep}{3pt}
 \bibitem{KKT} Petr Kolman, Martin Kore\v cek and Hans Raj Tiwary.
 \href{https://arxiv.org/abs/2612.21167v1}{Virtual extended formulations
 from efficient optimization}. Preprint, 2026. See Theorems 1.1
@@ -1153,12 +1170,17 @@ and 5.1 and Remark 7.1 for the integral support conversion.
 algorithms for \#P}. SIAM Journal on Computing, 1985.
 
 \bibitem{Barez} Sayed Barez.
-\href{https://hexagonmath.org/pdf/2611.01434v1}{Exact polynomial-size ReLU networks for maximum-weight matching}. Preprint, 2026, Section 6.
+\href{https://hexagonmath.org/pdf/2611.01434v1}{Exact polynomial-size ReLU networks for maximum-weight matching}. Hexagon 2611.01434v1, 2026, Sections 3--6.
 \bibitem{Black} Alex Black, Christoph Hertrich, Stefan Kober, Georg Loho and Moritz Stargalla.
-\href{https://hexagonmath.org/pdf/2612.00451v1}{Two linear programs suffice for polynomial-time optimization}. Preprint, 2026, Theorem 1.1 and Corollary 1.2.
+\href{https://hexagonmath.org/pdf/2612.00451v1}{Two linear programs suffice for polynomial-time optimization}. Hexagon 2612.00451v1, 2026, Theorem 1.1 and Corollary 1.2.
 \bibitem{CGP} Giuseppe C. Calafiore, St\'ephane Gaubert and Corrado Possieri.
 \href{https://arxiv.org/abs/1905.08503}{A universal approximation result for difference of log-sum-exp neural networks}.
 \bibitem{FGK} Sergey Fomin, Dima Grigoriev and Gleb Koshevoy.
 \href{https://arxiv.org/abs/1307.8425}{Subtraction-free complexity, cluster transformations, and spanning trees}.
+\bibitem{Study006} William Bergamo.
+\href{https://github.com/bugduino/astra-papers/tree/main/papers/006-depth-and-degree}{Depth and degree at any finite factor}. Astra Papers, Study 006, 2026.
+\bibitem{Study007} William Bergamo.
+\href{https://github.com/bugduino/astra-papers/tree/main/papers/007-common-numerator}{One numerator for every witness set}. Astra Papers, Study 007, 2026.
 \end{thebibliography}
+\endgroup
 \end{document}

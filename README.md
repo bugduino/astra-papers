@@ -4,11 +4,9 @@
 
 This is my collection of research drafts in mathematics and theoretical computer science. I worked on these problems with OpenAI Astra. Each study includes a short explanation, a paper and code you can run to check the results.
 
-I believe these results are new based on the literature I've found so far. I'm not a specialist in either field, so I'd especially appreciate pointers to earlier proofs.
+Each paper builds on earlier results. I describe what I believe is new in the literature notes for each study. I'm not a specialist in either field, so I'd especially appreciate pointers to earlier proofs or stronger results.
 
 ## Studies
-
-Studies 005–007 are a connected series of research preprints about weighted counting. I give written proofs of the main results and use Lean for specific parts of the arguments. These papers have not been peer reviewed. None settles P versus NP.
 
 | Study | Main result | Materials |
 | --- | --- | --- |
@@ -28,11 +26,15 @@ Studies 005–007 are a connected series of research preprints about weighted co
 
 **Can parity checks leave exactly one answer?** Consider a puzzle with $n$ bits whose solutions form a nonempty affine space. A procedure can read the entire circuit that checks answers before it chooses the parity checks. The fourth paper shows that even a success guarantee of $1.01/n$ on all sufficiently large puzzles would give polynomial-size circuits for every problem in NP. The implication holds for any fixed $C>1$ in place of $1.01$, provided the procedure uses polynomial-size circuits and outputs explicit equations.
 
-**How much of a weighted sum survives rounding?** I can replace the input by a short one while keeping the distribution of nearly tied witnesses close. This leads to a two-way conversion between digital log evaluation and a circuit for arbitrary positive prices.
+## How the three weighted counting preprints fit together
 
-**How deep must an approximation circuit be?** I give a family with an easy unweighted count. Even a very loose approximation valid at every positive price needs linear binary depth. A separate bound trades the size of the numerator circuit against the degrees in a quotient.
+Suppose two solutions have weights 8 and 8. Now change the second weight to 1. The best solution still has weight 8, but the sum drops from 16 to 9. I wanted to understand how much harder it is to preserve that sum when the weights can be arbitrarily large or small.
 
-**Can every witness set use the same numerator?** One small circuit builds a base polynomial before the witness set is known. A sufficiently large power works for every set with zero coordinate minima. The denominator depends on the set and may be large.
+- **[005 · From bits to arbitrary weights](papers/005-weighted-counts/README.md)** gives a two-way conversion between a digital calculation and a circuit for arbitrary positive prices. The exact maximum and the rounding method have [earlier proofs](papers/005-weighted-counts/PRIOR-WORK.md). The additional step controls the distribution of nearly tied solutions and leads to two different conclusions about the cost of precision.
+- **[007 · One numerator for every witness set](papers/007-common-numerator/README.md)** gives a second proof of the forward direction for binary families. It also lets me fix the base of the numerator before choosing the witness set. A power of this base works for every set with zero coordinate minima. Each set can require a different, potentially large denominator.
+- **[006 · Depth and degree at any finite factor](papers/006-depth-and-degree/README.md)** can be read independently for the lower bounds. Even a loose approximation can require linear binary depth. A small numerator circuit can work only at very large degree on the constructed family, which explains how this result fits with 007.
+
+The forward implication shared by 005 and 007 is one result with two proofs. The complexity equivalences in this series leave P versus NP open.
 
 ## What's been checked
 

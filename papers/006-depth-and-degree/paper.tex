@@ -1,101 +1,64 @@
-\def\paperTitle{Depth and degree at any finite factor}
-\def\shortTitle{\paperTitle}
-\def\seriesNo{006}
 \documentclass[11pt,a4paper]{article}
 \ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
 \ifdefined\pdftrailerid\pdftrailerid{}\fi
 \ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
-\usepackage[margin=26mm,top=27mm,bottom=26mm,headheight=16pt,headsep=13pt,footskip=32pt]{geometry}
 \usepackage[T1]{fontenc}
-\usepackage[utf8]{inputenc}
-\usepackage{lmodern}
-\usepackage{microtype,graphicx,amsmath,amssymb,mathtools,amsthm,booktabs}
-\usepackage{xcolor,etoolbox,fancyhdr}
-\definecolor{ink}{HTML}{142F43}
-\definecolor{lake}{HTML}{006957}
-\definecolor{ocean}{HTML}{076381}
-\definecolor{slate}{HTML}{546979}
-\definecolor{hair}{HTML}{ACC7C9}
-\usepackage[colorlinks=true,linkcolor=lake,citecolor=lake,urlcolor=ocean,pdfborder={0 0 0},pdfdisplaydoctitle=true,bookmarksopen=true,bookmarksopenlevel=1,bookmarksnumbered=true,unicode]{hyperref}
-\usepackage{bookmark}
-\pdfstringdefDisableCommands{\def\mathrm#1{#1}\def\mathbb#1{#1}\def\textrm#1{#1}\def\Theta{Theta}\def\Omega{Omega}\def\lambda{lambda}\def\log{log}\def\sqrt#1{sqrt(#1)}\def\to{ to }\def\ge{ >= }\def\le{ <= }\def\oplus{ XOR }\def\vee{ OR }\def\wedge{ AND }\def\neg{ NOT }}
-\hypersetup{pdftitle={\paperTitle},pdfsubject={Astra Papers. Research preprint with OpenAI Astra. Not peer reviewed.},pdfauthor={William Bergamo},pdfkeywords={computational complexity, positive circuits, weighted counting}}
-\setlength{\parindent}{1.2em}
-\setlength{\parskip}{1.3pt plus .6pt minus .5pt}
-\linespread{1.035}
-\setcounter{tocdepth}{2}
-\setcounter{secnumdepth}{2}
-\setlength{\emergencystretch}{1.8em}
-\clubpenalty=9000\widowpenalty=9500\displaywidowpenalty=8000
-\raggedbottom
-\allowdisplaybreaks[2]
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=29mm,top=28mm,bottom=28mm,headheight=15pt,headsep=9mm]{geometry}
+\usepackage{microtype,booktabs,xcolor,fancyhdr}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{123E46}
+\definecolor{link}{HTML}{006660}
+\hypersetup{colorlinks=true,urlcolor=link,citecolor=link,linkcolor=link,
+ pdftitle={Depth and degree at any finite factor},
+ pdfauthor={William Bergamo},
+ pdfsubject={Research preprint with OpenAI Astra. Not peer reviewed.},
+ pdfkeywords={circuit depth, monotone arithmetic, Newton polytopes, degree lower bounds}}
 \pagestyle{fancy}\fancyhf{}
-\fancyhead[L]{\footnotesize\sffamily\bfseries\color{ink}\MakeUppercase{\shortTitle}}
-\fancyhead[R]{\footnotesize\sffamily\color{slate}\hyperlink{contents}{Contents}\quad\textcolor{hair}{/}\quad \hyperlink{refs}{References}}
-\fancyfoot[L]{\footnotesize\sffamily\color{slate}Astra Papers\quad\textcolor{hair}{/}\quad Research preprint \quad\textcolor{lake}{\seriesNo}}
-\fancyfoot[R]{\sffamily\bfseries\color{ink}\thepage}
-\renewcommand{\headrulewidth}{.45pt}
-\renewcommand{\headrule}{{\color{hair}\hrule height \headrulewidth width \headwidth\vskip-\headrulewidth}}
-\makeatletter
-\renewcommand\section{\@startsection{section}{1}{\z@}{-3.0ex \@plus -1ex \@minus -.2ex}
- {1.5ex \@plus.2ex}{\normalfont\LARGE\sffamily\bfseries\raggedright\color{ink}}}
-\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{-2.5ex \@plus -.8ex \@minus -.2ex}
- {1.05ex \@plus .2ex}{\normalfont\large\sffamily\bfseries\raggedright\color{lake}}}
-\renewcommand\subsubsection{\@startsection{subsubsection}{3}{\z@}{-2ex \@plus -.5ex \@minus -.2ex}
- {.85ex \@plus .2ex}{\normalfont\normalsize\sffamily\bfseries\raggedright\color{ink}}}
-\renewcommand\paragraph{\@startsection{paragraph}{4}{\z@}{1.85ex \@plus .65ex \@minus .2ex}
- {-.65em}{\normalfont\normalsize\sffamily\bfseries\color{ink}}}
-\renewcommand{\@seccntformat}[1]{\textcolor{lake}{\csname the#1\endcsname}\hspace{.78em}}
-\renewcommand{\@dotsep}{2.8}
-\makeatother
-\newtheoremstyle{bound}{9pt}{8pt}{\itshape}{}{\sffamily\bfseries\color{lake}}{.}{.5em}{}
-\theoremstyle{bound}
+\fancyhead[L]{\small\color{ink}Depth and degree at any finite factor}
+\fancyhead[R]{\small\color{ink}William Bergamo}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
 \newtheorem{theorem}{Theorem}[section]
-\newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{corollary}[theorem]{Corollary}
 \numberwithin{equation}{section}
-\renewcommand\proofname{\textsf{\textbf{\textcolor{ink}{Proof}}}}
-\renewcommand{\qedsymbol}{\textcolor{lake}{$\square$}}
-\newcommand{\contentspage}{\hypertarget{contents}{}\pdfbookmark[1]{Contents}{directory}\tableofcontents}
-\newcommand{\startrefs}{\hypertarget{refs}{}\phantomsection\addcontentsline{toc}{section}{References}}
-
+\newcommand{\field}[1]{\textbf{\color{ink}#1.}\enspace}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{2.5pt}
+\setlength{\emergencystretch}{1.8em}
+\raggedbottom
+\linespread{1.06}
+\allowdisplaybreaks[2]
+\clubpenalty=9000\widowpenalty=9500\displaywidowpenalty=8000
 \newtheorem{definition}[theorem]{Definition}
 \DeclareMathOperator{\Newt}{Newt}
 \DeclareMathOperator{\conv}{conv}
-
 \begin{document}
-\thispagestyle{empty}
-\pdfbookmark[1]{\paperTitle}{title}
-\noindent{\sffamily\bfseries\color{lake}ASTRA PAPERS\quad / \quad \seriesNo\hfill RESEARCH PREPRINT}\par
-\vspace{2mm}\noindent{\color{hair}\rule{\linewidth}{.8pt}}\par
-\vspace{10mm}
-{\sffamily\bfseries\fontsize{31}{35}\selectfont\color{ink}\raggedright Depth and degree\\at any finite factor\par}
-\vspace{7mm}
-\noindent{\Large\sffamily William Bergamo\quad{\color{lake}with OpenAI Astra}}\par
-\smallskip\noindent{\sffamily\color{slate}Independent researcher\hfill 17 December 2026}\par
-\vspace{10mm}
-\noindent{\large\sffamily\bfseries\color{lake}Abstract}\par
-\smallskip\noindent We construct a sequence of bounded-width, bounded-occurrence CNFs with easy unweighted counts. On every positive input, even approximation of the weighted count within an arbitrary finite factor requires linear binary depth, at least order $n\log n$ additions and exponential formula size. A separate tradeoff relates the size of a monotone numerator circuit to both polynomial degrees in a quotient. The proof uses the survival of a face under successive coordinate maximizations. A third component of the construction makes uniform factor-two approximation equivalent to $\mathsf P=\mathsf{NP}$.\par
-\bigskip\noindent{\large\sffamily\bfseries\color{lake}Reading guide}\par
-\smallskip\noindent Section 2 builds a sparse code. Sections 3 and 4 prove the depth and degree bounds. Section 5 combines three families. Large common factors can survive division clearing, so a degree bound on a reduced denominator alone need not suffice.\par
-\vspace{9mm}
-\noindent{\color{lake}\rule[-11mm]{1.4pt}{24mm}}\hspace{4mm}\begin{minipage}{.93\linewidth}\color{ink}
-\textbf{The tradeoff.} If the numerator has a monotone circuit of size $s$, the following holds separately for $D=\deg P$ and $D=\deg Q$ in the representation $P/Q$.
-\[
- \log_2(s+2)\big(1+\log_2(1+D/n)\big)=\Omega(n).
-\]
-\end{minipage}
-\vfill
-\noindent{\color{hair}\rule{\linewidth}{.5pt}}\par
-\smallskip
-{\small\noindent\textbf{Status.} Research preprint. No peer review. Lean checks the finite survival and depth inequalities. The construction, reductions to this inequality, asymptotic bounds and degree tradeoff have written proofs.
-The accompanying code tests finite examples.\par
-\medskip\noindent\textbf{Contributions.} William Bergamo directed the study, designed and refined the prompts, redirected repeated lines of investigation and requested checks against prior work. OpenAI Astra assisted with mathematical development, literature searches, drafting, code and formal proofs.\par
-\medskip\noindent\href{https://github.com/bugduino/astra-papers/tree/main/papers/006-depth-and-degree}{\sffamily\bfseries Source, checks and literature notes}\par}
-\clearpage
-\contentspage
-\clearpage
+\thispagestyle{plain}
+\begin{center}
+  {\small\sffamily\color{link} ASTRA PAPERS \quad / \quad 006 \quad / \quad RESEARCH PREPRINT\par}
+  \vspace{4mm}
+  {\LARGE\bfseries\color{ink} Depth and degree at any finite factor\par}
+  \vspace{3mm}
+  {\large William Bergamo\par}
+  {\small\itshape Independent Researcher\par}
+  {\small with OpenAI Astra\par}
+  \vspace{2mm}
+  {\small 17 December 2026\par}
+\end{center}
+\begin{abstract}
+We construct a family of bounded-width, bounded-occurrence CNFs
+whose unweighted counts are easy to compute. Approximating the weighted
+counts on all positive inputs within any finite factor requires linear
+binary depth, $\Omega(n\log n)$ additions and exponential formula size
+in positive rational arithmetic. We also relate the size of a monotone
+numerator circuit to the degrees of both polynomials in a quotient.
+The proof bounds how long a face can survive successive coordinate
+restrictions. For the same family, uniform polynomial-size factor-two
+approximation is equivalent to $\mathsf P=\mathsf{NP}$.
+\end{abstract}
 
 \section{A lower bound that does not require precision}
 
@@ -161,26 +124,22 @@ It may produce exponential degree. The bound concerns that
 representation. It also applies directly to a reduced representation
 if the reduced numerator has a small monotone circuit.
 
-\paragraph{The distinction from counting.}
+\medskip
+\noindent\field{The distinction from counting}
 The decision equivalence uses the result of Study~005~\cite{Study005}
 for the forward construction. Its high-precision counterpart
 concerns exact witness counts. No high-precision premise or counting
 assumption is needed for either lower bound in Theorem~\ref{th:main}.
 The lower bounds do not depend on the decision equivalence.
 
-\paragraph{Related work.}
-The model matters for both parts of the bound.
-Depth results for integer-weight ReLU networks~\cite{HHL}
-count layers of a different kind. Monotone tropical circuits with
-positive scaling~\cite{HS} and monotone or input convex
-networks~\cite{Bakaev} restrict the signs or the positions of weights.
-Here arbitrary signed binary affine operations are allowed in the
-support computation and count toward depth. The bound is for equality
-on real inputs, as distinct from the binary-input setting of
-Krishnan and Mossel~\cite{KM}. We use the circuit balancing idea of
-Valiant et al.~\cite{VSBR} with a projected width in place of formal
-degree. The width is measured on the exposed slice, so the resulting
-bound also accounts for common factors in a quotient.
+\medskip
+\noindent\field{Methodology and AI assistance}
+William Bergamo directed the investigation, designed and refined the
+prompts, redirected the work when arguments began to repeat and requested
+a broader literature review. OpenAI Astra assisted with developing the
+mathematics, searching the literature, drafting the paper and writing
+the tests and Lean proofs. This preprint has not been peer reviewed.
+Section~\ref{sec:checksfinal} describes the partial Lean verification.
 
 \subsection{The geometric condition}
 
@@ -430,7 +389,8 @@ Taking $t=\lceil\log_2|E|\rceil-1$ gives
 $h\ge td/(2m\ln4)$. On the fibers of Section~\ref{sec:checks}
 this is $\Omega(m)$.
 
-\paragraph{Signed tropical gates.}
+\medskip
+\noindent\field{Signed tropical gates}
 A circuit computing a homogeneous support function can first
 lose its affine offsets by evaluating at $ty$, dividing by $t$
 and letting $t\to\infty$ at every wire. Represent each remaining
@@ -449,7 +409,8 @@ The first polytope equals the second plus the target by support
 equality. Taking the faces in Section~1 and applying
 Lemma~\ref{lem:depth} proves the depth assertion.
 
-\paragraph{Positive rational gates.}
+\medskip
+\noindent\field{Positive rational gates}
 Take $\lim_{t\to\infty}t^{-1}\log_2 R(2^{ty})$ gate by gate.
 Constants give zero, products and divisions become sums and
 differences, and additions become maxima since the error against
@@ -613,7 +574,8 @@ Two layers of unions suffice per band. Here a union takes the
 convex hull of at most $2s$ alternatives, each a Minkowski sum
 of at most three already available polytopes.
 
-\paragraph{First layer.}
+\medskip
+\noindent\field{First layer}
 For each $g$ in the band, use the union of
 \[
                    K_{g:a}+L_e+K_b
@@ -626,7 +588,8 @@ two alternatives are allowed. Distributing Minkowski sums
 over convex hulls proves equality with $K_g$. All three
 weights are at most $w_g/2$ and therefore lie below the band.
 
-\paragraph{Second layer.}
+\medskip
+\noindent\field{Second layer}
 For $K_{p:q}$ in the band take the union of
 \[
                     K_{p:a}+L_e+K_{b:q}
@@ -850,14 +813,40 @@ superpolynomial size bound would also suffice. We have neither
 conclusion.
 
 There is a reason to consider the two circuits in a quotient
-jointly. Study~007 constructs one polynomial with a small
+jointly. Study~007~\cite{Study007} constructs one polynomial with a small
 monotone circuit whose power, with a coordinate adjustment if
 needed, can serve as numerator for every binary family at a given dimension and precision, allowing unrestricted
 denominator \emph{size}. Its degree can be very large.
 Consequently the restriction on the other circuit will matter
 in any argument based on numerator complexity alone.
 
-\paragraph{Additional verification.}
+\section{Comparison and verification}\label{sec:checksfinal}
+
+\noindent\field{Depth and degree}
+The model matters for both parts of the bound.
+Depth results for integer-weight ReLU networks~\cite{HHL}
+count layers of a different kind. Monotone tropical circuits with
+positive scaling~\cite{HS} and monotone or input convex
+networks~\cite{Bakaev} restrict the signs or the positions of weights.
+Here arbitrary signed binary affine operations are allowed in the
+support computation and count toward depth. The bound concerns real
+inputs. Krishnan and Mossel~\cite{KM} consider binary inputs.
+
+\medskip
+\noindent\field{What supplies the lower bounds}
+The graph and the local checks use the constructions of
+Reingold et al.~\cite{RVW} and Sipser and Spielman~\cite{SS}.
+The key step in Lemma~\ref{lem:depth} is to preserve a large binary
+summand while forcing other parts of the exposed face to collapse.
+For Theorem~\ref{th:width} we adapt the circuit balancing idea of
+Valiant et al.~\cite{VSBR} to a projected width measured on the
+exposed slice. This accounts for common factors in the displayed
+quotient. The verifier in Section~\ref{sec:target} is used for
+the decision equivalence. Neither lower bound depends on the
+construction of an approximation circuit in Study~005.
+
+\medskip
+\noindent\field{Verification}
 A separate implementation in
 \texttt{code/verify.py} tested 144 combinations
 of shared circuits and weights. It checked 3,414 gate decompositions,
@@ -866,9 +855,15 @@ objective steps. These finite checks supplement the proofs.
 The Lean calculation in Section~\ref{sec:depth} is independent
 of these experiments.
 
-\clearpage
-\startrefs
+\medskip
+\noindent\field{Materials}
+The \href{https://github.com/bugduino/astra-papers/tree/main/papers/006-depth-and-degree}{study directory}
+contains the source, reproducible checks, a guide to the Lean statements
+and further notes on prior work.
+
+\begingroup\small
 \begin{thebibliography}{99}
+\setlength{\itemsep}{3pt}
 \bibitem{RVW} Omer Reingold, Salil Vadhan and Avi Wigderson.
 \href{https://dash.harvard.edu/entities/publication/73120378-8053-6bd4-e053-0100007fdf3b}{Entropy
 waves, the zig-zag graph product, and new constant-degree
@@ -889,5 +884,8 @@ and Section~8.
 \href{https://arxiv.org/abs/2606.18540}{Depth lower bounds for ReLU networks with binary inputs}.
 \bibitem{VSBR} Leslie G. Valiant, Sven Skyum, Stuart Berkowitz and Charles Rackoff.
 \href{https://doi.org/10.1137/0212043}{Fast parallel computation of polynomials using few processors}. SIAM Journal on Computing, 1983.
+\bibitem{Study007} William Bergamo.
+\href{https://github.com/bugduino/astra-papers/tree/main/papers/007-common-numerator}{One numerator for every witness set}. Astra Papers, Study 007, 2026.
 \end{thebibliography}
+\endgroup
 \end{document}

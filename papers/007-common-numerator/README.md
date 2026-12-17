@@ -20,6 +20,10 @@ The ratio $P_{m,b}^{2^r}/Q_F$ approximates $Z_F$ with absolute base-two log erro
 
 **The denominator can be very large.** Small Boolean circuits for the specified integer optimizations and bounded log evaluations give a small monotone denominator circuit. For an arbitrary family the construction can use an exponential truth table.
 
+## Connection to the forward conversion
+
+[Study 005](../005-weighted-counts/README.md) builds a circuit for one family from a digital evaluation. The efficient case here gives another proof of that implication. The [earlier optimization methods](PRIOR-WORK.md) already allow a shared sequence of directions. The additional guarantee is a common polynomial base for the weighted sums, with coprimality and a uniform error bound.
+
 ## Two consequences
 
 - Section 7.2 shows that every binary polytope in dimension $m$ is a Minkowski summand of the Newton polytope of the unpowered base at $b=1$. In other words, adding some lattice polytope to it gives that same fixed Newton polytope.

@@ -14,7 +14,7 @@ I studied a family of formulas with precisely this feature. Each is a linear-siz
 
 ## Three different lower bounds
 
-**Theorem 1.1** combines three constructions. Sparse integer checks give the depth and degree bounds. A block recording the square of a Hamming weight gives the addition bound. A verifier block connects approximation to decision.
+**Theorem 1.1** combines three constructions. Sections 2–4 give the geometric arguments for the depth and degree bounds without assuming either companion paper. Sparse integer checks give the depth and degree bounds. A block recording the square of a Hamming weight gives the addition bound. A verifier block connects approximation to decision.
 
 - Every positive rational circuit needs binary depth $\Omega(n)$ and $\Omega(n\log n)$ additions. Every formula without reuse has size $2^{\Omega(n)}$.
 - The support function also needs linear depth with binary maximum and arbitrary binary affine gates, counting the affine gates toward depth.

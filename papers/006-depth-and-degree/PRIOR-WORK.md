@@ -1,4 +1,4 @@
-# Prior work on depth and degree at any finite factor
+# Prior work on circuit depth and degree
 
 [Study 006](README.md) · [Paper](paper.pdf) · 17 December 2026
 

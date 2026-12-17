@@ -1,12 +1,14 @@
-# Prior work on one numerator for every witness set
+# Prior work on common numerators
 
 [Study 007](README.md) · [Paper](paper.pdf) · 17 December 2026
 
 ## What is fixed in advance?
 
-An important distinction is whether the witness set can affect the construction of the base. [Barez](https://hexagonmath.org/pdf/2611.01434v1#page=9), [Black et al.](https://hexagonmath.org/pdf/2612.00451v1#page=4) and [Kolman, Koreček and Tiwary](https://arxiv.org/abs/2612.21167v1) study exact optimization and its representations. These results allow the optimizing problem to enter the construction. Here the base is fixed before either the problem or the digital program budget is known.
+[Barez, Sections 3–6](https://hexagonmath.org/pdf/2611.01434v1#page=5) already uses short integer directions, projected residuals, lexicographic optimization and a majority over separated shifts. The directions can already be chosen without knowing the witness family. [Black et al.](https://hexagonmath.org/pdf/2612.00451v1#page=4) and [Kolman, Koreček and Tiwary](https://arxiv.org/abs/2612.21167v1) also obtain efficient exact representations of optimization problems.
 
-The reader uses [Lenstra, Lenstra and Lovász, Proposition 1.39](https://pub.math.leidenuniv.nl/~lenstrahw/PUBLICATIONS/1982f/art.pdf#page=11) on short rational inputs. It also uses the separated shifts discussed in [Study 005](../005-weighted-counts/PRIOR-WORK.md). Corollary 4.1 makes the connection explicit. A single valid trial shortens an objective for all witness sets at once.
+Section 2 uses [Lenstra, Lenstra and Lovász, Proposition 1.39](https://pub.math.leidenuniv.nl/~lenstrahw/PUBLICATIONS/1982f/art.pdf#page=11) for simultaneous approximation. Sections 2–4 stop with a bounded residual and use a second projection to measure changes in score. Corollary 4.1 controls the whole distribution for every family on the same valid trial.
+
+The precise extra requirement in Theorem 1.1 is to fix a **positive polynomial** before either the witness set or the Boolean program budget is known. Sections 5–6 control errors in the reciprocal sum, clear a common list of rational inputs, and remove common factors. This gives another route to the binary forward implication in [Study 005](../005-weighted-counts/README.md).
 
 ## Additive and multiplicative questions
 

@@ -17,6 +17,8 @@ For a nonempty family $F\subseteq\{0,1\}^m$, write $Z_F(X)=\sum_{v\in F} X^v$. *
 
 The construction needs integer optimization over the family. It can leave the identity of the successful trials unknown.
 
+The exact support calculation in Theorem 5.1 is [prior work](PRIOR-WORK.md). I use it to explain the face updates. Stopping those updates early is what lets me keep the contributions of many nearly optimal witnesses.
+
 ## What follows
 
 **Theorem 1.1** gives an equivalence for any sequence of nonempty binary families. A digital algorithm approximating $\log_2 Z_F(2^y)$ on bounded dyadic inputs yields a positive arithmetic circuit for all positive real prices. One circuit works for the entire domain at a given dimension and precision. One final division suffices. The reverse conversion returns a digital evaluation. Both directions also hold with nonuniform circuits.
@@ -30,7 +32,7 @@ The construction needs integer optimization over the family. It can leave the id
 
 The proof of the first row uses approximate counting. The second row recovers an exact count by isolating the input with a large score gap and rounding. Neither equality nor separation follows without an additional argument.
 
-[006](../006-depth-and-degree/README.md) studies what these circuits must cost in depth and degree. [007](../007-common-numerator/README.md) chooses a common numerator before specifying the witness set.
+[006](../006-depth-and-degree/README.md) studies what these circuits must cost in depth and degree. [007](../007-common-numerator/README.md) gives a second proof of the forward implication for binary families, with a common polynomial base chosen before the witness set.
 
 ## What is verified
 

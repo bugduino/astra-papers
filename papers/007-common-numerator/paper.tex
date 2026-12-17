@@ -1,98 +1,60 @@
-\def\paperTitle{One numerator for every witness set}
-\def\shortTitle{\paperTitle}
-\def\seriesNo{007}
 \documentclass[11pt,a4paper]{article}
 \ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
 \ifdefined\pdftrailerid\pdftrailerid{}\fi
 \ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
-\usepackage[margin=26mm,top=27mm,bottom=26mm,headheight=16pt,headsep=13pt,footskip=32pt]{geometry}
 \usepackage[T1]{fontenc}
-\usepackage[utf8]{inputenc}
-\usepackage{lmodern}
-\usepackage{microtype,graphicx,amsmath,amssymb,mathtools,amsthm,booktabs}
-\usepackage{xcolor,etoolbox,fancyhdr}
-\definecolor{ink}{HTML}{142F43}
-\definecolor{lake}{HTML}{006957}
-\definecolor{ocean}{HTML}{076381}
-\definecolor{slate}{HTML}{546979}
-\definecolor{hair}{HTML}{ACC7C9}
-\usepackage[colorlinks=true,linkcolor=lake,citecolor=lake,urlcolor=ocean,pdfborder={0 0 0},pdfdisplaydoctitle=true,bookmarksopen=true,bookmarksopenlevel=1,bookmarksnumbered=true,unicode]{hyperref}
-\usepackage{bookmark}
-\pdfstringdefDisableCommands{\def\mathrm#1{#1}\def\mathbb#1{#1}\def\textrm#1{#1}\def\Theta{Theta}\def\Omega{Omega}\def\lambda{lambda}\def\log{log}\def\sqrt#1{sqrt(#1)}\def\to{ to }\def\ge{ >= }\def\le{ <= }\def\oplus{ XOR }\def\vee{ OR }\def\wedge{ AND }\def\neg{ NOT }}
-\hypersetup{pdftitle={\paperTitle},pdfsubject={Astra Papers. Research preprint with OpenAI Astra. Not peer reviewed.},pdfauthor={William Bergamo},pdfkeywords={computational complexity, positive circuits, weighted counting}}
-\setlength{\parindent}{1.2em}
-\setlength{\parskip}{1.3pt plus .6pt minus .5pt}
-\linespread{1.035}
-\setcounter{tocdepth}{2}
-\setcounter{secnumdepth}{2}
-\setlength{\emergencystretch}{1.8em}
-\clubpenalty=9000\widowpenalty=9500\displaywidowpenalty=8000
-\raggedbottom
-\allowdisplaybreaks[2]
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=29mm,top=28mm,bottom=28mm,headheight=15pt,headsep=9mm]{geometry}
+\usepackage{microtype,booktabs,xcolor,fancyhdr}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{123E46}
+\definecolor{link}{HTML}{006660}
+\hypersetup{colorlinks=true,urlcolor=link,citecolor=link,linkcolor=link,
+ pdftitle={One numerator for every witness set},
+ pdfauthor={William Bergamo},
+ pdfsubject={Research preprint with OpenAI Astra. Not peer reviewed.},
+ pdfkeywords={weighted counting, monotone circuits, common numerator, Minkowski summands}}
 \pagestyle{fancy}\fancyhf{}
-\fancyhead[L]{\footnotesize\sffamily\bfseries\color{ink}\MakeUppercase{\shortTitle}}
-\fancyhead[R]{\footnotesize\sffamily\color{slate}\hyperlink{contents}{Contents}\quad\textcolor{hair}{/}\quad \hyperlink{refs}{References}}
-\fancyfoot[L]{\footnotesize\sffamily\color{slate}Astra Papers\quad\textcolor{hair}{/}\quad Research preprint \quad\textcolor{lake}{\seriesNo}}
-\fancyfoot[R]{\sffamily\bfseries\color{ink}\thepage}
-\renewcommand{\headrulewidth}{.45pt}
-\renewcommand{\headrule}{{\color{hair}\hrule height \headrulewidth width \headwidth\vskip-\headrulewidth}}
-\makeatletter
-\renewcommand\section{\@startsection{section}{1}{\z@}{-3.0ex \@plus -1ex \@minus -.2ex}
- {1.5ex \@plus.2ex}{\normalfont\LARGE\sffamily\bfseries\raggedright\color{ink}}}
-\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{-2.5ex \@plus -.8ex \@minus -.2ex}
- {1.05ex \@plus .2ex}{\normalfont\large\sffamily\bfseries\raggedright\color{lake}}}
-\renewcommand\subsubsection{\@startsection{subsubsection}{3}{\z@}{-2ex \@plus -.5ex \@minus -.2ex}
- {.85ex \@plus .2ex}{\normalfont\normalsize\sffamily\bfseries\raggedright\color{ink}}}
-\renewcommand\paragraph{\@startsection{paragraph}{4}{\z@}{1.85ex \@plus .65ex \@minus .2ex}
- {-.65em}{\normalfont\normalsize\sffamily\bfseries\color{ink}}}
-\renewcommand{\@seccntformat}[1]{\textcolor{lake}{\csname the#1\endcsname}\hspace{.78em}}
-\renewcommand{\@dotsep}{2.8}
-\makeatother
-\newtheoremstyle{bound}{9pt}{8pt}{\itshape}{}{\sffamily\bfseries\color{lake}}{.}{.5em}{}
-\theoremstyle{bound}
+\fancyhead[L]{\small\color{ink}One numerator for every witness set}
+\fancyhead[R]{\small\color{ink}William Bergamo}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
 \newtheorem{theorem}{Theorem}[section]
-\newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{corollary}[theorem]{Corollary}
 \numberwithin{equation}{section}
-\renewcommand\proofname{\textsf{\textbf{\textcolor{ink}{Proof}}}}
-\renewcommand{\qedsymbol}{\textcolor{lake}{$\square$}}
-\newcommand{\contentspage}{\hypertarget{contents}{}\pdfbookmark[1]{Contents}{directory}\tableofcontents}
-\newcommand{\startrefs}{\hypertarget{refs}{}\phantomsection\addcontentsline{toc}{section}{References}}
-
+\newcommand{\field}[1]{\textbf{\color{ink}#1.}\enspace}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{2.5pt}
+\setlength{\emergencystretch}{1.8em}
+\raggedbottom
+\linespread{1.06}
+\allowdisplaybreaks[2]
+\clubpenalty=9000\widowpenalty=9500\displaywidowpenalty=8000
 \begin{document}
-\thispagestyle{empty}
-\pdfbookmark[1]{\paperTitle}{title}
-\noindent{\sffamily\bfseries\color{lake}ASTRA PAPERS\quad / \quad \seriesNo\hfill RESEARCH PREPRINT}\par
-\vspace{2mm}\noindent{\color{hair}\rule{\linewidth}{.8pt}}\par
-\vspace{10mm}
-{\sffamily\bfseries\fontsize{31}{35}\selectfont\color{ink}\raggedright One numerator\\for every witness set\par}
-\vspace{7mm}
-\noindent{\Large\sffamily William Bergamo\quad{\color{lake}with OpenAI Astra}}\par
-\smallskip\noindent{\sffamily\color{slate}Independent researcher\hfill 17 December 2026}\par
-\vspace{10mm}
-\noindent{\large\sffamily\bfseries\color{lake}Abstract}\par
-\smallskip\noindent For each dimension and accuracy we construct a single polynomial by a polynomial-size monotone circuit. A sufficiently large power serves as the numerator of a uniformly accurate ratio for every binary witness set with zero coordinate minima. The positive denominator may be large and can be made coprime to the numerator. Efficient digital evaluations give efficient denominator circuits. A geometric consequence is that every binary polytope in the dimension is a Minkowski summand of the Newton polytope of the unpowered base.\par
-\bigskip\noindent{\large\sffamily\bfseries\color{lake}Reading guide}\par
-\smallskip\noindent Sections 2--4 read the real input without choosing a witness set. Sections 5 and 6 implement the digital calculation and clear the denominators. Only the power and the denominator construction use the program budget.\par
-\vspace{9mm}
-\noindent{\color{lake}\rule[-11mm]{1.4pt}{24mm}}\hspace{4mm}\begin{minipage}{.93\linewidth}\color{ink}
-\textbf{The order of choices.} Fix the base $P_{m,b}$ first. For any sufficiently large power index $r$ and each family $F$ with zero coordinate minima, a suitable $Q_F$ gives
-\[
-  \left|\log_2\frac{P_{m,b}^{2^r}}{Q_F Z_F}\right|\le 2^{-b}
-  \qquad\text{for all positive inputs.}
-\]
-\end{minipage}
-\vfill
-\noindent{\color{hair}\rule{\linewidth}{.5pt}}\par
-\smallskip
-{\small\noindent\textbf{Status.} Research preprint. No peer review. Lean checks local penalties, the AND calculation, degree slack and a conditional prime-divisor lemma. The decoding, global error, application to coprimality and geometric conclusions have written proofs.
-The accompanying code tests finite examples.\par
-\medskip\noindent\textbf{Contributions.} William Bergamo directed the study, designed and refined the prompts, redirected repeated lines of investigation and requested checks against prior work. OpenAI Astra assisted with mathematical development, literature searches, drafting, code and formal proofs.\par
-\medskip\noindent\href{https://github.com/bugduino/astra-papers/tree/main/papers/007-common-numerator}{\sffamily\bfseries Source, checks and literature notes}\par}
-\clearpage
-\contentspage
-\clearpage
+\thispagestyle{plain}
+\begin{center}
+  {\small\sffamily\color{link} ASTRA PAPERS \quad / \quad 007 \quad / \quad RESEARCH PREPRINT\par}
+  \vspace{4mm}
+  {\LARGE\bfseries\color{ink} One numerator for every witness set\par}
+  \vspace{3mm}
+  {\large William Bergamo\par}
+  {\small\itshape Independent Researcher\par}
+  {\small with OpenAI Astra\par}
+  \vspace{2mm}
+  {\small 17 December 2026\par}
+\end{center}
+\begin{abstract}
+For each dimension and precision we construct one polynomial by
+a polynomial-size monotone circuit. A sufficiently large power serves as
+the numerator of an approximation to every binary weighted count with
+zero coordinate minima. The error bound holds on the entire positive
+orthant. The positive denominator can be made coprime to this numerator.
+It can be large, but efficient digital evaluations give efficient
+denominator circuits. Every binary polytope in the dimension is a
+Minkowski summand of the Newton polytope of the unpowered base.
+\end{abstract}
 
 \section{A common numerator}
 \label{sec:main}
@@ -196,23 +158,19 @@ only be approximated within factor two. Neither a circuit for
 the unknown weighted count nor a modulus for its approximations
 is used in constructing the common numerator.
 
-\paragraph{Related work.}
-Polynomial-size evaluation of individual support functions has
-been studied by Barez~\cite{Barez}, Black et al.~\cite{Black}
-and Kolman et al.~\cite{KKT}. We use the separated-scale
-argument of Barez and the simultaneous approximation
-of Lenstra, Lenstra and Lov\'asz~\cite{LLL}.
-The new requirement is to fix a polynomial before the family and
-the circuit budget are supplied. Hrube\v{s}~\cite{Hrubes}
-uses a universal polynomial in an additive perturbation problem.
-Here a power of the fixed polynomial appears in a ratio with a
-uniform error guarantee over the whole positive orthant.
-Existence of a polytope with all binary polytopes as summands is
-easy in isolation, for example by summing all binary polytopes.
-The size of the monotone circuit for our common base is essential.
+\medskip
+\noindent\field{Methodology and AI assistance}
+William Bergamo directed the investigation, designed and refined the
+prompts, redirected the work when arguments began to repeat and requested
+a broader literature review. OpenAI Astra assisted with developing the
+mathematics, searching the literature, drafting the paper and writing
+the tests and Lean proofs. This preprint has not been peer reviewed.
+Section~\ref{sec:checksfinal} describes the partial Lean verification.
+
 \subsection{How the construction works}
 
-A first circuit reads the logarithms of the prices and supplies
+Following the exact optimization method of Barez~\cite[Sections 3--6]{Barez},
+a first circuit reads the logarithms of the prices and supplies
 bits at a succession of scales. At each scale some additional
 comparisons between possible witnesses can be settled.
 The circuit supplying the bits is independent of the family.
@@ -242,6 +200,13 @@ calculation.
 
 \section{Reading arbitrary objectives in stages}
 \label{sec:read}
+
+Our integer directions and projected residuals follow the flag
+construction of Barez~\cite[Sections 3--5]{Barez}. We need two
+additional controls for weighted sums. We stop once a short
+residual suffices to approximate the remaining weights, and
+we maintain a second projection to evaluate changes of score
+at the scale of the current stage.
 
 All logarithms below are to base two. Put
 \[
@@ -376,8 +341,8 @@ For $a\ge0$ put $[v]_a=\min(a,\max(0,v))$.
 
 \subsection{One shift for an entire trial}
 
-We recall the simultaneous rounding lemma of
-Study~005~\cite[Lemmas 2.1--2.2]{Study005}. Fix a dimension $r_0$
+We use the separated shifts of Barez~\cite[Section 6]{Barez}
+in the form stated in Study~005~\cite[Lemmas 2.1--2.2]{Study005}. Fix a dimension $r_0$
 and a bound $H_0\ge1$ on the magnitude of integer coefficients.
 Put
 \[
@@ -503,6 +468,11 @@ in the final rounding there are no subsequent $u_j$.
 \section{What information about the witnesses is used?}
 \label{sec:decoding}
 
+The lexicographic objective below uses the same priority principle as
+Barez~\cite[Lemmas 4.3 and 4.7]{Barez}. Here we evaluate two
+successive optimizers at the same amplitude to control the later
+approximation error.
+
 The real circuit so far is the same for every family. The
 following digital functions are the family-dependent inputs of
 Theorem~\ref{th:uni}. They have fixed-length input and output
@@ -602,7 +572,7 @@ including fractional positions, we may use the bound
 The bound holds for every possible bit string, including a
 malformed output from an unreliable trial.
 
-\begin{corollary}[One short objective for all families on a valid trial]
+\begin{corollary}[One short objective for all families on a valid trial]\label{cor:shortall}
 On each valid trial the same dyadic vector $y'$ works simultaneously
 for every nonempty $F$ of this dimension. Both the change in
 $f_F-h_F$ and the total variation distance of the normalized
@@ -624,7 +594,8 @@ $2^x-1\le x$ for $0\le x\le1$. The argument holds on a
 trial selected independently of the family.
 \end{proof}
 
-\paragraph{Sizes.}
+\medskip
+\noindent\field{Sizes}
 The Boolean calculations in the theorem mean the two optimizers
 at a stage and the final function just described, including
 their elementary bit processing. Their input and output field
@@ -693,7 +664,8 @@ At either true bit, $|v|=M\ge1$ and the log odds have correct
 sign and magnitude at least $A_1M$. At every other input both
 numbers are still positive with sum one.
 
-\paragraph{Making the base independent of circuit size.}
+\medskip
+\noindent\field{Making the base independent of circuit size}
 Before any digital calculation, amplify each pair by taking a
 majority of $2s+1$ copies. Its one output is
 \[
@@ -955,7 +927,8 @@ We give an explicit way to choose $t$ so that it changes
 $Q^0$ by at most a factor $1+\eta$ everywhere positive and
 introduces no common nonconstant factor with $P^0$.
 
-\paragraph{Why any positive perturbation works for this construction.}
+\medskip
+\noindent\field{Why any positive perturbation works for this construction}
 In fact we have spare degree when clearing. Put
 $H=(2s+1)(N+2^s)$. Each mixture has degree at most $H+1$ in
 the supplied inputs. There are at most $N$ factors per trial,
@@ -971,7 +944,8 @@ which is impossible for $t\ne0$. Coordinate factors are
 already excluded by the minima of $Q_F$.
 Thus only the size of the perturbation needs attention here.
 
-\paragraph{A height bound that also works without spare degree.}
+\medskip
+\noindent\field{A height bound that also works without spare degree}
 We give a more general choice that only needs the degree and
 coefficient bounds, even if divisibility before perturbation
 is unavailable.
@@ -1187,8 +1161,41 @@ demand with $b$ growing polynomially in $m$ would involve the
 separate exact-counting issue of Study~005. No high-precision
 assumption is needed in Corollary~\ref{cor:decision}.
 
-\clearpage
-\subsection{Checks and their scope}
+\section{Comparison and verification}\label{sec:checksfinal}
+
+\noindent\field{Exact optimization}
+Barez~\cite[Sections 3--6]{Barez} uses short directions, projected
+residuals, lexicographic optimization and a majority over rounding
+shifts to recover the exact optimum. The choice of directions can
+already be independent of the witness family. Black et al.~\cite{Black}
+and Kolman et al.~\cite{KKT} also give efficient exact representations.
+The question here is whether the same positive polynomial can serve
+as the base of the numerator for all the weighted sums before even
+the sizes of the digital programs are specified.
+
+\medskip
+\noindent\field{Relation to the other weighted counting results}
+The efficient case of Theorem~\ref{th:uni} gives another route to
+the forward conversion for binary families in Study~005~\cite{Study005}.
+Corollary~\ref{cor:shortall} strengthens the short-input guarantee
+by making the replacement independent of the family. To obtain a
+common polynomial, Sections~\ref{sec:odds} and~\ref{sec:clear}
+control errors in the reciprocal sum before clearing the same
+list of rational inputs for all families. The power can have
+very large degree, consistent with Study~006~\cite{Study006}.
+
+\medskip
+\noindent\field{Universality}
+Hrube\v{s}~\cite{Hrubes} studies a universal polynomial in an
+additive perturbation problem. Here a power of the fixed polynomial
+appears in a ratio on the whole positive orthant, with coprimality
+after the coordinate adjustment. A polytope having all binary
+polytopes as summands exists simply by adding them all. The
+additional conclusion in Section~7.2 is that the unpowered base
+has a polynomial-size uniform monotone circuit.
+
+\medskip
+\noindent\field{Verification}
 An exact-rational implementation in
 \texttt{code/verify.py} tested 5,121 ordinary
 comparisons, 30,725 continuation tests and 44,574 shifted
@@ -1219,8 +1226,15 @@ $-1/2$ if $2^{-k}$ is added to the second. The explicit
 denominator bound in Section~\ref{sec:clear} avoids this
 possibility.
 
-\startrefs
+\medskip
+\noindent\field{Materials}
+The \href{https://github.com/bugduino/astra-papers/tree/main/papers/007-common-numerator}{study directory}
+contains the source, reproducible checks, a guide to the Lean statements
+and further notes on prior work.
+
+\begingroup\small
 \begin{thebibliography}{99}
+\setlength{\itemsep}{3pt}
 \bibitem{LLL} A. K. Lenstra, H. W. Lenstra, Jr. and L. Lov\'asz.
 \href{https://pub.math.leidenuniv.nl/~lenstrahw/PUBLICATIONS/1982f/art.pdf\#page=11}{Factoring
 polynomials with rational coefficients}. Mathematische Annalen
@@ -1234,10 +1248,11 @@ from efficient optimization}. Preprint, 2026, Sections 4--5.
 \emph{Depth and degree at any finite factor}.
 
 \bibitem{Barez} Sayed Barez.
-\href{https://hexagonmath.org/pdf/2611.01434v1}{Exact polynomial-size ReLU networks for maximum-weight matching}. Preprint, 2026, Section 6.
+\href{https://hexagonmath.org/pdf/2611.01434v1}{Exact polynomial-size ReLU networks for maximum-weight matching}. Hexagon 2611.01434v1, 2026, Sections 3--6.
 \bibitem{Black} Alex Black, Christoph Hertrich, Stefan Kober, Georg Loho and Moritz Stargalla.
-\href{https://hexagonmath.org/pdf/2612.00451v1}{Two linear programs suffice for polynomial-time optimization}. Preprint, 2026, Theorem 1.1 and Corollary 1.2.
+\href{https://hexagonmath.org/pdf/2612.00451v1}{Two linear programs suffice for polynomial-time optimization}. Hexagon 2612.00451v1, 2026, Theorem 1.1 and Corollary 1.2.
 \bibitem{Hrubes} Pavel Hrube\v{s}.
 \href{https://users.math.cas.cz/~hrubes/PDFs/Epsilon.pdf}{On $\epsilon$-sensitive monotone computations}.
 \end{thebibliography}
+\endgroup
 \end{document}
