@@ -4,7 +4,7 @@
 
 Research draft · 15 December 2026 · [My contribution](#my-contribution)
 
-[Read the paper](paper.pdf) · [LaTeX source](paper.tex) · [Formal proof](lean/README.md) · [Run the checks](#reproduce-the-results) · [Prior work](PRIOR-WORK.md) · [Cite this draft](#citation)
+[Read the paper](paper.pdf) · [LaTeX source](paper.tex) · [Full Lean proof of the main theorem](lean/README.md) · [Run the checks](#reproduce-the-results) · [Prior work](PRIOR-WORK.md) · [Cite this draft](#citation)
 
 ## How much information fits on 64 devices?
 

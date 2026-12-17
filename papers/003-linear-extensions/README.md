@@ -4,7 +4,7 @@
 
 Research draft · 15 December 2026 · [My contribution](#my-contribution)
 
-[Paper](paper.pdf) · [LaTeX](paper.tex) · [What Lean checks](lean/README.md) · [Construction](code/reduction.py) · [Checks](code/verify.py) · [Prior work](PRIOR-WORK.md) · [BibTeX](CITATION.bib)
+[Paper](paper.pdf) · [LaTeX](paper.tex) · [Full Lean proof of the main theorem](lean/README.md) · [Construction](code/reduction.py) · [Checks](code/verify.py) · [Prior work](PRIOR-WORK.md) · [BibTeX](CITATION.bib)
 
 ## Can moving one prerequisite change the number of schedules?
 

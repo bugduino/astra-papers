@@ -4,7 +4,7 @@
 
 Research draft · 16 December 2026 · [My contribution](#my-contribution)
 
-[Paper](paper.pdf) · [LaTeX](paper.tex) · [Lean proof](lean/README.md) · [Statement guide](lean/STATEMENTS.md) · [Python checks](code/verify.py) · [Prior work](PRIOR-WORK.md) · [BibTeX](CITATION.bib)
+[Paper](paper.pdf) · [LaTeX](paper.tex) · [Full Lean proof of the conditional theorem](lean/README.md) · [Statement guide](lean/STATEMENTS.md) · [Python checks](code/verify.py) · [Prior work](PRIOR-WORK.md) · [BibTeX](CITATION.bib)
 
 ## How much does reading the circuit help?
 

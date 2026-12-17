@@ -4,7 +4,7 @@
 
 Research draft · 15 December 2026 · Lean supplement added 16 December 2026 · [My contribution](#my-contribution)
 
-[Paper](paper.pdf) · [LaTeX](paper.tex) · [What Lean checks](lean/README.md) · [Python checks](code/check_hazards.py) · [Prior work](PRIOR-WORK.md) · [BibTeX](CITATION.bib)
+[Paper](paper.pdf) · [LaTeX](paper.tex) · [Full Lean proofs of Theorems 1 and 2](lean/README.md) · [Python checks](code/check_hazards.py) · [Prior work](PRIOR-WORK.md) · [BibTeX](CITATION.bib)
 
 ## What happens when some inputs are unknown?
 
