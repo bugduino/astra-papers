@@ -10,7 +10,7 @@ Study 005 · 17 December 2026 · Research preprint · No peer review · Partial 
 
 Take two possible witnesses, 10 and 01. With weights 8 and 8, the largest contribution is 8 and the sum is 16. With weights 8 and 1, the largest contribution is still 8, but the sum is 9. A method that keeps only the best score loses the difference. I wanted to know whether a short description can also keep the relative weights of witnesses that nearly tie.
 
-For a nonempty family $F\subseteq\{0,1\}^m$, write $Z_F(X)=\sum_{v\in F} X^v$. **Theorem 6.1** replaces an arbitrary log-weight vector by a short dyadic vector. On a strict majority of the trials it preserves two quantities to within $2^{-b-4}$.
+For a nonempty family $`F\subseteq\{0,1\}^m`$, write $Z_F(X)=\sum_{v\in F} X^v$. **Theorem 6.1** replaces an arbitrary log-weight vector by a short dyadic vector. On a strict majority of the trials it preserves two quantities to within $2^{-b-4}$.
 
 - The logarithm of the sum after dividing by its largest term.
 - The probability distribution on witnesses, in total variation distance.
@@ -28,7 +28,7 @@ The exact support calculation in Theorem 5.1 is [prior work](PRIOR-WORK.md). I u
 | Allowed cost for the real circuit constructor | Equivalent condition |
 | --- | --- |
 | Polynomial in $m,2^b$ | $\mathsf P=\mathsf{NP}$ |
-| Polynomial in $m,b$ | $\#\mathsf P\subseteq\mathsf{FP}$ |
+| Polynomial in $m,b$ | $`\#\mathsf P\subseteq\mathsf{FP}`$ |
 
 The proof of the first row uses approximate counting. The second row recovers an exact count by isolating the input with a large score gap and rounding. Neither equality nor separation follows without an additional argument.
 

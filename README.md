@@ -41,12 +41,12 @@ Lean coverage varies by study. For 001–004, the linked guides describe the for
 
 | Study | Evidence included here |
 | --- | --- |
-| [001 · Folded cubes](papers/001-folded-cubes/lean/README.md) | Lean proofs of the bounds and the constructions that attain them for binary blocks. The Python examples go up to 4,096 devices. |
-| [002 · Hazard-free circuits](papers/002-hazard-free-circuits/lean/README.md) | Lean proofs of both size bounds and the time it takes one fixed program to construct the circuit on a pointer machine. |
-| [003 · Linear extensions](papers/003-linear-extensions/lean/README.md) | Lean proofs of membership, polynomial-time hardness and the graph restrictions for the four comparisons. I also formalized the version with two explicit order matrices of the same size. |
-| [004 · Witness isolation](papers/004-witness-isolation/lean/README.md) | Lean proof of the conditional implication, from explicit circuit descriptions to polynomial-size decision circuits. The [statement guide](papers/004-witness-isolation/lean/STATEMENTS.md) explains the model and quantifiers. |
-| [005 · Weighted counting](papers/005-weighted-counts/lean/README.md) | Lean verifies shift and scale bounds, a conditional total variation estimate, local comparison and AND bounds, a degree inequality and a conditional prime-divisor lemma. The full constructions, complexity implications and geometric result have written proofs. |
-| [006 · Depth and degree](papers/006-depth-and-degree/lean/README.md) | Lean verifies the finite survival and depth inequalities under separation and support hypotheses. The circuit reductions, construction and degree bounds have written proofs. |
+| [001 · Folded cubes](papers/001-folded-cubes/README.md) | [Lean proofs](papers/001-folded-cubes/lean/README.md) of the bounds and the constructions that attain them for binary blocks. The Python examples go up to 4,096 devices. |
+| [002 · Hazard-free circuits](papers/002-hazard-free-circuits/README.md) | [Lean proofs](papers/002-hazard-free-circuits/lean/README.md) of both size bounds and the time it takes one fixed program to construct the circuit on a pointer machine. |
+| [003 · Linear extensions](papers/003-linear-extensions/README.md) | [Lean proofs](papers/003-linear-extensions/lean/README.md) of membership, polynomial-time hardness and the graph restrictions for the four comparisons. I also formalized the version with two explicit order matrices of the same size. |
+| [004 · Witness isolation](papers/004-witness-isolation/README.md) | [Lean proof](papers/004-witness-isolation/lean/README.md) of the conditional implication, from explicit circuit descriptions to polynomial-size decision circuits. The [statement guide](papers/004-witness-isolation/lean/STATEMENTS.md) explains the model and quantifiers. |
+| [005 · Weighted counting](papers/005-weighted-counts/README.md) | [Partial Lean verification](papers/005-weighted-counts/lean/README.md) covers shift and scale bounds, a conditional total variation estimate, local comparison and AND bounds, a degree inequality and a conditional prime-divisor lemma. The full constructions, complexity implications and geometric result have written proofs. |
+| [006 · Depth and degree](papers/006-depth-and-degree/README.md) | [Partial Lean verification](papers/006-depth-and-degree/lean/README.md) covers the finite survival and depth inequalities under separation and support hypotheses. The circuit reductions, construction and degree bounds have written proofs. |
 
 ## My role
 

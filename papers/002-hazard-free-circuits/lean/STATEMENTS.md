@@ -12,7 +12,7 @@ $$
 \operatorname{size}(c)\le\phi(k)(L(f)+n+3)(n+1)^2.
 $$
 
-Here $\phi(k)=2\,\text{factor}(k)+1$. The last summand pays for negated literals when implemented as ordinary gates. [Network.lean](Network.lean#L121) identifies the minimum with the cost of a shared network. The bound also covers $n=0$, $k=0$ and $k>n$.
+Here $`\phi(k)=2\,\text{factor}(k)+1`$. The last summand pays for negated literals when implemented as ordinary gates. [Network.lean](Network.lean#L121) identifies the minimum with the cost of a shared network. The bound also covers $n=0$, $k=0$ and $k>n$.
 
 ## Which inputs are covered?
 

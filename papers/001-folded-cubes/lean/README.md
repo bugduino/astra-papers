@@ -20,7 +20,7 @@ Start with [`CubeBound.optimal_codes`](Optimal.lean#L10-L20). Its only size assu
 | Which coordinates can be read? | [`FoldAdj`](Folded.lean#L13) permits one retained bit flip or the complement of all $2k$ retained bits. [`T_invol` and `change_coordinates`](Folded.lean#L113-L128) prove equivalence in both directions with at most one agreeing bit. The $k=0$ recursion base is excluded from the coding theorem. |
 | Could a nonlinear code escape the bound? | [`StorageCode`](Bounds.lean#L12) quantifies over a set of assignments. Equal neighbor values must force equal values at the vertex for every pair of codewords. There are no assumptions about independence, linearity or the decoder algorithm. |
 | Is the sender charged for unused outputs? | [`Broadcast`](Bounds.lean#L17) tests every pair of inputs with the same broadcast. [`broadcast_card`](Bounds.lean#L37) counts the range of the function, even when its codomain is infinite. |
-| Are the units the same as in the paper? | [`symbols` and the logarithmic bounds](Bounds.lean#L54-L93) convert cardinalities to base-$q$ logarithms. A nonempty code, a nonempty image and $q>1$ justify this conversion. |
+| Are the units the same as in the paper? | [`symbols` and the logarithmic bounds](Bounds.lean#L54-L93) convert cardinalities to logarithms in base $q$. A nonempty code, a nonempty image and $q>1$ justify this conversion. |
 
 ## Statement map
 

@@ -29,7 +29,7 @@ For each integer $k\ge 1$, the folded $(2k+1)$-cube has $N=4^k$ vertices. Each v
 | 11 | 1,024 | 572 | 528 | 496 |
 | 13 | 4,096 | 2,248 | 2,080 | 2,016 |
 
-The formulas are $(N+\sqrt{N})/2$ bits of storage and $(N-\sqrt{N})/2$ bits of broadcast. For any common alphabet of size $q\ge 2$, the same numbers give an upper bound on storage and a lower bound on broadcast, measured in base-$q$ symbols. The paper proves equality for binary symbols and blocks of bits. Equality for every alphabet remains outside the claim.
+The formulas are $(N+\sqrt{N})/2$ bits of storage and $(N-\sqrt{N})/2$ bits of broadcast. For any common alphabet of size $q\ge 2$, the same numbers give an upper bound on storage and a lower bound on broadcast, measured in symbols from that alphabet. The paper proves equality for binary symbols and blocks of bits. Equality for every alphabet remains outside the claim.
 
 The [earlier upper bound](https://github.com/skishore23/Oli-Research/blob/b95ed0b86ebc4a34275a812cbf24dd4f5b8113ee/studies/odd-folded-cube-uniform/README.md) agrees with the exact value in dimensions 3 and 5. From dimension 7 onward, the new bound closes the gap between that estimate and the known construction.
 
