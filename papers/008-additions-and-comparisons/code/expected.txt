@@ -1,0 +1,5 @@
+Flagged SAT  16384 formula and assignment pairs, 7 boundary cases
+Folded ranks  307 planes over the field of order 17
+Integer Hankel transform  33 outputs including radix carries
+Five-product transform  1384 selected entries in dimensions 2, 4 and 6
+Exponent inequalities  passed

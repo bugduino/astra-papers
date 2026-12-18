@@ -16,6 +16,7 @@ Each paper builds on earlier results. I describe what I believe is new in the li
 | 004 · 16 December 2026 | [The leading constant for explicit affine witness isolation](papers/004-witness-isolation/README.md) | [PDF](papers/004-witness-isolation/paper.pdf) · [LaTeX](papers/004-witness-isolation/paper.tex) · [Full Lean proof](papers/004-witness-isolation/lean/README.md) · [Python](papers/004-witness-isolation/code/verify.py) · [BibTeX](papers/004-witness-isolation/CITATION.bib) |
 | 005 · 17 December 2026 | [Weighted counting with positive circuits and a common numerator](papers/005-weighted-counts/README.md) | [PDF](papers/005-weighted-counts/paper.pdf) · [LaTeX](papers/005-weighted-counts/paper.tex) · [Partial Lean verification](papers/005-weighted-counts/lean/README.md) · [Face checks](papers/005-weighted-counts/code/verify.py) · [Numerator checks](papers/005-weighted-counts/code/verify_common.py) · [BibTeX](papers/005-weighted-counts/CITATION.bib) |
 | 006 · 17 December 2026 | [Depth and degree at any finite factor](papers/006-depth-and-degree/README.md) | [PDF](papers/006-depth-and-degree/paper.pdf) · [LaTeX](papers/006-depth-and-degree/paper.tex) · [Partial Lean verification](papers/006-depth-and-degree/lean/README.md) · [Python](papers/006-depth-and-degree/code/verify.py) · [BibTeX](papers/006-depth-and-degree/CITATION.bib) |
+| 008 · 18 December 2026 | [Counting additions and comparisons at any finite factor](papers/008-additions-and-comparisons/README.md) | [PDF](papers/008-additions-and-comparisons/paper.pdf) · [LaTeX](papers/008-additions-and-comparisons/paper.tex) · [Full Lean proof](papers/008-additions-and-comparisons/lean/README.md) · [Python](papers/008-additions-and-comparisons/code/verify.py) · [BibTeX](papers/008-additions-and-comparisons/CITATION.bib) |
 
 **How much information can 64 devices store?** Suppose each device holds one bit. If it loses that bit, it must recover it by reading seven particular neighbors. On the folded 7-cube, researchers already knew how to store 36 independent bits this way. The first paper shows that 36 is the maximum, even with arbitrary recovery rules. The same proof gives a formula for the entire family of odd folded cubes.
 
@@ -33,11 +34,13 @@ Suppose two solutions have weights 8 and 8. Now change the second weight to 1. T
 
 **[006 · Depth and degree at any finite factor](papers/006-depth-and-degree/README.md)** gives independent lower bounds. Even a loose approximation can require linear binary depth. For the family constructed here a small monotone numerator circuit forces very large degree, which the construction in 005 allows.
 
-Both are research preprints with partial Lean verification. The complexity equivalences leave P versus NP open. I combined the earlier 005 and 007 drafts into Study 005. The [version history](papers/007-common-numerator/README.md) maps the old statements to the merged paper.
+**[008 · Counting additions and comparisons at any finite factor](papers/008-additions-and-comparisons/README.md)** asks how many additions are unavoidable when multiplication and division are free. The paper gives a power above linear on a family of checked tables and a separate bound for satisfied formulas paired with their assignments. The same bounds count scalar comparisons when signed affine operations are free.
+
+These three papers are research preprints. Studies 005 and 006 have partial Lean verification. Study 008 includes Lean proofs of both main bounds. The complexity equivalences leave P versus NP open. I combined the earlier 005 and 007 drafts into Study 005. The [version history](papers/007-common-numerator/README.md) maps the old statements to the merged paper.
 
 ## What's been checked
 
-Studies 001–004 have **full Lean proofs of their main results**. Studies 005 and 006 have **partial Lean verification** of the steps listed below. Each proof guide gives the precise statements and assumptions. The Python checks test finite examples.
+Studies 001–004 and 008 have **full Lean proofs of their main results**. Studies 005 and 006 have **partial Lean verification** of the steps listed below. Each proof guide gives the precise statements and assumptions. The Python checks test finite examples.
 
 | Study | Evidence included here |
 | --- | --- |
@@ -47,6 +50,7 @@ Studies 001–004 have **full Lean proofs of their main results**. Studies 005 a
 | [004 · Witness isolation](papers/004-witness-isolation/README.md) | [Full Lean proof](papers/004-witness-isolation/lean/README.md) of the conditional implication, from explicit circuit descriptions to polynomial-size decision circuits. The [statement guide](papers/004-witness-isolation/lean/STATEMENTS.md) explains the model and quantifiers. |
 | [005 · Weighted counting](papers/005-weighted-counts/README.md) | [Partial Lean verification](papers/005-weighted-counts/lean/README.md) covers shift and scale bounds, a conditional total variation estimate, local comparison and AND bounds, a degree inequality and a conditional prime-divisor lemma. The full constructions, complexity implications and geometric result have written proofs. |
 | [006 · Depth and degree](papers/006-depth-and-degree/README.md) | [Partial Lean verification](papers/006-depth-and-degree/lean/README.md) covers the finite survival and depth inequalities under separation and support hypotheses. The circuit reductions, construction and degree bounds have written proofs. |
+| [008 · Additions and comparisons](papers/008-additions-and-comparisons/README.md) | [Full Lean proof](papers/008-additions-and-comparisons/lean/README.md) of both circuit bounds, including the verifier scan count, the reduction from three-literal SAT and the cost of the formula encoding. The [statement guide](papers/008-additions-and-comparisons/lean/STATEMENTS.md) gives the models and quantifiers. |
 
 ## My role
 

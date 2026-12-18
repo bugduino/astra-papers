@@ -1,0 +1,12 @@
+name = "study008"
+version = "1.0.0"
+defaultTargets = ["Study008"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "c44e0c8ee63ca166450922a373c7409c5d26b00b"
+
+[[lean_lib]]
+name = "Study008"
+roots = ["Adder", "AllLengths", "Assemble", "AsymCost", "Audit", "Balance", "Bank", "Block", "BlockIntersection", "Certificates", "Chirp", "Collision", "Compile", "Condenser", "CostBound", "Counting", "Decision", "Diagonal", "Distance", "Echelon", "Embedding", "EncodeTensor", "Faces", "Feasible", "FiniteBounds", "Flagged", "Fold", "Folding", "Forced", "Gates", "Gram", "Growth", "GrowthRate", "Hankel", "Hash", "Incidence", "Interpolation", "Layout", "LinearCost", "Lists", "Local", "Marginals", "MarkCount", "MatrixField", "Measured", "Multiplicity", "Outputs", "Overlap", "PackedChecks", "Packet", "Packing", "Padding", "Parse", "Pinning", "PivotTail", "Programs", "Projection", "Reader", "Readings", "Refine", "Routes", "Rows", "SAT", "Sampling", "SatBound", "SatScale", "Scale", "ShortMatrix", "Sparse", "Specialize", "Storage", "Study008", "Table", "TensorCost", "Trace", "Transfer", "Uniform", "UniformTest", "Verifier", "Wire", "Work"]
