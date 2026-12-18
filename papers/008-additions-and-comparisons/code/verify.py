@@ -179,10 +179,33 @@ def check_ranks():
     print(f"Folded ranks  {count} planes over the field of order {p}")
 
 
+def check_paired_prices():
+    """Exhaust families of up to three bits, including the zero-bit word."""
+    families = trials = 0
+    for n in range(4):
+        words = list(product((0, 1), repeat=n))
+        for mask in range(1, 1 << len(words)):
+            family = [y for j, y in enumerate(words) if mask >> j & 1]
+            families += 1
+            terms = [tuple(2*i+bit for i, bit in enumerate(y)) for y in family]
+            require(len(set(terms)) == len(family))
+            for w in product(range(-2, 3), repeat=n):
+                h = max(sum(b*p for b, p in zip(y, w)) for y in family)
+                t = 1 + max((0, *w))
+                for v in (tuple(max(0, p) for p in w), (t,)*n, (t+1,)*n):
+                    prices = [a for p, q in zip(w, v) for a in (q, q-p)]
+                    require(all(a >= 0 for a in prices))
+                    value = min(sum(prices[j] for j in term) for term in terms)
+                    require(value == sum(v) - h)
+                    trials += 1
+    print(f"Paired prices  {families} nonempty families, {trials} evaluations")
+
+
 if __name__ == "__main__":
     check_sat()
     check_ranks()
     check_hankel()
     check_five()
+    check_paired_prices()
     require(512**51 <= 25**100 and 256**250 > 100**301)
     print("Exponent inequalities  passed")

@@ -49,7 +49,7 @@ references:
         given-names: William
     year: 2026
     month: 12
-    notes: "Astra Papers, study 005. Research preprint with OpenAI Astra dated 17 December 2026. Partial Lean verification. No peer review."
+    notes: "Astra Papers, study 005. Research preprint dated 17 December 2026. Partial Lean verification. No peer review."
     filename: "papers/005-weighted-counts/paper.pdf"
   - type: unpublished
     title: "Depth and degree at any finite factor"
@@ -58,7 +58,7 @@ references:
         given-names: William
     year: 2026
     month: 12
-    notes: "Astra Papers, study 006. Research preprint with OpenAI Astra dated 17 December 2026. Partial Lean verification. No peer review."
+    notes: "Astra Papers, study 006. Research preprint dated 17 December 2026. Partial Lean verification. No peer review."
     filename: "papers/006-depth-and-degree/paper.pdf"
   - type: unpublished
     title: "Counting additions and comparisons at any finite factor"
@@ -67,5 +67,5 @@ references:
         given-names: William
     year: 2026
     month: 12
-    notes: "Astra Papers, study 008. Research preprint with OpenAI Astra dated 18 December 2026. Full Lean proofs of both circuit bounds. No peer review."
+    notes: "Astra Papers, study 008. Research preprint dated 18 December 2026. Full Lean proofs of both circuit bounds and Corollary 8.1. No peer review."
     filename: "papers/008-additions-and-comparisons/paper.pdf"

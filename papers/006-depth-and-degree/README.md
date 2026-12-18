@@ -1,6 +1,6 @@
 # Depth and degree at any finite factor
 
-**William Bergamo** · Independent researcher · With **OpenAI Astra**
+**William Bergamo** · Independent Researcher
 
 Study 006 · 17 December 2026 · Research preprint · No peer review · Partial Lean verification
 

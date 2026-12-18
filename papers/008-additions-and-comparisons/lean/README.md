@@ -1,8 +1,8 @@
-# Study 008 · Lean proofs of the two circuit bounds
+# Study 008 · Lean proofs for additions, comparisons and minimum gates
 
 [Paper](../paper.pdf) · [Study](../README.md) · [Statements and quantifiers](STATEMENTS.md) · [Entry point](Study008.lean)
 
-Both lower bounds are proved in Lean. In particular the proof for flagged SAT includes the Boolean implementation and its size bound. It doesn't assume a fast matrix multiplication algorithm.
+Both main lower bounds and Corollary 8.1 are proved in Lean. In particular the proof for flagged SAT includes the Boolean implementation and its size bound. It doesn't assume a fast matrix multiplication algorithm.
 
 ## Reproduce the build
 
@@ -15,7 +15,7 @@ cd lean
 lake env lean Study008.lean
 ```
 
-The first command fetches cached dependencies of the imported mathlib modules. The second builds the project and checks the [direct reformulation](../code/CheckStatements.lean) of both conclusions. The last prints the dependencies of 22 statements. The [saved reports](checked.txt) include intermediate results as well. They use only `propext`, `Classical.choice` and `Quot.sound`. The build may print linter messages and warnings about leaving large powers unevaluated. Those powers are handled symbolically. To compare the Lean source files with the checked versions, run `sha256sum -c SHA256SUMS` from this directory.
+The first command fetches cached dependencies of the imported mathlib modules. The second builds the project and checks the [direct reformulation](../code/CheckStatements.lean) of the main results, including the separate two-price formulation. The last prints the dependencies of 36 statements. The [saved reports](checked.txt) include intermediate results as well. They use only `propext`, `Classical.choice` and `Quot.sound`. The build may print linter messages and warnings about leaving large powers unevaluated. Those powers are handled symbolically. To compare the Lean source files with the checked versions, run `sha256sum -c SHA256SUMS` from this directory.
 
 ## Where the proofs end
 
@@ -26,6 +26,8 @@ The first command fetches cached dependencies of the imported mathlib modules. T
 | Prescribed-bit reduction from three-literal SAT | [Decision](Decision.lean) · `Astra.Study.reduction` |
 | Theorem 1.2, both circuit models and all positive losses in the exponent | [SAT](SAT.lean) · `Astra.Study.encoded_sat` and `Astra.Study.alpha_identity` |
 | The actual sum and maximum, nonemptiness, exact signed cases and $\alpha>1.204$ | [Audit](Audit.lean) · `partition_eq`, `support_eq`, `inhabited`, `flagged_inhabited`, `exact_signed`, `exact_encoded_sat` and `alpha_lower` in `Astra.Study` |
+| Corollary 8.1, degree, arity, both monomial tests and price identity | [Paired](Paired.lean) · `degree`, `arity`, `table_test`, `flagged_test`, `split_prices` and `ray_formula` in `Astra.JSS` |
+| Corollary 8.1, unrestricted subtraction and the count of minimum gates | [Tropical](Tropical.lean) · `realizable`, `transfer`, `table_bound`, `superlinear` and `flagged_bound` in `Astra.JSS` |
 
 ## Following the argument
 

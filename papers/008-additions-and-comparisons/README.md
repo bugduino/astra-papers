@@ -1,8 +1,8 @@
 # Counting additions and comparisons at any finite factor
 
-**William Bergamo** · Independent researcher · With **OpenAI Astra**
+**William Bergamo** · Independent Researcher
 
-Study 008 · 18 December 2026 · Research preprint · No peer review · Full Lean proofs of both main bounds
+Study 008 · 18 December 2026 · Research preprint · No peer review · Full Lean proofs of both main bounds and Corollary 8.1
 
 [Paper](paper.pdf) · [LaTeX](paper.tex) · [Prior work](PRIOR-WORK.md) · [Lean](lean/README.md) · [Statement guide](lean/STATEMENTS.md) · [Python](code/verify.py) · [BibTeX](CITATION.bib)
 
@@ -27,6 +27,20 @@ The first family has a fixed polynomial-time membership test. It is easy to chec
 
 The second result took a different argument. A formula has to enforce the checks itself. That costs variables, clauses and bits to name the variables. Paying for all three explains why the exponent is smaller. **The larger exponent belongs to the table family.** Neither bound separates P and NP or gives a lower bound for ordinary Boolean circuits deciding SAT.
 
+## What if subtraction is allowed?
+
+[Problem 6 of Jukna, Seiwert and Sergeev](https://eccc.weizmann.ac.il/report/2020/178/download/#page=16) asks for a nontrivial lower bound for circuits built from minimum, addition and subtraction. The degree of the target matters. Huge exponents can force a circuit to be large just by making it double a value over and over.
+
+I give each bit two nonnegative prices. Choosing a one costs $a_i$ and choosing a zero costs $b_i$. For the two strings above the cheapest valid string costs
+
+$$
+\min(a_1+b_2+a_3,\ b_1+a_2+a_3).
+$$
+
+[Corollary 8.1](paper.pdf#page=15) applies this rule to both families. The polynomial has degree $N$ on $2N$ inputs. Each monomial can be checked by reading one choice per pair and running the original word test. **The same bounds in the table apply to the minimum gates alone**, even if subtraction can use any intermediate result. The [Lean proof](lean/Tropical.lean) keeps the comparison count exact.
+
+There is an important qualification for anyone following Problem 6. [Black, Hertrich, Kober and Loho, Corollary 1.5](https://arxiv.org/pdf/2610.15909#page=4) already imply exponential examples by a short reduction. I make no claim to a first solution. The point of this corollary is to get power bounds for **two specified families with efficient monomial tests**. The [prior-work notes](PRIOR-WORK.md#minimum-gates-and-problem-6) explain the reduction and how Study 006 fits in.
+
 ## The idea behind the proof
 
 Imagine breaking ties in a ranking, one price at a time. When a comparison is settled by a price, every later use of that comparison can use the winning side. The difficult case is a group of comparisons that stay tied.
@@ -37,7 +51,7 @@ The proof arranges the table checks so that either one price settles many compar
 
 ## Verification
 
-The [Lean development](lean/README.md) includes a [direct restatement](code/CheckStatements.lean) of both conclusions and proves both circuit bounds, the verifier's scan bound and the reduction from three-literal SAT. It includes the proof that the formula construction fits its bit budget. The paper explains how the scan model translates to ordinary polynomial time and uses the standard NP-completeness of three-literal SAT. The thresholds are very large. The small [Python checks](code/verify.py) illustrate parts of the construction and test the encoding.
+The [Lean development](lean/README.md) includes a [direct restatement](code/CheckStatements.lean) of the main theorems and Corollary 8.1. It proves both circuit bounds, the verifier's scan bound and the reduction from three-literal SAT. It includes the proof that the formula construction fits its bit budget. The paper explains how the scan model translates to ordinary polynomial time and uses the standard NP-completeness of three-literal SAT. The thresholds are very large. The small [Python checks](code/verify.py) illustrate parts of the construction and test the encoding. They also check the price identity on all 274 nonempty families of binary strings of lengths zero through three.
 
 From this directory, with Lean 4.19.0, Python 3.10 or later and a LaTeX installation available, run
 
@@ -48,4 +62,4 @@ make check
 make pdf
 ```
 
-I shaped the research question and prompts, steered the investigation when an approach stalled and chose which results to bring together. I worked with OpenAI Astra on the arguments, literature review, code, formal proofs and writing. I would welcome a reference to an earlier bound in either of these models.
+I shaped the research question and prompts, steered the investigation when an approach stalled and chose which results to bring together. I worked with OpenAI Astra on the arguments, literature review, code, formal proofs and writing. I would welcome a reference to earlier work on any of these bounds.

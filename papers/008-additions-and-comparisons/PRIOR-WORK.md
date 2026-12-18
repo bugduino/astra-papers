@@ -15,6 +15,22 @@ I looked for a result that already gave either lower bound in the paper. The key
 | [Hertrich, Kober and Loho, Arithmetic Circuits and Neural Networks for Regular Matroids](https://arxiv.org/abs/2511.02406) | This is an important constructive comparison for structured matroid families. Here the existence proof searches over short descriptions of measurements inside one binary language. |
 | [Krishnan and Mossel, Depth Lower Bounds for ReLU Networks with Binary Inputs](https://arxiv.org/abs/2606.18540) | In Study 008 the feasible words are binary. The network input is a vector of arbitrary real prices. The cost is the number of scalar comparisons with no depth restriction. |
 
+## Minimum gates and Problem 6
+
+[Jukna, Seiwert and Sergeev, ECCC TR20-178, §3](https://eccc.weizmann.ac.il/report/2020/178/download/#page=7) use nonnegative real inputs, count non-input gates and ask for equality of functions on the orthant. The discussion before [Problem 6, §8, p. 16](https://eccc.weizmann.ac.il/report/2020/178/download/#page=16) excludes the easy bound obtained by forcing the degree to be huge. It asks for a nontrivial lower bound. It does not specify the permanent, a superpolynomial rate or a particular uniformity condition. The permanent is Problem 4. In Corollary 8.1 the target has degree exactly half the input dimension. The circuit can subtract two computed wires, reuse their difference and use signed constants. The lower bound counts just the minimum gates, so it also bounds total size.
+
+**Why I don't claim priority for the existence question.** Take any nonempty family $F$ of binary words. Let $Q_F$ be the minimum cost of a word under the paired prices of [Section 8](paper.pdf#page=15). For arbitrary real $w$ set $v_i=\max(0,w_i)$. Both price arrays $v-w$ and $v$ are nonnegative, and
+
+$$
+h_F(w)=\sum_i v_i-Q_F(v-w,v).
+$$
+
+The shift costs $N$ rectifiers. Each minimum costs one more because $\min(r,q)=r-\max(0,r-q)$. Addition and subtraction can be absorbed into affine forms of the inputs and earlier rectifiers. For the bases of a matroid the left side is the maximum-weight basis value. [Black, Hertrich, Kober and Loho, Corollary 1.5](https://arxiv.org/pdf/2610.15909#page=4) give an exponential network bound for almost every matroid. The extra $N$ gates leave an exponential lower bound. This is a deduction from their theorem. They state the result in terms of networks and matroid base polytopes. Their counting argument supplies no single efficient test for a hard sequence of matroids.
+
+There is a weaker explicit comparison as well. The signed bound in [Study 006, Theorem 1.1](../006-depth-and-degree/paper.pdf#page=1) gives $\Omega(N\log N)$ by the same substitution. That paper has partial Lean coverage. Neither its theorem nor the matroid theorem is a premise in the [proof of Corollary 8.1](lean/Tropical.lean). The alternative shift in the proof keeps even the exact finite inequalities from Study 008.
+
+I checked the reciprocal-input and subtraction literature, tropical circuits with positive scalings, support-function networks and virtual extension complexity. I found no earlier independent proof of these power bounds for the two efficiently testable families in Study 008. I present the connection as a consequence of the main theorems. Recognizing a monomial is different from finding a minimizing one.
+
 ## Positive circuits and additive complexity
 
 - [Kirkpatrick and Kedem, Addition Requirements for Rational Functions](https://doi.org/10.1137/0206015) study the number of additions for exact rational functions. In the present problem any positive rational function in the prescribed multiplicative band is a valid output. Substituting exponentially scaled inputs gives the same support function for all such outputs.

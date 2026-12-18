@@ -2,7 +2,7 @@
 
 [Study](../README.md) · [Lean guide](README.md) · [Theorems](Study008.lean)
 
-For a second formulation, [CheckStatements.lean](../code/CheckStatements.lean) states both bounds directly with coordinate products, dot products and finite maxima. It quantifies over each of the two program grammars and writes out both error guarantees. Lean derives these statements from the main proofs. The command `make proof` runs this check after building the library.
+For a second formulation, [CheckStatements.lean](../code/CheckStatements.lean) states both bounds directly with coordinate products, dot products and finite maxima. It quantifies over each of the two program grammars and writes out both error guarantees. The same file states Corollary 8.1 with separate prices for zeros and ones. Lean derives these statements from the main proofs. The command `make proof` runs this check after building the library.
 
 ## Objects being computed
 
@@ -58,3 +58,19 @@ g\ge (5P+1)^{\alpha-\varepsilon},\qquad
 $$
 
 `Required P g` is a conjunction of two universal circuit statements. The proof charges signed constant multiplication through low-bit arithmetic, gives an injective scaled report, pays for all pinned output bits, and bounds the clauses, assignment indices and actual formula bits. It uses no external matrix multiplication exponent. The logarithmic slack in passing to arbitrary lengths is why the theorem quantifies over positive $\varepsilon$.
+
+## Corollary 8.1 and Problem 6
+
+The reference is [Jukna, Seiwert and Sergeev, Problem 6](https://eccc.weizmann.ac.il/report/2020/178/download/#page=16). In the following statements the namespace is `Astra.JSS`. The answer here concerns the size needed to compute a tropical polynomial of modest degree.
+
+| Mathematical requirement | What Lean checks |
+| --- | --- |
+| A genuine tropical polynomial | [Paired](Paired.lean) defines a minimum over a nonempty finite family. Each `term` sums a set of distinct variables with coefficient one. `arity` gives $2N$ inputs and `degree` gives exactly $N$ variables in each term. |
+| An explicit monomial test | `term_test` checks both directions, including rejection of a set that omits a pair or selects both bits. `table_test` keeps the scan bound for the decoded word. `flagged_test` uses the actual flag and parser predicate. The linear work to read and compare incidence vectors is described in the paper, outside the scan count. |
+| A circuit with unrestricted subtraction | [Tropical](Tropical.lean) defines `Circuit I m s A`. Input variables and arbitrary real constants are free. Binary addition and subtraction increment $s$. Minimum increments both $m$ and $s$. Each step retains every earlier wire in $A$. `Circuit.count` proves $m\le s$. `realizable` constructs a program containing the target, starting even from the empty program. |
+| Semantic correctness | The hypotheses of `table_bound` and `flagged_bound` require only that the selected output agree on **all nonnegative inputs**. Intermediate wires can be negative. `transfer` needs only strictly positive prices. |
+| A single circuit for all objectives | `Circuit.simulate` constructs one signed program with $m$ comparisons. In `Tracks`, the slope and residual function are fixed before the objective is chosen. Only the threshold for the common shift can depend on that objective. `transfer` identifies the output by comparing two shifts. |
+
+`table_bound` gives $N^4\le(2^{103}m\lfloor\log_2 N\rfloor^3)^3$. In `superlinear`, for **every** natural number $C$, all sufficiently large $N$ and every such circuit, $C(2N)<m\le s$. In `flagged_bound`, for every real $\varepsilon>0$ and all sufficiently large $P$, $(5P+1)^{\alpha-\varepsilon}\le m\le s$. The number of inputs in that case is $2(5P+1)$.
+
+For another way to read the exact hypotheses, see [CheckStatements](../code/CheckStatements.lean). `LiteralTest.min_table` and `LiteralTest.min_sat` quantify over two independent arrays of nonnegative prices and directly sum the chosen entries. They use the same circuit grammar. This checks the translation from the formula to the code, without assuming that the two price arrays come from a common shift. The discussion of prior work and priority is separate from the formal proof.
