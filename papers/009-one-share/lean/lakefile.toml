@@ -1,0 +1,11 @@
+name = "study009"
+version = "1.0.0"
+defaultTargets = ["Study009"]
+
+[[require]]
+name = "study008"
+path = "../../008-additions-and-comparisons/lean"
+
+[[lean_lib]]
+name = "Study009"
+roots = ["Study009", "Gaps", "Near", "Coupled", "Tilt", "Level", "Switch", "Copies", "Readout", "Shrink", "HardFormula", "Power", "Prices", "Strict", "Alphabet", "Thresholds"]

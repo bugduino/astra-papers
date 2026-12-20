@@ -17,6 +17,7 @@ Each paper builds on earlier results. I describe what I believe is new in the li
 | 005 · 17 December 2026 | [Weighted counting with positive circuits and a common numerator](papers/005-weighted-counts/README.md) | [PDF](papers/005-weighted-counts/paper.pdf) · [LaTeX](papers/005-weighted-counts/paper.tex) · [Partial Lean verification](papers/005-weighted-counts/lean/README.md) · [Face checks](papers/005-weighted-counts/code/verify.py) · [Numerator checks](papers/005-weighted-counts/code/verify_common.py) · [BibTeX](papers/005-weighted-counts/CITATION.bib) |
 | 006 · 17 December 2026 | [Depth and degree at any finite factor](papers/006-depth-and-degree/README.md) | [PDF](papers/006-depth-and-degree/paper.pdf) · [LaTeX](papers/006-depth-and-degree/paper.tex) · [Partial Lean verification](papers/006-depth-and-degree/lean/README.md) · [Python](papers/006-depth-and-degree/code/verify.py) · [BibTeX](papers/006-depth-and-degree/CITATION.bib) |
 | 008 · 18 December 2026 | [Counting additions and comparisons at any finite factor](papers/008-additions-and-comparisons/README.md) | [PDF](papers/008-additions-and-comparisons/paper.pdf) · [LaTeX](papers/008-additions-and-comparisons/paper.tex) · [Full Lean proof](papers/008-additions-and-comparisons/lean/README.md) · [Python](papers/008-additions-and-comparisons/code/verify.py) · [BibTeX](papers/008-additions-and-comparisons/CITATION.bib) |
+| 009 · 20 December 2026 | [Counting additions when the largest share is fixed](papers/009-one-share/README.md) | [PDF](papers/009-one-share/paper.pdf) · [LaTeX](papers/009-one-share/paper.tex) · [Full Lean proof](papers/009-one-share/lean/README.md) · [Python](papers/009-one-share/code/verify.py) · [BibTeX](papers/009-one-share/CITATION.bib) |
 
 **How much information can 64 devices store?** Suppose each device holds one bit. If it loses that bit, it must recover it by reading seven particular neighbors. On the folded 7-cube, researchers already knew how to store 36 independent bits this way. The first paper shows that 36 is the maximum, even with arbitrary recovery rules. The same proof gives a formula for the entire family of odd folded cubes.
 
@@ -36,11 +37,13 @@ Suppose two solutions have weights 8 and 8. Now change the second weight to 1. T
 
 **[008 · Counting additions and comparisons at any finite factor](papers/008-additions-and-comparisons/README.md)** asks how many additions are unavoidable when multiplication and division are free. The paper gives a power above linear on a family of checked tables and a separate bound for satisfied formulas paired with their assignments. The same bounds count scalar comparisons when signed affine operations are free. [Corollary 8.1](papers/008-additions-and-comparisons/paper.pdf#page=15) applies them to minimum gates with unrestricted subtraction. The [literature notes](papers/008-additions-and-comparisons/PRIOR-WORK.md#minimum-gates-and-problem-6) explain what this adds to earlier work on Problem 6 of Jukna, Seiwert and Sergeev.
 
-These three papers are research preprints. Studies 005 and 006 have partial Lean verification. Study 008 includes Lean proofs of both main bounds and the minimum-gate corollary. The complexity equivalences leave P versus NP open. I combined the earlier 005 and 007 drafts into Study 005. The [version history](papers/007-common-numerator/README.md) maps the old statements to the merged paper.
+**[009 · Counting additions when the largest share is fixed](papers/009-one-share/README.md)** asks how much of the result survives if I only check the circuit when the largest term contributes one exact fraction of the total. Even when that fraction is exponentially small, the same superlinear addition bound holds for the formulas from 008. A general test explains which ties for first place matter.
+
+These four papers are research preprints. Studies 005 and 006 have partial Lean verification. Study 008 includes Lean proofs of both main bounds and the minimum-gate corollary. Study 009 includes Lean proofs of all its numbered results. The complexity equivalences leave P versus NP open. I combined the earlier 005 and 007 drafts into Study 005. The [version history](papers/007-common-numerator/README.md) maps the old statements to the merged paper.
 
 ## What's been checked
 
-Studies 001–004 and 008 have **full Lean proofs of their main results**. Studies 005 and 006 have **partial Lean verification** of the steps listed below. Each proof guide gives the precise statements and assumptions. The Python checks test finite examples.
+Studies 001–004, 008 and 009 have **full Lean proofs of their main results**. Studies 005 and 006 have **partial Lean verification** of the steps listed below. Each proof guide gives the precise statements and assumptions. The Python checks test finite examples.
 
 | Study | Evidence included here |
 | --- | --- |
@@ -51,6 +54,7 @@ Studies 001–004 and 008 have **full Lean proofs of their main results**. Studi
 | [005 · Weighted counting](papers/005-weighted-counts/README.md) | [Partial Lean verification](papers/005-weighted-counts/lean/README.md) covers shift and scale bounds, a conditional total variation estimate, local comparison and AND bounds, a degree inequality and a conditional prime-divisor lemma. The full constructions, complexity implications and geometric result have written proofs. |
 | [006 · Depth and degree](papers/006-depth-and-degree/README.md) | [Partial Lean verification](papers/006-depth-and-degree/lean/README.md) covers the finite survival and depth inequalities under separation and support hypotheses. The circuit reductions, construction and degree bounds have written proofs. |
 | [008 · Additions and comparisons](papers/008-additions-and-comparisons/README.md) | [Full Lean proof](papers/008-additions-and-comparisons/lean/README.md) of both circuit bounds and Corollary 8.1, including the verifier scan count, the reduction from three-literal SAT and the cost of the formula encoding. The [statement guide](papers/008-additions-and-comparisons/lean/STATEMENTS.md) gives the models and quantifiers. |
+| [009 · Fixed largest share](papers/009-one-share/README.md) | [Full Lean proof](papers/009-one-share/lean/README.md) of the exact share criterion, separation of levels, SAT score test and addition bounds. The [statement guide](papers/009-one-share/lean/STATEMENTS.md) distinguishes the formal results from the written complexity discussion. |
 
 ## My role
 
@@ -62,6 +66,6 @@ I used OpenAI Astra (`gpt-6.3-astra`) in Codex to develop the arguments, search 
 
 These drafts haven't been peer reviewed. If you spot a mistake or know of related work, please [open an issue](https://github.com/bugduino/astra-papers/issues).
 
-The literature notes for [001](papers/001-folded-cubes/PRIOR-WORK.md), [002](papers/002-hazard-free-circuits/PRIOR-WORK.md), [003](papers/003-linear-extensions/PRIOR-WORK.md), [004](papers/004-witness-isolation/PRIOR-WORK.md), [005](papers/005-weighted-counts/PRIOR-WORK.md) and [006](papers/006-depth-and-degree/PRIOR-WORK.md) explain what I believe each paper adds to the existing results.
+The literature notes for [001](papers/001-folded-cubes/PRIOR-WORK.md), [002](papers/002-hazard-free-circuits/PRIOR-WORK.md), [003](papers/003-linear-extensions/PRIOR-WORK.md), [004](papers/004-witness-isolation/PRIOR-WORK.md), [005](papers/005-weighted-counts/PRIOR-WORK.md), [006](papers/006-depth-and-degree/PRIOR-WORK.md), [008](papers/008-additions-and-comparisons/PRIOR-WORK.md) and [009](papers/009-one-share/PRIOR-WORK.md) explain what I believe each paper adds to the existing results.
 
 Please cite the individual study using its BibTeX entry. The repository also includes [citation metadata](CITATION.cff).

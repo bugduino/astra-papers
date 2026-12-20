@@ -1,0 +1,584 @@
+\documentclass[11pt,a4paper]{article}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=29mm,top=28mm,bottom=28mm,headheight=15pt,headsep=9mm]{geometry}
+\usepackage{microtype,booktabs,xcolor,fancyhdr}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{123E46}
+\definecolor{link}{HTML}{006660}
+\hypersetup{colorlinks=true,urlcolor=link,citecolor=link,linkcolor=link,
+ pdftitle={Counting additions when the largest share is fixed},
+ pdfauthor={William Bergamo},
+ pdfsubject={Research preprint. Not peer reviewed.},
+ pdfkeywords={additive complexity, support functions, tropical circuits, weighted counting}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Counting additions at a fixed share}
+\fancyhead[R]{\small\color{ink}William Bergamo}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\numberwithin{equation}{section}
+\newcommand{\field}[1]{\textbf{\color{ink}#1.}\enspace}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{2.5pt}
+\setlength{\emergencystretch}{1.8em}
+\raggedbottom
+\linespread{1.06}
+\allowdisplaybreaks[2]
+\clubpenalty=9000\widowpenalty=9500\displaywidowpenalty=8000
+\newtheorem{definition}[theorem]{Definition}
+\DeclareMathOperator{\Newt}{Newt}
+\DeclareMathOperator{\conv}{conv}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+  {\small\sffamily\color{link} ASTRA PAPERS \quad / \quad 009 \quad / \quad RESEARCH PREPRINT\par}
+  \vspace{4mm}
+  {\LARGE\bfseries\color{ink} Counting additions when the\\[1mm] largest share is fixed\par}
+  \vspace{3mm}
+  {\large William Bergamo\par}
+  {\small\itshape Independent Researcher\par}
+  \vspace{2mm}
+  {\small 20 December 2026\par}
+\end{center}
+\begin{abstract}
+Let $Z$ be the sum of the monomials of a finite binary family. A positive
+circuit may multiply and divide for free. We ask how many additions it
+needs if it only has to approximate $Z$ where the largest monomial
+contributes a prescribed fraction $p$ of the sum. For the flagged SAT
+family on $N=5L+1$ bits, the single level $p=2^{-3L}$ already requires
+$\Omega_\varepsilon(N^{\log_{100}256-\varepsilon})$ additions for
+every $\varepsilon>0$, even with arbitrary finite approximation factor.
+The exponent is inherited from Study~008. The new restriction on the
+inputs follows from an exact criterion for every binary family. Replace
+addition, multiplication and division by maximum, sum and difference.
+The resulting circuit must give the correct maximum score
+on the test set of directions with at least $\lceil 1/p\rceil$ winners.
+Agreement there also suffices. A separate reduction reads the answer
+to a three-literal SAT instance from one evaluation over four possible
+input values.
+\end{abstract}
+
+\section{One prescribed fraction}
+
+Let $E\subseteq\{0,1\}^n$ be nonempty. For positive real $X_i$ write
+\[
+  X^v=\prod_{i:v_i=1} X_i,\qquad
+  Z_E(X)=\sum_{v\in E} X^v,\qquad
+  p_E(X)=\frac{\max_{v\in E}X^v}{Z_E(X)}.
+\]
+At a tie the numerator counts a single monomial. For example, four
+terms of equal weight give $p_E=1/4$. We give the circuit the prices
+$X_i$, with a promise on $p_E$. We do not give it the identity or
+the value of a largest term.
+
+A circuit may reuse any wire and may use arbitrary positive real
+constants and binary $+,\times,/$ gates. We charge only the additions.
+Write $C\sim_D Z_E$ if some real $K\ge1$ satisfies
+\[
+        Z_E(X)/K\le C(X)\le K Z_E(X) \qquad (X\in D).
+\]
+A single $K$ must work throughout $D$. It may depend on
+the family, length, circuit and promise. There is no bound on the number
+of other gates, degrees or constant sizes. The circuit itself is finite.
+
+The family $G_L$ of Study~008~\cite{eight} contains the all-zero word
+and flagged pairs of an encoded three-literal formula and an accepting
+assignment. Section~\ref{sec:words} gives the exact bit layout. Set
+\[
+            \alpha=\log_{100}256=\frac{4}{1+\log_2 5}>1.204 .
+\]
+
+At the level in our first result, each individual term contributes at
+most one part in $2^{3L}$. Nevertheless the circuit must preserve
+enough information to recover certain maxima exactly.
+
+\newpage
+\begin{theorem}[One exponentially small share]\label{th:main}
+For every $\varepsilon>0$ and all sufficiently large $L$, the domain
+\[
+            D_L=\{X>0:p_{G_L}(X)=2^{-3L}\}
+\]
+is nonempty. Every circuit $C\sim_{D_L} Z_{G_L}$ uses at least
+\[
+            (5\lfloor L/3\rfloor+1)^{\alpha-\varepsilon}
+\]
+additions. In particular this gives the exponent $\alpha-\varepsilon$
+in the input length $N=5L+1$ up to a constant factor.
+\end{theorem}
+
+The full-domain result in~\cite{eight} alone cannot imply the same
+bound on a smaller set. In fact, a circuit can work on a whole interval
+of shares and fail at the next threshold. Theorem~\ref{th:test}
+identifies exactly which directions matter. We then put many words
+with the same score above each relevant assignment and recover a hard
+optimization problem without paying for any extra comparisons.
+
+\subsection{The geometric test}
+
+Use natural logarithms and write $e^x$ coordinatewise. Put
+\[
+ h(x)=\max_{v\in E} v\cdot x,\qquad
+ W(x)=\{v\in E:v\cdot x=h(x)\},\qquad
+ T_\mu=\{x:|W(x)|\ge\mu\}.
+\]
+The parameter $\mu=1/p$ may be any real number greater than one.
+Replace each input of $C$ by its log coordinate, each positive
+constant by zero and each $+,\times,/$ by $\max,+,-$, respectively.
+Call the resulting function $a$. We refer to it as the tropicalization
+of the circuit. Its inputs are arbitrary real vectors.
+
+\begin{theorem}[Exact test]\label{th:test}
+For every $E,C,\mu$ as above the following three properties are equivalent.
+\begin{enumerate}
+\item $C\sim_D Z_E$ for $D=\{X>0:p_E(X)=1/\mu\}$.
+\item $a(x)=h(x)$ for every $x\in T_\mu$.
+\item $C\sim_D Z_E$ for $D=\{X>0:p_E(X)\le 1/\mu\}$.
+\end{enumerate}
+The factors in the two approximation statements may differ.
+\end{theorem}
+
+There is no requirement on $a$ outside $T_\mu$. A point on the promised
+level can have a unique winner. The test examines directions of escape
+to infinity, where several competing terms must survive at leading order.
+
+\field{Example}
+Take $Z=(1+X_1)(1+X_2)$ and $C=1+X_2$. When $p_E\le1/3$,
+the two omitted terms together weigh at most $2Z/3$, so $C\ge Z/3$.
+For any $t>1$ take $X_1=t$ and $X_2=(t-1)/(t+1)$. Now $Z=2t$,
+the largest term weighs $t$ and $Z/C=1+t$. No finite factor works
+at that one share of $1/2$. The direction $(1,0)$ exposes the two
+deleted words.
+
+\subsection{Relation to earlier work}
+
+Tropical evaluation in statistics~\cite{PS} and comparison with
+the largest monomial~\cite{Bor} are classical. For $\mu=2$ the third
+domain in Theorem~\ref{th:test} is the region where Purbhoo's
+lopsidedness test fails~\cite{Pur}. For metric comparisons between
+amoebas and tropical hypersurfaces see~\cite{AKNR}. Here we use
+positive prices for every $\mu$, including higher tie counts.
+
+Exact support functions, networks and efficient optimization are linked
+in~\cite{HL,BHKLS,KKT}. Study~008 supplies the hard formulas and the
+exponent in Theorem~\ref{th:main}. Our contribution is the equivalence
+at one prescribed share and the transfer that retains the power bound
+on this same language. In particular we make no claim of an improved
+exponent for the unrestricted problem.
+
+\section{Proof of the exact test}\label{sec:proof}
+
+Let $s=|E|$ and put
+\[
+  M(x)=\frac{1}{p_E(e^x)}
+      =\sum_{v\in E}\exp(v\cdot x-h(x)).
+\]
+If $\mu>s$, all three test sets are empty. In the remaining range the
+level is attained. Indeed $M(0)=s$, and the next lemma applies to $0$.
+
+\begin{lemma}[Moving to the level]\label{lem:tilt}
+Every $x$ with $M(x)\ge\mu$ lies at bounded distance in the maximum
+norm from some $x'$ with $M(x')=\mu$. The bound depends only on
+$E$ and $\mu$.
+\end{lemma}
+\begin{proof}
+Pick $y\in W(x)$ and let $\sigma_i=2y_i-1$. For $u\ge0$, the word $y$
+still maximizes at $x+u\sigma$. Its lead over $v$ increases by
+$u\|y-v\|_1$. Thus
+\[
+ M(x+u\sigma)=1+\sum_{v\ne y}\exp\big((v-y)\cdot x-u\|y-v\|_1\big)
+             \le 1+s e^{-u}.
+\]
+Here and below such sums are over words of $E$. Choose $U\ge0$ with
+$1+s e^{-U}\le\mu$ and use continuity on $[0,U]$.
+\end{proof}
+
+\begin{lemma}[Moving to a tie]\label{lem:near}
+Every $x$ with $M(x)\ge\mu$ lies at bounded distance from $T_\mu$.
+The bound may again depend on $E$ and $\mu$.
+\end{lemma}
+\begin{proof}
+Set $k=\lceil\mu\rceil$ and choose $B>0$ with $k-1+s e^{-B}<\mu$.
+At least $k$ distinct words have loss $h(x)-v\cdot x\le B$,
+since the others contribute at most $e^{-B}$ each to $M(x)$.
+Pick a winner $y$ and write $r_v=y-v$. The rows satisfy $r_v\cdot x\ge0$.
+We want all the rows of loss at most $B$ to vanish while keeping every
+inequality. This is a consistent homogeneous system, since zero is
+feasible. Hoffman's error bound~\cite{Hof} applies. For clarity we give
+the finite-dimensional argument used in the formal proof.
+
+Fix a subset $S$ of rows whose evaluations at $x$ are bounded by $B$.
+There exists a uniformly bounded $z$ with $r\cdot z=r\cdot x$ on $S$.
+Indeed, restrict the row map to a complement of its kernel and use the
+linear inverse on its image. The norm of this inverse is fixed once
+$S$ is fixed. Write $\|z\|_\infty\le C$. If $x-z$ satisfies all the
+inequalities we are done. Otherwise some row $r$ outside $S$ has
+\[
+               0\le r\cdot x<r\cdot z\le C\|r\|_1 .
+\]
+Add this row to $S$ and restart at the original $x$ with bound
+$\max(B,C\|r\|_1)$. Each restart adds a row. There are finitely many
+choices at each step and finitely many steps, hence a uniform bound
+over all choices, including the initial $y$ and $S$. In the final
+point at least the selected $k$ words tie for the maximum.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:test}]
+The two estimates
+\[
+  0\le\log Z_E(e^x)-h(x)\le\log s,\qquad
+  |\log C(e^x)-a(x)|\le B_C
+\]
+hold everywhere. For the second, start with error zero at variables
+and $|\log c|$ at a constant $c$. At products and quotients add the
+incoming bounds. At a sum take their maximum plus $\log 2$.
+The functions $a$ and $h$ are positively homogeneous and Lipschitz,
+by their finite constructions. Thus a finite factor on a set of
+prices is equivalent to boundedness of $|a-h|$ on its logarithm.
+
+Lemma~\ref{lem:tilt} extends boundedness from the level to $M\ge\mu$.
+For $x\in T_\mu$ we have $M(tx)\ge\mu$ for all $t\ge0$. Boundedness
+of $t|a(x)-h(x)|$ gives equality at $x$. Conversely, equality on
+$T_\mu$ gives boundedness on $M\ge\mu$ by Lemma~\ref{lem:near} and
+the Lipschitz bounds. Restriction to $M=\mu$ finishes the proof.
+\end{proof}
+
+\begin{proposition}[Which levels differ]\label{prop:strict}
+Let $1<\mu<\nu\le s$. The levels $1/\mu$ and $1/\nu$ admit different
+sets of finite-factor circuits if and only if some direction $x$
+satisfies $\mu\le |W(x)|<\nu$.
+\end{proposition}
+\begin{proof}
+If there is no such direction the test sets coincide. Otherwise put
+$G=E\setminus W(x)$, which is nonempty. Use the circuit summing the
+monomials of $G$. Its tropicalization gives the maximum over $G$.
+Every set of at least $\nu$ winners meets $G$, so the circuit works
+at $1/\nu$. At $x$ the maximum over $G$ is strictly smaller than $h(x)$,
+so it fails at $1/\mu$.
+\end{proof}
+
+\section{Recovering an optimization problem}\label{sec:words}
+
+Write $\lambda(t)=\lceil\log_2(t+1)\rceil$. A word of $G_L$ has an
+$L$-bit address, a $4L$-bit assignment and one flag bit, in that order.
+Include the all-zero word. Every other accepted word must have flag one.
+Its address begins with two $\lambda(L)$-bit integers, the number of
+body bits to skip and the number $c$ of consecutive clauses to read.
+Each clause has three literals. Each literal has one sign bit, one for
+negation, and a $\lambda(4L)$-bit one-based variable index. Integers
+are most significant bit first. The full header and selected interval
+must fit. Every used index must belong to $[1,4L]$, and each clause
+must contain a literal whose assignment bit differs from its sign.
+Repetitions are allowed. Ignore all other address bits. In particular
+membership is decidable in polynomial time.
+
+For a three-literal formula $F$ with $n\le4L$ variables and $c$ clauses,
+use skip zero and the first $n$ assignment bits. The prefix length is
+\[
+      b_L(c)=2\lambda(L)+3c(1+\lambda(4L)).
+\]
+Assume $b_L(c)\le L$. Prescribe this prefix and flag one. Set $u_i$
+to $1$ on prescribed ones, $-1$ on prescribed zeros and $0$ elsewhere.
+Let $J$ count prescribed ones. For $w\in\mathbb R^n$ write $\bar w$
+for its extension by zero from the first $n$ assignment positions.
+Let $S_F$ be the satisfying assignments to $F$.
+
+\begin{lemma}[Free bits]\label{lem:copies}
+Suppose $S_F\ne\varnothing$. For every $t>\sum_i|w_i|$,
+\begin{align}
+  h_{G_L}(tu+\bar w)&=tJ+\max_{v\in S_F}v\cdot w,\label{eq:score}\\
+  |W_{G_L}(tu+\bar w)|&\ge 2^{L-b_L(c)+4L-n}.\label{eq:count}
+\end{align}
+\end{lemma}
+\begin{proof}
+A word matching the prescription has score $J$ on $u$.
+A mismatch loses at least one, including for the all-zero word.
+The change in the second score between any two words is at most
+$\sum_i|w_i|$. Thus a matching word wins, and the parser selects
+exactly $S_F$ on its active positions. Every maximizing assignment
+extends independently over both unused tails. All extensions are
+distinct and have the same score.
+\end{proof}
+
+\begin{theorem}[One score for SAT]\label{th:decision}
+Let $F$ be any three-literal formula with $n$ variables and $c$ clauses.
+Suppose $n+c+1\le4L$, $b_L(2c)\le L$ and
+\[
+             1<\mu\le 2^{L-b_L(2c)+4L-(n+c+1)} .
+\]
+From $F,L$ construct a direction $v\in\{-2,0,1,2\}^{5L+1}$ and an
+integer $J'$ independently of $C$. For every circuit achieving a
+finite factor for $G_L$ at $p_{G_L}=1/\mu$, its tropicalization obeys
+\[
+                  a(v)=2J'+\mathbf 1\{F\text{ is satisfiable}\}.
+\]
+\end{theorem}
+\begin{proof}
+Introduce a bit $z$ and one bit $b_i$ per clause. Replace
+$A_i\vee B_i\vee D_i$ by the pair
+\[
+          (\neg z\vee A_i\vee b_i),\qquad
+          (\neg b_i\vee B_i\vee D_i).
+\]
+Call the new formula $H$. Setting all variables to zero satisfies it.
+With $z=1$, eliminating $b_i$ recovers the original clause. Indeed
+$A_i$ true allows $b_i=0$, and otherwise $b_i=1$ is forced.
+Thus the largest feasible value of $z$ is the desired indicator.
+
+Use the prefix for $H$ with $z$ first in the assignment. Let $J'$
+count its prescribed ones including the flag. Take $v=2u+\bar e_z$,
+where $e_z$ is the unit coordinate for $z$. The two supports are
+disjoint. Lemma~\ref{lem:copies} gives the claimed score with at least
+$\mu$ winners in both cases. Apply Theorem~\ref{th:test}. The vector
+$v$ is an input to $a$. There is no need to evaluate $C$ at $e^v$ or
+to find any point on the promised level.
+\end{proof}
+
+\section{Counting additions on the level}\label{sec:lower}
+
+A homogeneous network may take arbitrary real linear combinations of
+its inputs and earlier outputs for free. It pays one unit per rectifier
+$[b]_+=\max(0,b)$. The final output is a linear combination. Since
+$\max(b,c)=c+[b-c]_+$, a circuit with $q$ additions gives a network
+for $a$ with at most $q$ rectifiers. Sharing is preserved.
+
+\begin{lemma}[Transfer at no extra cost]\label{lem:transfer}
+Under the hypotheses of Lemma~\ref{lem:copies}, let
+$1<\mu\le 2^{L-b_L(c)+4L-n}$. Any circuit using $q$ additions and
+achieving a finite factor on the level $1/\mu$ for $G_L$ gives a
+homogeneous network with at most $q$ rectifiers computing
+$w\mapsto\max_{v\in S_F}v\cdot w$ on all of $\mathbb R^n$.
+The level is nonempty.
+\end{lemma}
+\begin{proof}
+The winner count in~\eqref{eq:count} gives $M\ge\mu$ there, so
+Lemma~\ref{lem:tilt} gives nonemptiness. For each fixed $w$,
+Theorem~\ref{th:test} and~\eqref{eq:score} give
+\begin{equation}\label{eq:line}
+            a(tu+\bar w)=tJ+\max_{v\in S_F}v\cdot w
+                    \qquad (t>\textstyle\sum_i|w_i|).
+\end{equation}
+Substituting a computed norm for $t$ could cost additional rectifiers.
+Instead use the following residual computation~\cite[Section 2]{eight}.
+
+For each wire $b$ of the network for $a$ construct a residual wire $b'$.
+For each fixed $w$ and all sufficiently large $t$ we require
+\[
+           b(tu+\bar w)=t b(u)+b'(w)
+\]
+The inputs have
+residuals $\bar w_i$. Linear combinations carry over directly. For a
+rectifier on $b$, use $b'$ if $b(u)>0$, zero if $b(u)<0$ and $[b']_+$
+if $b(u)=0$. These choices depend only on $u$ and the network. The
+identity follows by induction, including when a wire is reused.
+Comparing the two affine expressions for the output at two sufficiently
+large values of $t$ in~\eqref{eq:line} identifies the residual as
+the required maximum.
+\end{proof}
+
+\subsection{The input from Study 008}
+
+We specify the intermediate result we need. This avoids applying an
+all-prices conclusion to a circuit satisfying a weaker promise.
+
+\begin{lemma}[Hard formulas from Study 008]\label{lem:hard}
+For every $\varepsilon>0$ and all sufficiently large $m$, there exists
+a satisfiable formula $F$ on $4m$ variables with $c$ three-literal
+clauses and $b_m(c)\le m$ such that every homogeneous network computing
+the support function of $S_F$ has at least $(5m+1)^{\alpha-\varepsilon}$
+rectifiers.
+\end{lemma}
+\begin{proof}
+We extract the formula before pinning the outer address in
+\cite[Sections 3--7]{eight}. Here are the details of the interface.
+At an internal scale $j$ divisible by $100$, the construction gives
+a binary table, a report map on its bits, and a test for a prescribed
+report. With $a_0$ table bits and $z$ clauses including those fixing
+the report, the bounds there are
+\[
+   1+a_0+z\le A j^{180}100^j,\qquad
+   \ell u_0\ge 256^j
+\]
+for an absolute $A$. The report takes at most $2^{a_0-u_0-R}$ values
+for the block parameters $\ell,u_0,R$ of that construction. A common
+report therefore has at least $2^{u_0+R}$ preimages. Their differences
+annihilate all the measurement directions, since the report fixes
+the measurements. The block bound in \cite[Section 3]{eight} with the
+direction system constructed there gives $\ell u_0$ rectifiers for
+the support function of this set of preimages.
+
+Choose $\eta>0$ with
+$\max(0,\alpha-\varepsilon)(\log 100+\eta)<\log 256$ and take
+\[
+   j=100\left\lfloor\frac{\log(5m+1)}
+                       {100(\log 100+\eta)}\right\rfloor .
+\]
+Then $256^j\ge(5m+1)^{\alpha-\varepsilon}$ eventually. Both index
+widths are $O(j)$, and the slack $e^{\eta j}$ dominates every fixed
+power of $j$. Hence $a_0+3z\le4m$ and $b_m(z)\le m$ eventually.
+
+Use the clauses for the chosen report. Each auxiliary wire that occurs
+in a clause needs at most one variable, so $3z$ extra variables suffice.
+Unused variables are free. The certificate construction
+\cite[Section 7]{eight} ensures that the projection of the satisfying
+assignments onto the table bits consists of exactly those preimages.
+In one direction the true wire values provide an extension. In the
+other the clauses force the report. In particular the formula is
+satisfiable. Extending an objective on the table by zeros would turn
+any network for $S_F$ into a network for the preimages with no extra
+rectifiers. This proves the bound. The formal proof checks the input
+estimates through the imported construction, with no hard-formula
+hypothesis in the final theorem.
+\end{proof}
+
+\newpage
+\subsection{How small a share can be used?}
+
+\begin{theorem}[Range of levels]\label{th:range}
+Fix $\varepsilon>0$. For every sufficiently large $m$, suppose $L,r$
+are positive integers with
+\[
+   rm\le L,\qquad \lambda(L)\le r\lambda(m),\qquad
+   \lambda(4L)\le r\lambda(4m).
+\]
+Choose any one real $\mu$ with
+\begin{equation}\label{eq:range}
+            1<\mu\le 2^{L-rm+4L-4m}.
+\end{equation}
+The level $p_{G_L}=1/\mu$ is attained. Every circuit achieving a
+finite factor on that level uses at least $(5m+1)^{\alpha-\varepsilon}$
+additions.
+\end{theorem}
+\begin{proof}
+Use Lemma~\ref{lem:hard} at $m$. Re-encode its formula at $L$,
+keeping the same $4m$ active variables. Its new address length is
+$b_L(c)\le r b_m(c)\le rm$. The two free tails have total length
+at least $L-rm+4L-4m$. Lemma~\ref{lem:transfer} gives the claim.
+\end{proof}
+
+\begin{corollary}[Dyadic levels]\label{cor:dyad}
+With the same lower threshold on $m$, let $r\ge1$ be an integer,
+$rm\le L\le m^r$, and $(r+4)m+1\le d\le5L$ an integer.
+The conclusion holds at $p_{G_L}=2^{d-(5L+1)}$.
+\end{corollary}
+\begin{proof}
+Since $L\le m^r<2^{r\lambda(m)}$ and $4L\le(4m)^r<2^{r\lambda(4m)}$,
+the widths fit. The range of $d$ gives~\eqref{eq:range}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:main}]
+Take $m=\lfloor L/3\rfloor$, $r=2$, $d=2L+1$. Then
+$2m\le L\le m^2$ for $L\ge12$, and $6m+1\le d\le5L$.
+Substitute in Corollary~\ref{cor:dyad}.
+\end{proof}
+
+For example, fix $0<\delta<1$ and let $N^\delta\le d\le N-1$.
+Choose a fixed integer $r>1/\delta$ and take
+$m=\lfloor(d-1)/(5r+4)\rfloor$. Then $rm\le L\le m^r$
+eventually, and $m$ is proportional to $d$. Thus the finite bound
+also gives $\Omega_{\delta,\varepsilon}(d^{\alpha-\varepsilon})$
+throughout this range. Each length requires success at only the one
+chosen share.
+
+\section{Interpretation and verification}
+
+\field{Uniform decision implication}
+Let $N=5L+1$. Suppose a polynomial-time algorithm on unary $L$ emits
+a polynomial-size circuit with positive binary rational constants
+that works at $p_{G_L}=2^{d-N}$ for every sufficiently large $L$.
+Assume $N^\delta\le d\le N-1$ for some fixed $0<\delta<1$.
+The generator need not output $d$ or the approximation factor.
+
+For a three-literal SAT instance of bit length $s$, renumber the
+variables and set $L=s^a$ for a fixed positive integer $a$ with
+$a\delta>2$. The guarded formula uses $O(s)$ positions and its
+prefix takes $O(s\log L)$ bits. Including its flag these consume
+at most $d$ bits for large $s$. Thus the hypotheses of
+Theorem~\ref{th:decision} hold with $\mu=2^{N-d}$. Compute the
+tropicalization once at the stated direction. The constants become
+zero. Starting with absolute input at most two, each gate at most
+doubles the largest absolute integer so far. The bit lengths are
+linear in the circuit size, so the evaluation is polynomial time.
+Finitely many small cases can be handled directly. By the
+NP-completeness of three-literal SAT~\cite{CL}, such a generator
+implies $\mathsf P=\mathsf{NP}$.
+
+\newpage
+\field{The converse from prior work}
+Under $\mathsf P=\mathsf{NP}$, threshold queries and binary search
+give polynomial-time evaluation of $h_{G_L}$ on integer objectives.
+Indeed the objective lies between zero and the sum of absolute input
+entries and a word certifies any lower threshold. The support function
+is continuous piecewise linear, positively homogeneous, with binary
+slopes. Corollary~1.2 of~\cite{BHKLS} gives uniform polynomial-size
+$\max,+,-$ circuits with constant zero. Replace these gates by
+$+,\times,/$ and zero constants by one. The estimates in
+Section~\ref{sec:proof} now give some finite factor everywhere.
+For the stronger all-prices factor two, one can instead invoke
+Study~005~\cite[Theorem 1.2]{five} at fixed precision. Neither direction
+settles $\mathsf P$ versus $\mathsf{NP}$.
+
+\field{What is checked}
+The accompanying Lean proofs cover Theorems~\ref{th:main},
+\ref{th:test}, \ref{th:decision} and~\ref{th:range},
+Proposition~\ref{prop:strict}, Corollary~\ref{cor:dyad} and the
+intervening lemmas. They use the actual parser and charged circuit
+model of Study~008. A separate Lean statement writes the promise as a
+maximum of products divided by their sum. The asymptotic example
+following Corollary~\ref{cor:dyad} and the complexity interpretation
+in this section are written deductions. The project does not formalize
+Turing machine uniformity, NP-completeness or the cited upper bounds.
+
+\field{Contributions and status}
+William Bergamo set the research direction, developed the prompts,
+steered the investigation and selected the questions and verification
+criteria. OpenAI Astra assisted with the arguments, formalization,
+literature review, finite checks and writing. This research preprint
+has not been peer reviewed.
+
+\begingroup\small
+\begin{thebibliography}{99}
+\setlength{\itemsep}{2pt}
+\bibitem{CL} S. Arora and B. Barak.
+\href{https://theory.cs.princeton.edu/complexity/NPchap.pdf}{Computational
+Complexity: A Modern Approach}. Chapter 2, draft.
+\bibitem{AKNR} M. Avenda\~no, R. Kogan, M. Nisse and J. M. Rojas.
+\href{https://arxiv.org/abs/1307.3681}{Metric estimates and membership
+complexity for Archimedean amoebae and tropical hypersurfaces}.
+\bibitem{five} W. Bergamo.
+\href{https://github.com/bugduino/astra-papers/tree/main/papers/005-weighted-counts}{Weighted
+counting with positive circuits and a common numerator}.
+Astra Papers, Study 005, preprint.
+\bibitem{eight} W. Bergamo.
+\href{https://github.com/bugduino/astra-papers/tree/main/papers/008-additions-and-comparisons}{Counting
+additions and comparisons at any finite factor}.
+Astra Papers, Study 008, preprint.
+\bibitem{BHKLS} A. Black, C. Hertrich, S. Kober, G. Loho and M. Stargalla.
+\href{https://hexagonmath.org/pdf/2612.00451v1}{Two linear programs
+suffice for polynomial-time optimization}. Corollary 1.2.
+\bibitem{Bor} M. Borinsky.
+\href{https://arxiv.org/abs/2008.12310}{Tropical Monte Carlo quadrature
+for Feynman integrals}. Section 3.
+\bibitem{HL} C. Hertrich and G. Loho.
+\href{https://arxiv.org/abs/2411.03006}{Neural networks and (virtual)
+extended formulations}.
+\bibitem{Hof} A. J. Hoffman.
+\href{https://nvlpubs.nist.gov/nistpubs/jres/049/4/v49.n04.a05.pdf}{On
+approximate solutions of systems of linear inequalities}.
+Journal of Research of the National Bureau of Standards, 1952.
+\bibitem{KKT} P. Kolman, M. Kore\v cek and H. R. Tiwary.
+\href{https://arxiv.org/abs/2612.21167}{Virtual extended formulations
+from efficient optimization}. Theorem 5.1.
+\bibitem{PS} L. Pachter and B. Sturmfels.
+\href{https://arxiv.org/abs/q-bio/0311009}{Tropical geometry of statistical models}.
+\bibitem{Pur} K. Purbhoo.
+\href{https://arxiv.org/abs/math/0603201}{A Nullstellensatz for amoebas}.
+\end{thebibliography}
+\endgroup
+\end{document}

@@ -1,0 +1,5 @@
+Square, exact share 1/2, ratios Z/C = 3 5 17 257 65537
+Square, share at most 1/3, rational price pairs tested = 10000
+Three-bit families = 255, distinct proper tied winner sets tested = 2174
+Guard and parser, satisfiable = 243 unsatisfiable = 3
+Length and exponent inequalities checked for L = 12 through 10000
