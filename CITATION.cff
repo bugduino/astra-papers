@@ -78,3 +78,12 @@ references:
     month: 12
     notes: "Astra Papers, study 009. Research preprint dated 20 December 2026. Full Lean proofs of all numbered results. No peer review."
     filename: "papers/009-one-share/paper.pdf"
+  - type: unpublished
+    title: "Counting additions at random finite prices"
+    authors:
+      - family-names: Bergamo
+        given-names: William
+    year: 2026
+    month: 12
+    notes: "Astra Papers, study 010. Research preprint dated 20 December 2026. Full Lean proofs of the main mathematical results, including the integer samplers and resource bounds. No peer review."
+    filename: "papers/010-finite-prices/paper.pdf"

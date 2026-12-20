@@ -1,0 +1,1602 @@
+\documentclass[11pt,a4paper]{article}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=29mm,top=28mm,bottom=28mm,headheight=15pt,headsep=9mm]{geometry}
+\usepackage{microtype,booktabs,xcolor,fancyhdr}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{123E46}
+\definecolor{link}{HTML}{006660}
+\hypersetup{colorlinks=true,urlcolor=link,citecolor=link,linkcolor=link,
+ pdftitle={Counting additions at random finite prices},
+ pdfauthor={William Bergamo},
+ pdfsubject={Research preprint. Not peer reviewed.},
+ pdfkeywords={additive complexity, support functions, tropical circuits, weighted counting}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Counting additions at random finite prices}
+\fancyhead[R]{\small\color{ink}William Bergamo}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\numberwithin{equation}{section}
+\newcommand{\field}[1]{\textbf{\color{ink}#1.}\enspace}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{2.5pt}
+\setlength{\emergencystretch}{1.8em}
+\raggedbottom
+\linespread{1.06}
+\allowdisplaybreaks[2]
+\clubpenalty=9000\widowpenalty=9500\displaywidowpenalty=8000
+\newtheorem{definition}[theorem]{Definition}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+  {\small\sffamily\color{link} ASTRA PAPERS \quad / \quad 010 \quad / \quad RESEARCH PREPRINT\par}
+  \vspace{4mm}
+  {\LARGE\bfseries\color{ink} Counting additions at\\[1mm] random finite prices\par}
+  \vspace{3mm}
+  {\large William Bergamo\par}
+  {\small\itshape Independent Researcher\par}
+  \vspace{2mm}
+  {\small 20 December 2026\par}
+\end{center}
+\begin{abstract}
+A positive arithmetic circuit can reuse the result of a division in both
+inputs to a later addition. How often can such a circuit approximate
+a weighted count if it has few additions? We construct a distribution
+of integer log prices, fixed before the circuit is chosen. On a
+polynomial-time testable family of binary words, circuits with
+$O(N^{4/3}/\log^2 N)$ additions, with a sufficiently small implied
+constant, succeed with probability at most $\exp(-\Omega(N))$.
+On a fixed encoding of three-literal SAT the corresponding exponents
+are $\log_{48}108$ for additions and $\log_{48}27$ for the tail,
+up to arbitrarily small losses. The same tests give depth and formula
+bounds. We count the input words that remain recoverable as we reveal
+a sequence of coordinates. The count uses a rank bound that survives
+erasures. All prices are finite and the circuit may behave arbitrarily
+away from its successful inputs.
+\end{abstract}
+
+\newcommand{\RR}{\mathbb R}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\lgp}{\log_2}
+\newcommand{\sat}{\mathcal S}
+\newcommand{\tbl}{\mathcal T}
+\newcommand{\loc}{\mathcal L}
+\newcommand{\sgn}{\sigma}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\1}{\mathbf 1}
+\section{A test chosen before the circuit}
+
+Let $F\subseteq\bits^N$ be nonempty. Give position $i$ a price $X_i>0$.
+A word pays the product of the prices at its ones. Write
+\[
+  Z_F(X)=\sum_{y\in F}\prod_{i:y_i=1}X_i,\qquad
+  h_F(x)=\max_{y\in F}\langle x,y\rangle,\qquad X_i=2^{x_i}.
+\]
+Suppose a circuit can estimate $Z_F$ on one input in a hundred and
+is entirely unreliable elsewhere. A lower bound proved by sending
+the prices to infinity along each ray has little to say about this
+circuit. Its successful inputs could occupy a short segment of each
+ray. We will instead choose a finite experiment and count how many
+seeds can possibly give a successful answer.
+
+\field{Model} Each input or positive real constant is one leaf.
+Every other gate has two inputs and computes a sum, product or
+quotient. The output is one wire. Gates can read any earlier wire
+any number of times, including twice in the same operation. Size
+includes leaves. Write $A$ for the number of addition gates. Depth
+counts operations on a longest path. For a formula we count leaves.
+A bound for formulas with at most $s$ leaves includes formulas of
+total size at most $s$.
+
+Given $B\ge N$ and a real $1\le K\le 2^{2^B}$, success means
+\begin{equation}\label{eq:success}
+              Z_F(X)/K\le f(X)\le K Z_F(X).
+\end{equation}
+The integer $B$ sets the scale of the experiment. Only the assertions
+involving an addition budget at random prices require a size bound.
+Constants have unlimited precision throughout.
+
+\begin{theorem}[Finite prices]\label{th:main}
+Each family has one sampler on $N,B$ with polynomially many fair
+bits and the resource bounds of Section~\ref{sec:uniform}.
+It outputs integer $x_i$ with $|x_i|\le 2^{1024N^2B+1}$. Each assertion
+holds at all sufficiently large indicated lengths for each fixed
+circuit and every allowed $K$. There is an absolute $c>0$ such that
+the following bounds hold.
+\begin{enumerate}
+\item The family $\tbl_N$ has the fixed membership test and reduction
+from three-literal SAT in Section~\ref{sec:table}.
+For a circuit of size at most $B$,
+\[
+ A\le cN^{4/3}/\lgp^2 N\quad\Longrightarrow\quad
+ \Pr[\text{success}]\le e^{-cN}.
+\]
+The same probability bound holds for depth at most $cN$ or for a
+formula with at most $2^{cN}$ leaves.
+\item Let $\sat_L$ be the flagged SAT family of Study~008, with
+$N=5L+1$. Put
+\[
+ \alpha=\frac{\log 108}{\log 48},\qquad \beta=\frac{\log 27}{\log 48}.
+\]
+For each $\eps>0$, for a circuit of size at most $B$,
+\[
+ A\le N^{\alpha-\eps}\quad\Longrightarrow\quad
+ \Pr[\text{success}]\le\exp(-N^{\beta-\eps}).
+\]
+On the very same distribution, the probability is at most
+$e^{-cN/\lgp N}$ for depth at most $cN/\lgp N$ or for a formula
+with at most $2^{cN/\lgp N}$ leaves.
+\item The local family $\loc_N$ is specified by a linear number of
+bounded-width clauses, with a bounded number of occurrences of each
+variable. It has the depth, formula and success bounds of part~1.
+\end{enumerate}
+\end{theorem}
+
+The resource estimates give polynomial time on unary inputs. The
+table extension problem is NP-complete. For SAT, $N=5L+1$ and
+the choice of $\eps$ changes
+the length threshold and leaves the sampler unchanged. In each part
+the success set may depend on the circuit. The conclusion applies
+even at factor two. It concerns a distribution of \emph{logarithms}.
+Writing the prices themselves in binary can take much longer.
+
+\begin{theorem}[All prices and exact support]\label{th:all}
+For $\tbl_N$ and $\sat_L$ the two respective addition thresholds in
+Theorem~\ref{th:main} are strict lower bounds on the number of additions
+necessary for~\eqref{eq:success} at every positive $X$, for any fixed
+finite factor $K\ge1$. There is no total size bound here.
+The same strict lower bounds hold on the number of binary maxima
+and minima needed to compute $h_F$ on $\RR^N$, allowing arbitrary
+real linear operations and constants free of charge.
+\end{theorem}
+
+For the arithmetic assertion choose $B$ after seeing the circuit and
+the factor. The error probability is positive. We prove the comparison
+assertion separately in Section~\ref{sec:lex}. It allows real slopes,
+so the integer separation used in the finite experiment is unavailable.
+
+\field{Relation to previous bounds} Study~008~\cite{eight} gave
+all-price bounds with $\lgp^3 N$ in the denominator on its table
+family and exponent $\log_{100}256$ up to a loss on flagged SAT.
+The auxiliary part of our table has changed. The SAT language is
+identical. Study~009~\cite{nine} restricted prices by specifying the
+fraction of the sum contributed by its largest term. Here we permit
+failure on any set of the circuit's choosing and bound its remaining
+probability of success. The SAT experiment samples prices. It imposes no uniform law
+on the formulas or assignments encoded by the words. In particular this
+says nothing about average-case decision SAT under random clauses.
+
+\section{From arithmetic to a finite list of slopes}\label{sec:compile}
+
+Use $p$ for a variable log price. Replace a constant $a$ by $\lgp a$,
+a variable by $p_i$, a product by a sum, a quotient by a difference,
+and an addition by a maximum. Choose the second branch on equality
+throughout an evaluation. At each point every wire now selects an
+affine form, including its constant term. Different points may select
+different forms. The value of the selected form at the point equals
+the value of the transformed wire.
+
+\begin{lemma}\label{lem:lines}
+After $n$ gates including leaves, each wire in the transformed
+computation has integral slope. Its value and each selected affine
+form, extended to the full input space, are $2^n$-Lipschitz in the
+supremum norm. The value differs from the base-two logarithm of the
+original wire by at most $2^n$. If $k$ additions have occurred, at
+most $2^k$ forms are selected by each wire.
+\end{lemma}
+\begin{proof}
+A leaf has error zero. Sums and differences add the two error
+bounds. In the remaining case use
+\[
+  0\le \lgp(a+b)-\max(\lgp a,\lgp b)\le1.
+\]
+The maximum propagates the larger error. Both recurrences fit $2^n$,
+including the case of using a wire twice. The Lipschitz bound follows
+from the same induction without the unit error. Each complete string
+of branch decisions determines one affine circuit and hence one
+form at every wire.
+\end{proof}
+
+Since $h_F(p)\le\lgp Z_F(2^p)\le h_F(p)+\lgp|F|$, success implies
+\begin{equation}\label{eq:E}
+  |a(p)-h_F(p)|\le 2^n+\lgp K+\lgp |F|=:E_0
+\end{equation}
+for the selected output $a$. The estimate allows arbitrary quotients
+and reuse. No expansion into a numerator and denominator is needed.
+
+\subsection{The list of corrections}
+
+Write a maximum of $a,b$ as $a+\max(0,b-a)$. For each such gate
+retain the pair $(u,z)$ of selected forms for the input difference
+and for the correction. Pointwise $z$ is either zero or $u$. After
+projection to the slopes on any $m$ specified coordinates this
+identity still holds. Each $u$ is a fixed vector plus a linear
+combination of earlier $z$'s. The same description holds for the
+output using the entire ordered list.
+
+Let $S$ be any set of outcomes. A gate is \emph{live} on $S$ if
+neither $z=0$ nor $z=u$ holds throughout $S$. This definition uses
+the actual projected vectors. In particular a tie at which both
+vectors vanish cannot by itself make a gate live. Write $a(S)$ for
+the live count, with multiplicity of gates. A gate that ceases to be
+live stays so on every subset. A list is \emph{stable in $K_0$} on
+$S$, for a linear subspace $K_0\subseteq\RR^m$, if
+\[
+                    z(s)-z(t)\in K_0
+               \quad(s,t\in S)
+\]
+for each gate. Every wire then has its differences in $K_0$.
+The number of possible output vectors on $S$ is at most $2^{a(S)}$.
+Indeed a nonlive gate can be replaced on $S$ by one fixed branch.
+The remaining branch bits determine the entire evaluation on $S$.
+
+\section{What can remain after a coordinate is read?}\label{sec:rank}
+
+Fix a real subspace $K_0\subseteq\RR^m$ and positive integers
+$h,\ell,g,R$ with $h\le m$ and $\ell R\le g$. We use two hypotheses.
+\begin{description}
+\item[Distance.] Every nonzero vector of $K_0$ has at least $h$
+nonzero coordinates.
+\item[Intersection.] For every matrix $D$ with $m$ columns and
+at most $2g$ rows, if at most $h$ columns have more than $2\ell$
+nonzero entries, then
+\[
+                 \dim(K_0\cap\operatorname{row}D)<R.
+\]
+There is no restriction on the entries in the exceptional columns.
+\end{description}
+Suppose the list is stable in $K_0$ on $S$. To read $i$ we may
+pass to \emph{any} subset on which the $i$th component of every
+correction is constant. The subset may be empty. Neither the constants
+nor the number of surviving outcomes enter the next lemma.
+
+\begin{lemma}[Rank accounting]\label{lem:debit}
+A state with a list of $k$ gates admits an initial integer budget
+$k$. Budgets persist on subsets. Whenever at least $g$ gates are live,
+there are at least $h$ coordinates such that every allowed reading
+decreases the available budget by at least $\ell$.
+\end{lemma}
+\begin{proof}
+A certificate for budget $b$ consists of a cut into a prefix $P$ and
+a suffix $Q$, and a subspace $W\subseteq K_0$ in which the prefix
+is stable, such that
+\[
+                  a_Q(S)+\ell\dim W\le b .
+\]
+The empty prefix suffices initially. If $W\ne0$, choose a nonzero
+$v\in W$. At each position of its support replace $W$ after the
+reading by $W\cap\{x:x_i=0\}$. This decreases the dimension by one, and
+the live count cannot increase.
+
+When $W=0$, all prefix corrections are constant on $S$. Induction
+in the list then fixes every prefix input difference. A constant
+correction is zero or always the difference, so the prefix has no
+live gates. We may start again with the full live count as budget.
+
+Take the shortest prefix $P'$ containing $g$ live gates. Call $i$
+cheap if some nonempty reading on this prefix removes fewer than
+$\ell$ of those gates. If at least $h$ positions are not cheap we
+can decrease the live count directly. Otherwise choose for each
+cheap $i$ an outcome $s_i$ in a witnessing reading. At the remaining
+positions take any outcome in $S$. For a vector-valued wire $v$ put
+$\widehat v_i=v(s_i)_i$. Collect $\widehat u$ and $\widehat z$
+for each live gate of $P'$ in a matrix of $2g$ rows.
+For a gate still live after the witnessing reading, both $u_i$ and
+$z_i$ are fixed on that reading. The two branches both occur, so
+these two fixed entries must be zero. Thus a cheap column has fewer
+than $2\ell$ nonzeros.
+
+Let $D$ be this matrix. For all $s\in S$, each prefix wire
+$v(s)-\widehat v$ belongs to its row span. Indeed the assertion
+passes through affine combinations. At an inactive gate use its
+fixed branch. At a live gate the row span already contains
+$\widehat u$ and $\widehat z$, and the new vector is either zero
+or $u(s)$. Taking differences between outcomes proves stability
+in $W'=K_0\cap\operatorname{row}D$. This space is nonzero, since
+the prefix has live gates, and $\ell\dim W'\le g$. We can therefore
+pay for the new prefix and apply the first case to $W'$.
+\end{proof}
+
+The separate choice of $s_i$ for each column is important. Requiring
+one outcome to witness cheapness at all coordinates would change
+the hypothesis of the lemma.
+
+\begin{lemma}[Counting paths]\label{lem:paths}
+Choose $d$ independent uniform coordinates with replacement. Starting
+with any stable set, suppose each successive state is determined by
+the prefix of chosen coordinates and obeys the reading rule. The
+fraction of paths ending with at least $g$ live gates is at most
+\begin{equation}\label{eq:path}
+      2^{\lfloor k/\ell\rfloor}(1-h/(2m))^d .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Give a state of budget $b$ weight $2^{\lfloor b/\ell\rfloor}$ if it
+has at least $g$ live gates, and zero otherwise. The zero case is
+permanent. At least $h$ children have at most half the parent's weight
+and the others have at most its weight. Iteration and the unit lower
+bound at a surviving leaf give~\eqref{eq:path}.
+\end{proof}
+
+\subsection{Depth uses distance alone}\label{sec:depth}
+For this argument record every internal wire's selected slope.
+Unroll sharing into a binary tree. Stability and readings now apply
+to the recorded slopes. Put $b_v(S)=1$ when the slope at node $v$
+varies on $S$, and zero otherwise. For any child sets $S_i$ obtained
+by readings and a node with children $a,b$,
+\begin{equation}\label{eq:bit}
+  \sum_i b_v(S_i)\le m b_v(S)
+             -h\big(b_v(S)-b_a(S)-b_b(S)\big).
+\end{equation}
+The only case needing proof is a varying node with two fixed children.
+There are then just two possible slopes. Their nonzero difference
+lies in $K_0$. Every coordinate in its support separates them.
+
+Define $W_v=0$ at leaves and $W_v=b_v+2(W_a+W_b)$ otherwise.
+At height $n$, $b_v\le W_v\le 8^n$. Adding~\eqref{eq:bit} to twice
+the inductive bounds gives
+\[
+ \sum_i W_v(S_i)\le mW_v(S)-\tfrac h2(W_v(S)+b_v(S)).
+\]
+Consequently the fraction of paths on which the output varies is at
+most $2^{3n}(1-h/(2m))^d$. At all other leaves just one output
+slope is possible.
+
+\field{How many forms at one node?} Depth $n$ permits up to $2^n$
+internal nodes. Counting all their branch patterns would be too
+expensive. Instead write each selected form as a difference of two
+selected upper envelopes. At a leaf take zero as the second envelope.
+Sums add corresponding envelopes and differences swap the second
+pair before addition. At a maximum use
+\[
+ \max(a-b,c-d)=\max(a+d,c+b)-(b+d).
+\]
+Choose the same branch on equality in the two descriptions.
+Each envelope selects a global minorant attaining equality at the
+point. Two selected minorants of the same slope have the same
+intercept, by evaluating at their points of contact. The integral
+coordinates of these slopes have absolute value at most $2^n$.
+Thus $(2^{n+1}+1)^{2N}$ pairs suffice. We will use the common cap
+$2^{(n+2)(2N+1)}$ for both the number of nodes and the number of
+forms at each node.
+
+\field{Formula size} A formula with $s$ leaves has logarithmic error
+at most $s$ after the transformation of Section~\ref{sec:compile},
+by adding the two leaf counts at each step. Push signs to the leaves,
+interchanging maxima and minima when necessary. We balance this
+exact piecewise-linear expression, keeping the error estimate from
+the original formula. The decomposition is a variant of the
+classical expression-balancing argument~\cite{brent}.
+
+A one-hole context with $b$ leaves outside its hole has form
+\[
+                \max(\min(x+a,u),v),
+\]
+where each of the shift and the two limits may be absent and each
+present expression has at most $b$ leaves. To see the induction, an
+outer sum adds the new sibling to each present parameter and starts
+a missing shift. An outer minimum takes the minimum with each
+present limit and supplies a missing upper limit. An outer maximum
+updates the lower limit. These operations cover even a reversed
+pair of limits, where the output is constant in $x$.
+
+Set $t_0=1$, $t_{j+1}=t_j+\lceil t_j/2\rceil$.
+If there are more than $t_j$ and at most $t_{j+1}$ leaves, take a
+minimal subtree with more than $\lfloor(t_j-1)/2\rfloor$ leaves.
+Its size is between $\lceil t_j/2\rceil$ and $t_j$, so at most
+$t_j$ leaves lie outside it. Compute the subtree and each context
+parameter recursively in parallel. The final shift, minimum and
+maximum cost at most five further levels, since negating both inputs
+and the output implements a minimum with one maximum. As
+$t_{2p}\ge2^p$, depth $10p$ suffices for $s\le2^p$. The rebalanced
+tree has the same value and we use its own selected slopes throughout.
+
+\section{How to make a coordinate reading with finite prices}\label{sec:finite}
+
+Let the first $m$ positions be primary, after reindexing. A hidden word
+$y\in\bits^m$ has a report $c(y)$ taking at most $2^b$ values. A matrix
+$H$ of integer checks on these positions satisfies
+\[
+                    c(y)=c(y')\ \Longrightarrow\ Hy=Hy'.
+\]
+We use specified auxiliary positions on which to pin a pattern
+determined by $c(y)$. We require two facts. First, some word in $F$
+has these pins and primary word $y$. Second, every word satisfying
+the pins has primary check vector $Hy$. There may be many completions.
+Put $K_0=\ker H$ over the reals. All primary directions below are
+extended by zero on the other positions.
+
+\subsection{The experiment}
+Write $P=(B+2)(2N+1)$, $T=2^{8(P+1)}$ and set
+\[
+ U_j=8T(4T)^{d-j}\quad(0\le j\le d),\qquad
+ L_j=T U_{j+1}\quad(0\le j<d).
+\]
+Write $[q]=\{0,\ldots,q-1\}$. Draw independently a uniform $y$,
+a uniform sequence $i_0,\ldots,i_{d-1}$ of primary positions, an
+integer $b_s\in[TU_0]$ for each check row, $e_j\in[L_j]$ for each
+step and $w_i\in[T]$ for each primary position. All the indicated
+integer draws are uniform. With $\sigma_i=2y_i-1$ and $e^{(i)}$
+the $i$th unit vector, the unpinned part is
+\begin{equation}\label{eq:draw}
+ H^\top b+\sum_{j<d}(L_j+e_j)\sigma_{i_j}e^{(i_j)}
+              +4T\sigma+w .
+\end{equation}
+A pinned bit $v$ contributes $(2v-1)D$ at its position.
+For $q$ check rows of entry magnitude at most $H_*$ take
+\[
+   \rho=U_0+qTU_0H_*,\qquad D=2N\rho+1 .
+\]
+Each coordinate of~\eqref{eq:draw} is bounded in absolute value
+by $\rho$. A word missing even one pin loses more than the maximum
+possible change in its remaining score. Among words meeting the pins
+the first term has a common score. Every other term favors $y$, and
+the last two together favor it strictly in each differing position.
+In particular a fixed completion of $y$ attains the maximum for
+\emph{all} values of $w$.
+
+There is also a geometric use of the scales. Take as initial center
+the pin prices plus $H^\top b$. After step $j$ add the corresponding
+summand of~\eqref{eq:draw} to the center. The final point is within
+$U_0$ of the initial center and within $U_{j+1}$ of each new center.
+Indeed the last perturbation has norm at most $5T$, and
+$2TU_{j+1}+U_{j+1}\le U_j$. All these distances use the supremum norm.
+
+\subsection{A counting estimate with arbitrary intercepts}
+A center $p$ with radius $s$ is clean for directions $D_1,\ldots,D_q$
+if at every recorded wire the slopes selected anywhere in the box
+have the same inner products with the directions as the slope at $p$.
+We use the correction wires for addition counting, and every internal
+wire for depth.
+
+\begin{lemma}\label{lem:clean}
+Suppose there are at most $2^P$ recorded wires and at most $2^P$
+forms per wire. Their integral slopes and their values satisfy the
+Lipschitz bounds of Lemma~\ref{lem:lines} with exponent at most $P$.
+Start at any fixed point, add independent uniform integer multiples
+from $[Ts]$ of integral directions, and take the resulting point as
+center. For integral $s\ge1$ the probability of a failure of cleanliness
+is at most
+\[
+                \lambda=2^{3P}(2\cdot2^{P+1}+1)/T .
+\]
+\end{lemma}
+\begin{proof}
+If form $a$ is selected in the box and form $a'$ at the center,
+their values at the center differ by at most $2^{P+1}s$. This uses
+one Lipschitz bound for the extended form and one for the wire.
+If their slopes disagree along a listed direction, freeze all
+coefficients except that direction's. The affine difference now
+has a nonzero integer step. At most $2\cdot2^{P+1}s+1$ integers
+can keep it in range. Sum over ordered pairs and wires. One direction
+witnessing disagreement per pair suffices, even if the rows are
+linearly dependent.
+\end{proof}
+
+Apply the lemma first to the rows of $H$, then at each new center
+to the signed unit direction just used. The lower endpoint $L_j$ of
+the amplitude is part of the fixed starting point. Each estimate
+holds with the earlier random choices fixed. The sum of failure
+probabilities is at most $(d+1)\lambda$.
+
+Now freeze everything except $w$. If the selected output slope on
+the primary positions differs from $y$, the difference between
+the output form and the winning word has a nonzero integer step in
+some $w_i$. By~\eqref{eq:E} and the same interval count, success
+with an incorrect projected slope has probability at most
+\begin{equation}\label{eq:last}
+                     2^P(2\cdot2^{P+2}+1)/T .
+\end{equation}
+Here $E_0\le 2^{P+2}$ follows from $|F|\le2^N$ and the tolerance
+bound. For a shared circuit there are at most $B$ additions and
+$2^B$ possible forms per recorded correction. Their Lipschitz bounds
+follow by applying the maximum operation to $0,b-a$ in the same
+gate step. For depth we use Section~\ref{sec:depth} with $n\le B$.
+
+\subsection{Two orders of counting}
+Hold $b_s,e_j,w_i$ fixed. For a particular report and prefix of signs
+and positions take the intersection of all the boxes specified so
+far. Declare it empty if any specified center is unclean. At the root
+this set is stable in $\ker H$. At a step it is a subset of the
+preceding set on which every recorded slope is fixed at the new
+coordinate. Every clean successful outcome outside the error
+in~\eqref{eq:last} lies in its own final cell and recovers $y$.
+
+For a fixed $y$ the signs are determined by the positions as they
+arrive. Lemma~\ref{lem:paths} bounds the fraction of paths ending with
+at least $g$ live gates. In the other direction, for fixed positions
+there are at most $2^{b+d}$ labels, consisting of the report and the
+$d$ signs. Each remaining cell can recover at most $2^g$ distinct
+words. This gives
+\begin{align}
+ \Pr[\text{success}]
+ &\le (d+1)\lambda+2^P(2\cdot2^{P+2}+1)/T \nonumber\\
+ &\quad +2^{b+d+g-m}
+             +2^{\lfloor A/\ell\rfloor}(1-h/(2m))^d .\label{eq:sum}
+\end{align}
+For depth $n$ use $g=0$ in the third term and $3n$ in place of
+$\lfloor A/\ell\rfloor$ in the fourth. In this case the division
+into cells uses constancy of the output slope. Counting in the two
+orders avoids any assumption that positions conditioned on a
+successful answer remain uniform.
+
+\begin{proposition}[A common finite test]\label{prop:test}
+Assume the distance and intersection conditions, and suppose
+\begin{equation}\label{eq:room}
+ b+d+g+p\le m,\qquad 10p\le m,\qquad
+                   2m(p+30p)\le dh .
+\end{equation}
+For $r\le p$ and $d\le B$, the success probability is at most
+$4\cdot2^{-r}$ under any of the bounds
+\[
+  \text{size }\le B,\ A\le\ell p
+  \qquad\text{or}\qquad
+  \text{depth }\le10p
+  \qquad\text{or}\qquad
+  \text{formula leaves }\le2^p .
+\]
+For the last two resources alone, omit the intersection hypothesis
+and take $g=0$ in~\eqref{eq:room}.
+\end{proposition}
+\begin{proof}
+Each of the first two terms in~\eqref{eq:sum} is at most $2^{-r}$
+by $d,r\le P$ and the definition of $T$. The third follows from
+the first inequality in~\eqref{eq:room}. For the fourth use
+$(1-h/(2m))^d\le\exp(-dh/(2m))\le2^{-31p}$.
+\end{proof}
+
+If an independent random header selects checks for which the
+hypotheses can fail with probability at most $2\cdot2^{-r}$, charge
+all such headers as successful. The total is at most $6\cdot2^{-r}$.
+The family itself will be fixed before drawing this header.
+
+\section{Small groups and erased columns}\label{sec:repair}
+
+A group check sums the bits at a set of at most $16384$ positions.
+Its report uses fifteen bits, including the case in which every bit
+is one. A group isolates $i$ in $E$ if its intersection with $E$ is
+exactly $\{i\}$. We need the following numerical incidence property.
+\begin{lemma}\label{lem:groups}
+For $i\ge0$ put $m=2^{84i+15120}$ and $h=m/2^{134}$. There is one
+construction of $30m/2048$ group checks. Each position occurs in at
+most $160$ groups. In every nonempty $E$ of at most $h$ positions,
+some position is isolated in at least $100$ groups.
+\end{lemma}
+
+We give the construction below. Its first consequence is distance.
+A nonzero vector supported on $E$ cannot sum to zero in a group
+isolating a position of its support. The following stronger consequence
+is the reason for insisting on many isolations.
+
+\begin{lemma}[Repair]\label{lem:repair}
+Suppose $U$ is contained both in the kernel of the group checks and
+in the span of $s$ rows with at most $h$ exceptional columns. If the
+other columns have at most $2\ell$ nonzeros each, then $U$ lies in
+the span of $s$ rows with at most $5m(2\ell)$ nonzeros in total.
+\end{lemma}
+\begin{proof}
+Erase the exceptional columns, setting them to zero. Retain the
+coefficients that represented each vector of $U$. They still work
+on every unerased column. For a group $G$ define its charge as the
+sum of the current nonzero counts in its columns. Let $D$ be the
+total nonzero count. Use the potential
+\[
+             40D+\sum_{G:G\cap E\ne\varnothing}\text{charge}(G),
+\]
+where $E$ is the remaining erased set. Initially the potential is
+at most $200m(2\ell)$. Choose the position supplied by
+Lemma~\ref{lem:groups}, then a least-charge group isolating it.
+If this charge is $v$, fill the column with the negative sum of the
+other columns of the group. The old coefficients work there too,
+because all vectors of $U$ solve the check. The new column has at
+most $v$ nonzeros. At least $100$ groups leave the sum, each of
+charge at least $v$. At most $60$ remaining groups can gain $v$.
+The potential therefore never increases. At the end divide by $40$.
+\end{proof}
+
+\subsection{Two walks from constant tables}\label{sec:walk}
+
+Represent a regular directed walk by a permutation of vertex and port
+pairs. The step operator averages over the incoming choice of a
+uniform port and reads the new vertex. It preserves uniform measure.
+Write $\lambda$ for an upper bound on its norm on mean-zero real
+functions in the uniform $L^2$ norm. Independent successive ports
+multiply the bounds. We use the zig-zag construction of Reingold,
+Vadhan and Wigderson~\cite{rvw} in two sizes.
+
+On the binary cube of dimension $a$ take a table of $D$ shifts with
+all nontrivial character averages of absolute value at most $1/100$.
+Such a table exists for $D>20000(a+1)$. For a fixed character a
+uniform shift gives a random sign. Its exponential moment is
+$\cosh t\le e^{t^2/2}$. The two tails, evaluated at $t=1/100$ and
+summed over the $2^a-1$ nonconstant characters, have total probability
+less than one. Character orthogonality gives the norm bound. This
+finite search is used only at $(a,D)=(84,2^{21})$ and $(184,2^{23})$.
+
+The large step in a zig-zag product permutes the vertex and its port.
+Before and after it apply a small step on the port. If the large
+step has bound $1/16$ and the small one $1/100$, the new bound is
+at most $1/4$. For a unit mean-zero function, split off its fiber
+mean. The first small step leaves a residual of norm at most $1/100$.
+After the permutation the new fiber mean has norm at most
+$1/16+1/100$. The final small step leaves a residual of norm at most
+$1/100$. These estimates suffice.
+
+Start at a single vertex of degree $2^{42}$ with loops. Square the
+walk and zig-zag with the $84$-bit table, identifying the two ports
+with $84$ bits. Each round restores the degree and multiplies the
+number of vertices by $2^{84}$. After $i$ rounds take $40$ steps.
+The resulting walk has degree $2^{1680}$ and norm at most $2^{-80}$.
+
+A second version starts at degree $2^{46}$. At each round tensor
+two copies of the squared walk before the zig-zag step with the
+$184$-bit table. A tensor product preserves the bound on the
+mean-zero space, by splitting into constants and their orthogonal
+complements in each factor. The vertex length obeys
+$w_0=0$, $w_{j+1}=2w_j+184$. For $s$ desired bits take
+$j=\lfloor\lgp(s+1)\rfloor+1$. Then
+$s\le w_j\le368(s+1)$. Again take $40$ steps. The norm is at most
+$2^{-80}$ and a port costs $1840$ bits. A uniform vertex supplies
+$s$ independent bits. The successive vertices along a path will
+be dependent.
+
+\subsection{Ten layers of local checks}
+\begin{proof}[Proof of Lemma~\ref{lem:groups}]
+Use as positions all paths of nine steps of the first walk, including
+the starting vertex and the nine ports. At each of the ten times
+the path can equally be indexed by the current vertex and a string
+of nine ports, since each step permutes vertex and port. Each fiber
+has size $\Delta=2^{15120}$.
+
+First fix one table for a fiber. Assign sixteen labeled copies of
+each point independently to $q_0=\Delta/2048$ bins. For a set of
+$s$ points, the event of occupying at most $14s$ bins somewhere
+has union bound
+\[
+ \binom{\Delta}{s}\binom{q_0}{14s}
+           (14s/q_0)^{16s}\le4^{-s}
+       \qquad(1\le s\le\Delta/2^{62}).
+\]
+Indeed $\binom ab b^b\le(4a)^b$ and
+$2^{40}\Delta s\le q_0^2$. The sum is below one. Split bins into
+pieces of capacity $16384$ and pad to $3q_0$ bins. This cannot
+decrease the number of occupied bins. Forget multiplicities inside
+each bin. More than $14s$ occupied bins with at most $16s$ incidences
+give at least $12s$ isolations. Use the same table in every fiber.
+
+For a set $E$ of density $\delta\le2^{-134}$ call a vertex heavy at
+a time if its fiber contains more than $\Delta/2^{62}$ members of
+$E$. The heavy vertices at that time have density at most $2^{62}\delta$.
+For any two distinct times, the fraction of all paths visiting both
+heavy sets is at most
+\[
+        (2^{62}\delta)^2+2^{-80}2^{62}\delta\le\delta/500 .
+\]
+This follows by subtracting the means from the indicators, applying
+the intervening step operator and using Cauchy--Schwarz. Within $E$
+the total number of heavy visits is at most
+$(1+90/500)|E|\le6|E|/5$. Count the first visit once per path and
+charge all additional visits to ordered pairs. The remaining light
+fibers give at least $12(10-6/5)|E|>100|E|$ isolations. The
+ten layers give load at most $160$ and the asserted group count.
+\end{proof}
+
+\subsection{The local language}
+At length $N$ take the largest $i$ with $4096m\le N$ in
+Lemma~\ref{lem:groups}. For lengths lacking such an $i$ take just the
+zero word. Use $m$ primary bits, the fifteen-bit group reports and
+arbitrary remaining bits. This defines $\loc_N$. For each group
+forbid every assignment on its input and report bits that gives
+a wrong sum. One forbidden pattern gives a clause of width at most
+$16399$. There are at most $N2^{16399}$ clauses in total and
+$160\cdot2^{16399}$ occurrences per variable. These constants are
+large even for a theoretical construction.
+
+Use $d=m/8$, $p=r=h/1024$ and pin the report. There are
+$450m/2048$ report bits. Thus~\eqref{eq:room} holds with $g=0$.
+Moreover $N<2^{96}m$ and $N\le2^{243}r$. Proposition~\ref{prop:test}
+gives the claimed depth and formula rates, subject to the conversion
+to fair bits in Section~\ref{sec:uniform}.
+
+\section{Overlapping lists with a short random description}\label{sec:lists}
+
+The group checks let us work with total sparsity. We now arrange for
+a subspace of interest to have substantial rank on many short lists.
+For a list $P_j$ of $t$ positions, write $P_j W$ for the image of
+$W$ under restriction in list order, retaining repetitions.
+
+\begin{lemma}[Lists]\label{lem:lists}
+For $m,q,t,R>0$ use $D$ marks per position from $b_0=2^a$ labels. Assume
+\[
+ b_0+\lfloor mD/t\rfloor\le q\le 2b_0,\qquad qt\le em .
+\]
+Let $p_0$ be a power of two and $Y,z$ positive integers satisfying
+\begin{align*}
+ 1024p_0&\le D,& 2^{160}R&\le16^{p_0},&
+ m&\le 2^{140}z,\\
+ 7b_0R^2+r&\le z,&4z&\le YR,&YR&<h.
+\end{align*}
+Using at most $368(Da+1)+1840m$ random bits we can produce lists
+of load at most $e+D$. Except with probability $2^{-r}$, for every
+subspace of distance at least $h$ and dimension at least $R$, there
+is an $R$-dimensional subspace $W$ of it for which
+\begin{equation}\label{eq:wide}
+                         qR\le64\sum_{j=1}^q \dim P_j W .
+\end{equation}
+\end{lemma}
+
+\subsection{A normalization of coordinates}
+Start with any such $W$ of dimension $R$. The coordinate functionals
+on $W$ contain $Y$ disjoint bases. After deleting fewer than $h$
+coordinates the others still span the dual, since a nonzero vector
+in their common kernel would have support smaller than $h$. Extract
+one basis at a time.
+
+Identify the dual with $\RR^R$. We need an invertible linear
+map $T_0$ such that the $YR$ chosen vectors, after transformation and
+normalization to unit vectors $x_i$, satisfy
+\begin{equation}\label{eq:radial}
+        \sum_i\langle u,x_i\rangle^2\le4Y\qquad(\|u\|=1).
+\end{equation}
+This is a coarse radial isotropic position estimate, related to
+the basis-polytope method discussed by Hardt and Moitra~\cite{hm}.
+Here is a short proof for this special case. For each basis $B$ use
+the score
+\[
+ \log|\det T_0|-\sum_{v\in B}\log\|T_0v\|.
+\]
+Hadamard's inequality bounds the score above by $-\log|\det B|$.
+Choose a common transform whose total score is within $Y/2$ of the
+supremum. Postcompose with the map halving the component along $u$.
+The determinant contribution loses $\log 2$ per basis, and the gain
+for a normalized vector $x$ is
+$-\tfrac12\log(1-\tfrac34\langle u,x\rangle^2)
+\ge\tfrac38\langle u,x\rangle^2$. A violation of~\eqref{eq:radial}
+would increase the score by more than $Y/2$, a contradiction.
+This transform is used only in the proof.
+
+\subsection{A simultaneous test for all projections}
+For each label $j$ consider a symmetric contraction $Q_j$ on $\RR^R$.
+Call a tuple $(a_1,\ldots,a_D)$ bad if there is a unit vector $v$
+such that
+\[
+    Q_{a_i}v=v\ \text{for all }i,\qquad
+    b_0^{-1}\sum_j\langle Q_jv,v\rangle\le1/4 .
+\]
+Take an operator norm $1/32$-net of symmetric contractions with
+centers in that set. Disjoint balls of radius $1/64$ inside the
+ball of radius $65/64$ give at most $65^{R^2}$ centers, using volume
+in the ambient operator space. For the nearest tuple of centers
+$C_j$, let $Z_j=C_j-b_0^{-1}\sum_s C_s$. A bad tuple then satisfies
+\[
+          \Big\langle \sum_{i=1}^D Z_{a_i}v,v\Big\rangle\ge D/2 .
+\]
+For independent uniform labels the probability of this last event
+is at most $R/16^{p_0}$. Indeed expand the expected trace of the
+$2p_0$-th power. In any ordered product with a position occurring
+exactly once, averaging that position gives zero. At most
+$\binom D{p_0}p_0^{2p_0}$ products remain. Each trace is bounded in
+magnitude by $R2^{2p_0}$. The event forces the nonnegative trace
+to be at least $(D/2)^{2p_0}$. The claimed bound follows from
+$\binom D{p_0}p_0^{p_0}\le(4D)^{p_0}$ and $D\ge1024p_0$.
+This argument keeps the order of the factors throughout.
+
+Use the second walk of Section~\ref{sec:walk} with $s=Da$ bits.
+Read the first $m$ vertices of a path of $m$ steps starting at a
+uniform vertex. At each vertex the $D$ labels are jointly uniform.
+For one net test the violating vertices have density at most $2^{-160}$.
+For completeness, write $M$ for the step operator, $A$ for these
+vertices and $w=1+\1_A$. For uniform $L^2$ norm,
+\[
+ \|wMf\|_2^2\le \|Mf\|_2^2+
+       6\|Mf-\E f\|_2^2+6(\E f)^2\Pr(A)
+           \le (1+2^{-150})\|f\|_2^2 .
+\]
+If $V$ counts visits, iteration from the constant function gives
+$\E 2^V\le(1+2^{-150})^{m/2}\le2^z$. Thus $V\ge2z$ has probability
+at most $2^{-z}$. Union over the $65^{b_0R^2}$ net tests. Except
+with probability $2^{-r}$, at most $YR/2$ tuples are bad for
+\emph{any} choice of the original contractions. This application
+uses a scalar walk estimate after the net argument. General matrix
+concentration along expander walks is studied in~\cite{glss}.
+
+\subsection{From marks to lists}
+\begin{proof}[Conclusion of Lemma~\ref{lem:lists}]
+For each label sort all occurrences by the index of the position
+and the mark, and split into consecutive chunks of at most $t$.
+Reserve $\lfloor n/t\rfloor+1$ chunks for a label occurring $n$
+times. The room inequality suffices. Deduplicate positions in each
+chunk. Add empty chunks as needed. Fill unused slots by embedding
+the entire $q\times t$ rectangle into $e$ copies of the positions
+in ordinary product order and using the position associated with
+the slot. Each position occurs at most $e+D$ times.
+
+Let $V_j$ be the sum of the dual spans of the lists carrying label
+$j$. Apply $T_0$ to these spaces and take their orthogonal projections
+as $Q_j$. A marked coordinate lies in each corresponding space.
+Of the $YR$ normalized vectors, at least half therefore have mean
+squared projection greater than $1/4$. On the other hand, summing
+\eqref{eq:radial} over an orthonormal basis of a space bounds its
+total squared projection by $4Y$ times its dimension. Hence
+\[
+ b_0YR/8\le4Y\sum_j\dim V_j
+             \le4Y\sum_s\dim P_s W.
+\]
+Use $q\le2b_0$ to finish. Both the choice of bases and the choice
+of spaces may depend on the sampled path.
+\end{proof}
+
+\section{Checks on each list}\label{sec:short}
+
+Use $f$ blocks and $a_0$ output rows per block. In this section $k$
+is a local rank threshold. Each list has $t$ entries. Put
+$Q=2kfa_0$ and let $u$ be a budget on the total number of nonzeros.
+We require
+\begin{gather}
+ t\ge17,\quad 1\le k\le t,\quad 4t\le fk,\quad fa_0\le t,\quad
+ a_0\ge1,\quad 1\le g, \nonumber\\
+ 128(2g)\le fa_0,\qquad 128u\le fa_0 k,\qquad
+                   2^r q\le t^{29Q}. \label{eq:short}
+\end{gather}
+In particular the sparsity assumption below is a single total
+budget. The repair in Lemma~\ref{lem:repair} could have put many
+entries in a few columns.
+
+\begin{lemma}\label{lem:local}
+There are $fa_0$ integer checks on each list with the following
+property except with probability at most $2^{-r}$ over their common
+random table. For each list, every subspace in the kernel of its
+checks contained in the span of $2g$ rows with at most $u$ nonzeros
+altogether has dimension less than $k$. Each list needs $Q$ distinct
+entries sampled from $[t^{100}]$. Different lists may reuse entries.
+\end{lemma}
+
+\begin{proof}
+We detail the change from the matrix argument in~\cite{eight}.
+Take the least prime $t^{100}<p_*\le 2t^{100}$ and the least positive
+generator $\gamma$ modulo $p_*$. Write $c_j,d_j$ for the least
+nonnegative residues of $\gamma^{-\binom j2},\gamma^{\binom j2}$
+respectively. For $s=2k\lambda+i$, $0\le i<2k$, define
+\[
+            A_\lambda(i,j)=c_s d_{s+j} c_j,\qquad 0\le j<t .
+\]
+Block $\lambda$ has $a_0$ rows, each an independent linear combination
+of these $2k$ rows with coefficients given by the sampled entries.
+The products and sums in this definition are over the integers.
+
+We recall the folded rank estimate~\cite{gk,fg,eight}. For any
+real $k$-space $V$,
+\begin{equation}\label{eq:fold}
+                  \sum_{\lambda<f}\dim A_\lambda V\ge fk-t .
+\end{equation}
+Modulo $p_*$ the array is $\gamma^{sj}$. Over any extension of the
+residue field put a basis in polynomial echelon form with degrees
+$e_j<t$. The determinant of the evaluations
+$X^{t-e_j}f_j(\gamma^i X)$, $0\le i<k$, has nonzero leading term
+by the Vandermonde determinant on $\gamma^{e_j}$ and degree at most
+$kt$. The $k$ possible starting points $\gamma^{2k\lambda+i}$,
+$0\le i<k$, in each block contribute multiplicity at least
+$k-\dim A_\lambda V$ each. Indeed a constant change of columns
+produces that many columns vanishing at the point. The points are
+distinct. Divide the resulting inequality by $k$. To pass to the
+reals use the valuation-ring transfer in Study~008. In a valuation
+ring of $\RR$ dominating $\mathbb Z_{(p_*)}$, pivot each vector on
+a coordinate dividing all others and split off the normalized pivot.
+Reduction of the integral part of a subspace then preserves dimension.
+The reduced image contains the image of the reduced space, so the
+same lower bound holds before reduction. Requiring the modular argument
+over extension fields is essential here.
+
+For a violation choose $k$ independent kernel vectors in the given
+row span. Encode the sparse rows with $u$ slots, each specifying one
+of $2gt$ locations, padding by zeros. The $u$ entries and $2gk$
+combination coefficients are real parameters. The entries of the
+$k$ vectors are quadratic polynomials in them. Requiring all checks
+to annihilate the vectors gives a homogeneous system in the $Q$
+sampled numbers of rank at least $a_0(fk-t)$ by~\eqref{eq:fold}.
+Choose at most $v=Q-a_0(fk-t)$ coordinates detecting the kernel.
+Add those coordinate equations and use their values as parameters.
+There are at most $2^Q$ index sets. The enlarged matrix $M$ has
+full column rank at the witness, so solving the normal equations
+by determinants expresses all $Q$ numbers as rational functions
+with one denominator and degrees at most $4Q$.
+
+For a rational map with common denominator and degrees at most
+$D_0$ in $s_0$ variables, at most
+$(Q(t^{100}-1)D_0+1)^{s_0}$ grid points can occur off the pole
+set. Pull back the grid's Lagrange indicator polynomials and clear
+a common denominator. Evaluation at one preimage per attained point
+shows linear independence. Count monomials by bounding each exponent
+by $Q(t^{100}-1)D_0$. Thus the number of bad tables for a single
+list is at most
+\[
+   (2gt)^u 2^Q
+       \big(4Q^2(t^{100}-1)+1\big)^{2gk+u+v}.
+\]
+By~\eqref{eq:short}, $Q\le2t^2$, $4u\le Q$ and
+$2gk+u+v\le2Q/3$. The prefactor is at most $t^Q$ and the
+parenthesis at most $t^{105}$. Dividing by $t^{100Q}$ leaves
+at most $t^{-29Q}$. Each list reads distinct addresses, so its
+marginal distribution is uniform. A union bound over $q$ lists
+finishes the proof.
+\end{proof}
+
+\subsection{Combining the checks}
+Stack group checks and all list checks in $H$. A check on a list
+is pulled back by summing coefficients when a position is repeated.
+The reported sums fit in $w$ bits if
+\begin{equation}\label{eq:width}
+                     t(2k)(2t^{100})^4<2^w .
+\end{equation}
+Use a separate fifteen bits for each group sum. Thus the report length is
+\[
+                    b=450m/2048+qfa_0w .
+\]
+The checks, lists and their header are independent of $y$.
+
+\begin{proposition}\label{prop:robust}
+Assume the parameters of Lemmas~\ref{lem:groups}, \ref{lem:lists}
+and~\ref{lem:local} with $k\le R$ and
+\begin{equation}\label{eq:gap}
+       64\big(qk(u+1)+R(e+D)5m(2\ell)\big)<qR(u+1).
+\end{equation}
+With probability at least $1-2\cdot2^{-r}$, $\ker H$ satisfies both
+hypotheses of Section~\ref{sec:rank}.
+\end{proposition}
+\begin{proof}
+Distance follows from the groups alone. Suppose the intersection
+has dimension at least $R$, and apply Lemma~\ref{lem:lists} to
+obtain $W$. Apply the repair lemma to the containing rows. Denote by
+$n_j$ their total number of nonzeros after restriction to list $j$,
+so $\sum n_j\le(e+D)5m(2\ell)$. For $n_j\le u$, the dimension of
+$P_jW$ is less than $k$ by Lemma~\ref{lem:local}. Otherwise use
+the bound $R$. In either case
+\[
+             (u+1)\dim P_jW\le k(u+1)+Rn_j .
+\]
+Summing contradicts~\eqref{eq:wide} and~\eqref{eq:gap}. We used
+only the two stated exceptional events.
+\end{proof}
+
+\section{A table with a fixed membership test}\label{sec:table}
+
+Use the same $i,m$ as for $\loc_N$. The following values specify all
+the checks and the test. Write
+\[
+  L_0=28i+5040,\quad v=2^{L_0-200},\quad
+  s=2^{\lfloor\lgp L_0\rfloor+1},\quad
+  \ell=v/(2^{80}s^2).
+\]
+Here $L_0<s\le2L_0$ and $2^{80}s^2\le v$, so $\ell$ is a positive
+integer. The equality $m=2^{600}v^3$ is the reason for the offset in
+$L_0$.
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Role & Parameters for the table\\
+\midrule
+Distance and rank & $h=2^{466}v^3,\quad k=v,\quad R=128v,\quad g=\ell R$\\
+Lists & $b_0=2^{L_0},\quad q=2b_0,\quad t=2^{412}sv^2$\\
+Walk & $p_0=s,\quad D=4096s,\quad e=8192s$\\
+Witnesses & $Y=2^{455}v^2,\quad z=2^{460}v^3$\\
+Checks & $f=2^{414}sv,\quad a_0=2^{50}\ell,\quad w=4096s$\\
+Total sparsity & $u=2^{457}s\ell v^2$\\
+Tests & $d=m/8,\quad p=r=2^{360}v^3$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+We give some details of the slack in these choices. The two
+identities $mD/t=b_0$ and $qt=em$ account for both the occupied
+and padding slots. We have $YR=2^{462}v^3$, and
+$7b_0R^2+r\le z$. The term $64qk(u+1)$ uses exactly half of
+the right hand side of~\eqref{eq:gap}. For the rest it suffices to
+check $128(e+D)5m(2\ell)<qu$, which follows by direct substitution.
+Also $2^s\le t\le 2^{5s}$, so~\eqref{eq:width} holds.
+The random table uses $2kfa_0$ entries. From
+$2kfa_0=2^{385}v^3/s$ we obtain
+$2^r q\le 2^{2r}\le t^{29(2kfa_0)}$, as required.
+The remaining local inequalities follow from $fk=4t$,
+$fa_0=2^{464}s\ell v$ and the displayed $u$.
+Finally $qfa_0w=m/8$, so $b\le m/2$. This gives~\eqref{eq:room},
+including $62mp\le dh$. The exact integer checks are in
+\texttt{CubeFactory} and \texttt{CubeSpace}.
+
+\subsection{The fields}
+At the short lengths without room use just the zero word. Otherwise
+the $N$ positions are ordered as follows.
+\begin{enumerate}
+\item The $m$ primary bits.
+\item A header of $2048m$ bits encoding a walk seed and a single
+table of $2kfa_0$ entries. All lists use this same table in the
+same order. The prime and both chirp sequences are deterministic.
+\item The group and list reports for these primary bits and this
+header. The sum bits are ordered from least significant to most
+significant within a report.
+\item A separate instance of $\sat_m$ and zeros to the end of the word.
+\end{enumerate}
+The header encodes the product of the seed sets by mixed radix,
+rejecting indices outside the product. The required capacity follows
+from the walk length in Lemma~\ref{lem:lists} and
+$100(2kfa_0)\lgp t$ bits before rounding for the random entries.
+Neither a rank test nor a search for a good header is part of
+membership. The verifier decodes, recomputes the reports, compares
+the bits and checks the separate part. The primary check rows for
+one header are independent of the word whose sums are reported.
+
+The price experiment pins the sampled header and the actual report.
+The separate SAT part can be zero and need not be pinned. Every $y$
+therefore has a completion. Equality of the pins forces exactly the
+reported check sums. Proposition~\ref{prop:robust} followed by
+Proposition~\ref{prop:test} bounds the success rate by $6/2^r$ before
+rounding the seed. Since $4096m\le N<2^{96}m$,
+\begin{equation}\label{eq:table-final}
+ N\le 2^{336}r,\qquad
+ N^4\le\big(2^{660}\lfloor\lgp N\rfloor^2\,\ell r\big)^3 .
+\end{equation}
+For the latter bound substitute $v=2^{80}s^2\ell$ and use
+$s\le2\lfloor\lgp N\rfloor$. This proves the table thresholds.
+
+\field{The extension problem} For a three-literal formula on $n$
+variables with $c_0$ clauses take
+\[
+ N=4096\cdot2^{15120}+2^{96}\big(n+1024(c_0+1)^2\big).
+\]
+The chosen $m$ exceeds the parenthesized quantity. The formula fits
+in the separate prefix by the encoding estimate below, or the padding
+lemma of~\cite{eight}. Prescribe its prefix and its flag one. Any
+extension supplies a satisfying assignment. Conversely, pad a satisfying
+assignment and choose an arbitrary legal header and the reports of
+the zero primary word. This gives an extension. Guessing and checking
+a word proves membership in NP. The reduction from \href{https://theory.cs.princeton.edu/complexity/NPchap.pdf}{three-literal SAT}
+proves hardness. The reduction and the addition bound use different
+parts of the word. The latter is not a hardness argument for Boolean
+SAT algorithms.
+
+\section{Putting two tests in the same SAT instance}\label{sec:sat}
+
+Let $\nu(n)=\lceil\lgp(n+1)\rceil$. At length $5L+1$ include the
+all-zero word. Every other member has an $L$-bit prefix, a $4L$-bit
+assignment and a final one. The prefix starts with two $\nu(L)$-bit
+fields giving a skip and a clause count. After skipping the indicated
+number of body bits, read exactly that many three-literal clauses.
+Each literal is a sign bit followed by a one-based index of width
+$\nu(4L)$. A literal is true when the assignment bit differs from
+its sign. All numbers in the prefix are most significant bit first.
+Reject incomplete fields, a used interval extending past $L$ or an
+index outside $1,\ldots,4L$. Repeated literals are legal. Ignore
+the prefix suffix and leave unused assignment bits free. In particular
+the cost at skip zero for $c_0$ clauses is
+\[
+    \operatorname{need}(L,c_0)=2\nu(L)+3c_0(1+\nu(4L)).
+\]
+This is the parser from Study~008, imported unchanged.
+
+\subsection{Addition group}
+For a candidate integer $i\ge2^{100}$ put
+\[
+ a=504i,\qquad n=3^a,\qquad v=4^a,\qquad S=i^8 n^2v .
+\]
+Choose $m$ largest in Lemma~\ref{lem:groups} with $m\le2^{600}S$.
+Then $2^{516}S\le m\le 2^{600}S$. Use the following parameters.
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Role & Parameters for the SAT addition group\\
+\midrule
+Distance and rank & $h=m/2^{134},\quad k=i^4n,\quad R=128k,\quad \ell=n,\quad g=nR$\\
+Lists & $b_0=v,\quad q=2v,\quad t=2^{626}i^9n^2$\\
+Walk & $p_0=2^{\nu(1024i)},\quad D=4096p_0,\quad e=\lfloor qt/m\rfloor+1$\\
+Witnesses & $Y=\lfloor h/(4R)\rfloor,\quad z=h/64$\\
+Checks & $f=2^{628}i^5n,\quad a_0=2^{20}n,\quad w=2^{22}i$\\
+Total sparsity & $u=2^{641}i^9n^3$\\
+Tests & $d=m/8,\quad p=64S,\quad r=64n^3$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Here $p$ and $r$ play distinct roles. The circuit allowance uses
+$\ell p$, but the random tables must be reliable at the smaller
+exponent $r$. To verify the parameters, $b_0R^2=2^{14}S$ and
+$n^3\le S$ give the entropy inequality. The bound $mD\le vt$
+gives room for the lists. We have $fk=4t$ and
+$fa_0 k=2^{648}i^9 n^3=128u$.
+As $i\ge2^{100}$, $fa_0\le t$, $256g\le fa_0$, and
+$qfa_0w=2^{671}i^6n^2v\le 2^{-45}m$.
+The random table budget follows from $q\le 2^r$ and
+$2r\le29(2kfa_0)$. For~\eqref{eq:gap}, $R=128k$ again uses half
+the available amount in the first term. In the rest use
+$(e+D)m\le qt+(1+D)m$ with $mD\le vt$ and $m\le vt$.
+Then $128(e+D)5m(2n)<qu$ by the choice of $u$.
+The bit bound follows from the displayed powers of $i,3,4$ in
+$t,k$ and $w$. The distance and space inequalities of~\eqref{eq:room}
+use $h\ge2^{382}S$ and $p\ge r$. These comparisons, including
+the roundings, are checked in \texttt{PackedFit}, \texttt{PackedFactory}
+and \texttt{PackedSpace}.
+
+\subsection{Computing all reports together}
+The number of bits needed to specify the SAT formula is critical.
+Encoding one gate for every input of every dot product separately
+would lose the exponent. The following two tensor calculations let
+us use
+\begin{equation}\label{eq:size}
+           1+m+C_i\le 4096(2^{700}+200C)^9 i^{180} n v^2
+\end{equation}
+where $C_i$ is the upper count of clauses for the first group
+including its fixed outputs, and $C$ is an absolute integer below.
+
+\field{The folded part} Let $V$ be the transpose of the Vandermonde
+matrix on $0,\ldots,511$ and $\mu=(\det V)^2$. Choose $C$ least
+with $\mu\le2^C$. Use $W=(2^{22}+200C)i$ bits. Set $d_0=200i$.
+The input index $j<t$ and the stacked row index $s<2kf$ each fit
+in $d_0$ base-$256$ digits. Compute the $c_j$ scaling first. The
+middle matrix has entries $d_{s+j}$. For a single digit pair
+$u,v<256$, the vector of products of their evaluations at
+$0,\ldots,511$ is the evaluation of the monomial of degree $u+v$.
+Multiplication by $\det(V)\operatorname{adj}(V)$ recovers its
+coefficient vector times $\mu$. Thus the indicator of each digit
+sum is a sum of $512$ separated terms, up to this common multiplier.
+Tensor over the digits. Use the integer value of the digit sums
+in base $256$ as the subscript of the middle sequence. This value
+is $s+j$ even when a digit sum exceeds $255$. The resulting matrix
+uses an input transform, a diagonal of constants and an output
+transform. Finish with the $c_s$ scaling. The whole calculation
+acquires exactly the common factor $\mu^{d_0}$. This is the integer
+interpolation construction of~\cite{eight}.
+
+\field{Mixing across the lists} Put $j_0=504i+40+4\nu(i)$.
+Give each of the $q$ lists a distinct $j_0$-element subset $A$
+of $[2j_0]$. There is room by the central binomial bound.
+Encode the $2k$ input indices as ternary strings on $A$ and the
+$a_0$ output indices as ternary strings on $A^c$. Both fit since
+$\max(2k,a_0)\le3^{j_0}$. For each of the $f$ blocks draw an array
+on all ternary strings of length $2j_0$. An entry of the mixing
+matrix is addressed by concatenating the two partial strings on
+their respective supports. At a fixed list these are distinct
+addresses as required in Lemma~\ref{lem:local}.
+
+Here is the contraction implementing all lists in parallel. Adjoin
+a blank symbol $*$ to the ternary alphabet. For a symbol $x$ put
+$L_i(x)=\1[x=*\ \text{or}\ x=i]$, with $i$ ranging over all four
+symbols. For ternary $z$ take the coefficient $-1$ at $i=*$,
+one at $i=z$, zero elsewhere. The resulting kernel is
+\[
+  \sum_i L_i(x)L_i(y)(\1[i=z]-\1[i=*])
+   =\1[x\in\{*,z\}]\1[y\in\{*,z\}]-\1[x=y=*].
+\]
+Within one list each coordinate has precisely one nonblank symbol,
+so the tensor product selects the unique ternary address. For
+different lists their equal-size supports differ. Somewhere both
+symbols are blank and the product vanishes. Summing against the
+array gives a single transform of intermediate size $4^{2j_0}$
+per block. The diagonal coefficients depend on the sampled header
+and can be prepared before the formula is written.
+
+\field{Boolean accounting} All operations on $W$-bit words may run
+modulo $2^W$, including negative intermediate coefficients. The final
+scaled report is nonnegative and strictly below $2^W$ by
+\eqref{eq:width}. Equality of the computed bits is equivalent to
+equality of the unscaled sums. Group sums use their own fifteen-bit
+words.
+
+A Boolean gate of two inputs is enforced by excluding the four
+incorrect triples. A constant uses one unit clause. Pad short clauses
+by repeating a literal. An adder, including its initial carry, costs
+at most $1+40w'$ clauses on $w'$ bits by building the two three-input
+functions of each full adder out of binary gates. The following
+counts include padding. Write
+\begin{align*}
+ A(w')&=1+40w',&
+ B(w')&=w'+2w'A(w')+A(w'),\\
+ T(d',b',w')&=(2d'+1)(b')^{d'}(w'+b' B(w')),&
+ G&=30+16384B(15).
+\end{align*}
+The $B$ term pays for a constant multiplication by successive additions
+and one accumulation. The tensor bound $T$ pays for forward and
+backward stages and a diagonal. Let $q_G=30m/2048$. The clause count
+in~\eqref{eq:size} is
+\begin{align*}
+ U&=t(W+B(W))+W+T(d_0,512,W)+f(2k)B(W),\\
+ C_i&=q_G G+qU+f\big(W+T(2j_0,4,W)\big)+15q_G+fqa_0W .
+\end{align*}
+The final terms pin the outputs. To see~\eqref{eq:size}, put
+$H=(2^{700}+200C)i^{20}$. Then $W,d_0,2j_0,512\le H$,
+$512^{200i}\le nv$ and
+$4^{2j_0}\le 2^{220}i^{20}v^2$. The two tensor costs above are
+at most $H^8nv$ and $H^8v^2$ respectively. Substitute the parameters
+and use $n\le v$ to bound $1+m+C_i$ by $4096H^9nv^2$.
+The formal construction indexes each clause by its location in the
+composed blocks. It never needs an equality test on the Boolean
+functions computed by two wires.
+
+\subsection{The choice of indices}
+Choose the largest $i\le2L$ with $i\ge2^{100}$ and
+\begin{equation}\label{eq:fits}
+        m+3C_i\le2L,\qquad 2\operatorname{need}(L,C_i)\le L .
+\end{equation}
+For $u'<\alpha$ and $z'<\beta$, all sufficiently large $L$ admit
+such a choice with
+\begin{equation}\label{eq:powers}
+                N^{u'}\le n p,\qquad N^{z'}\le n^3 .
+\end{equation}
+Indeed, choose $\gamma$ strictly between
+$\max(0,u'/\log108,z'/\log27)$ and $1/\log48$.
+Take a trial $a$ equal to the smallest multiple of $504$ above
+$\gamma\log N$. The bound~\eqref{eq:size}, multiplied by the
+index widths, is $O(a^{181}48^a)=o(N)$. This gives~\eqref{eq:fits}.
+Now $np=64i^8\,108^a$ and $n^3=27^a$. Both increase with $i$,
+so the maximal choice works independently of the exponents.
+
+For the other group take the largest $o$ with
+\[
+     F_L h_o\le L,\qquad
+     F_L=2^{180}(\nu(L)+1+\nu(4L)),\qquad h_o=2^{84o+14986}.
+\]
+It exists eventually. Take $m_0=2^{134}h_o$ positions and just the
+group checks, with $p'=r'=h_o/1024$ and $d'=m_0/8$. Thus
+$L<2^{84}F_L h_o$ and $r'=\Theta(N/\lgp N)$. Its clause count
+$C'_o=(30m_0/2048)(G+15)$ satisfies
+$m_0+3C'_o\le 2L$ and $2\operatorname{need}(L,C'_o)\le L$.
+These follow from $G\le2^{35}$ and the displayed definition of $F_L$.
+
+\subsection{One price vector}
+Put the two groups first in the assignment, followed by the auxiliary
+variables. Use the two blocks of clauses and require the output bits
+by unit clauses written as repeated literals, with skip zero. The
+bounds above pay for all the assignment positions and the one prefix.
+Every assignment of the primary bits has a consistent internal
+evaluation. Conversely, satisfying the block forces each readout to
+be the computed one. This follows by induction from the truth tables,
+with disjoint fresh indices for the auxiliary variables of composed
+blocks. The output clauses then force equality of both reports.
+Consequently pinning the encoded prefix and the flag one exposes
+exactly the desired product of fibers in projection. The all-zero
+word cannot occur in that face. This argument allows arbitrary
+multiplicity of satisfying auxiliary completions.
+
+Draw the two raw vectors of~\eqref{eq:draw} independently, using
+the chosen header in the addition group. Add the joint pin prices
+with magnitude the sum of the two individual values of $D$ from
+Section~\ref{sec:finite}. Both hidden words have a simultaneous
+completion, which maximizes the score throughout both final jitter
+boxes. For the addition analysis freeze the entire second draw.
+Its prices are now a fixed offset and the joint pins depend on the
+first word only through its report. For the depth analysis freeze the
+header and the first draw. Even a header failing the intersection
+test gives a correct encoding of its own reports. This proves the
+two conditional estimates with the same law, and averaging removes
+the conditioning. In particular the depth estimate incurs no loss
+from a bad addition header. The two probability exponents can
+therefore be different.
+
+\section{Uniform generation and precision}\label{sec:uniform}
+
+We specify the computational interpretation in some detail. An
+existence proof for a good check matrix at each length would not
+give the sampler of Theorem~\ref{th:main}. The sampler never tries
+to decide the universal real-subspace condition of
+Proposition~\ref{prop:robust}. It samples without filtering, and the
+probability of a bad draw has already been charged.
+
+\subsection{Which choices depend on length?}
+The two tables of shifts, the two fixed port identifications and
+the local incidence table on a fiber of size $2^{15120}$ are
+constants. They may be fixed once by finite search. In particular
+one can test all characters, or all subsets of the one fixed fiber,
+in this preliminary search. The proof uses the same fixed choices
+for all lengths. The resulting asymptotic construction is far beyond
+practical implementation.
+
+For the table and local families, scan $i\le N$ for the last fitting
+size. For SAT scan $o\le L$ and $i\le2L$. Before computing the inner
+index defining $m$ in the addition group, reject a candidate if
+\[
+                        2^{600}S>2^{84}(2L).
+\]
+This test cannot reject a feasible candidate by the lower bound on
+$m$. It is important to perform it first. The inner scan up to
+$2^{600}S$ is now polynomial. Computing powers for any rejected
+candidate needs only polynomially many bits, since the exponents in
+the preliminary test are linear in the candidate or constant.
+Use a fixed default output if there is no feasible index.
+
+For clarity, the following are bounds on the domains of the main
+loops. In the table case put $U=N$, and for the SAT addition group
+put $U=2^{110}(2L)^2$. In either case
+\[
+ m\le U,\quad mD\le U^2,\quad 2^a\le U,\quad
+ qt\le2U^2,\quad 2kf+t\le2U^2+U
+\]
+where $a=\lgp b_0$ here. The random coefficient table has at most
+$2U^5$ entries. Trial division up to $2U^{100}$ and testing the
+distinct powers of candidates below the chosen prime suffice for
+the chirp arrays. We use modular exponentiation for those arrays.
+The order of a generator is certified by checking that the first
+$p_*-1$ powers are distinct. These searches are deterministic.
+
+\field{Walk and list indices} A rotation of the first walk costs at
+most $512m$ elementary rotation and wiring steps. A rotation of
+the second costs at most $1024(Da+1)^2$. To see these estimates, the
+two recurrences for an unpowered round have bounds $10\cdot2^i-9$
+and $5\cdot4^j-4$. Squaring calls the preceding rotation twice,
+and tensoring the square calls it four times. Include the two small
+steps, relabeling and the final fortyfold power. Each wiring splits
+or joins polynomial-length vectors, or uses a fixed table. Generate
+one trajectory, sort the marked pairs within their label and split
+by quotient of rank by $t$. A position's index in its deduplicated
+list is the number of smaller positions in that list. A missing
+index gets the prescribed padding. All these operations can use
+scans of the indicated finite domains.
+
+\field{SAT indices} At a feasible candidate
+\[
+  2^{2j_0}\le(2L)^4,\qquad 4^{2j_0}\le(2L)^8,\qquad
+                   512^{200i}\le(2L)^2 .
+\]
+Thus we can rank the subsets by enumerating their bit masks and
+assign the ternary addresses in order. All transform indices are
+polynomial in $L$, including the indices of constants used for
+the diagonal. Compute coefficients by products and sums on these
+domains, reducing modulo $2^W$ when computing the circuit bits.
+The formal block constructors provide a clause function and a
+readout function indexed by integers. A parallel composition
+selects one block by quotient and remainder. A sequential composition
+follows the reference through the later block and then the earlier
+one if needed. No satisfying assignment is computed.
+
+For a more explicit bound on reference lookup put
+\begin{align*}
+ S(w)&=5+w(16+186w),&
+ J(b,w)&=5+b(S(w)+13+93w),\\
+ L(b,d,w)&=2+d(J(b,w)+6),&
+ T_0(b,d,w)&=2L(b,d,w)+S(w)+6 .
+\end{align*}
+These bound the scaling, linear, layer and tensor searches respectively.
+The composition rules add a constant per relabeling and use the
+maximum for parallel blocks. Substituting $2j_0\le1024(2L)$,
+$d_0\le200(2L)$ and $W\le(2^{22}+200C)2L$ in the two tensor
+searches gives the polynomial bound called \texttt{ceiling} in
+\texttt{IndexBound}. There are at most $4L$ variable positions and
+the clause encoding fits in $L$ bits. This completes the loop bounds
+for generating the pinned prefix.
+
+\subsection{Seed and output lengths}
+Encode products by concatenation in mixed radix, sums by offset
+and a vector by its entries in index order. In each experiment let
+$M$ be the cardinality of the entire nonempty raw seed product.
+Read $\lfloor\lgp M\rfloor+1$ fair bits as an integer, reduce modulo
+$M$, then decode. Each raw seed has at most two preimages. Thus a
+probability at most $6/2^r$ becomes at most $12/2^r\le e^{-r/4}$
+for $r\ge8$. The reduction is performed once on the entire product.
+All conditioning in the earlier arguments concerned the raw law.
+
+For $P=(B+2)(2N+1)$, $v_0=8(P+1)$, define
+\[
+  D(N,d,P)=(2+v_0)d+(3+v_0)+v_0+405N+4 .
+\]
+The bound $q_H\le2N$ on the number of checks and
+$H_*\le(2^N)^{402}$ on the entries, substituted in $\rho$ and
+the pin price, bound one group's coordinate magnitude by $2^{D(N,d,P)}$.
+For $d\le N\le B$ the exponent is at most $1024N^2B$.
+Adding two groups costs one further bit in this exponent bound.
+The group sample uses at most
+$5N(N+v_0+D(N,N,P))$ bits in the logarithm of its cardinality,
+by bounding each of the five arrays separately. Add $2048N$ for
+a table header, or
+$368(N^2+1)+1840N+100N^6$ for a SAT header, and one final bit
+for the rounding. Ranking and unranking use integer products,
+quotients and remainders with these bit bounds. The prices themselves
+are generated by the integer sums in~\eqref{eq:draw} and the signed
+pin contributions. This gives one polynomial-time procedure on the
+two unary parameters for each family.
+
+Combining the rounded rate with~\eqref{eq:table-final},
+\eqref{eq:powers}, and the bounds on $r'$ and the local group
+proves Theorem~\ref{th:main}. For SAT use $r/4=16n^3$ for the
+addition group.
+
+\section{Exact comparisons and their disappearance}\label{sec:lex}
+
+For either family admitting the addition test, fix one header for
+which both rank hypotheses hold. Such a header exists by
+Proposition~\ref{prop:robust}. For the SAT argument here we may use
+just the first group in the prefix. Some report has a fiber of at
+least $2^{m-b}\ge 2^{d+g+p}$ words. Pin that report as before.
+The words obeying those pins form an exposed face of the finite
+set, by using signed unit scores on the pinned positions. Let $E$
+be the projection of that face to the primary positions. Each row
+of $H$ has a constant score on $E$.
+
+A circuit for $h_F$ with arbitrary real linear gates, constants,
+maxima and minima yields a homogeneous comparison network for
+$h_E$ with at most as many comparisons. First take the leading
+coefficient along rays to remove constants. Next take the directional
+derivative at the exposing vector. A strict comparison retains
+its winning input and a tie compares derivatives. For the support
+function this derivative is the support function of the face.
+Restrict the directions to the primary positions. These operations
+are the restriction and projection lemmas of~\cite{eight}.
+
+\subsection{Lexicographic readings}
+Use a list of directions to evaluate each homogeneous comparison.
+For a linear form use the sign of the first nonzero score in the
+list, or zero if none exists. A rectifier uses its input exactly
+when this sign is positive. Write maxima and minima with one
+rectifier and free linear combinations. For any finite collection
+of forms the signs can be realized simultaneously at a single real
+direction. Induct from the end of the list, adding a sufficiently
+large multiple of the first direction to the realizing vector
+for the tail. Only finitely many inequalities are required.
+
+The outcomes after a prefix are all finite refinements of that
+prefix. Two resulting correction vectors give equal scores on
+every direction already read. Indeed assume this for all earlier
+corrections. The input difference then has fixed scores on the
+prefix. Its first nonzero score fixes the branch, and if all
+scores are zero both branches give zero throughout the prefix.
+This proves the assertion by induction. Start with the check rows
+in a fixed order, obtaining stability in $\ker H$. Next read the
+signed axes for $d$ chosen coordinates, using the bits of a word
+$y\in E$. Each step is a reading in the sense of Section~\ref{sec:rank}.
+
+There is always a refinement whose output slope is $y$. Append
+the full sign vector $2y-\mathbf 1$ to the list and then a basis.
+The check rows tie on $E$, the chosen axes weakly favor $y$, and
+the sign vector strictly favors $y$ over every other word. The
+basis separates distinct slopes. To verify equality of the resulting
+linear form and $y$, impose also the two signs of their difference
+in the finite realization argument. A strict sign would contradict
+exact evaluation at the realizing direction.
+
+If the network had at most $\ell p$ comparisons, the two orders of
+counting from Section~\ref{sec:finite}, with $y$ uniform on $E$
+and no numerical errors, would give
+\[
+        1\le 2^{d+g}/|E|+2^p(1-h/(2m))^d\le 2^{1-p}<1 .
+\]
+This proves the comparison part of Theorem~\ref{th:all}.
+
+\subsection{A statement about intervals}
+Call a comparison removed when it stops being live over the set
+of possible refinements. A gate which still ties can be removed
+under this definition. The experiment concerns the projected
+network just described.
+
+\begin{theorem}\label{th:interval}
+For $\tbl_N$ one can fix the face, projection and initial check
+directions before choosing a network, with $|E|\ge2^{m/2}$.
+Choose $y$ uniformly from $E$ and $m/8$ uniform independent
+positions. Split the signed readings into $w_*=2^{450}v^2$
+intervals of $d_*=2^{140}R$ positions each, in the notation of
+Section~\ref{sec:table}. Except with probability $2/2^{Rw_*}$,
+at least half the intervals each remove at least $g$ comparisons
+and at least $gw_*/2$ distinct comparisons are removed overall.
+\end{theorem}
+\begin{proof}
+The cardinality follows from $b\le m/2$. Refine the certificate in
+Lemma~\ref{lem:debit} by requiring the certified prefix to have at
+most $g$ live gates. The same proof works, since a new prefix is
+introduced only at exactly $g$ live gates. Thus a state with $a$
+live gates has certified budget at least $a-g$.
+
+Starting an interval with $k$ live gates, call it slow if at least
+$g$ remain at the end but fewer than $g$ were lost. Put
+$b_*=\max(0,k-2g)$. On a slow interval the final budget is at
+least $b_*$, and there are at least $g$ live gates throughout.
+The same weight calculation as in Lemma~\ref{lem:paths} bounds
+its conditional probability by
+\[
+  2^{\lfloor k/\ell\rfloor-\lfloor b_*/\ell\rfloor}
+     (1-h/(2m))^{d_*}
+        \le 2^{2R}2^{-6R}=2^{-4R}.
+\]
+Here $g=\ell R$ and $12mR\le d_* h$. For fixed $y$ and any history
+the expectation of $2^{4R}$ raised to the indicator of a slow
+interval is at most two. If $Z$ is the number of slow intervals,
+iteration gives $\E 2^{4RZ}\le2^{w_*}$. Thus the chance of at
+least half slow is at most $2^{-Rw_*}$.
+
+For fixed positions, fewer than $g$ live gates at the end permit
+at most $2^{d+g}$ recoverable words. Since
+$d+g+Rw_*\le m/2$, the probability of this event is also at most
+$2^{-Rw_*}$. Outside the two events, every interval that is not
+slow loses at least $g$ gates. Losses are permanent.
+\end{proof}
+
+\section{Related work and scope}
+
+Addition counts go back to Schnorr's monotone model~\cite{schnorr}
+and to work on exact rational computation such as Kirkpatrick and
+Kedem~\cite{kk}. Subtraction-free computation with internal division
+has its own algorithms~\cite{fgk}. In particular the logarithmic
+transformation and the possibility of efficient signed tropical
+computations are established facts~\cite{hkl}. A lower bound in a
+model allowing only positive scalar multiplication~\cite{hs} cannot
+by itself pay for subtraction after the transformation. A large
+gap between positive and signed models occurs even for classical
+optimization problems~\cite{black,barez}.
+
+Our contribution relative to~\cite{eight} is the finite success
+bound, the use of erasure repair with a total support budget, and
+the way the checks and the depth test fit together. The improvement
+of the exponents also uses different list and tensor parameters.
+The group construction, the expander products, the folded rank
+estimate, formula balancing and radial scaling all have independent
+antecedents. We make no priority claim for these techniques in
+isolation. A longer comparison is maintained with the proof files.
+
+Three distinctions matter. The depth here counts every binary
+operation. The exact support assertion charges comparisons with
+real linear operations free. The random-price assertion charges
+additions inside the complete positive circuit. It does not grant
+an arbitrary extra denominator as a free input. A lower bound
+for this circuit model does not resolve P versus NP.
+
+\section*{Proof files and contributions}
+The \href{https://github.com/bugduino/astra-papers/tree/main/papers/010-finite-prices}{companion files}
+include the Lean development, a statement guide and small exact
+tests. Lean checks the integer generators, their agreement
+with the price laws, both directions of the SAT projections, the
+probability bounds and the resource estimates. The running-time
+interpretation in Section~\ref{sec:uniform} and the appeal to
+NP-completeness of three-literal SAT are written arguments.
+The small tests illustrate individual steps.
+
+William Bergamo set the research direction, wrote and refined the
+prompts, redirected stalled investigations and chose to combine the
+addition, depth and finite-price questions. He required a construction
+uniform in the length and preservation of the SAT encoding.
+OpenAI Astra assisted with the mathematical arguments, formal proofs,
+literature review, code and writing. This is a research preprint.
+It has not been peer reviewed.
+
+\begingroup\small
+\begin{thebibliography}{99}
+\setlength{\itemsep}{2pt}
+\bibitem{barez} S. Barez.
+\href{https://hexagonmath.org/pdf/2611.01434v1}{Exact polynomial-size
+ReLU networks for maximum-weight matching}.
+\bibitem{eight} W. Bergamo.
+\href{https://github.com/bugduino/astra-papers/tree/main/papers/008-additions-and-comparisons}{Counting additions and comparisons at any finite factor}.
+Astra Papers, Study 008, preprint.
+\bibitem{nine} W. Bergamo.
+\href{https://github.com/bugduino/astra-papers/tree/main/papers/009-one-share}{Counting additions when the largest share is fixed}.
+Astra Papers, Study 009, preprint.
+\bibitem{black} A. E. Black, C. Hertrich, S. Kober and G. Loho.
+\href{https://arxiv.org/abs/2610.15909}{Two linear programs are better than one}.
+\bibitem{brent} R. P. Brent.
+\href{https://maths-people.anu.edu.au/brent/pub/pub022.html}{The parallel evaluation of general arithmetic expressions}.
+\bibitem{fgk} S. Fomin, D. Grigoriev and G. Koshevoy.
+\href{https://arxiv.org/abs/1307.8425}{Subtraction-free complexity, cluster transformations, and spanning trees}.
+\bibitem{fg} M. A. Forbes and V. Guruswami.
+\href{https://arxiv.org/abs/1411.7455}{Dimension expanders via rank condensers}.
+\bibitem{glss} A. Garg, Y. T. Lee, Z. Song and N. Srivastava.
+\href{https://arxiv.org/abs/1704.03864}{A matrix expander Chernoff bound}.
+\bibitem{gk} V. Guruswami and S. Kopparty.
+\href{https://www.math.utoronto.ca/swastik/subspace-designs.pdf}{Explicit subspace designs}.
+\bibitem{hm} M. Hardt and A. Moitra.
+\href{https://proceedings.mlr.press/v30/Hardt13.html}{Algorithms and hardness for robust subspace recovery}.
+\bibitem{hkl} C. Hertrich, S. Kober and G. Loho.
+\href{https://arxiv.org/abs/2511.02406}{Arithmetic circuits and neural networks for regular matroids}.
+\bibitem{hs} C. Hertrich and M. Stargalla.
+\href{https://arxiv.org/abs/2607.11540}{Tropical circuits with scalar multiplication gates}.
+\bibitem{kk} D. G. Kirkpatrick and Z. M. Kedem.
+\href{https://epubs.siam.org/doi/abs/10.1137/0206015}{Addition requirements for rational functions}.
+\bibitem{rvw} O. Reingold, S. Vadhan and A. Wigderson.
+\href{https://arxiv.org/abs/math/0406038}{Entropy waves, the zig-zag graph product, and new constant-degree expanders}.
+\bibitem{schnorr} C. P. Schnorr.
+\href{https://web.vu.lt/mif/s.jukna/tropical/schnorr.pdf}{A lower bound on the number of additions in monotone computations}.
+\end{thebibliography}
+\endgroup
+\end{document}

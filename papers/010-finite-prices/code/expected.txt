@@ -1,0 +1,4 @@
+Flagged SAT: 256 projected fibers for all 16 binary gates, parser edges passed
+Finite prices: 512 exact maximizer checks, including repeated positions
+Ternary contraction: 324 coefficients checked within and across lists
+Fair bits: every raw seed has one or two preimages for product sizes 1 to 256
