@@ -43,23 +43,33 @@
   {\large William Bergamo\par}
   {\small\itshape Independent Researcher\par}
   \vspace{2mm}
-  {\small 20 December 2026\par}
+  {\small 21 December 2026\par}
 \end{center}
 \begin{abstract}
-A positive arithmetic circuit can reuse the result of a division in both
-inputs to a later addition. How often can such a circuit approximate
-a weighted count if it has few additions? We construct a distribution
-of integer log prices, fixed before the circuit is chosen. On a
-polynomial-time testable family of binary words, circuits with
-$O(N^{4/3}/\log^2 N)$ additions, with a sufficiently small implied
-constant, succeed with probability at most $\exp(-\Omega(N))$.
-On a fixed encoding of three-literal SAT the corresponding exponents
-are $\log_{48}108$ for additions and $\log_{48}27$ for the tail,
-up to arbitrarily small losses. The same tests give depth and formula
-bounds. We count the input words that remain recoverable as we reveal
-a sequence of coordinates. The count uses a rank bound that survives
-erasures. All prices are finite and the circuit may behave arbitrarily
-away from its successful inputs.
+Assign a positive price to each coordinate of a binary word.
+Its weight is the product of the prices at coordinates equal to one.
+We study the total weight of a family of words. For each family
+below, a sampler takes the word length $N$ and an integer total size
+budget $B\ge N$ in unary. It uses fair bits and polynomial time to
+sample integer base-two log prices. The distribution is fixed before
+the circuit is chosen. We allow binary addition, multiplication and
+division, arbitrary positive real constants and unrestricted sharing.
+For every fixed circuit of total size at most $B$, including leaves,
+and every $1\le K\le 2^{2^B}$, we bound its probability of approximating
+the sum within a factor $K$. For a polynomial-time testable family,
+at most $cN^{4/3}/(\log_2 N)^2$ additions give success probability at
+most $\exp(-cN)$ for an absolute $c>0$. For a fixed encoding of
+three-literal SAT with assignments, of length $N=5L+1$, at most
+$N^{\log_{48}108-\varepsilon}$ additions give success probability at
+most $\exp(-N^{\log_{48}27-\varepsilon})$ for each fixed
+$\varepsilon>0$. The bounds hold at all sufficiently large lengths
+of each format.
+The same distributions give separate bounds without any total
+size restriction. Put $d=cN$ for the first family and
+$d=cN/\log_2 N$ for SAT. Depth at most $d$ or a formula with at most
+$2^d$ leaves gives success probability at most $\exp(-d)$. The proof
+uses a rank bound that survives erasures to control how many words can
+still be recovered after successive coordinate readings.
 \end{abstract}
 
 \newcommand{\RR}{\mathbb R}
@@ -108,16 +118,18 @@ involving an addition budget at random prices require a size bound.
 Constants have unlimited precision throughout.
 
 \begin{theorem}[Finite prices]\label{th:main}
-Each family has one sampler on $N,B$ with polynomially many fair
-bits and the resource bounds of Section~\ref{sec:uniform}.
-It outputs integer $x_i$ with $|x_i|\le 2^{1024N^2B+1}$. Each assertion
-holds at all sufficiently large indicated lengths for each fixed
-circuit and every allowed $K$. There is an absolute $c>0$ such that
-the following bounds hold.
+There is an absolute $c>0$ and, for each family, a single sampler
+on unary $N,B$ with polynomially many fair bits and the resource
+bounds of Section~\ref{sec:uniform}. It outputs integers $x_i$ with
+$|x_i|\le 2^{1024N^2B+1}$. At all sufficiently large indicated lengths,
+for every integer $B\ge N$, the law is fixed before the circuit is
+chosen. The following bounds hold for every fixed circuit meeting
+the stated resource condition and every real $1\le K\le 2^{2^B}$.
+Only the addition bounds require total size at most $B$.
 \begin{enumerate}
 \item The family $\tbl_N$ has the fixed membership test and reduction
 from three-literal SAT in Section~\ref{sec:table}.
-For a circuit of size at most $B$,
+For a circuit of total size at most $B$,
 \[
  A\le cN^{4/3}/\lgp^2 N\quad\Longrightarrow\quad
  \Pr[\text{success}]\le e^{-cN}.
@@ -203,7 +215,9 @@ bounds. In the remaining case use
 \]
 The maximum propagates the larger error. Both recurrences fit $2^n$,
 including the case of using a wire twice. The Lipschitz bound follows
-from the same induction without the unit error. Each complete string
+from the same induction without the unit error. For error and
+Lipschitz bounds the same induction works with depth in place
+of gate count, taking leaves at depth zero. Each complete string
 of branch decisions determines one affine circuit and hence one
 form at every wire.
 \end{proof}
@@ -410,8 +424,8 @@ $H$ of integer checks on these positions satisfies
 \[
                     c(y)=c(y')\ \Longrightarrow\ Hy=Hy'.
 \]
-We use specified auxiliary positions on which to pin a pattern
-determined by $c(y)$. We require two facts. First, some word in $F$
+We pin a pattern determined by $c(y)$ on distinct auxiliary
+positions disjoint from the primary positions. We require two facts. First, some word in $F$
 has these pins and primary word $y$. Second, every word satisfying
 the pins has primary check vector $Hy$. There may be many completions.
 Put $K_0=\ker H$ over the reals. All primary directions below are
@@ -532,6 +546,7 @@ orders avoids any assumption that positions conditioned on a
 successful answer remain uniform.
 
 \begin{proposition}[A common finite test]\label{prop:test}
+Take $B\ge N$ and $1\le K\le 2^{2^B}$ as in Section~1.
 Assume the distance and intersection conditions, and suppose
 \begin{equation}\label{eq:room}
  b+d+g+p\le m,\qquad 10p\le m,\qquad
@@ -1030,6 +1045,9 @@ The header encodes the product of the seed sets by mixed radix,
 rejecting indices outside the product. The required capacity follows
 from the walk length in Lemma~\ref{lem:lists} and
 $100(2kfa_0)\lgp t$ bits before rounding for the random entries.
+Indeed $a=L_0<s$ and $368(Da+1)<m$, while
+$100(2kfa_0)\lgp t\le500\cdot 2^{385}v^3<m$.
+Together with $1840m$ this fits even after rounding.
 Neither a rank test nor a search for a good header is part of
 membership. The verifier decodes, recomputes the reports, compares
 the bits and checks the separate part. The primary check rows for
@@ -1048,8 +1066,10 @@ rounding the seed. Since $4096m\le N<2^{96}m$,
 For the latter bound substitute $v=2^{80}s^2\ell$ and use
 $s\le2\lfloor\lgp N\rfloor$. This proves the table thresholds.
 
-\field{The extension problem} For a three-literal formula on $n$
-variables with $c_0$ clauses take
+\field{The extension problem} The input is an explicit word in
+$\{0,1,*\}^N$. Can its stars be replaced by bits to give a member
+of $\tbl_N$? For a three-literal formula with $c_0$ clauses, number
+the variables that occur consecutively from one to $n$ and take
 \[
  N=4096\cdot2^{15120}+2^{96}\big(n+1024(c_0+1)^2\big).
 \]
@@ -1059,10 +1079,20 @@ lemma of~\cite{eight}. Prescribe its prefix and its flag one. Any
 extension supplies a satisfying assignment. Conversely, pad a satisfying
 assignment and choose an arbitrary legal header and the reports of
 the zero primary word. This gives an extension. Guessing and checking
-a word proves membership in NP. The reduction from \href{https://theory.cs.princeton.edu/complexity/NPchap.pdf}{three-literal SAT}
+a word proves membership in NP. The reduction from three-literal SAT~\cite{ab}
 proves hardness. The reduction and the addition bound use different
 parts of the word. The latter is not a hardness argument for Boolean
 SAT algorithms.
+
+For the time bound in the formal reduction take $n,c_0>0$.
+The input gives these two counts in unary and the signed literal
+array in mixed radix. A literal has a sign and an index from $0$
+to $n-1$, giving radix $2n$. Take the first literal as most
+significant and pad the resulting integer to $3c_0(n+1)$ bits,
+low bit first. This suffices since $2n\le 2^{n+1}$. These conventions
+give a polynomial encoding for consecutively numbered variables.
+The output contains all $N$ symbols, with $2$ denoting a star.
+In particular, the time bound includes the unprescribed positions.
 
 \section{Putting two tests in the same SAT instance}\label{sec:sat}
 
@@ -1140,16 +1170,21 @@ including its fixed outputs, and $C$ is an absolute integer below.
 matrix on $0,\ldots,511$ and $\mu=(\det V)^2$. Choose $C$ least
 with $\mu\le2^C$. Use $W=(2^{22}+200C)i$ bits. Set $d_0=200i$.
 The input index $j<t$ and the stacked row index $s<2kf$ each fit
-in $d_0$ base-$256$ digits. Compute the $c_j$ scaling first. The
+in $d_0$ base-$256$ digits. Indeed $2kf=8t=2^{629}i^9 9^{504i}$
+and $504\lgp 9<1598$, leaving more than $2i$ bits to cover
+$629+9\lgp i$ for $i\ge 2^{100}$. Compute the $c_j$ scaling first. The
 middle matrix has entries $d_{s+j}$. For a single digit pair
 $u,v<256$, the vector of products of their evaluations at
 $0,\ldots,511$ is the evaluation of the monomial of degree $u+v$.
-Multiplication by $\det(V)\operatorname{adj}(V)$ recovers its
+Multiplying this row on the right by $\det(V)\operatorname{adj}(V)$
+recovers its
 coefficient vector times $\mu$. Thus the indicator of each digit
 sum is a sum of $512$ separated terms, up to this common multiplier.
 Tensor over the digits. Use the integer value of the digit sums
 in base $256$ as the subscript of the middle sequence. This value
-is $s+j$ even when a digit sum exceeds $255$. The resulting matrix
+is $s+j$ even when a digit sum exceeds $255$. Extend $d$ by zero
+at indices at least $2kf+t$. Such entries can occur when preparing
+the diagonal, but never at a required $s+j$. The resulting matrix
 uses an input transform, a diagonal of constants and an output
 transform. Finish with the $c_s$ scaling. The whole calculation
 acquires exactly the common factor $\mu^{d_0}$. This is the integer
@@ -1157,7 +1192,8 @@ interpolation construction of~\cite{eight}.
 
 \field{Mixing across the lists} Put $j_0=504i+40+4\nu(i)$.
 Give each of the $q$ lists a distinct $j_0$-element subset $A$
-of $[2j_0]$. There is room by the central binomial bound.
+of $[2j_0]$. Indeed $\binom{2j_0}{j_0}\ge4^{j_0}/(2j_0+1)\ge q$,
+since $2j_0+1\le1025i$ and $4^{j_0}\ge2^{80}i^8v$.
 Encode the $2k$ input indices as ternary strings on $A$ and the
 $a_0$ output indices as ternary strings on $A^c$. Both fit since
 $\max(2k,a_0)\le3^{j_0}$. For each of the $f$ blocks draw an array
@@ -1185,8 +1221,10 @@ and can be prepared before the formula is written.
 
 \field{Boolean accounting} All operations on $W$-bit words may run
 modulo $2^W$, including negative intermediate coefficients. The final
-scaled report is nonnegative and strictly below $2^W$ by
-\eqref{eq:width}. Equality of the computed bits is equivalent to
+unscaled list sum $z$ satisfies $0\le z<2^w$ by~\eqref{eq:width}.
+Since $V$ is nonsingular and $W=w+Cd_0$, the scaled sum satisfies
+$0\le\mu^{d_0}z<\mu^{d_0}2^w\le2^W$. Equality of the computed bits
+is therefore equivalent to
 equality of the unscaled sums. Group sums use their own fifteen-bit
 words.
 
@@ -1194,7 +1232,10 @@ A Boolean gate of two inputs is enforced by excluding the four
 incorrect triples. A constant uses one unit clause. Pad short clauses
 by repeating a literal. An adder, including its initial carry, costs
 at most $1+40w'$ clauses on $w'$ bits by building the two three-input
-functions of each full adder out of binary gates. The following
+functions of each full adder out of binary gates. For each function
+compute its two restrictions at the first bit and select between
+them with three more gates. This gives $2\cdot5\cdot4=40$ clauses
+per bit. Unused clause slots contain tautologies. The following
 counts include padding. Write
 \begin{align*}
  A(w')&=1+40w',&
@@ -1263,7 +1304,11 @@ blocks. The output clauses then force equality of both reports.
 Consequently pinning the encoded prefix and the flag one exposes
 exactly the desired product of fibers in projection. The all-zero
 word cannot occur in that face. This argument allows arbitrary
-multiplicity of satisfying auxiliary completions.
+multiplicity of satisfying auxiliary completions. For a fixed
+header the wider output fields cost $W$ bits each in the formula,
+but their values are functions of the $w$-bit unscaled sums.
+Consequently the label count in Section~\ref{sec:finite} still
+uses $b=450m/2048+qfa_0w$ for the addition group.
 
 Draw the two raw vectors of~\eqref{eq:draw} independently, using
 the chosen header in the addition group. Add the joint pin prices
@@ -1334,7 +1379,10 @@ and tensoring the square calls it four times. Include the two small
 steps, relabeling and the final fortyfold power. Each wiring splits
 or joins polynomial-length vectors, or uses a fixed table. Generate
 one trajectory, sort the marked pairs within their label and split
-by quotient of rank by $t$. A position's index in its deduplicated
+by quotient of rank by $t$. For a label with $u$ marks allocate
+$\lfloor u/t\rfloor+1$ chunks, including a possible empty last one.
+Rank the pairs of label index and chunk number by the pairing
+function of \texttt{OrderBins}. A position's index in its deduplicated
 list is the number of smaller positions in that list. A missing
 index gets the prescribed padding. All these operations can use
 scans of the indicated finite domains.
@@ -1371,6 +1419,87 @@ searches gives the polynomial bound called \texttt{ceiling} in
 the clause encoding fits in $L$ bits. This completes the loop bounds
 for generating the pinned prefix.
 
+To translate the structural bounds into bit operations, request one
+literal at a time, carrying its slot and bit index. In a sequential
+block an internal reference needs only an offset. An input reference
+from the second block invokes one readout of the first. Thus a lookup
+visits at most the sum of the two child bounds plus one. In a batch
+it visits just the indicated child. Relabeling changes one index,
+padding can return a tautology directly, and a change of proof leaves
+the indices unchanged. This induction gives the structural count
+above without unfolding a tree of arithmetic values. The output
+pins require just one readout per bit. In total there are $O(L)$
+queries, each with at most \texttt{ceiling} structural steps.
+
+For these queries store the current block parameters and use the
+displayed size formulas for offsets. Integer tuple indices split by
+division with remainder. Ranks and their inverses on restricted sets
+can use scans of the masks, marks and chunks bounded above. In particular
+one never enumerates the set of whole headers. For a diagonal entry
+the sum runs over at most $512^{d_0}$ digit vectors or $3^{2j_0}$
+ternary vectors, each summand using at most $d_0$ or $2j_0$ fixed
+factors and a table lookup. These domains are polynomial by the
+preceding bounds. Products can be reduced after every operation.
+Thus each structural step has polynomial bit cost.
+
+\subsection{A binary implementation}
+The Lean proof gives another way to generate the same indices.
+For example, the last $j$ with $2^{84j+15120}\le y$ is
+$\lfloor\max(0,\lfloor\lgp y\rfloor-15120)/84\rfloor$,
+with zero used for an empty search and for $y=0$. This bypasses
+the long inner scan even on rejected candidates. For a transform,
+store the clauses and output references for each slice at the
+current stage. A step reads the preceding tables at patched indices
+and writes the next tables. The bounds on the address spaces above
+control both the number of slices and the size of each table.
+Induction on the stages identifies each requested literal with the
+one in the original block. The polynomial bound for this procedure
+is separate from the structural count \texttt{ceiling}.
+
+Here is the cost model. A fixed finite program can scan a bounded
+range, update an accumulator and recurse on a decreasing depth.
+A recursive node makes four smaller calls, with the work of all
+four charged. The first cost bound counts iterations, recursive
+calls and arithmetic with charges depending on operand widths.
+An integer constant in the program has a fixed binary expansion.
+In particular the program has no instruction for obtaining a new
+table as a function of the input length.
+
+The simulation uses stacks of bits with an end marker. A control
+frame holds a fixed number of stack references. A local step can
+inspect, pop or push a bit, or save or restore a reference.
+Argument lookup scans the preceding words. Equality tests scan the
+two strings up to their first difference or the end. A carry or
+borrow pass uses one Boolean cell per bit. Shift and add, long
+division and counting bits by successive increments give the bound
+$8(a+b+1)^2$ for the arithmetic routines on operands of widths
+$a,b$ (charge width one for zero). The binary controller expands
+powers into repeated multiplications.
+
+For a polynomial bound $H$ on the register cost, input widths and
+input lengths, allow
+\[
+  128\big(8(2H+1)^2+(H+2)^2+1\big)
+\]
+ticks per dispatch. Lean proves that the binary execution fits
+this allowance in aggregate, including loop tests and the work of
+reading and writing. The final execution rules use the actual
+scans and arithmetic charges. They receive no $H$ or time limit.
+The number of dispatches is at most $8(H+1)$ for the sampler,
+after choosing $H$ to cover the request and the entire writer.
+Thus one polynomial in $N+B$ works for every possible random tape.
+
+The sampler counts two unary tapes before it requests any coins.
+It writes the log prices in increasing coordinate order. Each
+integer has a sign bit, a one before each magnitude bit (low bit
+first), and a terminating zero. The membership programs receive
+a single bit string, in reverse radix order. Every tape of the
+specified length encodes exactly one word. For the reduction,
+the third tape holds the formula in place of random bits. The
+same output convention encodes the three possible symbols.
+These are bounds in the stated binary stack model. The fixed
+tables make direct execution impractical.
+
 \subsection{Seed and output lengths}
 Encode products by concatenation in mixed radix, sums by offset
 and a vector by its entries in index order. In each experiment let
@@ -1385,14 +1514,17 @@ For $P=(B+2)(2N+1)$, $v_0=8(P+1)$, define
 \[
   D(N,d,P)=(2+v_0)d+(3+v_0)+v_0+405N+4 .
 \]
-The bound $q_H\le2N$ on the number of checks and
-$H_*\le(2^N)^{402}$ on the entries, substituted in $\rho$ and
-the pin price, bound one group's coordinate magnitude by $2^{D(N,d,P)}$.
+Each group has at most $N$ rows, since every row has at least
+one bit in its report and the report fits in the primary length.
+In particular $q_H\le2N$ even across both groups. Substituting this
+and the entry bound $H_*\le(2^N)^{402}$ in $\rho$ and the pin price
+bounds one group's coordinate magnitude by $2^{D(N,d,P)}$.
 For $d\le N\le B$ the exponent is at most $1024N^2B$.
 Adding two groups costs one further bit in this exponent bound.
-The group sample uses at most
+The raw sample for each group uses at most
 $5N(N+v_0+D(N,N,P))$ bits in the logarithm of its cardinality,
-by bounding each of the five arrays separately. Add $2048N$ for
+since each of the five arrays has at most $N$ entries with
+at most $2^{N+v_0+D(N,N,P)}$ choices per entry. Add $2048N$ for
 a table header, or
 $368(N^2+1)+1840N+100N^6$ for a SAT header, and one final bit
 for the rounding. Ranking and unranking use integer products,
@@ -1476,10 +1608,12 @@ network just described.
 \begin{theorem}\label{th:interval}
 For $\tbl_N$ one can fix the face, projection and initial check
 directions before choosing a network, with $|E|\ge2^{m/2}$.
-Choose $y$ uniformly from $E$ and $m/8$ uniform independent
-positions. Split the signed readings into $w_*=2^{450}v^2$
+Fix any homogeneous comparison network for $h_E$ and count its
+ordered corrections as in Section~\ref{sec:rank}. Choose $y$ uniformly
+from $E$ and, independently, sample $m/8$ positions uniformly with
+replacement. Split the signed readings into $w_*=2^{450}v^2$
 intervals of $d_*=2^{140}R$ positions each, in the notation of
-Section~\ref{sec:table}. Except with probability $2/2^{Rw_*}$,
+Section~\ref{sec:table}. Except with probability at most $2/2^{Rw_*}$,
 at least half the intervals each remove at least $g$ comparisons
 and at least $gw_*/2$ distinct comparisons are removed overall.
 \end{theorem}
@@ -1523,9 +1657,21 @@ has its own algorithms~\cite{fgk}. In particular the logarithmic
 transformation and the possibility of efficient signed tropical
 computations are established facts~\cite{hkl}. A lower bound in a
 model allowing only positive scalar multiplication~\cite{hs} cannot
-by itself pay for subtraction after the transformation. A large
-gap between positive and signed models occurs even for classical
-optimization problems~\cite{black,barez}.
+by itself pay for subtraction after the transformation. Reciprocal inputs~\cite{jss} also differ from arbitrary internal
+division.
+
+The distinction is important even for exact support functions.
+Black et al.~\cite[Corollary~1.5]{black} give an exponential network
+lower bound for almost all matroid base polytopes. We make no claim
+to the first existence result for signed comparisons. Here the
+families have fixed efficient membership tests, and exact support
+is only one conclusion. In another direction, Barez~\cite{barez}
+constructs small exact networks for matching. General conversions
+from efficient integer evaluation to exact networks or virtual
+extended formulations appear in~\cite{blackfive,kkt}. Efficiently
+testing membership in a family of words does not supply an algorithm
+for optimizing over it. Nor does an exact worst-case lower bound
+alone control success on a common distribution of finite inputs.
 
 Our contribution relative to~\cite{eight} is the finite success
 bound, the use of erasure repair with a total support budget, and
@@ -1544,14 +1690,16 @@ an arbitrary extra denominator as a free input. A lower bound
 for this circuit model does not resolve P versus NP.
 
 \section*{Proof files and contributions}
-The \href{https://github.com/bugduino/astra-papers/tree/main/papers/010-finite-prices}{companion files}
-include the Lean development, a statement guide and small exact
-tests. Lean checks the integer generators, their agreement
-with the price laws, both directions of the SAT projections, the
-probability bounds and the resource estimates. The running-time
-interpretation in Section~\ref{sec:uniform} and the appeal to
-NP-completeness of three-literal SAT are written arguments.
-The small tests illustrate individual steps.
+The \href{https://github.com/bugduino/astra-papers/tree/29d3107f4cb113134bb0a226e55b8aae6e649c6f/papers/010-finite-prices/lean}{main Lean proofs}
+check the integer generators, their agreement with the price laws,
+both directions of the SAT projections, the probability bounds
+and the resource estimates. The
+\href{https://github.com/bugduino/astra-papers/tree/29d3107f4cb113134bb0a226e55b8aae6e649c6f/papers/010-finite-prices/runtime}{running-time proofs}
+cover the three samplers, the three membership tests and the
+extension reduction in the binary stack model of
+Section~\ref{sec:uniform}. The appeal to NP-completeness of
+three-literal SAT and the usual guessing argument use standard
+complexity theory. Small exact tests illustrate individual steps.
 
 William Bergamo set the research direction, wrote and refined the
 prompts, redirected stalled investigations and chose to combine the
@@ -1563,40 +1711,49 @@ It has not been peer reviewed.
 
 \begingroup\small
 \begin{thebibliography}{99}
-\setlength{\itemsep}{2pt}
+\raggedright\setlength{\itemsep}{2pt}
+\bibitem{ab} S. Arora and B. Barak.
+\href{https://theory.cs.princeton.edu/complexity/NPchap.pdf}{Computational complexity: a modern approach}.
+Chapter 2, draft, Theorem 2.10.
 \bibitem{barez} S. Barez.
 \href{https://hexagonmath.org/pdf/2611.01434v1}{Exact polynomial-size
-ReLU networks for maximum-weight matching}.
+ReLU networks for maximum-weight matching}. Hexagon 2611.01434v1, 2026.
 \bibitem{eight} W. Bergamo.
-\href{https://github.com/bugduino/astra-papers/tree/main/papers/008-additions-and-comparisons}{Counting additions and comparisons at any finite factor}.
-Astra Papers, Study 008, preprint.
+\href{https://github.com/bugduino/astra-papers/tree/6bb503c7c352524ddda6749facc36c87b3e2616c/papers/008-additions-and-comparisons}{Counting additions and comparisons at any finite factor}.
+Astra Papers, Study 008, preprint, 2026.
 \bibitem{nine} W. Bergamo.
-\href{https://github.com/bugduino/astra-papers/tree/main/papers/009-one-share}{Counting additions when the largest share is fixed}.
-Astra Papers, Study 009, preprint.
+\href{https://github.com/bugduino/astra-papers/tree/6bb503c7c352524ddda6749facc36c87b3e2616c/papers/009-one-share}{Counting additions when the largest share is fixed}.
+Astra Papers, Study 009, preprint, 2026.
 \bibitem{black} A. E. Black, C. Hertrich, S. Kober and G. Loho.
-\href{https://arxiv.org/abs/2610.15909}{Two linear programs are better than one}.
+\href{https://arxiv.org/abs/2610.15909}{Two linear programs are better than one}. arXiv:2610.15909.
+\bibitem{blackfive} A. Black, C. Hertrich, S. Kober, G. Loho and M. Stargalla.
+\href{https://hexagonmath.org/pdf/2612.00451v1}{Two linear programs suffice for polynomial-time optimization}. Hexagon 2612.00451v1, 2026.
 \bibitem{brent} R. P. Brent.
-\href{https://maths-people.anu.edu.au/brent/pub/pub022.html}{The parallel evaluation of general arithmetic expressions}.
+\href{https://maths-people.anu.edu.au/brent/pub/pub022.html}{The parallel evaluation of general arithmetic expressions}. \emph{J. ACM} 21 (1974), 201--206.
 \bibitem{fgk} S. Fomin, D. Grigoriev and G. Koshevoy.
-\href{https://arxiv.org/abs/1307.8425}{Subtraction-free complexity, cluster transformations, and spanning trees}.
+\href{https://arxiv.org/abs/1307.8425}{Subtraction-free complexity, cluster transformations, and spanning trees}. arXiv:1307.8425.
 \bibitem{fg} M. A. Forbes and V. Guruswami.
-\href{https://arxiv.org/abs/1411.7455}{Dimension expanders via rank condensers}.
+\href{https://arxiv.org/abs/1411.7455}{Dimension expanders via rank condensers}. arXiv:1411.7455.
 \bibitem{glss} A. Garg, Y. T. Lee, Z. Song and N. Srivastava.
-\href{https://arxiv.org/abs/1704.03864}{A matrix expander Chernoff bound}.
+\href{https://arxiv.org/abs/1704.03864v3}{A matrix expander Chernoff bound}. arXiv:1704.03864v3.
 \bibitem{gk} V. Guruswami and S. Kopparty.
-\href{https://www.math.utoronto.ca/swastik/subspace-designs.pdf}{Explicit subspace designs}.
+\href{https://www.math.utoronto.ca/swastik/subspace-designs.pdf}{Explicit subspace designs}. \emph{Combinatorica} 36 (2016), 161--185.
 \bibitem{hm} M. Hardt and A. Moitra.
-\href{https://proceedings.mlr.press/v30/Hardt13.html}{Algorithms and hardness for robust subspace recovery}.
+\href{https://proceedings.mlr.press/v30/Hardt13.html}{Algorithms and hardness for robust subspace recovery}. \emph{PMLR} 30 (2013), 354--375.
 \bibitem{hkl} C. Hertrich, S. Kober and G. Loho.
-\href{https://arxiv.org/abs/2511.02406}{Arithmetic circuits and neural networks for regular matroids}.
+\href{https://arxiv.org/abs/2511.02406v2}{Arithmetic circuits and neural networks for regular matroids}. arXiv:2511.02406v2.
 \bibitem{hs} C. Hertrich and M. Stargalla.
-\href{https://arxiv.org/abs/2607.11540}{Tropical circuits with scalar multiplication gates}.
+\href{https://arxiv.org/abs/2607.11540v2}{Tropical circuits with scalar multiplication gates}. arXiv:2607.11540v2.
+\bibitem{jss} S. Jukna, H. Seiwert and I. Sergeev.
+\href{https://web.vu.lt/mif/s.jukna/ftp/recip-eccc.pdf}{Reciprocal inputs in arithmetic and tropical circuits}. ECCC TR20-178, 2020.
 \bibitem{kk} D. G. Kirkpatrick and Z. M. Kedem.
-\href{https://epubs.siam.org/doi/abs/10.1137/0206015}{Addition requirements for rational functions}.
+\href{https://epubs.siam.org/doi/abs/10.1137/0206015}{Addition requirements for rational functions}. \emph{SIAM J. Comput.} 6 (1977), 188--199.
+\bibitem{kkt} P. Kolman, M. Kore\v{c}ek and H. R. Tiwary.
+\href{https://arxiv.org/abs/2612.21167}{Virtual extended formulations from efficient optimization}. arXiv:2612.21167.
 \bibitem{rvw} O. Reingold, S. Vadhan and A. Wigderson.
-\href{https://arxiv.org/abs/math/0406038}{Entropy waves, the zig-zag graph product, and new constant-degree expanders}.
+\href{https://arxiv.org/abs/math/0406038}{Entropy waves, the zig-zag graph product, and new constant-degree expanders}. arXiv:math/0406038.
 \bibitem{schnorr} C. P. Schnorr.
-\href{https://web.vu.lt/mif/s.jukna/tropical/schnorr.pdf}{A lower bound on the number of additions in monotone computations}.
+\href{https://web.vu.lt/mif/s.jukna/tropical/schnorr.pdf}{A lower bound on the number of additions in monotone computations}. \emph{Theoret. Comput. Sci.} 2 (1976), 305--315.
 \end{thebibliography}
 \endgroup
 \end{document}

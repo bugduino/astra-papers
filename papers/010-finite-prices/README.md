@@ -2,9 +2,9 @@
 
 **William Bergamo** · Independent Researcher
 
-Study 010 · 20 December 2026 · Research preprint · No peer review · Full Lean proofs of the main mathematical results
+Study 010 · 21 December 2026 · Research preprint · No peer review · Full Lean proofs of the main mathematical results
 
-[Paper](paper.pdf) · [LaTeX](paper.tex) · [Prior work](PRIOR-WORK.md) · [Lean](lean/README.md) · [Statement guide](lean/STATEMENTS.md) · [Python](code/verify.py) · [BibTeX](CITATION.bib)
+[Paper](paper.pdf) · [LaTeX](paper.tex) · [Prior work](PRIOR-WORK.md) · [Lean](lean/README.md) · [Running time](runtime/README.md) · [Statement guide](lean/STATEMENTS.md) · [Python](code/verify.py) · [BibTeX](CITATION.bib)
 
 ## What if I let the circuit get 99 out of 100 estimates wrong?
 
@@ -39,10 +39,10 @@ I pick a hidden word and record a few sums of its bits. Next I reveal positions,
 
 Compared with [008](../008-additions-and-comparisons/README.md), I save a factor of $\log_2 N$ in the table bound using a different table layout. The SAT exponent increases from $\log_{100}256$ to $\log_{48}108$ on the same language.
 
-The [statement guide](lean/STATEMENTS.md) gives the precise quantifiers, the construction changes and the checks on the SAT encoding. The sampler is uniform across lengths. Its fixed tables are enormous. Lean verifies the integer generators, their probability bounds and the resource estimates. Section 10 gives the binary running-time argument. I don't have a practical implementation of the full sampler. The result leaves P versus NP open.
+The [statement guide](lean/STATEMENTS.md) gives the precise quantifiers, the construction changes and the checks on the SAT encoding. The sampler is uniform across lengths. Its fixed tables are enormous. Lean verifies the integer generators, the probability bounds and the resource estimates. The [running-time proofs](runtime/README.md) cover all three samplers, the three membership tests and the SAT reduction. I use a binary stack model that charges for arithmetic, scans and writing the complete output. I don't have a practical implementation of the full sampler. The result leaves P versus NP open.
 
 ## Reproducing the results
 
-From this directory run `make check` with Python 3.9 or later for small exact cases and `make pdf` with pdfLaTeX to rebuild the paper. For the proof use `make deps` and `make proof` with the [pinned Lean toolchain](lean/README.md) and Study 008 in its original location. The examples exercise individual steps at small sizes. They cannot establish asymptotic lower bounds.
+From this directory run `make check` with Python 3.9 or later for small exact cases and `make pdf` with pdfLaTeX to rebuild the paper. Use `make deps` and `make runtime` with the [pinned Lean toolchain](lean/README.md) and Study 008 in its original location. This runs `make proof` for the main results and then checks the binary running-time proofs. The examples exercise individual steps at small sizes. They cannot establish asymptotic lower bounds.
 
 I set the research direction, wrote and refined the prompts, redirected the work when it stalled and brought the three questions together. I asked for one sampler across lengths and for the SAT encoding to stay fixed. I used OpenAI Astra to help develop the arguments, formalize them in Lean, check the literature and prepare the paper and code.
