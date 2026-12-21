@@ -1,6 +1,6 @@
 # Study 010 · Lean proofs for random finite prices
 
-[Paper](../paper.pdf) · [Study](../README.md) · [Statements and quantifiers](STATEMENTS.md) · [Entry point](Study010.lean)
+[Paper](../paper.pdf) · [Study](../README.md) · [Statements and quantifiers](STATEMENTS.md) · [Entry point](Study010.lean) · [Running time](../runtime/README.md)
 
 ## Reproduce the proofs
 
@@ -8,17 +8,17 @@ Check out the repository with [Study 008](../../008-additions-and-comparisons/le
 
 ```sh
 make deps
-make proof
+make runtime
 cd lean
 lake env lean Study010.lean
 sha256sum -c SHA256SUMS
 ```
 
-The first target retrieves the mathlib cache. The second builds the modules from both studies needed for 010, then checks [three restatements](../code/CheckStatements.lean) against the original integer powers, products and success fractions. The two commands in `lean` print the axiom dependencies and compare the files with their checked versions. The [saved report](checked.txt) lists 18 declarations. They and the three restatements use only `propext`, `Classical.choice` and `Quot.sound`. Large powers and unused arguments can produce linter messages.
+The first target retrieves the mathlib cache. The second runs `make proof` to build both studies and check [three restatements](../code/CheckStatements.lean) against the original integer powers, products and success fractions. It then builds the [binary stack proofs](../runtime/README.md) in a fresh directory. The two commands in `lean` print the axiom dependencies and compare the files with their checked versions. The [saved report](checked.txt) lists 18 declarations. They and the three restatements use only `propext`, `Classical.choice` and `Quot.sound`. Large powers and unused arguments can produce linter messages.
 
 ## Where to start
 
-The main namespace is `Astra.Finite`. The [statement guide](STATEMENTS.md) explains what the bounds count and the distinction between the verified resource inequalities and the running-time argument in Section 10.
+The main namespace is `Astra.Finite`. The [statement guide](STATEMENTS.md) explains what the bounds count. The namespace `PriceTime` in the [running-time supplement](../runtime/README.md) covers the algorithms in Sections 8 and 10.
 
 | Paper | Formal results |
 | --- | --- |

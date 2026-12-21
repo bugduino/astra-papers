@@ -1,9 +1,9 @@
 PYTHON ?= python3
 PDFLATEX ?= pdflatex
 LATEXFLAGS = -halt-on-error -file-line-error -no-shell-escape -interaction=nonstopmode -output-directory=.build
-IMPORTS = $(shell sed -n 's/^import Mathlib\./Mathlib./p' lean/*.lean ../008-additions-and-comparisons/lean/*.lean | sort -u)
+IMPORTS = $(shell sed -n 's/^import Mathlib\./Mathlib./p' lean/*.lean runtime/lean/*.lean ../008-additions-and-comparisons/lean/*.lean | sort -u)
 
-.PHONY: pdf check proof deps clean
+.PHONY: pdf check proof runtime deps clean
 
 pdf: paper.tex
 	mkdir -p .build
@@ -24,6 +24,9 @@ deps:
 proof:
 	cd lean && lake build
 	cd lean && lake env lean ../code/CheckStatements.lean
+
+runtime: proof
+	cd runtime && sha256sum --quiet -c SHA256SUMS && ./check.sh ../lean
 
 clean:
 	rm -rf .build

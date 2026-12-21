@@ -1,0 +1,525 @@
+Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
+Checking Clock.lean
+Checking Scan.lean
+Checking ForkClock.lean
+'PriceTime.Plan.Programs.correct' depends on axioms: [propext]
+'PriceTime.Plan.Programs.boundTime' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking BitStacks.lean
+Checking TimeWidth.lean
+Checking Loop.lean
+'PriceTime.Fast.loop' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking ForkRun.lean
+'PriceTime.Plan.Checks.launch' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking IndexClock.lean
+'PriceTime.tableIndex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PriceTime.depthIndex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PriceTime.satIndex' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking BitPass.lean
+Checking BitLong.lean
+Checking Selectors.lean
+'PriceTime.fieldPrime' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PriceTime.fieldRoot' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking BitDiv.lean
+Checking CardClock.lean
+'PriceTime.ampLaw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PriceTime.rawLaw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PriceTime.Fast.raw' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Parameters.lean
+'PriceTime.Fast.pHeader' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PriceTime.Fast.cHeader' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking BitOps.lean
+Checking ChirpTime.lean
+'PriceTime.openLines' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PriceTime.c_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PriceTime.d_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking BitControl.lean
+Checking Counts.lean
+'PriceTime.fLaw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PriceTime.cLaw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PriceTime.pLaw' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking BitScans.lean
+Checking LineProgram.lean
+'PriceTime.lines' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking BitRanges.lean
+Checking SeedClock.lean
+'PriceTime.Fast.fCount' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PriceTime.Fast.cCount' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PriceTime.Fast.pCount' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking BitBranch.lean
+'PriceTime.Binary.simulate' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking BitInput.lean
+Checking BitUnique.lean
+Checking UniformTickets.lean
+'PriceTime.tableTickets' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PriceTime.localTickets' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PriceTime.satTickets' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking BitSigned.lean
+Checking Digits.lean
+'PriceTime.digit' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking ReadClock.lean
+'PriceTime.Fast.parts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PriceTime.Fast.entry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PriceTime.Fast.amplitudeEntry' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Signed.lean
+'PriceTime.Domain.sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SampleBits.lean
+'PriceTime.fields' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking TableClock.lean
+'PriceTime.Domain.tabulate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PriceTime.fixedMap' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking EvalClock.lean
+'PriceTime.pins' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PriceTime.eval' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking WalkClock.lean
+'PriceTime.Fast.memo' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PriceTime.unfoldArray' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Rotation.lean
+'PriceTime.Rot.power' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PriceTime.Rot.zig' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Halves.lean
+'PriceTime.halfKey' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Tower.lean
+'PriceTime.towerTime' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking FixedRows.lean
+'PriceTime.fixedRows' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking GroupClock.lean
+'PriceTime.groupReport' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking RankClock.lean
+'PriceTime.labelTime' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SelectedSeeds.lean
+'PriceTime.tableKey' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PriceTime.satKey' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PriceTime.satLengths' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking LocalClock.lean
+'PriceTime.localEval' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking RoutesClock.lean
+'PriceTime.publicRouteTime' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Emit.lean
+'PriceTime.emit' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking TrajectoryClock.lean
+'PriceTime.walkSite' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking BitWriter.lean
+Checking LocalSampler.lean
+'PriceTime.wholeLocal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PriceTime.localLaw' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking MarksClock.lean
+'PriceTime.readTime' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PriceTime.tableMarks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PriceTime.marksTime' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PriceTime.routeTime' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SplitWalk.lean
+'PriceTime.Quad.rotated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PriceTime.Quad.sizeHalf' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking LocalCheck.lean
+'PriceTime.inputWord' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PriceTime.readJob' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PriceTime.commandLocal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PriceTime.localTest' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking QuadProgram.lean
+'PriceTime.Quad.checked' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking FullWalk.lean
+'PriceTime.rotationTime' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PriceTime.routes' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking RawClock.lean
+Checking ViewClock.lean
+Checking SumClock.lean
+Checking Dimensions.lean
+Checking PacketClock.lean
+Checking AllFinite.lean
+Checking ClauseClock.lean
+Checking CubicView.lean
+Checking FlagClock.lean
+'PriceTime.flagTime' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking LineBridge.lean
+Checking MemberClock.lean
+'PriceTime.flagMember' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking WriteBits.lean
+Checking MaskClock.lean
+Checking LiteralClock.lean
+'PriceTime.writeFormula' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking AddressBits.lean
+Checking CubeData.lean
+'PriceTime.Table.matrix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PriceTime.Table.report' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SlotsClock.lean
+'PriceTime.slotTime' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking CubePins.lean
+Checking TableEval.lean
+'PriceTime.tableEval' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking TableSampler.lean
+'PriceTime.tableLaw' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking BankDims.lean
+Checking BankTap.lean
+'PriceTime.tapTime' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking BankLines.lean
+Checking BankRead.lean
+Checking TableTest.lean
+'PriceTime.tableMember' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking BankViewTime.lean
+'PriceTime.SatDim.matrix' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Positions.lean
+Checking JointCosts.lean
+Checking JointEval.lean
+Checking JointPins.lean
+'PriceTime.combinedTime' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking WriterRule.lean
+Checking JointWriter.lean
+'PriceTime.conditionalSatLaw' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking JointFormula.lean
+Checking LiteralPlan.lean
+'PriceTime.satFromLiterals' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Restrict.lean
+Checking MapTime.lean
+Checking Wiring.lean
+Checking Cascade.lean
+Checking BatchTime.lean
+Checking Climb.lean
+Checking BasicGates.lean
+Checking AdderStep.lean
+Checking AdderTime.lean
+Checking ScaleStep.lean
+Checking ScaleTime.lean
+Checking WeightTime.lean
+Checking BatchStore.lean
+Checking TensorStep.lean
+Checking Splice.lean
+Checking TransformTime.lean
+Checking FixedTensor.lean
+Checking SandwichTime.lean
+Checking EncodeTime.lean
+Checking HankelTime.lean
+Checking FoldTime.lean
+Checking PlaceTime.lean
+Checking WiredTable.lean
+Checking WiredGroups.lean
+Checking WiredFormula.lean
+Checking WiredBank.lean
+Checking WireBits.lean
+Checking SeedWires.lean
+Checking CompletePins.lean
+'PriceTime.literalCost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PriceTime.satLaw' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking BitLaws.lean
+'PriceTime.Binary.localBits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PriceTime.Binary.tableBits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PriceTime.Binary.satBits' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking BitTests.lean
+'PriceTime.Binary.tableTestBits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PriceTime.Binary.flagBits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PriceTime.Binary.localTestBits' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking BitCoherence.lean
+'PriceTime.Binary.singleTape' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PriceTime.Binary.singleTest' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking BitAccess.lean
+Checking BitDispatch.lean
+Checking BitTiming.lean
+'PriceTime.Binary.Meter.expand' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking BitDevice.lean
+'PriceTime.Binary.Meter.sampler' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PriceTime.Binary.Meter.test' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking BitFunctional.lean
+'PriceTime.Binary.Meter.uniqueSample' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PriceTime.Binary.Meter.uniqueTest' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PaperCosts.lean
+'PriceTime.Binary.tableUnary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PriceTime.Binary.localUnary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PriceTime.Binary.satUnary' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking BitOrder.lean
+'PriceTime.Binary.inputOrder' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PriceTime.Binary.inputAll' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PriceTime.Binary.exponent' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking ReductionInput.lean
+Checking ReductionWord.lean
+Checking ReductionTape.lean
+Checking ReductionPrefix.lean
+'PriceTime.Extension.prefixTime' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking ReductionMask.lean
+Checking ReductionProof.lean
+'PriceTime.Extension.correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PriceTime.Extension.construct' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking ReductionTime.lean
+'PriceTime.Extension.reduceSAT' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking AuditPrices.lean
+def PriceTime.Binary.Meter.Sample : PriceTime.Binary.Sampler →
+  PriceTime.Binary.Word → PriceTime.Binary.Word → PriceTime.Binary.Word → PriceTime.Binary.Word → ℕ → Prop :=
+fun s x y coins out t =>
+  let n := PriceTime.Binary.countBits x;
+  let b := PriceTime.Binary.countBits y;
+  ∃ k seed i j l,
+    PriceTime.Binary.Meter.Run s.request [n.out, b.out] k i ∧
+      PriceTime.Binary.Meter.Read k coins seed j ∧
+        PriceTime.Binary.Meter.Output s.prices [seed, n.out, b.out] out l ∧ t = n.ticks + b.ticks + i + j + l + 1
+def PriceTime.Binary.Meter.Decide : PriceTime.Code → PriceTime.Binary.Word → PriceTime.Binary.Word → ℕ → Prop :=
+fun c x out t =>
+  let n := PriceTime.Binary.countBits x;
+  ∃ seed i j,
+    PriceTime.Binary.Meter.Read n.out x seed i ∧
+      PriceTime.Binary.Meter.Run c [n.out, seed] out j ∧ t = n.ticks + i + j + 1
+def PriceTime.Binary.Recognizes : {α : Type} →
+  (α → ℕ) → {I : α → Type} → [inst : (x : α) → Astra.Finite.Radix (I x)] → ((x : α) → I x → Bool) → (α → Prop) → Prop :=
+fun {α} n {I} [(x : α) → Astra.Finite.Radix (I x)] v P =>
+  ∃ c p,
+    PriceTime.Poly p ∧
+      ∀ (x : α),
+        ∃ t ≤ p (n x),
+          PriceTime.Binary.Meter.Decide c (PriceTime.Binary.pad (n x) (Astra.Finite.Radix.key (I x → Bool) (v x)))
+            (if P x then [true] else []) t
+PriceTime.Binary.Meter.expand (N : ℕ) (c : PriceTime.Code) :
+  PriceTime.Binary.Meter.Covers N (PriceTime.Binary.Exec N c) (PriceTime.Binary.Meter.Run c)
+PriceTime.Binary.Meter.sampler {t : ℕ} {x y z u : PriceTime.Binary.Word} {s : PriceTime.Binary.Sampler}
+  (h : PriceTime.Binary.SampleRun s x y z u t) : ∃ k ≤ t, PriceTime.Binary.Meter.Sample s x y z u k
+PriceTime.Binary.Meter.test {t : ℕ} {x y : PriceTime.Binary.Word} {c : PriceTime.Code}
+  (h : PriceTime.Binary.DecideRun c x y t) : ∃ k ≤ t, PriceTime.Binary.Meter.Decide c x y k
+PriceTime.Binary.Meter.uniqueSample {u v : ℕ} {i j x y k : PriceTime.Binary.Word} {s : PriceTime.Binary.Sampler}
+  (p : PriceTime.Binary.Meter.Sample s i j k x u) (q : PriceTime.Binary.Meter.Sample s i j k y v) : x = y
+PriceTime.Binary.Meter.uniqueTest {u v : ℕ} {a : PriceTime.Code} {i x y : PriceTime.Binary.Word}
+  (p : PriceTime.Binary.Meter.Decide a i x u) (q : PriceTime.Binary.Meter.Decide a i y v) : x = y
+PriceTime.Binary.flagReader :
+  PriceTime.Binary.Recognizes PriceTime.FlagJob.n PriceTime.FlagJob.w fun x => Astra.word x.w ∈ Astra.CNF.flagged x.l
+PriceTime.Binary.localReader :
+  PriceTime.Binary.Recognizes PriceTime.WordJob.n PriceTime.WordJob.word fun x => Astra.Finite.Fixed.formula x.word
+PriceTime.Binary.tableReader :
+  PriceTime.Binary.Recognizes PriceTime.tableLength (fun x => x.snd) fun x =>
+    Astra.word x.snd ∈ (Astra.Finite.Cubic.canonical (Astra.Finite.Cubic.index ↑x.fst)).family ⋯
+PriceTime.Binary.inputOrder {I : Type} [Astra.Finite.Radix I] {n : ℕ} (w : I → Bool) (i : I)
+  (h : Astra.Finite.Radix.size I = n) :
+  (PriceTime.Binary.pad n (Astra.Finite.Radix.key (I → Bool) w))[n - (Astra.Finite.Radix.key I i + 1)]? = some (w i)
+PriceTime.Binary.inputAll {n : ℕ} (I : Type) [Astra.Finite.Radix I] (h : Astra.Finite.Radix.size I = n)
+  (tape : PriceTime.Binary.Word) (ht : List.length tape = n) :
+  ∃! w, PriceTime.Binary.pad n (Astra.Finite.Radix.key (I → Bool) w) = tape
+PriceTime.Binary.exponent {p : ℕ → ℕ} (a : PriceTime.Poly p) : ∃ c d, ∀ (n : ℕ), p n ≤ c * (n + 1) ^ d
+structure PriceTime.Extension.Instance : Type
+number of parameters: 0
+fields:
+  PriceTime.Extension.Instance.n : ℕ
+  PriceTime.Extension.Instance.c : ℕ
+  PriceTime.Extension.Instance.hn : 0 < self.n
+  PriceTime.Extension.Instance.hc : 0 < self.c
+  PriceTime.Extension.Instance.F : Astra.CNF.Formula self.n self.c
+constructor:
+  PriceTime.Extension.Instance.mk (n c : ℕ) (hn : 0 < n) (hc : 0 < c) (F : Astra.CNF.Formula n c) :
+    PriceTime.Extension.Instance
+def PriceTime.Extension.Runs : PriceTime.Binary.Sampler → (ℕ → ℕ) → PriceTime.Extension.Instance → (ℕ → ℤ) → Prop :=
+fun s P x f =>
+  (∃ t ≤ P (x.n + x.c),
+      PriceTime.Binary.Meter.Sample s (PriceTime.Binary.marks x.n) (PriceTime.Binary.marks x.c)
+        (PriceTime.Extension.formulaTape x) (PriceTime.Binary.stream f (PriceTime.Extension.N x)) t) ∧
+    PriceTime.Binary.parseMany (PriceTime.Extension.N x) (PriceTime.Binary.stream f (PriceTime.Extension.N x)) =
+      (List.map f (List.range (PriceTime.Extension.N x)), [])
+def PriceTime.Extension.completes : PriceTime.Extension.Instance → (ℕ → ℤ) → Prop :=
+fun x f =>
+  ∃ v ∈ (Astra.Finite.Cubic.canonical (PriceTime.Extension.idx x)).family ⋯,
+    PriceTime.Extension.matchesWord v fun j =>
+      f (Astra.Finite.Radix.key (Astra.Finite.Cubic.J (PriceTime.Extension.idx x) (PriceTime.Extension.N x)) j)
+PriceTime.Extension.formulaUnique {x y : PriceTime.Extension.Instance} (n : x.n = y.n) (c : x.c = y.c)
+  (h : PriceTime.Extension.formulaTape x = PriceTime.Extension.formulaTape y) : x = y
+PriceTime.Extension.inputFits (x : PriceTime.Extension.Instance) :
+  PriceTime.Extension.input x < 2 ^ PriceTime.Extension.dataBits x.n x.c
+PriceTime.Extension.reduceSAT :
+  ∃ s P,
+    PriceTime.Poly P ∧
+      ∀ (x : PriceTime.Extension.Instance),
+        ∃ f,
+          PriceTime.Extension.Runs s P x f ∧
+            (∀ i < PriceTime.Extension.N x, f i = 0 ∨ f i = 1 ∨ f i = 2) ∧
+              (PriceTime.Extension.completes x f ↔ ∃ z, Astra.CNF.Satisfies x.F z)
+PriceTime.Extension.construct : PriceTime.Emits PriceTime.Extension.cfg PriceTime.Extension.part
+PriceTime.Extension.correct (x : PriceTime.Extension.Instance) (f : ℕ → ℤ)
+  (e :
+    ∀ (j : PriceTime.Extension.Coord x),
+      f (Astra.Finite.Radix.key (PriceTime.Extension.Coord x) j) = PriceTime.Extension.part x j) :
+  PriceTime.Extension.completes x f ↔ ∃ z, Astra.CNF.Satisfies x.F z
+def PriceTime.Binary.Produces : {I X : Type} →
+  [inst : Astra.Finite.Radix I] →
+    [inst : Fintype X] → PriceTime.Binary.Sampler → (ℕ → ℕ) → ℕ → ℕ → (Astra.Finite.Fair X → I → ℝ) → Prop :=
+fun {I X} [Astra.Finite.Radix I] [Fintype X] s P n b draw =>
+  ∀ (tape : { z // List.length z = Astra.Finite.bitsFor X }),
+    ∃ f,
+      (∃ t ≤ P (n + b),
+          PriceTime.Binary.Meter.Sample s (PriceTime.Binary.marks n) (PriceTime.Binary.marks b) (↑tape)
+            (PriceTime.Binary.stream f n) t) ∧
+        PriceTime.Binary.parseMany n (PriceTime.Binary.stream f n) = (List.map f (List.range n), []) ∧
+          ∀ (j : I),
+            Astra.Finite.Radix.key I j < n ∧
+              ↑(f (Astra.Finite.Radix.key I j)) =
+                draw ((PriceTime.Binary.fairTape (Astra.Finite.bitsFor X)).symm tape) j
+PriceTime.Binary.singleTape {u v : ℕ} {a b k x y : PriceTime.Binary.Word} {s : PriceTime.Binary.Sampler}
+  (p : PriceTime.Binary.SampleRun s a b k x u) (q : PriceTime.Binary.SampleRun s a b k y v) : x = y
+PriceTime.Binary.singleTest {u v : ℕ} {k x y : PriceTime.Binary.Word} {c : PriceTime.Code}
+  (p : PriceTime.Binary.DecideRun c k x u) (q : PriceTime.Binary.DecideRun c k y v) : x = y
+PriceTime.Binary.tableUnary :
+  ∃ s P,
+    PriceTime.Poly P ∧
+      ∀ (n b : ℕ) (big : 4096 * Astra.Finite.Cubic.M 0 ≤ n) (h : n ≤ b),
+        PriceTime.Binary.Produces s P n b (Astra.Finite.Cubic.draw ⋯ h)
+PriceTime.Binary.localUnary :
+  ∃ s P,
+    PriceTime.Poly P ∧
+      ∀ (n b : ℕ),
+        4096 * Astra.Finite.Cubic.M 0 ≤ n →
+          n ≤ b → PriceTime.Binary.Produces s P n b (Astra.Finite.Fixed.roll (Astra.Finite.Cubic.index n) n b)
+PriceTime.Binary.satUnary :
+  ∃ s P,
+    PriceTime.Poly P ∧
+      ∃ L₀,
+        ∀ L ≥ L₀,
+          ∃ (hi :
+            Astra.Finite.Packed.Fits Astra.Finite.Packed.constant L
+              (Astra.Finite.Packed.index Astra.Finite.Packed.constant L))
+            (ho : Astra.Finite.Fixed.factor L * Astra.Finite.Fixed.dist (Astra.Finite.Fixed.index L) ≤ L),
+            ∀ (B : ℕ) (h : 5 * L + 1 ≤ B),
+              PriceTime.Binary.Produces s P (5 * L + 1) B (Astra.Finite.Packed.draw hi ho h)
+PriceTime.Binary.simulate (c : PriceTime.Code) : PriceTime.Binary.Works c
+PriceTime.Binary.operate_ok (o : PriceTime.Op) (x y : ℕ) :
+  (PriceTime.Binary.operate o (PriceTime.Binary.encode x) (PriceTime.Binary.encode y)).out =
+    PriceTime.Binary.encode (o.apply x y)
+PriceTime.Binary.operate_cost (o : PriceTime.Op) (x y : ℕ) :
+  (PriceTime.Binary.operate o (PriceTime.Binary.encode x) (PriceTime.Binary.encode y)).ticks ≤
+    8 * (PriceTime.width x + PriceTime.width y + 1) ^ 2
+PriceTime.Binary.fairTape (k : ℕ) : Fin (2 ^ k) ≃ { w // List.length w = k }
+PriceTime.Binary.stream_ok (f : ℕ → ℤ) (k : ℕ) :
+  PriceTime.Binary.parseMany k (PriceTime.Binary.stream f k) = (List.map f (List.range k), [])
+def PriceTime.Binary.Generates : {α : Type} →
+  (α → ℕ) → (α → ℕ) → (X : α → Type) → [inst : (x : α) → Fintype (X x)] → (PriceTime.Toss X → (ℕ → ℤ) → Prop) → Prop :=
+fun {α} n b X [(x : α) → Fintype (X x)] ok =>
+  ∃ s P,
+    PriceTime.Poly P ∧
+      ∀ (x : PriceTime.Toss X),
+        ∃ f,
+          PriceTime.Binary.SampleRun s (PriceTime.Binary.marks (n x.fst)) (PriceTime.Binary.marks (b x.fst))
+              (PriceTime.Binary.pad (Astra.Finite.bitsFor (X x.fst)) ↑x.snd) (PriceTime.Binary.stream f (n x.fst))
+              (P (n x.fst + b x.fst)) ∧
+            PriceTime.Binary.parseMany (n x.fst) (PriceTime.Binary.stream f (n x.fst)) =
+                (List.map f (List.range (n x.fst)), []) ∧
+              ok x f
+PriceTime.Binary.localBits :
+  PriceTime.Binary.Generates PriceTime.TableJob.n PriceTime.TableJob.b PriceTime.sims fun x f =>
+    ∀ (j : PriceTime.points x),
+      ↑(f (Astra.Finite.Radix.key (PriceTime.points x) j)) =
+        Astra.Finite.Fixed.roll (Astra.Finite.Cubic.index x.fst.n) x.fst.n x.fst.b x.snd j
+PriceTime.Binary.tableBits :
+  PriceTime.Binary.Generates PriceTime.TableJob.n PriceTime.TableJob.b PriceTime.trials fun x f =>
+    ∀ (h : x.fst.n ≤ x.fst.b) (j : PriceTime.cells x),
+      f (Astra.Finite.Radix.key (PriceTime.cells x) j) = Astra.Finite.Cubic.generate ⋯ h x.snd j ∧
+        ↑(f (Astra.Finite.Radix.key (PriceTime.cells x) j)) = Astra.Finite.Cubic.draw ⋯ h x.snd j
+PriceTime.Binary.satBits :
+  PriceTime.Binary.Generates PriceTime.SatJob.n PriceTime.SatJob.b PriceTime.seeds fun x f =>
+    ∀ (h : x.fst.n ≤ x.fst.b) (j : PriceTime.locations x),
+      f ↑j = Astra.Finite.Packed.generate ⋯ ⋯ h x.snd j ∧ ↑(f ↑j) = Astra.Finite.Packed.draw ⋯ ⋯ h x.snd j
+def PriceTime.Binary.Decides : {α : Type} →
+  (α → ℕ) → {I : α → Type} → [inst : (x : α) → Astra.Finite.Radix (I x)] → ((x : α) → I x → Bool) → (α → Prop) → Prop :=
+fun {α} n {I} [(x : α) → Astra.Finite.Radix (I x)] v P =>
+  ∃ c p,
+    PriceTime.Poly p ∧
+      ∀ (x : α),
+        PriceTime.Binary.DecideRun c (PriceTime.Binary.pad (n x) (Astra.Finite.Radix.key (I x → Bool) (v x)))
+          (if P x then [true] else []) (p (n x))
+PriceTime.Binary.tableTestBits :
+  PriceTime.Binary.Decides PriceTime.tableLength (fun x => x.snd) fun x =>
+    Astra.word x.snd ∈ (Astra.Finite.Cubic.canonical (Astra.Finite.Cubic.index ↑x.fst)).family ⋯
+PriceTime.Binary.flagBits :
+  PriceTime.Binary.Decides PriceTime.FlagJob.n PriceTime.FlagJob.w fun x => Astra.word x.w ∈ Astra.CNF.flagged x.l
+PriceTime.Binary.localTestBits :
+  PriceTime.Binary.Decides PriceTime.WordJob.n PriceTime.WordJob.word fun x => Astra.Finite.Fixed.formula x.word
+PriceTime.literalCost : PriceTime.LiteralCost
+PriceTime.prefixCost : PriceTime.PrefixCost
+PriceTime.satLaw :
+  ∃ w,
+    (∀ (x : PriceTime.SatToss), w.len.run [↑x.snd, x.fst.n, x.fst.b] = x.fst.n) ∧
+      (∀ (x : PriceTime.SatToss) (h : x.fst.n ≤ x.fst.b) (j : PriceTime.locations x),
+          w.run [↑x.snd, x.fst.n, x.fst.b] ↑j = Astra.Finite.Packed.generate ⋯ ⋯ h x.snd j ∧
+            ↑(w.run [↑x.snd, x.fst.n, x.fst.b] ↑j) = Astra.Finite.Packed.draw ⋯ ⋯ h x.snd j) ∧
+        ∃ p, PriceTime.Poly p ∧ ∀ (x : PriceTime.SatToss), w.cost [↑x.snd, x.fst.n, x.fst.b] ≤ p (x.fst.n + x.fst.b)
+PriceTime.tableLaw :
+  ∃ w,
+    (∀ (x : PriceTime.TableToss), w.len.run [↑x.snd, x.fst.n, x.fst.b] = x.fst.n) ∧
+      (∀ (x : PriceTime.TableToss) (h : x.fst.n ≤ x.fst.b) (j : PriceTime.cells x),
+          w.run [↑x.snd, x.fst.n, x.fst.b] (Astra.Finite.Radix.key (PriceTime.cells x) j) =
+              Astra.Finite.Cubic.generate ⋯ h x.snd j ∧
+            ↑(w.run [↑x.snd, x.fst.n, x.fst.b] (Astra.Finite.Radix.key (PriceTime.cells x) j)) =
+              Astra.Finite.Cubic.draw ⋯ h x.snd j) ∧
+        ∃ p, PriceTime.Poly p ∧ ∀ (x : PriceTime.TableToss), w.cost [↑x.snd, x.fst.n, x.fst.b] ≤ p (x.fst.n + x.fst.b)
+PriceTime.wholeTable : PriceTime.Emits PriceTime.tableCoins PriceTime.tableOutput
+PriceTime.Table.matrix {α : Type} {Γ : PriceTime.Ctx α} {i : α → ℕ} (z : PriceTime.Table Γ i)
+  {x : (y : α) → Astra.Finite.Cubic.X (i y)}
+  (u : PriceTime.Fast Γ fun y => Astra.Finite.Radix.key (Astra.Finite.Cubic.X (i y)) (x y)) :
+  PriceTime.RowTime Γ fun y => Astra.Finite.Cubic.matrix (Astra.Finite.Cubic.canonical (i y)) (x y)
+PriceTime.Table.report {α : Type} {Γ : PriceTime.Ctx α} {i : α → ℕ} (z : PriceTime.Table Γ i)
+  {x : (y : α) → Astra.Finite.Cubic.X (i y)} {w : (y : α) → Astra.Finite.Cubic.I (i y) → Bool}
+  (u : PriceTime.Fast Γ fun y => Astra.Finite.Radix.key (Astra.Finite.Cubic.X (i y)) (x y))
+  (v : PriceTime.Fast Γ fun y => Astra.Finite.Radix.key (Astra.Finite.Cubic.I (i y) → Bool) (w y))
+  (j : (y : α) → Astra.Finite.Cubic.P (i y))
+  (h : PriceTime.Fast Γ fun y => Astra.Finite.Radix.key (Astra.Finite.Cubic.P (i y)) (j y)) :
+  PriceTime.Fast Γ fun y =>
+    Astra.Finite.Radix.key Bool (((Astra.Finite.Cubic.canonical (i y)).data (x y)).report (w y) (j y))
+PriceTime.flagMember : PriceTime.Test PriceTime.flagIn fun x => Astra.word x.w ∈ Astra.CNF.flagged x.l
+PriceTime.tableMember :
+  PriceTime.Test PriceTime.testTable fun x =>
+    Astra.word x.snd ∈ (Astra.Finite.Cubic.canonical (Astra.Finite.Cubic.index ↑x.fst)).family ⋯
+def PriceTime.PrefixCost : Prop :=
+PriceTime.Fast PriceTime.satCoins fun x =>
+  Astra.Finite.Radix.key (Astra.CNF.Fix x.fst.l → Bool) (PriceTime.pinWord ⋯ ⋯ (PriceTime.satSample x))
+PriceTime.SatDim.matrix {α : Type} {Γ : PriceTime.Ctx α} {i : α → ℕ} (z : PriceTime.SatDim Γ i)
+  {x : (y : α) → Astra.Finite.Packed.X (i y)}
+  (u : PriceTime.Fast Γ fun y => Astra.Finite.Radix.key (Astra.Finite.Packed.X (i y)) (x y)) :
+  PriceTime.RowTime Γ fun y => Astra.Finite.Packed.matrix (Astra.Finite.Packed.canonical ⋯) (x y)
+PriceTime.conditionalSatLaw (prefixCost : PriceTime.PrefixCost) :
+  ∃ w,
+    (∀ (x : PriceTime.SatToss), w.len.run [↑x.snd, x.fst.n, x.fst.b] = x.fst.n) ∧
+      (∀ (x : PriceTime.SatToss) (h : x.fst.n ≤ x.fst.b) (j : PriceTime.locations x),
+          w.run [↑x.snd, x.fst.n, x.fst.b] ↑j = Astra.Finite.Packed.generate ⋯ ⋯ h x.snd j ∧
+            ↑(w.run [↑x.snd, x.fst.n, x.fst.b] ↑j) = Astra.Finite.Packed.draw ⋯ ⋯ h x.snd j) ∧
+        ∃ p, PriceTime.Poly p ∧ ∀ (x : PriceTime.SatToss), w.cost [↑x.snd, x.fst.n, x.fst.b] ≤ p (x.fst.n + x.fst.b)
+def PriceTime.LiteralCost : Prop :=
+PriceTime.Literals PriceTime.satCoins fun y => PriceTime.Pins.packet ⋯ ⋯ (PriceTime.satSample y)
+PriceTime.Pins.identical {i o l B : ℕ} (h : Astra.Finite.Packed.Fits Astra.Finite.Packed.constant l i)
+  (r : Astra.Finite.Fixed.factor l * Astra.Finite.Fixed.dist o ≤ l) (x : Astra.Finite.Packed.Seeds i o l B) :
+  Astra.CNF.lock (Astra.CNF.encode (PriceTime.Pins.packet h r x) ⋯ ⋯) = PriceTime.pinWord h r x
+PriceTime.prefixFromLiterals (u : PriceTime.LiteralCost) : PriceTime.PrefixCost
+PriceTime.satFromLiterals (u : PriceTime.LiteralCost) : PriceTime.Emits PriceTime.satCoins PriceTime.satOutput
+PriceTime.localLaw :
+  ∃ w,
+    (∀ (x : PriceTime.LocalToss), w.len.run [↑x.snd, x.fst.n, x.fst.b] = x.fst.n) ∧
+      (∀ (x : PriceTime.LocalToss) (j : PriceTime.points x),
+          ↑(w.run [↑x.snd, x.fst.n, x.fst.b] (Astra.Finite.Radix.key (PriceTime.points x) j)) =
+            Astra.Finite.Fixed.roll (Astra.Finite.Cubic.index x.fst.n) x.fst.n x.fst.b x.snd j) ∧
+        ∃ p, PriceTime.Poly p ∧ ∀ (x : PriceTime.LocalToss), w.cost [↑x.snd, x.fst.n, x.fst.b] ≤ p (x.fst.n + x.fst.b)
+PriceTime.wholeLocal : PriceTime.Emits PriceTime.localCoins PriceTime.localOutput
+PriceTime.localTest : PriceTime.Test PriceTime.testIn fun x => Astra.Finite.Fixed.formula x.word
+PriceTime.lines {α : Type} {Γ : PriceTime.Ctx α} {t k r : α → ℕ} (u : PriceTime.Fast Γ t) (v : PriceTime.Small Γ t)
+  (hk : ∀ (x : α), 0 < k x) (ht : ∀ (x : α), 0 < t x) (hb : ∀ (x : α), r x ≤ t x) (hkt : ∀ (x : α), k x ≤ t x)
+  (h17 : ∀ (x : α), 17 ≤ t x) (i : (x : α) → Fin (r x * (2 * k x) + t x)) (j : PriceTime.Fast Γ fun x => ↑(i x)) :
+  (PriceTime.Fast Γ fun x => ↑((Astra.Finite.orderedLines ⋯ ⋯ ⋯ ⋯ ⋯).c (i x))) ∧
+    PriceTime.Fast Γ fun x => ↑((Astra.Finite.orderedLines ⋯ ⋯ ⋯ ⋯ ⋯).d (i x))
+PriceTime.satKey :
+  PriceTime.Fast (PriceTime.coins PriceTime.satIn PriceTime.seeds) fun z =>
+    Astra.Finite.Radix.key (PriceTime.seeds z.fst) (PriceTime.satSample z)
+PriceTime.tableKey :
+  PriceTime.Fast (PriceTime.coins PriceTime.tableIn PriceTime.trials) fun z =>
+    Astra.Finite.Radix.key (PriceTime.trials z.fst) (PriceTime.tableSample z)
+PriceTime.tableTickets : PriceTime.Tickets PriceTime.tableIn PriceTime.trials
+PriceTime.satTickets : PriceTime.Tickets PriceTime.satIn PriceTime.seeds
+PriceTime.localTickets : PriceTime.Tickets PriceTime.tableIn PriceTime.sims
+PriceTime.eval {α : Type} {Γ : PriceTime.Ctx α} {I D J : α → Type} [(x : α) → Astra.Finite.Radix (I x)]
+  [(x : α) → Astra.Finite.Radix (D x)] {u d : α → ℕ} {v : (x : α) → Astra.Finite.Sample (I x) (D x) (2 ^ u x) (d x)}
+  [(x : α) → Fintype (I x)] [(x : α) → Fintype (D x)] {ix : (x : α) → I x → J x} {j : (x : α) → J x}
+  {rows : (x : α) → D x → I x → ℕ} {pin : (x : α) → J x → ℤ}
+  (h : PriceTime.Fast Γ fun x => Astra.Finite.Radix.key (Astra.Finite.Sample (I x) (D x) (2 ^ u x) (d x)) (v x))
+  (m : PriceTime.Domain Γ I) (q : PriceTime.Domain Γ D) (ht : PriceTime.Fast Γ u) (st : PriceTime.Small Γ u)
+  (hd : PriceTime.Fast Γ d) (sd : PriceTime.Small Γ d) (pos : ∀ (x : α), 0 < d x) (site : PriceTime.Hit Γ ix j)
+  (row : PriceTime.RowTime Γ rows) (lock : PriceTime.Signed Γ fun x => pin x (j x)) :
+  PriceTime.Signed Γ fun x => Astra.Finite.integerEval (ix x) (v x) (rows x) (pin x) (j x)
+PriceTime.rotationTime {α : Type} {Γ : PriceTime.Ctx α} {n : α → ℕ} (u : PriceTime.Fast Γ n) (s : PriceTime.Small Γ n) :
+  PriceTime.Rot Γ fun x => Astra.Walk.run (n x)
+PriceTime.routes {α : Type} {Γ : PriceTime.Ctx α} {m q t d l r : α → ℕ}
+  {x : (y : α) → Astra.Moment.Prefix (m y) (d y) (l y)} (ht : ∀ (y : α), 0 < t y)
+  (room : ∀ (y : α), 2 ^ l y + m y * d y / t y ≤ q y) (pad : ∀ (y : α), q y * t y ≤ r y * m y)
+  (u : PriceTime.Domain Γ fun y => Fin (m y)) (v : PriceTime.Domain Γ fun y => Fin (d y))
+  (w : PriceTime.Domain Γ fun y => Fin (l y)) (b : PriceTime.Fast Γ t)
+  (k : PriceTime.Fast Γ fun y => Astra.Finite.Radix.key (Astra.Moment.Prefix (m y) (d y) (l y)) (x y))
+  (i : (y : α) → Fin (q y)) (j : (y : α) → Fin (t y)) (hi : PriceTime.Fast Γ fun y => ↑(i y))
+  (hj : PriceTime.Fast Γ fun y => ↑(j y)) (cap : PriceTime.Small Γ q) :
+  PriceTime.Fast Γ fun y => ↑(Astra.Finite.publicRoutes ⋯ ⋯ ⋯ (x y) (i y) (j y))
+Checked 1338 theorems in PriceTime, including generated theorems
+Axioms in their transitive closure #[propext, Quot.sound, Classical.choice]
+All extension modules passed.
