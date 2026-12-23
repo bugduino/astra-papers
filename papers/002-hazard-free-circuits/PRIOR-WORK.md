@@ -1,6 +1,6 @@
-# Where the new bound enters
+# How the hazard-free circuit bounds compare
 
-[Paper](paper.pdf) · [Study overview](README.md) · Literature review through 16 December 2026
+[Paper](paper.pdf) · [Study overview](README.md) · Review of 16 December 2026 · Ren comparison added 23 December 2026
 
 ## The question
 
@@ -10,7 +10,24 @@ Ikenmeyer, Komarath, Lenzen, Lysikov, Mokhov and Sreenivasaiah ask in [Section 7
 
 Theorem 2 gives such a bound. Starting with an optimal circuit and counting input nodes as well as gates adds at most $n+2$ nodes to the ordinary gate count. Expanding signed literals into inputs and negations adds at most $n$ more. These changes do not affect the required quantifiers. Theorem 1 further gives single-exponential dependence on $k$ and a deterministic generation algorithm.
 
-## Comparing the closest results
+## Ren and the single-exponential question
+
+Jiachen Ren, [*Fixed-parameter hazard-free circuits*](https://doi.org/10.5281/zenodo.25390094), 18 December 2026, Theorem 1 and Sections 5–6, especially page 8, treats the same design problem. Both constructions allow the unstable bits to occur anywhere. Both use a single circuit with shared gates, and both give an affirmative answer to the fixed-parameter size question. For $k=0$ the original circuit suffices. For $1\le k\le n$ the bounds are as follows.
+
+| Construction | Size | Deterministic construction time |
+| --- | --- | --- |
+| Ren, Theorem 1 | $2^{O(k\log(k+2))}(n+s+2)^{O(1)}$ | $2^{O(k\log(k+2))}(n+s+2)^{O(1)}$ |
+| Study 002, Theorem 1 | $2^{O(k)}(n+1)^{O(1)}(s+1)$ | $2^{O(k)}(n+s+1)^{O(1)}$ |
+
+Ren's equation (8) is linear in source size $s$ for fixed $n,k$. His Lemma 4 reuses tests of address bits within a block. For $d=1+\lfloor\log_2 n\rfloor$ each block extension uses $R=8d+1$ continuation copies. The two successive refinements have $B=1+(2k+1)d$ choices per step. The gate estimate contains $B^{2k}R^{2k+1}$. In Section 5 the exponent $q=4k+1$ of the logarithmic factor gives a cost of order $q^{O(q)}$ after extracting a polynomial in $n$. The same enumeration supports his deterministic bit-time estimate.
+
+In our construction a branch repairs a covered disagreement by parity or goes to a state with a smaller remaining allowance. The state keeps the current coloring indices and counters. No copy of the earlier sequence of repairs is needed. The count in [Section 7](paper.pdf#page=9) multiplies the number of distinct states by the new work in one state. The restricted decoder bound in Ren's Section 6 assumes access only to the specified test replies, allowing adversarial answers where the promise is silent. The circuits here also use the input literals.
+
+For polynomial-size source families, Ren's estimate is polynomial when $k\log(k+2)=O(\log n)$, for example $k=O(\log n/\log\log n)$ as $n$ grows. His page 8 asks whether the parameter factor can be reduced to $2^{O(k)}$. Theorem 1 here gives this factor, hence polynomial size and time throughout $k=O(\log n)$. To infer polynomial-time uniformity of the resulting family, assume a polynomial-time uniform source family and a polynomial-time computable budget. At $k=\Theta(\log n)$ the respective upper estimates are $n^{O(\log\log n)}$ and $n^{O(1)}$. The first estimate alone cannot establish that the construction needs superpolynomial cost.
+
+Ren reports Lean checks of endpoint identities and an explicit gate bound on page 8. His printing time is a written argument. For Study 002, [the Lean proof](lean/STATEMENTS.md) covers the pointer machine of Appendix A and its [simulation on eight binary stacks](lean/StackTable.lean#L116) in Appendix B, including the complete input and output. Neither the comparison between papers nor the literature review is a Lean theorem.
+
+## Other related work
 
 | Source | What it establishes | Why the comparison matters |
 | --- | --- | --- |
@@ -32,6 +49,4 @@ For a concrete comparison take $k=\lceil\log_2 n\rceil$. The logarithm of the 20
 
 The review searched arXiv, ECCC, proceedings, OpenAlex citation records, DataCite, Zenodo and public GitHub sources. Search terms included fixed-parameter tractability, bounded and limited hazard-freeness, Kleene circuits, unstable inputs, metastability containment and hazard-free Karchmer–Wigderson games. It checked the distinction between shared circuits and formulas and between known and unknown locations of unstable bits.
 
-I also followed the OpenAlex citation records for the 2019 journal paper, the 2023 communication game and the 2025 formula paper. I checked the current statement of the public Lean compiler linked above. The closest unrestricted circuit construction I found still has an exponent of $n$ that depends on $k$.
-
-I found no earlier proof of the general fixed-parameter circuit bound. The improvement I am proposing concerns the dependence on $n$ and $k$. Earlier work already formalizes important results on hazard-free computation. Citation indexes can miss recent or differently described work, and I welcome corrections.
+The original search also followed citations to the 2019 journal paper, the 2023 communication game and the 2025 formula paper. The comparison above refers to the [18 December record](https://doi.org/10.5281/zenodo.25390094). On 23 December the [DataCite version list](https://api.datacite.org/dois/10.5281/zenodo.25390093) linked that version alone. This was a targeted update. New or differently titled manuscripts may be missing from the indexes.

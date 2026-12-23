@@ -22,6 +22,7 @@ deps:
 
 proof:
 	cd lean && lake build
+	cd lean && lake env lean ../code/CheckBits.lean
 
 clean:
 	rm -rf .build

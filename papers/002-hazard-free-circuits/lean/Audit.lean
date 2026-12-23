@@ -186,6 +186,15 @@ import SourceLevels
 import SourceMeter
 import SourcePass
 import SourceProbe
+import StackConstruction
+import StackControl
+import StackExecute
+import StackFold
+import StackHeap
+import StackProgram
+import StackTable
+import StackTape
+import StackWords
 import StateStream
 import StateWorking
 import Steps
@@ -209,7 +218,50 @@ Fail the build for an admission, an extra axiom or a missing module.
 open Lean in
 run_cmd do
   let env ← getEnv
-  let modules : List Name := [`Addressed, `Arithmetic, `Bank, `BinaryField, `BitClock, `BitField, `BitScan, `BitSearch, `BitTables, `Buffers, `Build, `CachePlan, `CachedRows, `ChoiceOrder, `ChoiceStream, `ColorClock, `ColorSweep, `Colors, `Compare, `Construction, `ControlVisits, `Cover, `Cuts, `DigitJobs, `DigitLevels, `DigitLiterals, `DigitReads, `DigitSchedule, `Direct, `Emit, `Extension, `Factory, `Fast, `FastBound, `FieldAllowance, `FieldList, `FirstHash, `GateCost, `GateLine, `GateNumber, `GateOutput, `GateStream, `Gates, `Generated, `Greedy, `Growth, `Handles, `HashAssembly, `HashOutput, `HashSchedule, `HashTree, `HazardFPT, `Heap, `HeapTime, `IndexPolynomial, `InitialSweep, `KeyClock, `KeyLevels, `KeyMeter, `KeyProgram, `KeyRows, `KeyScan, `LocalStream, `LookupTable, `Mask, `Menu, `MenuCalls, `MenuKeys, `MessageRows, `NameTable, `Naming, `Network, `OffsetCopy, `OffsetFlow, `OffsetOutput, `OffsetWork, `OrderCost, `OrderStream, `PaidOutput, `PaidSurvey, `PairArray, `PairAssembly, `PairBit, `PairBranch, `PairBucket, `PairChoices, `PairCompiler, `PairComposition, `PairCopy, `PairCurve, `PairDependent, `PairDimensions, `PairDistinct, `PairDivide, `PairEquality, `PairEvery, `PairField, `PairFlat, `PairGreedy, `PairHashes, `PairInk, `PairInstruction, `PairJoin, `PairKeys, `PairKit, `PairLevels, `PairLists, `PairLogic, `PairLoop, `PairMachine, `PairMasks, `PairMemo, `PairMenu, `PairModulus, `PairMonomial, `PairName, `PairNodes, `PairNumbers, `PairPalette, `PairParity, `PairParts, `PairPicks, `PairPolynomial, `PairProduct, `PairProfiles, `PairReport, `PairRespond, `PairResult, `PairRow, `PairSaved, `PairScale, `PairSchedule, `PairSection, `PairSelect, `PairSend, `PairShrink, `PairSquare, `PairStage, `PairStartup, `PairStates, `PairToeplitz, `PairTrial, `PairUpdate, `PairVote, `PairWalk, `PairWords, `PairWriter, `PartStream, `Partition, `Pipeline, `ProfileStream, `Public, `Question, `RawProfiles, `ReadLevels, `ReadLiterals, `ReadOutput, `ReadStore, `Recolor, `Requests, `ResolverAction, `ResolverBits, `ResolverBound, `ResolverCost, `ResolverCurve, `ResolverField, `ResolverNames, `ResolverSum, `ResolverTests, `Result, `ScanAnswers, `ScanCompiler, `ScanKit, `ScanMenu, `ScanNames, `ScanOutput, `ScanRates, `ScanTests, `Schedule, `ScheduledOutput, `SeedFamily, `SeedRows, `SeedTree, `SourceClock, `SourceLevels, `SourceMeter, `SourcePass, `SourceProbe, `StateStream, `StateWorking, `Steps, `Strong, `Synthesis, `TableWork, `Tables, `Tape, `TemplateReads, `Toeplitz, `Transcript, `TreeClock, `Uniform, `Visits]
+  let modules : List Name := [
+    `Addressed, `Arithmetic, `Bank, `BinaryField, `BitClock,
+    `BitField, `BitScan, `BitSearch, `BitTables, `Buffers,
+    `Build, `CachePlan, `CachedRows, `ChoiceOrder, `ChoiceStream,
+    `ColorClock, `ColorSweep, `Colors, `Compare, `Construction,
+    `ControlVisits, `Cover, `Cuts, `DigitJobs, `DigitLevels,
+    `DigitLiterals, `DigitReads, `DigitSchedule, `Direct, `Emit,
+    `Extension, `Factory, `Fast, `FastBound, `FieldAllowance,
+    `FieldList, `FirstHash, `GateCost, `GateLine, `GateNumber,
+    `GateOutput, `GateStream, `Gates, `Generated, `Greedy,
+    `Growth, `Handles, `HashAssembly, `HashOutput, `HashSchedule,
+    `HashTree, `HazardFPT, `Heap, `HeapTime, `IndexPolynomial,
+    `InitialSweep, `KeyClock, `KeyLevels, `KeyMeter, `KeyProgram,
+    `KeyRows, `KeyScan, `LocalStream, `LookupTable, `Mask,
+    `Menu, `MenuCalls, `MenuKeys, `MessageRows, `NameTable,
+    `Naming, `Network, `OffsetCopy, `OffsetFlow, `OffsetOutput,
+    `OffsetWork, `OrderCost, `OrderStream, `PaidOutput, `PaidSurvey,
+    `PairArray, `PairAssembly, `PairBit, `PairBranch, `PairBucket,
+    `PairChoices, `PairCompiler, `PairComposition, `PairCopy, `PairCurve,
+    `PairDependent, `PairDimensions, `PairDistinct, `PairDivide, `PairEquality,
+    `PairEvery, `PairField, `PairFlat, `PairGreedy, `PairHashes,
+    `PairInk, `PairInstruction, `PairJoin, `PairKeys, `PairKit,
+    `PairLevels, `PairLists, `PairLogic, `PairLoop, `PairMachine,
+    `PairMasks, `PairMemo, `PairMenu, `PairModulus, `PairMonomial,
+    `PairName, `PairNodes, `PairNumbers, `PairPalette, `PairParity,
+    `PairParts, `PairPicks, `PairPolynomial, `PairProduct, `PairProfiles,
+    `PairReport, `PairRespond, `PairResult, `PairRow, `PairSaved,
+    `PairScale, `PairSchedule, `PairSection, `PairSelect, `PairSend,
+    `PairShrink, `PairSquare, `PairStage, `PairStartup, `PairStates,
+    `PairToeplitz, `PairTrial, `PairUpdate, `PairVote, `PairWalk,
+    `PairWords, `PairWriter, `PartStream, `Partition, `Pipeline,
+    `ProfileStream, `Public, `Question, `RawProfiles, `ReadLevels,
+    `ReadLiterals, `ReadOutput, `ReadStore, `Recolor, `Requests,
+    `ResolverAction, `ResolverBits, `ResolverBound, `ResolverCost, `ResolverCurve,
+    `ResolverField, `ResolverNames, `ResolverSum, `ResolverTests, `Result,
+    `ScanAnswers, `ScanCompiler, `ScanKit, `ScanMenu, `ScanNames,
+    `ScanOutput, `ScanRates, `ScanTests, `Schedule, `ScheduledOutput,
+    `SeedFamily, `SeedRows, `SeedTree, `SourceClock, `SourceLevels,
+    `SourceMeter, `SourcePass, `SourceProbe, `StackConstruction, `StackControl,
+    `StackExecute, `StackFold, `StackHeap, `StackProgram, `StackTable,
+    `StackTape, `StackWords, `StateStream, `StateWorking, `Steps,
+    `Strong, `Synthesis, `TableWork, `Tables, `Tape,
+    `TemplateReads, `Toeplitz, `Transcript, `TreeClock, `Uniform,
+    `Visits]
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
   let mut checked : Lean.CollectAxioms.State := {}
   let mut total := 0

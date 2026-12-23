@@ -13,6 +13,7 @@ Can one circuit handle every placement of up to $k$ unknown bits without an expo
 | What is the explicit factor in Theorem 2? | [theorem_two](Question.lean#L53) and [factor_growth](Growth.lean#L23) |
 | How large is the circuit in Theorem 1? | [strong_size](Strong.lean#L56), [strong_program](Addressed.lean#L12) and [logarithmic_size](Strong.lean#L89) |
 | Can a single algorithm build it within the claimed time? | [uniform](Uniform.lean#L16) for the program and [construction](Construction.lean#L25) for its execution on a heap |
+| Does the same bound hold when every bit operation is charged? | [circuit_compiler](StackTable.lean#L116) for a fixed finite controller and eight binary stacks |
 
 ## What the program does
 
@@ -32,7 +33,18 @@ The main argument has four parts.
 
 The [machine](PairMachine.lean) uses immutable pairs. [Heap.lean](Heap.lean) represents them by numeric addresses and [HeapTime.lean](HeapTime.lean#L60) proves that the address interpreter has the same clock. [Tape.lean](Tape.lean) bounds the size of the input and output encodings. The theorem includes loading the input and traversing the output.
 
-Appendix A describes the small differences between the two constructions. The Lean result is a proof of existence of a single program in this model. The [Python examples](../code/check_hazards.py) are independent tests.
+Appendix A describes the small differences between the two constructions. The Lean result is a proof of existence of a single program in this model. The two examples in the introduction and Section 3 illustrate the proof. The counts in [Section 7](../paper.pdf#page=9) use unpadded parity reports. The checked construction uses the padding described in [the statement guide](STATEMENTS.md). The [Python examples](../code/check_hazards.py) are independent tests.
+
+## From addresses to bits
+
+[Appendix B](../paper.pdf#page=14) explains the simulation. These are the main steps in the Lean proof.
+
+1. [StackControl](StackControl.lean) defines a deterministic transition and bounds the program counters. [StackWords](StackWords.lean) implements address transfers one bit at a time.
+2. [StackHeap](StackHeap.lean) scans the heap and restores every record. [StackProgram](StackProgram.lean) translates pointer instructions. [StackFold](StackFold.lean#L45) proves the invariant for nested folds. [StackExecute](StackExecute.lean#L46) covers every instruction and reproduces the heap and result pointer.
+3. [StackTape](StackTape.lean) proves unique parsing, input loading and output serialization. [StackConstruction](StackConstruction.lean#L44) combines these with the time bound, then applies the result to the compiler from Theorem 1.
+4. [StackTable](StackTable.lean#L116) gives the finite transition table and states the circuit guarantees explicitly. Both the state space and the eight top symbols have finite ranges. The transition has no heap lookup or word-copy operation.
+
+[CheckBits](../code/CheckBits.lean) runs 12 small programs and inputs against direct tree evaluation, including an empty fold, a nested fold and two references to the same value. These tests are separate from the theorem.
 
 ## Reproduce the checks
 
@@ -44,4 +56,4 @@ make proof
 make check
 ```
 
-[Audit.lean](Audit.lean) checks the axiom dependencies of every theorem in the study modules. The allowed axioms are `propext`, `Classical.choice` and `Quot.sound`. The [toolchain](lean-toolchain), [configuration](lakefile.toml) and [manifest](lake-manifest.json) pin Lean and its dependencies. The last command checks the Python output against [expected.txt](../code/expected.txt).
+[Audit.lean](Audit.lean) checks the axiom dependencies of every theorem in the study modules. The allowed axioms are `propext`, `Classical.choice` and `Quot.sound`. The [toolchain](lean-toolchain), [configuration](lakefile.toml) and [manifest](lake-manifest.json) pin Lean and its dependencies. The proof target also runs the bit-machine examples. The last command checks the Python output against [expected.txt](../code/expected.txt).

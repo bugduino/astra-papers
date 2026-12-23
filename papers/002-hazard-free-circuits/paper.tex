@@ -41,31 +41,41 @@
   {\large William Bergamo\par}
   {\small\itshape Independent Researcher\par}
   \vspace{2mm}
-  {\small 15 December 2026\par}
+  {\small 15 December 2026 \quad / \quad Revised 23 December 2026\par}
 \end{center}
 \begin{abstract}
-A Boolean circuit may return an unstable output even when every way
-of resolving its unstable inputs gives the same answer. We show that
-a circuit of size $s$ on $n$ inputs can be made free of these hazards
-for up to $k$ unstable inputs using $\cost(s+1)$ nodes. The positions
-of the unstable inputs need not be known in advance. This answers the
-size question of Ikenmeyer et al.\ (2019) and gives polynomial overhead
-for $k=O(\log n)$. The proof uses parity to repair tentative completions
-and reuses subcircuits after forgetting earlier choices. Lean verifies both size bounds and a deterministic construction
-in the stated time bound on a pointer machine.
+A circuit can give an unknown answer even when every completion of
+its input gives the same bit. We construct one circuit that avoids
+this hazard for every placement of at most $k$ unknown bits. For a
+source of size $s$ on $n$ inputs, the size is $\cost(s+1)$ and the
+deterministic construction time is $2^{O(k)}(n+s+1)^{O(1)}$. Both
+bounds are polynomial for $k=O(\log n)$ and polynomial $s$.
+Parity repairs a disagreement caused by filling an unknown bit.
+When a repair requires a fresh start, many branches can use the
+same subcircuit. We bound the number of such subcircuits by recording
+permissions for unknown bits in blocks with few stars.
+Lean verifies both size bounds and the deterministic construction
+time, including input and output on a finite controller with eight
+binary stacks.
 \end{abstract}
 
 \section{The question and the bounds}
-A partial word $x\in\{0,1,\st\}^n$ has a \emph{star} at each unstable
-position. Its completions replace stars independently by bits. A gate
-evaluates to the answer forced by its immediate inputs, or to $\st$
-if neither answer is forced. Thus $0\wedge\st=0$, $1\wedge\st=\st$
-and $\neg\st=\st$. For example, $x\vee\neg x$ gives $\st$ at $x=\st$,
-although both completions give 1. This is a hazard. A stable gate value
-agrees with that gate on every completion, by induction.
+Put an unknown bit $\st$ on the first input of
+\[
+ C(x_1,x_2)=(x_1\vee\neg x_1)\wedge x_2.
+\]
+At $(\st,1)$ the OR gate sees two unknowns and the circuit outputs
+$\st$. Yet $C(0,1)=C(1,1)=1$. This is a \emph{hazard}. Here we can
+just keep the wire $x_2$. How can we repair an arbitrary circuit
+when we do not even know which inputs will be unknown?
 
-Call a circuit \emph{$k$-hazard-free} if it has no hazard on any word
-with at most $k$ stars. We allow binary AND and OR, unary NOT, constants
+A partial word in $\{0,1,\st\}^n$ has a \emph{star} at each unstable
+position. Its completions replace stars independently by bits.
+AND and OR take minimum and maximum in $0<\st<1$. Negation
+exchanges 0 and 1 and fixes $\st$. Induction on the gates shows
+that every stable result agrees with every completion. A circuit
+is \emph{$k$-hazard-free} if its output equals the forced bit whenever all
+completions of a word with at most $k$ stars agree. We allow binary AND and OR, unary NOT, constants
 and unrestricted reuse. Size counts distinct nodes including inputs.
 All logarithms are binary unless marked otherwise.
 
@@ -76,22 +86,85 @@ $\cost(s+1)$ in deterministic time $2^{O(k)}(n+s+1)^{O(1)}$.
 \end{theorem}
 
 For $k=0$ the original circuit suffices. For $k>n$ use $k=n$.
-The earlier upper bound $(\mathrm e n/k)^{2k}(|C|+7)$ of
-\cite[Corollary 1.10]{IK} has an exponent of $n$ depending on $k$.
-Section 7 of that paper asks whether one can make this exponent
-absolute. Theorem~\ref{main} does so. It makes no claim to the
-depth guarantee of the earlier construction.
-
-\medskip
-\noindent\field{Methodology and AI assistance}
-William Bergamo directed the research, refined the prompts, redirected
-stalled work and requested a wider search for prior results. OpenAI
-Astra (\texttt{gpt-6.3-astra} in Codex) developed the arguments,
-searched the literature, drafted the paper and wrote the Lean and
-Python files. Section~\ref{scope} details the checks and their limits.
+The circuit receives only the partial input. Even at
+$k=\lceil\log n\rceil$, when listing the $\binom nk$ possible sets
+of exactly $k$ positions takes superpolynomial time,
+the factor $2^{O(k)}$ is polynomial in $n$.
 
 \newpage
-\linespread{1.18}\selectfont
+\linespread{1.10}\selectfont
+\noindent\field{A misleading disagreement}
+Give Alice a word forcing 1 and Bob a word forcing 0. They must have opposite \emph{known} bits somewhere. Otherwise
+they would have a common completion. In the example, try filling
+Alice's star with 0.
+\begin{center}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & Word & Forced output & Completion & Parity of completion\\
+\midrule
+Alice & $(\st,1)$ & 1 & $(0,1)$ & odd \\
+Bob   & $(1,0)$   & 0 & $(1,0)$ & odd \\
+\bottomrule
+\end{tabular}
+\end{center}
+On the completions, $\neg x_1$ separates Alice from Bob. On the
+original words it gives Alice a star. The equal parities tell us
+where to look instead. Deleting the differing first bits leaves
+opposite parities on the remaining bits. Here the remaining bit
+is $x_2$, which separates the original words.
+
+\medskip
+\noindent\field{From two bits to a circuit}
+The same calculation works in any group of positions in which only
+Alice can have a star and she has just one. Bob gives the parity of
+the group. Alice fills her star to match it. If that bit causes the
+disagreement, the parity on the remaining positions
+distinguishes the two words. Once the parity report, the position
+and the sign of the disagreement are fixed, the same test works
+for every pair in the branch. There is no need to identify a second particular
+bit. Alice and Bob describe a proof about sets of inputs. Their
+choices become OR and AND gates. The circuit never tests for a star.
+
+\medskip
+\noindent\field{Why starting over is affordable}
+If the offending position has no such group yet, give it one and
+decrease the number of stars still allowed outside the groups.
+Restart the argument for \emph{all} words meeting the new conditions.
+The next circuit can forget the old parities, the tentative
+completions and the path to this point. It can therefore feed every
+branch that reaches these conditions.
+
+We call these conditions a \emph{state}. Its description says which
+side may have stars at each position and gives two remaining
+allowances. To compress the description, we use $O(1+k/b)$ blocks
+and choose one of $2^{O(b)}$ colorings per block. A color records permission at a position.
+Here $b$ is of order $1+\log\log(2n)$. Multiplying these choices gives $2^{O(k+b)}$.
+The extra factor $2^{O(b)}$ fits in a polynomial in $n$.
+The key is to change one star's permission while preserving it
+at every other star. At positions known on both sides, the colors
+are free to change.
+
+\medskip
+\noindent\field{How this compares}
+Ikenmeyer et al.\ give a size bound
+$(\mathrm e n/k)^{2k}(|C|+7)$ and ask whether the polynomial
+exponent can be independent of $k$~\cite[Corollary 1.10 and Section 7]{IK}.
+Ren's Theorem~1~\cite{Ren} and Theorem~\ref{main} here both give
+such a bound. Ren obtains $2^{O(k\log(k+2))}$ as the parameter
+factor for size and construction time. His Section~6 asks about
+$2^{O(k)}$, the factor here. Section~\ref{scope} compares the two
+constructions. We make no corresponding depth claim.
+
+\medskip
+\noindent\field{Reading the proof}
+Sections~\ref{separate}--\ref{repair} turn the example into
+circuit rules. Section~\ref{simple} gives an elementary construction.
+For the sharper bound, Section~\ref{count} counts the states using
+the two lemmas proved in Sections~\ref{fast} and~\ref{change}.
+
+\newpage
+\linespread{1.15}\selectfont
 \section{Separating two sets of partial inputs}\label{separate}
 
 Let $f$ be the function computed by the original circuit. Alice has
@@ -118,7 +191,10 @@ AND and keep $P$ fixed. The gates do not compute the message.
 For each Alice word some child is stably 1, while for each Bob
 word all children are stably 0. The dual reasoning proves the
 AND rule. Announcements depend only on the speaker's word and the
-public choices made so far.
+public choices made so far. If several choices are legal we can
+fix the first one in a public order. A transcript is the resulting
+sequence of choices. The words consistent with it are still described
+by one set for Alice and one for Bob.
 
 \medskip
 \noindent\field{Using the original circuit}
@@ -140,7 +216,8 @@ Constants cause no difficulty. At the output, $P_g=P$ and $Q_g=Q$.
 \medskip
 \noindent\field{What is left at a literal}
 The sign of a literal fixes a position $i$ and a bit $a$.
-Alice's completed bit there is $a$, Bob's is $1-a$. When both
+For $x\in P_g$ and $y\in Q_g$, the completed bits there are
+$a$ and $1-a$, respectively. For instance, $a=0$ for $\neg x_i$. When both
 bits were stable, the original literal suffices. The obstruction
 is that the difference may have arisen by filling a star.
 The next section gives a repair that preserves sharing. In
@@ -148,16 +225,14 @@ particular, the separator built for one literal works for all
 ordinary gates using it in the same transcript.
 
 \medskip
-\noindent\field{Example}
-The circuit $(x_1\vee\neg x_1)\wedge x_2$ computes $x_2$.
-Take Alice's word $(\st,1)$ and Bob's word $(1,0)$. Filling the
-star with 0 gives opposite values of $\neg x_1$, but $\neg x_1$
-itself would be unstable for Alice. In this example both completed
-words have odd parity. Their disagreement in the first position
-therefore forces a disagreement in the second, where both words
-are stable. The literal $x_2$ separates the two original words.
-We will arrange for this parity argument to work on suitable
-sets of positions.
+\noindent\field{Why we keep sets of words}
+For the example in Section~1, after the tentative completion,
+Alice's word belongs to $P_{\neg x_1}$ and Bob's to $Q_{\neg x_1}$.
+A single witness of disagreement for this pair would say nothing
+about another pair reaching that literal. The replacement circuit
+must work on all of $P_{\neg x_1}$ and $Q_{\neg x_1}$. In the next
+step we split these sets using private announcements, so that one
+parity test will suffice on a whole branch.
 
 \newpage
 \section{Parity repair and restarts}\label{repair}
@@ -170,14 +245,18 @@ numbers of uncovered stars of Alice and Bob, respectively.
 Initially the family is empty and $u=v=k$. Each condition on
 stars concerns just one side of the separating problem.
 
+\medskip
+\noindent\field{Matching parity}
 For each covered position $i$ fix a containing mask $M_i$ publicly.
 In every mask the nonowner announces the parity of its bits.
 An uncovered star is filled with 0. A covered star at $i$ is filled by
 \begin{equation}\label{fill}
  p_i\ \oplus\ \parity(M_i\setminus\{i\}),
 \end{equation}
-where $p_i$ is the nonowner's parity on $M_i$ and the remaining
-parity is taken on the owner's word. This is a private completion
+where $\oplus$ is addition modulo two, $p_i$ is the nonowner's
+parity on $M_i$ and the remaining parity is taken on the owner's
+word. In the first example, with $M_1=\{1,2\}$, Alice inserts
+$1\oplus 1=0$. This is a private completion
 once the announcements are fixed. Even for overlapping masks the
 rule only uses stable bits and asks for agreement on the selected
 mask at the star being filled.
@@ -187,7 +266,8 @@ $a,1-a$, split privately on whether the bit was a star. The two
 sides cannot both have a star there. Within a mask one side is
 stable, and uncovered stars were all filled with 0. If an
 announcement is impossible on one side, use the constant required
-on the other side. The two remaining cases are as follows.
+on the other side. If both bits are stable, use the literal itself. Otherwise
+exactly one party has a star.
 
 \medskip
 \noindent\field{Covered star}
@@ -195,11 +275,19 @@ Both parties have total completed parity $p_i$ in $M_i$, since
 the owner has its unique star at $i$. On deleting $i$ the
 respective parities are $p_i\oplus a$ and $p_i\oplus(1-a)$.
 All remaining bits in the mask are stable. Test whether their
-parity equals $p_i\oplus a$. This separates the required sets.
+parity equals $p_i\oplus a$. The test returns 1 for every Alice
+word in the branch and 0 for every Bob word, regardless of which
+party owns the mask.
 It also works for an empty remainder, whose parity is 0.
-One can compute parity and its complement together from the empty
-prefix by adjoining each bit with two ANDs and one OR for each
-polarity, using at most $10n+2$ nodes with signed literals.
+To see the gate cost, let $E,O$ indicate even and odd parity of
+the prefix already read, starting at $(1,0)$. For the next bit $z$
+replace them simultaneously by
+\[
+ ((E\wedge\neg z)\vee(O\wedge z),\quad
+  (O\wedge\neg z)\vee(E\wedge z)).
+\]
+Each polarity uses two ANDs and one OR, for at most $10n+2$
+nodes in all with signed literals.
 
 \medskip
 \noindent\field{Uncovered star}
@@ -212,14 +300,63 @@ covered. Then the new state contains both sets of words in this
 branch. Reuse its separator, forgetting the earlier parity reports.
 The sum $u+v$ decreases, so these dependencies are acyclic.
 
-Sections~\ref{simple} and~\ref{fast} give two ways to implement
-the last step. The first uses overlapping masks and gives the
-bound of Theorem~\ref{lean}. The second keeps a short description of a partition
-and gives Theorem~\ref{main}. The distinction matters when $k$
-grows with $n$. Recording the identities of $k$ individual stars
-can already require $\log\binom{n}{k}$ bits. A description using
-$O(k+\log(2n))$ bits instead will allow us to store all possible
-states in the desired circuit size.
+\newpage
+\medskip
+\noindent\field{What a restart must preserve}
+For a state $D$, let $X_D$ be \emph{all} words in $X$ satisfying
+Alice's conditions and $Y_D$ all words in $Y$ satisfying Bob's.
+Any initial partition conditions stay in force. Suppose a branch
+reaches a new state $D'$ with remaining obligations $P',Q'$.
+It suffices to prove
+\[
+                  P'\subseteq X_{D'},\qquad Q'\subseteq Y_{D'}.
+\]
+There is no reverse inclusion to prove. A separator for
+$(X_{D'},Y_{D'})$ already gives the right stable answer on each
+of these subsets. In particular it need not reproduce the value of
+the old literal on unrelated words. This is why the construction
+may restart at the \emph{output} of the original circuit.
+
+\medskip
+\noindent\field{Two branches, one wire}
+Consider the function $x_4$ computed by
+\[
+ (x_1\vee\neg x_1)\wedge(x_3\vee\neg x_3)\wedge x_4
+\]
+with $k=2$. Suppose Alice owns the mask $\{1,2\}$, the remaining
+positions are uncovered and $(u,v)=(1,2)$. Take Alice's word
+$(\st,0,\st,1)$. Two possible words for Bob give different reports
+on the mask.
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}ccc@{}}
+\toprule
+Bob's word & Bob's parity on $\{1,2\}$ & Alice's completion \\
+\midrule
+$(0,0,1,0)$ & 0 & $(0,0,0,1)$\\
+$(1,0,1,0)$ & 1 & $(1,0,0,1)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In both branches the completed literal $\neg x_3$ gives 1 for
+Alice and 0 for Bob. In both it reads a star on Alice's actual word.
+For these inputs the parties can choose the same new mask
+$\{3,4\}$ owned by Alice. For example, in the construction of
+Section~\ref{simple}, name the positions $000,001,010,011$. Each party can require the middle bit to be 1.
+This isolates position 3 from every other star.
+
+The successor keeps the two masks, their owner and $(u,v)=(0,2)$.
+It accepts either old parity. A single wire from its output supplies
+the repair in both branches. The old reports still determine the
+wiring in the two parent branches, but they cost no extra copies
+of the successor. This is a static circuit with shared gates.
+No execution goes back to an earlier gate.
+
+Section~\ref{simple} implements protection with overlapping masks,
+giving Theorem~\ref{lean}. Sections~\ref{fast}--\ref{count} use a
+short description of a partition to prove Theorem~\ref{main}.
+Recording $k$ individual positions can require $\log\binom{n}{k}$
+bits. We will index the states using only $O(k+\log(2n))$ bits.
 
 \newpage
 \section{An elementary fixed-parameter bound}\label{simple}
@@ -282,7 +419,12 @@ $C(k)=38\cdot3^{2k+1+q}(2^{2k}+2)^2 q!\,2^{1+q}$.
 
 To prove Theorem~\ref{main} we replace the list of overlapping masks
 by a coloring. Write $I,J$ for the sets of stars of Alice and Bob.
-The first step makes each set sparse within every block.
+The first step partitions the positions so that each block
+contains few stars of each side.
+
+A block may still contain many known bits. The bound we need is on
+the number of stars it contains, so the parties can later describe
+what happens at those stars without naming all the positions.
 
 \begin{lemma}\label{hash}
 For $1\le w\le n$ one can list a family of maps $[n]\to[w]$
@@ -291,7 +433,9 @@ some member. The family has $2^{O(w)}(w\log(2n))^{O(1)}$ compact
 descriptions, generated in the same time bound.
 \end{lemma}
 \begin{proof}
-Write $L=\lceil\log(2n)\rceil$. For $w=1$ the constant map works.
+Write $L=\lceil\log(2n)\rceil$. We first reduce the range by
+polynomial evaluation, then by a linear map, and finally by
+recursively splitting the reduced range. For $w=1$ the constant map works.
 Otherwise use the $L$ bits of each position name as the coefficients
 of a polynomial of degree less than $L$. Work over a field of size
 a power of two in $(w^2L,2w^2L]$. Among all evaluation points one
@@ -331,7 +475,11 @@ Bob announces the counts of his stars in these $\lceil k/b\rceil$
 sets. For each count $v>b$ he announces a fresh map as in the
 lemma for those $v$ stars and subdivides by batches of $b$ colors.
 This gives at most $\lceil k/b\rceil+k/b$ blocks, each having at
-most $b$ stars per side. The cost is counted in Section~\ref{count}.
+most $b$ stars per side. Indeed each split adds
+$\lceil v/b\rceil-1\le v/b$ blocks, and subdividing cannot
+increase Alice's count. The maps $h_A,h_B$
+are retained for forming masks later. Section~\ref{count} counts
+all choices.
 
 \newpage
 \section{Changing one star's color}\label{change}
@@ -339,6 +487,9 @@ most $b$ stars per side. The cost is counted in Section~\ref{count}.
 Use colors $A,B,U$ for positions where only Alice can have a star,
 only Bob can have one, or either can. The coloring describes
 permissions, so it may change arbitrarily on positions with no stars.
+It suffices to separate positions requesting \emph{different} colors.
+In particular, two stars that keep the same color can also
+share a field value in the construction below.
 
 \begin{lemma}\label{colors}
 For each block there is a public list of $2^{O(b)}$ colorings,
@@ -364,15 +515,16 @@ on at most $2b$ field elements. There are $|K|^r=2^{O(b)}$
 points. To obtain the family, greedily cover the at most
 $(1+3|K|)^{2b}$ prescriptions. A random map covers any fixed one
 with probability at least $3^{-2b}$, so some map covers that
-fraction of the remaining list at each round. Thus $2^{O(b)}$
-maps suffice. Include the constant $U$ map. Exhaustive search for
+fraction of the remaining list at each round. After $t$ rounds
+at most $(1+3|K|)^{2b}\exp(-t/3^{2b})$ remain. This is less
+than one for some $t=2^{O(b)}$. Include the constant $U$ map. Exhaustive search for
 each greedy choice takes $2^{b^{O(1)}}$ time.
 
-Let $P_0$ be the old evaluation point. Each party lists its stars
+The remaining task is to select a coloring without announcing
+the star positions. Let $P_0$ be the old evaluation point. Each party lists its stars
 in a private order and announces their count. The owner marks its
 slot for $i$. For every other slot, at position $j$, the speaker
-gives a point separating $p_i$ and $p_j$. There is no need to send
-$j$. Include $P_0$ and interpolate a curve $\gamma:K\to K^r$
+gives a point separating $p_i$ and $p_j$. Include $P_0$ and interpolate a curve $\gamma:K\to K^r$
 through the resulting at most $2b$ points at distinct fixed parameters.
 Each coordinate has degree at most $2b$. Each speaker sends the
 polynomials $p_j\circ\gamma$ for its slots, of degree at most $2b^3$,
@@ -421,26 +573,73 @@ of each side in the successor. Old parity reports are discarded.
 \noindent\field{Initial choices}
 The two initial hash indices cost $\cost$ possibilities. For
 $m=\lceil k/b\rceil$ the count vector has at most $\binom{k+m}{m}$
-choices. There are at most $k/b$ heavy parts, with counts $v_j$
+choices. Indeed a slack coordinate makes the
+sum of the counts exactly $k$, and $\binom{k+m}{m}\le 2^{k+m}$.
+There are at most $k/b$ heavy parts, with counts $v_j$
 summing to at most $k$. By Lemma~\ref{hash} their additional map
 indices together have at most
 \[
   \prod_{j:\,v_j>b} 2^{O(v_j)}(v_j L)^{O(1)}
        \le 2^{O(k)} L^{O(k/b)}=2^{O(k)}
 \]
-possibilities, using $\log L\le b$. Compact descriptions can be
+possibilities. Here $\prod_j v_j^{O(1)}\le 2^{O(\sum_j v_j)}$
+and $(k/b)\log L\le k$. Compact descriptions can be
 expanded on all $n$ positions once the transcript is fixed.
 
 \medskip
-\noindent\field{Sharing}
-Per initial transcript the number of states is at most
-$(k+1)^2(2^{O(b)})^{O(1+k/b)}=\cost$. A state needs at most
-$2^{2k}$ transcripts of parity reports, one copy of the ordinary
-circuit per transcript, and polynomially many extra nodes per
-literal for the splits, parity test and recoloring. Successors are
-shared and constructed in increasing order of $u+v$. Multiplying
-these bounds proves the size estimate. Each negative terminal
-can be implemented using one ordinary NOT gate.
+\noindent\field{Counting the distinct states}
+Let $m'$ be the number of blocks and let $D$ bound the number of
+listed colorings of one block. The two counters and the coloring
+indices completely specify the state once the initial transcript
+is fixed. Hence
+\[
+ \begin{aligned}
+ \text{Number of states}
+  &\le (k+1)^2D^{m'}
+   \le (k+1)^2\bigl(2^{O(b)}\bigr)^{O(1+k/b)}\\
+  &=(k+1)^2 2^{O(b+k)}\le \cost .
+ \end{aligned}
+\]
+Here $2^b=O(L)$, and $(k+1)^2$ is absorbed by $2^{O(k)}$.
+A whole block changes its coloring at a restart. Only the colors
+at the other stars need to be preserved. Even if several choices
+of the offending position lead to the same successor, its index
+omits the position itself.
+
+\newpage
+\noindent\field{Cost of one state}
+Build states in increasing order of $u+v$. For any earlier state
+we have already paid for its entire circuit. Using it in a new
+branch costs only a reference to its output. The new nodes are
+accounted for as follows.
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Choice or operation & Upper bound \\
+\midrule
+Joint parity reports & $2^{2k}$ per state\\
+Ordinary circuit with both signs & $2s$ nodes per report\\
+Splits, parity and color change & $(n+1)^{O(1)}$ nodes per literal\\
+\bottomrule
+\end{tabular}
+\end{center}
+Each of at most $2k$ masks contributes one bit to the joint report.
+For a fixed report, a literal's replacement is shared by all its
+uses. The parity test is linear in $n$. The announcement tree of
+Lemma~\ref{colors} is polynomial in $n$ and its leaves point to
+already built successors or constants. A negative input literal
+requires at most one ordinary NOT gate. Combining choices by binary
+AND and OR costs at most a constant times the number of branches.
+Including default constants, the total size is therefore bounded by
+\[
+ \underbrace{\cost}_{\text{initial choices}}\,
+ \underbrace{\cost}_{\text{states per choice}}\,
+ \underbrace{2^{2k}(s+1)(n+1)^{O(1)}}_{\text{new nodes per state}}
+ = \cost(s+1).
+\]
+The calculation adds the cost of each state once. Unfolding every
+reference into a fresh copy would invalidate it.
 
 \medskip
 \noindent\field{Uniformity}
@@ -450,40 +649,88 @@ particular word exists. In Lemma~\ref{colors} validate the slot
 counts, marked slot and its polynomial, degrees, old colors at
 $P_0$ for unmarked slots, and each claimed difference from $p_i$
 at the witness. These checks are per speaker against public data.
-Failure implies an empty side. Passing suffices for the root bound,
-even on fictitious messages. In binary, indices and gate addresses use
-polynomially many bits, giving the asserted generation time.
+Failure implies an empty side. On any transcript that passes, the
+announced univariate polynomials for differently colored slots
+are distinct by the checked witnesses. Thus the root bound supplies
+a response even if no pair of actual words could send that transcript.
+
+The algorithm can list the initial choices and the states in the
+order just described. It stores the output gate number of each
+completed state. Even searching this table by a linear scan for
+each reference costs only another factor $\cost$. Indices and gate
+addresses have $O(k+\log(n+s+1))$ bits by the size bound.
+All local generation work in the two lemmas is covered by
+$2^{O(k)}(n+s+1)^{O(1)}$, as is the product of any fixed number
+of such bounds. This gives the claimed deterministic time.
 \end{proof}
 
 \newpage
-\linespread{1.05}\selectfont
+\linespread{1.10}\selectfont
 \section{Comparison and verification}\label{scope}
 
-The parameter $k$ bounds the number of unstable positions in
-each input. A circuit must work for every placement of those
-positions. Specifying their locations to the designer would
-change the problem.
-
+\noindent\field{The same input guarantee}
+Ren~\cite[Theorem 1]{Ren} also starts with an arbitrary Boolean
+circuit and a budget. In both constructions a single circuit works
+for every placement of the stars. Both use binary AND and OR,
+unary NOT, constants and unrestricted fan-out. For $1\le k\le n$
+the relevant upper bounds are
 \begin{center}
 \small
-\renewcommand{\arraystretch}{1.22}
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{12pt}
 \begin{tabular}{@{}lll@{}}
 \toprule
-Construction & Dependence on $n,k$ & Guarantee\\
+Construction & Circuit size & Deterministic time \\
 \midrule
-Ikenmeyer et al.\ \cite{IK} & $(\mathrm e n/k)^{2k}$ & Size and depth bounds\\
-Theorem~\ref{lean} & $C(k)(n+1)^2$ & Size\\
-Theorem~\ref{main} & $\cost$ & Size and time$^\dagger$\\
+Ren~\cite{Ren} & $2^{O(k\log(k+2))}P$ & $2^{O(k\log(k+2))}P$\\
+Theorem~\ref{main} & $\cost(s+1)$ & $2^{O(k)}P$\\
 \bottomrule
-\end{tabular}\\[4pt]
-\begin{minipage}{0.94\linewidth}
-\footnotesize
-The middle column gives size factors up to constants, suppressing the
-linear dependence on original size plus one. $^\dagger$Lean verifies both theorems, including the time bound on a pointer machine.
-\end{minipage}
+\end{tabular}
 \end{center}
+Here $P$ denotes a possibly different fixed polynomial in $n+s+2$
+in each entry. Counting input records as nodes adds at most $n$
+for shared inputs. Ren's finer gate estimate is also linear in $s$
+for fixed $n,k$~\cite[Section 5, (8)]{Ren}. The comparison concerns
+the parameter factor.
 
-\noindent\field{Related work}
+\medskip
+\noindent\field{Where the costs differ}
+Ren uses parity tests on cuts of a block containing at most one
+star. Tests for the same address bit and side of a cut share an
+output. With $d=1+\lfloor\log n\rfloor$, the extension of a block
+uses $R=8d+1$ copies of the circuit for the remaining work.
+Two sequences of $k$ cuts refine a partition without merging any
+parts. With $B=1+(2k+1)d$ choices per step, the count in
+\cite[Sections 4--5]{Ren} contains $B^{2k}R^{2k+1}$. Absorbing the
+powers of $\log n$ into a fixed polynomial leaves the stated
+$2^{O(k\log(k+2))}$ factor. Indeed, put $q=4k+1$ and
+$x=1+\ln n$. The powers of $d$ cost at most $O(1)^q x^q$,
+and $x^q\le en(q/e)^q$ by maximizing $x^q e^{-x}$. Here a branch can instead refer to
+an existing separator once the permissions and counters agree.
+The state count in Section~\ref{count} pays for all these references
+without multiplying a continuation cost at every restart.
+
+\medskip
+\noindent\field{Logarithmically many stars}
+For $s=n^{O(1)}$, Ren's bound gives polynomial size and time when
+$k\log(k+2)=O(\log n)$. Section~6 of~\cite[p.~8]{Ren} asks whether
+$2^{O(k)}$ suffices. For example, take $k=\lceil\log n\rceil$.
+The two parameter estimates then give respectively
+\[
+ 2^{O(\log n\,\log\log n)}=n^{O(\log\log n)}
+ \qquad\text{and}\qquad 2^{O(\log n)}=n^{O(1)}.
+\]
+Theorem~\ref{main} thus guarantees polynomial cost throughout
+$k=O(\log n)$. If the source family is polynomial-time uniform
+and its budget is polynomial-time computable, the compiled family
+is polynomial-time uniform as well. These are upper
+bounds. They give no lower bound on Ren's construction. His
+antichain argument concerns a monotone decoder given only the test
+replies of his Lemma~3, with unspecified replies adversarial. Our circuit is free to use the original input literals.
+
+\newpage
+
+\noindent\field{Other models}
 Theorem 34 of \cite{IKS} bounds formula size using a factor
 $4^k(\sum_{i=0}^k\binom ni)^2$. Unfolding our shared states
 into a formula can duplicate them many times. Our estimates concern
@@ -500,18 +747,30 @@ The bound is $\phi(k)(L(f)+n+3)(n+1)^2$, where $L(f)$ counts
 ordinary gates. For Theorem~\ref{lean}, \texttt{Hazard.compile}
 uses $2s+1$ and half the displayed $C(k)$.
 For Theorem~\ref{main}, \texttt{Hazard.Machine.construction}
-gives one program that achieves both bounds. Appendix~\ref{machine}
-describes the model and the differences from the construction above.
+gives a program on a pointer machine. The theorem
+\texttt{Hazard.Machine.Binary.circuit\_compiler} gives a fixed
+finite controller operating on individual bits. Both prove the
+size and time estimates. Appendices~\ref{machine} and~\ref{bits}
+describe the checked construction and its cost.
 
 \medskip
 \noindent\field{Finite checks}
 The Python checks use truth tables through three variables
 and a sample on four variables. They test an explicit coloring
 of all positions, then test the polynomial recoloring step separately.
-The README gives reproduction instructions. These checks do not
-establish the asymptotic bounds. This draft has not been peer
-reviewed. No matching earlier general size bound was found in the
-search through 16 December 2026. Priority remains subject to correction.
+Twelve small runs also test the bit simulation
+against direct tree evaluation. The README gives reproduction
+instructions. These checks do not
+establish the asymptotic bounds. This research draft has not been peer reviewed.
+
+\medskip
+\noindent\field{Methodology and AI assistance}
+William Bergamo directed the research, refined the prompts, redirected
+stalled work and requested a wider search for prior results. OpenAI
+Astra (\texttt{gpt-6.3-astra} in Codex) developed the arguments,
+searched the literature, drafted the paper and wrote the Lean and
+Python files. Bergamo also requested a bit-level proof covering
+the complete input and output.
 
 \begingroup\small
 \begin{thebibliography}{9}
@@ -521,6 +780,10 @@ A.~Mokhov and K.~Sreenivasaiah.
 \href{https://doi.org/10.1145/3320123}{On the complexity of hazard-free circuits}.
 \emph{Journal of the ACM} 66(4), article 25, 2019.
 See Corollary 1.10, Theorem 5.3 and Section 7.
+\bibitem{Ren} J.~Ren.
+\href{https://doi.org/10.5281/zenodo.25390094}{Fixed-parameter hazard-free circuits}.
+Zenodo preprint, 18 December 2026.
+Theorem~1 and Sections~5--6, especially p.~8.
 \bibitem{IKS} C.~Ikenmeyer, B.~Komarath and N.~Saurabh.
 \href{https://doi.org/10.4230/LIPIcs.ITCS.2023.74}{Karchmer--Wigderson
 games for hazard-free computation}. \emph{ITCS}, 2023, article 74,
@@ -585,12 +848,140 @@ cell and for every execution of its body. The proof in
 address machine and bounds heap growth by the clock.
 
 The bound on $T$ includes building the input heap and traversing
-the entire output. Unary addresses give an input representation of
-size $O((n+s+1)^2)$ and an output of size $O(S(n+S+1))$.
-The formal time statement concerns pointer operations. To simulate
-them with bits, one may store the heap and stack sequentially,
-using binary pointers and scanning to the addressed record on each
-access. Both lists grow at most linearly in the clock, so this adds
-only a polynomial overhead and preserves the form of the bound.
-This last simulation is a separate observation.
+the entire output. Unary gate references give an input representation
+of size $O((n+s+1)^2)$ and an output of size $O(S(n+S+1))$.
+The remaining issue is the cost of following a pointer. With only
+bit operations available, locating a record may require a scan.
+Appendix~\ref{bits} gives a simulation with the same form of time
+bound, allowing a different absolute exponent.
+
+\newpage
+\section{From pointers to individual bits}\label{bits}
+
+How can the compiler follow an address without a random-access
+instruction? It keeps the records in order, moves earlier records
+to a temporary stack and restores them after the read. Even a full
+scan is affordable because the pointer clock bounds the number of
+records and every address in them.
+
+\medskip
+\noindent\field{The machine}
+One finite control state and the top symbols of eight stacks index
+a transition table. Each symbol is 0, 1 or empty. In one tick
+the table changes the control state and, independently for each
+stack, does nothing, pops one bit or pushes one specified bit.
+Popping an empty stack leaves it empty. The halt state is absorbing.
+Initially only the input stack is occupied. At halt the input is
+empty and the entire result is on the output stack.
+
+The six work stacks hold data, saved values, fold frames, heap
+records, the reversed part of a scan and temporary bits. Programs
+use sequencing, a branch and a loop with a top-symbol test.
+Each control dispatch costs a tick. To see why the control is
+finite, label each command occurrence with the commands still to
+run on exit. A sequence enters its first child with the second
+pending. A branch enters one child with the same continuation.
+A loop enters its body with the loop itself pending or passes to
+its continuation. The body returns to the same loop label on every
+iteration. Thus a fixed program needs only finitely many labels.
+The formal construction restricts the table to these labels and
+proves agreement with the command semantics at every tick.
+
+\medskip
+\noindent\field{Reading a circuit}
+Write $0_C$ for the empty cell and $[a,b]$ for a pair. Encode a list
+as successive pairs of head and tail ending in $0_C$. The numeral
+$\bar j$ is a list of $j$ empty cells. Bits as cells are $\bar 0$
+and $\bar 1$. Each record has the form $[\bar a,[\bar b,P]]$.
+The two tags and the payload $P$ are as follows.
+\begin{center}
+\small
+\begin{tabular}{@{}lcl@{}}
+\toprule
+Record & $ab$ & Payload \\
+\midrule
+Constant $v$ & 00 & $\bar v$\\
+Input $j$ & 01 & $\bar j$\\
+Negation of gate $r$ & 10 & $\bar r$\\
+Binary gate on $r,s$ & 11 & $[\bar v,[\bar r,\bar s]]$, with $v=1$ for OR, $v=0$ for AND\\
+\bottomrule
+\end{tabular}
+\end{center}
+Indices start at zero. Gate references count from the start of
+the remaining suffix.
+
+Let $L$ be the resulting list of records. The input tree is
+$[\bar n,[\bar k,L]]$. The output encodes the new record list alone. To serialize a tree, write 0 for $0_C$ and write
+$\sigma(a)\sigma(b)1$ for $[a,b]$, where $\sigma$ is this same
+serialization. The reader pushes address zero for each 0. For a 1
+it pops the right and left addresses, allocates their pair and
+pushes its address. For example, $00011$ constructs
+$[0_C,[0_C,0_C]]$. The final bit and a recursive parse from the
+right determine a unique last tree. The number of bits is exactly
+the number of cell occurrences, including empty cells.
+
+\newpage
+\noindent\field{Heap operations}
+Internally, address $j$ occupies $1^j0$ with its first bit at
+the top. Moving it means first placing a 0 on the destination,
+then transferring one 1 at a time and consuming the source
+delimiter. To copy it, also write a temporary copy and move that
+copy back. No instruction duplicates an unbounded word.
+
+The oldest pair is at the top of the heap stack, left field first.
+To read address $j+1$, remove the first 1 of its address and use
+the remaining $j$ ones to skip $j$ pairs. Move each field onto
+the undo stack. At the selected pair, also copy both fields to the
+data stack. Reversing the moves restores the heap, including the
+selected pair. Address zero has two zero projections. To allocate,
+move all pairs aside, counting from one, put the new pair at the
+bottom and restore the old pairs. The count is the new address.
+
+\medskip
+\noindent\field{Calls and folds}
+Each pointer instruction replaces the argument at the top of the data stack by
+its result. It preserves any older data and saved frames. A binary
+constructor saves its argument, evaluates the left child, restores
+the argument, evaluates the right child and allocates the pair.
+A test saves the argument while evaluating the condition, inspects
+the result's first bit and runs just the selected branch.
+
+A fold puts a 0 marker on the frame stack. It follows the right
+spine of the list and saves each left address with a leading 1,
+even when the address is zero. It then removes the heads in reverse
+order. For each head $x$ and current accumulator $a$, two allocations
+give the body its argument $[e,[x,a]]$, with $e$ the saved environment.
+The first 0 marker ends this fold. A nested fold uses a fresh marker.
+Induction on the spine gives exactly the pointer interpreter's heap
+and result. Output traversal opens each pair and visits the right
+child before the left. Pushing the tag at each visit produces
+$\sigma$ in forward order, including repeated uses of a shared cell.
+
+\medskip
+\noindent\field{Cost}
+Take $T$ as in Appendix~\ref{machine}, including input and output.
+The heap has at most $T$ records, each field at most $T+1$ bits.
+A field transfer uses at most $2T+5$ ticks, two per 1 for the
+loop test and move, plus five for the delimiter, exit test and
+sequencing. Skipping or restoring
+one pair, with loop control, fits in $4T+16$. Put
+$D=(T+1)(4T+16)$. A read or allocation costs at most $10D$,
+including both scans. The extra $4T+16$ in $D$ leaves room
+for a pair even on an empty heap.
+
+For example, the downward step of a fold opens a pair, swaps its
+fields on the data stack and saves the head with its marker. It
+costs at most $30D$. On the way up, restoring the head and building
+the two argument pairs costs at most $80D$ in addition to the body.
+The proof allows $200D$ per pointer-clock unit, including control
+and temporary copies. Each body execution is charged separately.
+Two final loop tests and two sequence dispatches add four ticks.
+The resulting bound is
+\[
+  200T(T+1)(4T+16)+4=O((T+1)^3).
+\]
+Substituting the bound on $T$ gives $2^{O(k)}(n+s+1)^{O(1)}$.
+The theorem \texttt{circuit\_compiler} in \texttt{StackTable.lean}
+fixes the finite machine and both exponents before $n,k$ and the
+source circuit. The time bound is external to the machine.
 \end{document}

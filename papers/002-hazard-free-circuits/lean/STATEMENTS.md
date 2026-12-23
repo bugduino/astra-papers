@@ -42,11 +42,25 @@ Here $S$ counts output records, including input and constant records. $T$ includ
 
 The [instruction set](PairMachine.lean#L50) operates on immutable pairs and the empty value. A fold pays for each cell it visits and for the work of its body. The [heap interpreter](Heap.lean#L110) uses zero for the empty address and stores two smaller addresses at each occupied address. It uses constant-time indexed reads and allocation. [Simulation](HeapTime.lean#L60) proves that the two clocks agree and limits growth to one new cell per charged step.
 
-The gate references on the tapes are unary. [Tape.lean](Tape.lean#L43) proves that the encoding is injective and bounds the size of the expanded representation, even when some heap cells are shared. The result is a machine-model bound. Appendix A gives the separate argument for polynomial overhead when simulating the address machine with bits. There is no benchmark or extraction claim about Lean's implementation of lists.
+The gate references on the tapes are unary. [Tape.lean](Tape.lean#L43) proves that the encoding is injective and bounds the size of the expanded representation, even when some heap cells are shared. The time bound on the address machine is the starting point for the bit bound below.
+
+### Finite control and bit cost
+
+[The final theorem](StackTable.lean#L116) chooses a finite type of states, a deterministic device and two absolute exponents. These choices precede $n,k$ and every valid nonempty input list. Each of the eight stack tops has three possibilities, empty, zero or one. A [transition](StackTable.lean#L29) changes state and can pop, push a single bit or leave each stack alone. No step sees the stack length. The time bound appears in the theorem as an upper bound on the number of transitions. The machine is never given a clock, output or certificate.
+
+The [input](PairCompiler.lean#L19) contains unary $n,k$ and the [gate records](PairWriter.lean#L20). The serialization in [StackTape](StackTape.lean#L18) writes a zero for an empty cell and a one after the two children of each pair. A tree with $j$ cell occurrences uses exactly $j$ bits. The [injectivity proofs](StackConstruction.lean) cover both the compiler input and the list returned for fixed $n$. The final theorem requires an empty input stack and every bit of the result on the output stack.
+
+Let $T$ now denote any upper bound on the pointer time including input and output. Internally an address $j$ occupies $j$ ones followed by zero. A scan moves previously read fields to an undo stack. The [read](StackHeap.lean#L182) restores them and the [allocation](StackHeap.lean#L152) restores them above a new record. The [simulation](StackConstruction.lean#L44) gives the following bound on the number of bit transitions.
+
+$$
+200T(T+1)(4T+16)+4.
+$$
+
+[Closure under sums and products](StackConstruction.lean#L82) absorbs the overhead in $2^{ck}(n+s+1)^c$ with a new absolute $c$. The circuit is the same one as in the pointer theorem. The bound is for this bit machine. It makes no claim about the running time of the Lean elaborator or a specific physical processor.
 
 ### Relation to the paper
 
-The checked construction uses $b=\ell(\ell(n))$ with $\ell(t)=1+\lfloor\log_2(t+1)\rfloor$. The [interpolation](Public.lean#L18) uses the old public point and up to $b$ private slots from each side. The [parity reports](Steps.lean#L74) each have $2k$ bits including padding. These conventions affect intermediate counts and give the same asymptotic size and time conclusions. The time bound belongs to the program in [Uniform.lean](Uniform.lean#L16).
+The checked construction uses $b=\ell(\ell(n))$ with $\ell(t)=1+\lfloor\log_2(t+1)\rfloor$. The [interpolation](Public.lean#L18) uses the old public point and up to $b$ private slots from each side. The [parity reports](Steps.lean#L74) each have $2k$ bits including padding. These conventions affect intermediate counts and give the same asymptotic size and time conclusions. The bit machine simulates the program in [Uniform.lean](Uniform.lean#L16).
 
 ## Theorem 2
 

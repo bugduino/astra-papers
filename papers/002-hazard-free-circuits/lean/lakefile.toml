@@ -572,6 +572,33 @@ name = "SourcePass"
 name = "SourceProbe"
 
 [[lean_lib]]
+name = "StackConstruction"
+
+[[lean_lib]]
+name = "StackControl"
+
+[[lean_lib]]
+name = "StackExecute"
+
+[[lean_lib]]
+name = "StackFold"
+
+[[lean_lib]]
+name = "StackHeap"
+
+[[lean_lib]]
+name = "StackProgram"
+
+[[lean_lib]]
+name = "StackTable"
+
+[[lean_lib]]
+name = "StackTape"
+
+[[lean_lib]]
+name = "StackWords"
+
+[[lean_lib]]
 name = "StateStream"
 
 [[lean_lib]]
