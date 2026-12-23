@@ -4,7 +4,7 @@
 
 Study 010 · 21 December 2026 · Research preprint · No peer review · Full Lean proofs of the main mathematical results
 
-[Paper](paper.pdf) · [LaTeX](paper.tex) · [Prior work](PRIOR-WORK.md) · [Lean](lean/README.md) · [Running time](runtime/README.md) · [Statement guide](lean/STATEMENTS.md) · [Python](code/verify.py) · [BibTeX](CITATION.bib)
+[Paper](paper.pdf) · [alphaXiv](https://www.alphaxiv.org/abs/2612.counting-additions-at-random-finite-prices) · [LaTeX](paper.tex) · [Prior work](PRIOR-WORK.md) · [Lean](lean/README.md) · [Running time](runtime/README.md) · [Statement guide](lean/STATEMENTS.md) · [Python](code/verify.py) · [BibTeX](CITATION.bib)
 
 ## What if I let the circuit get 99 out of 100 estimates wrong?
 
