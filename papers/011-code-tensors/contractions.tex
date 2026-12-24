@@ -1,0 +1,197 @@
+\section{Contracting rows without losing the test}\label{sec:contract}
+We prove Theorem~\ref{th:main}. Partition $J$ into $2t$ moving rows
+and $j$ stationary rows. Write a surviving tuple as $(a,b)$ in that
+order. We can assume $j\ge1$ by \eqref{eq:moving}. Work first with a
+finite sum $X$ normalized to norm one. Any prescribed product of
+stationary functionals contracts a circuit array at cost at most
+$q^{A+1}$. Substitute the prescribed constants times a common variable
+$z$ on these rows. Use inclusion-exclusion over subsets of the stationary
+rows, zeroing each excluded row. Retain the coefficient of $z^j$ by
+truncated convolution at each gate. Each surviving row must have degree
+at least one and their degrees sum to $j$, so the extracted coefficient
+is exactly the desired one. The cost is at most
+$O(2^j(j+1)^2(q^A+1))\le q^{A+1}$ uniformly for large $h$.
+Choose $p\le1/100$ small enough for both bounds in \eqref{eq:moving}
+at exponent $A+1$. We allow $q^{pt}$ circuits, and in the mixed case
+$q^p$ products in total. The final $c$ will be smaller.
+
+\subsection{Support levels and collisions}
+Discard letters of $u_i$ below $q^{-2d}$ in magnitude. This removes
+squared target mass at most $j q^{1-4d}$, since the omitted tuple
+has the product distribution under $|V|^2$. Split each remaining
+row by dyadic magnitude. There are at most $(2dw+2)^j$ product sets,
+whose logarithm to base $q$ is $O(\ln(d)/d)$. On each set normalize
+the restricted vectors. Write $N_i$ for their support sizes and
+$N_*=\prod N_i$. Each normalized magnitude is at most $2/\sqrt{N_i}$.
+Denote by $U'$ the resulting unit test with arbitrary phases on its
+word projections. The original weights of these normalized tests are
+at most one. It suffices to add their bounds and the square root of
+the discarded mass.
+
+In the rest of the level argument use only words whose omitted letters
+lie in the chosen supports. Call two such distinct words competitors
+if their moving tuples agree on
+some $t$ moving rows. Put $H=\binom{2t}t$. For each word, the number
+of competitors differing on exactly $l$ stationary rows is at most
+\begin{equation}\label{eq:degree}
+                   H\binom jl N_*^{l/j},\qquad 1\le l\le j .
+\end{equation}
+Indeed, fix the half agreement and the $j-l$ stationary agreements.
+The $l$ omitted rows of smallest support complete these to $r$
+positions. Their support product is at most $N_*^{l/j}$ by the
+geometric mean. Zero differing stationary rows would force equality.
+
+\subsection{Circuits alone}
+On each stationary row keep each letter independently with probability
+$\theta=(4HjN_*^{1/j})^{-1}$. Conditional on a word surviving, its
+expected number of surviving competitors is at most
+$H[(1+1/(4Hj))^j-1]\le1/2$ by \eqref{eq:degree}.
+Isolated survivors give a partial code $E$ on the moving rows.
+Contract $X$ by the product of independent signs on kept letters,
+zero elsewhere, giving $Y$. Distinct stationary tuples have orthogonal
+sign products in expectation. Hence $\E\|Y\|^2=\theta^j$.
+Given the masks, testing a component $Y(a)$ against the sign product
+for a surviving $b$ gives $\E_{\rm signs}|Y(a)|\ge|X(a,b)|$.
+Consequently
+\[
+  \tfrac12\theta^j\sum_{\supp U'} |X|
+       \le \E\sum_E |Y| \le q^{t/2-pt}\theta^{j/2}.
+\]
+The right inequality follows from \eqref{eq:moving} pointwise, then
+Cauchy. Since $|U'|\le 2^j q^{-t/2}/\sqrt{N_*}$, the absolute overlap
+is at most $2^{j+1}(4Hj)^{j/2}q^{-pt}$. The logarithm of the prefactor
+to base $q$ is $O((d\ln d+dt)/d^2)=o(t)$ uniformly. Summing levels
+proves \eqref{eq:ar} after decreasing $c$.
+
+\subsection{A projection that can depend on earlier draws}
+A cut product meeting the moving rows on both sides stays a cut product
+under any stationary product contraction. If one side consists solely
+of stationary rows, the other could become an arbitrary moving array.
+We must remove the first factor. Order the stationary rows and use the
+larger density $\theta=N_*^{-1/j}$. For each letter independently let
+$z_{ia}$ be zero with probability $1-\theta$, otherwise a uniform
+fourth root of unity times $\theta^{-1/2}$. At row $i$ let $P_i$ be
+an orthogonal projection determined by earlier draws only, of codimension
+at most $R_*$, and set $v_i=P_i z_i$. Denote product contraction by the
+bras of $z_i$ and $v_i$ by $L_z,L_v$. Conditioned on earlier draws,
+$\E z_i z_i^*=\mathrm{Id}$ and $\E z_i v_i^*=\E v_i v_i^*=P_i$.
+In particular $L_z$ is an isometry and $L_v$ a contraction into the
+space with norm $(\E\|\cdot\|^2)^{1/2}$.
+
+\begin{lemma}[Adaptive estimate]\label{lem:adapt}
+For the test $U'$ above and arbitrary $X$,
+\begin{align*}
+ \abs{\ip{U'}X-\E\ip{L_z U'}{L_v X}}
+  &\le \sqrt j\,(R_*12^j/q)^{1/4}
+   \big(\|X\|^2-\E\|L_v X\|^2\big)^{1/2}.
+\end{align*}
+\end{lemma}
+\begin{proof}
+First pin $l\le j-1$ stationary positions to one tuple $k$. Flatten
+the resulting unnormalized slice across any two nonempty groups of the
+other surviving rows, of sizes $x,y$. Call the matrix $D_k$. We claim
+\begin{equation}\label{eq:slice}
+                  \theta^{-l}\|D_k\|_{\op}^2\le4^j/q .
+\end{equation}
+If $l+\min(x,y)\le t$, the opposite side has at least $r$ rows and
+determines the word. The smaller side indexes disjoint vectors of
+squared norm $q^{-l-\min(x,y)}$ by the uniform marginal. Use
+$\theta^{-1}\le q$. Otherwise set
+$u=(r-l-x)_+$, $v=(r-l-y)_+$, $s=j-u-v$. If both deficits are
+positive then $u+v=j-l$. With just the first positive, $s=l+x-t$,
+and similarly for the second. With neither, $s=j$. In all cases
+$s\ge\max(0,l+1-t)$.
+Set aside the $s$ largest omitted supports and assign disjoint sets
+of $u,v$ remaining omitted rows to the two sides. Test the matrix
+against unit vectors. With the pins fixed, the letters of either side
+and its assigned omitted letters determine a word. The test vector on
+each side multiplied by its assigned weights therefore has squared
+sum over compatible words at most one. Bound the spare weights by
+their maxima and use Cauchy to obtain
+\[
+        \|D_k\|_{\op}^2\le q^{-t}4^j N_*^{-s/j}.
+\]
+Since $l-s\le t-1$ and $1\le N_*\le q^j$, this proves \eqref{eq:slice}.
+
+Let $M_i$ be $U'$ contracted on the earlier rows with the independent
+$z$ draws, with row $i$ against the rest. We next show
+\begin{equation}\label{eq:purity}
+                 \E\tr((M_i M_i^*)^2)\le12^j/q .
+\end{equation}
+For an earlier row the scalar moment is
+\[
+  \E[\overline z_a z_b\overline z_c z_e]
+   =[a=b][c=e]+[a=e][c=b]+(\theta^{-1}-2)[a=b=c=e].
+\]
+This follows by independence and the vanishing first and second phase
+moments. In the trace expansion the four matrix entries have indices
+$(p,h),(p',h),(p',h'),(p,h')$, with the second and fourth conjugated.
+The first pairing joins the $h$ side, the second the $p$ side.
+Pin the rows selecting the third term to common values $k$.
+Each resulting sum is $\tr((D_kD_k^*)^2)$ with row $i$ and the
+second-pairing rows on one side and all other unpinned rows on the
+other, which contains the moving rows. Since
+$|\theta^{-1}-2|\le\theta^{-1}$, the absolute contribution summed over
+pins is bounded by
+$\theta^{-l}\sum_k\|D_k\|_{\op}^2\|D_k\|^2\le4^j/q$.
+There are at most $3^{i-1}$ choices. This proves \eqref{eq:purity}.
+
+Write $N_i'$ for the analogous matrix from $X$ using earlier $v$
+draws, and $Q_i=\mathrm{Id}-P_i$. The conditional second moments
+give the two telescoping identities
+\begin{align*}
+ \ip{U'}X-\E\ip{L_z U'}{L_v X}
+       &=\sum_i\E\ip{Q_i M_i}{Q_i N_i'},\\
+ \|X\|^2-\E\|L_v X\|^2&=\sum_i\E\|Q_i N_i'\|^2.
+\end{align*}
+Frobenius Cauchy on $Q_i$ and $M_i M_i^*$ gives
+$\E\|Q_iM_i\|^2\le\sqrt{R_*12^j/q}$.
+Apply Cauchy again over rows and histories.
+\end{proof}
+
+\subsection{Finishing the mixed bound}
+We use the last-row elimination rule of Barez \cite[Section 7]{barez}.
+Here we use it only on sides that would disappear in the contraction.
+The sparse draws in Lemma~\ref{lem:adapt} leave a test on the moving
+rows, where we can still compare circuits and the surviving products.
+In each cut product with a stationary-only side, mark the last row
+of that side. Use the whole declared side even if its factor happens
+to be constant. At row $i$ contract every factor ending there against
+the earlier $v$ vectors on its other rows. Project away the span of the
+remaining letter vectors. This uses codimension at most $R_*\le q^p$,
+and annihilates each marked factor identically. Thus $Y=L_vX$
+satisfies \eqref{eq:moving} with its mixed budget for every realization.
+The constants used for each contraction may depend on all summands.
+Lemma~\ref{lem:adapt} bounds the change in the test by
+$q^{-(1-p)/4+o(1)}$, regardless of the norms of the summands.
+
+On the independent branch $L_zU'$, a surviving word contributes at
+most $2^j q^{-t/2}$ in magnitude. Build the competitor graph on surviving words of this level from the
+masks alone, before any phases or projections are used. Conditional on survival, a word has mean degree at most
+$H(2^j-1)$ by \eqref{eq:degree}. Set
+$e=p/\sqrt{\ln(2t)}$ and $\Delta=\lceil q^{e/2}\rceil$.
+The sum $Z_{\rm bad}$ of contributions of degree above $\Delta$
+satisfies
+\[
+ \E\|Z_{\rm bad}\|^2
+  =\theta^{-j}\sum_y |U'(y)|^2
+       \Pr(y\text{ survives with degree above }\Delta)
+  \le H2^j/\Delta .
+\]
+Indeed two distinct words at the same moving tuple have different
+stationary tuples and orthogonal random phases conditionally on the
+masks. Cauchy against $Y$ costs at most $\sqrt{H2^j/\Delta}$, without
+an independence assumption. Color the remaining graph greedily in
+$\Delta+1$ colors. Each color gives a partial code, so
+\[
+   \abs{\ip{L_zU'-Z_{\rm bad}}Y}
+       \le(\Delta+1)2^j q^{-e}\|Y\|.
+\]
+Now $\E\|Y\|\le1$. All factors $2^{O(d)}$ and the number of levels are
+$q^{o(e)}$ uniformly because $w\ge d^2/2$. Consequently the sum of
+these errors over levels, including the discarded tail, is at most
+$q^{-e/6}$ for all sufficiently large $h$. Choose the phases of $U'$
+to give the absolute overlap. Taking $c$ small enough, for instance
+at most $p/8$ with the preceding thresholds enlarged, proves
+\eqref{eq:mix}. The case of limits follows by normalizing the nonzero
+approximating sums and taking limits. This proves Theorem~\ref{th:main}.

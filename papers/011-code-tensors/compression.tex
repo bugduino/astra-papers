@@ -1,0 +1,134 @@
+\section{Can projection erase the error?}\label{sec:compression}
+From here take a linear full code over $\F_q$ and $0\le j\le r$ unless
+stated otherwise. For a full array $X$ define
+\[
+ G=B^*X_{J\mid I},\qquad P_B=q^{-t}BB^*,\qquad Y=P_B X_{J\mid I}.
+\]
+Thus $P_B$ is the orthogonal projection onto the column space of $B$.
+If $G=q^t\mathrm{Id}$ then $Y=B$. More generally, $Y=q^{-t}BG$ and
+\begin{align}
+ \|Y\|&=q^{-t/2}\|G\|,&
+ \|Y-B\|&=q^{-t/2}\|G-q^t\mathrm{Id}\|,\nonumber\\
+ \sum_{y,l}|B_{y,l}Y_{y,l}|&=\sum_l |G_{l,l}|,&
+ \ip B Y&=\tr G .\label{eq:diag}
+\end{align}
+Each identity follows from the $q^t$ disjointly supported entries
+per column, with each column of $Y$ constant on the support of any column of $B$.
+
+\begin{lemma}[Cost of projection]\label{lem:project}
+The operator $P_B$ is a sum of $q^{2t}$ products of row-local linear
+maps on $J$. Each product preserves the individual circuit cost.
+\end{lemma}
+\begin{proof}
+Let $D$ be the restriction of $C$ to $J$ and $H$ the restriction of
+its words that vanish on $I$. They are linear of dimensions $r,t$,
+and the column supports are precisely the cosets of $H$ inside $D$.
+Average translations by $H$ and multiply by $\ind_D$. The latter
+indicator is the average of all additive characters trivial on $D$.
+There are $q^t$ such characters since the quotient has that size.
+Indeed take an additive prime-field basis and use dot products in the
+quotient with a primitive root of unity. At every nonzero quotient
+point translation by a character nontrivial there makes the sum zero.
+Both translations and character multiplications factor by row. A
+linear map on a row is applied to the coefficient array by the
+transposed variable substitution on that row. This preserves every
+row degree, so unwanted monomials cannot contribute.
+\end{proof}
+
+\begin{theorem}[Compressed diagonal]\label{th:diag}
+For each fixed $A\ge1$ there is $c_0>0$ such that for all large $h$, if
+$t\le c_0d$ and $X\in\overline{\A_A([d],q^{c_0d})}$ then
+\[
+ \sum_l |G_{l,l}|\le q^{-c_0d}q^{j/2}\|G\|,\qquad
+ \|G-q^t\mathrm{Id}\|\ge\sqrt{1-q^{-2c_0d}}\,q^{t+j/2}.
+\]
+The first inequality holds also for $G$ times any tensor product of
+linear endomorphisms on the rows in $I$. In the second one may replace
+the identity by any diagonal unitary.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:project} the count for the projected full array
+is at most $q^{2t+c_0d}\le q^{3c_0d}$. Use \eqref{eq:ar} on all $d$
+rows, with its parameter $r$ in place of $t$. Choose $c_0\le c/8$.
+Then $\sum |BY|\le q^{r/2-cr}\|Y\|$ where the product inside the
+sum is entrywise. Substitute \eqref{eq:diag}, using $r-t=j$.
+Right multiplication uses row substitutions on $I$. For the distance
+use the squared cosine bound with any diagonal of phases and project
+onto the line through $G$, treating zero separately.
+\end{proof}
+
+If every diagonal entry equals $q^t$, the squared off-diagonal mass is
+at least $(q^{2c_0d}-1)q^{2t+j}$. In particular, if
+$q^{-t}B^*D_JR(x)=u(x)$ identically on an open set of prices in $I$
+with the other prices fixed, differentiating once in every free row
+would give $G=q^t\mathrm{Id}$ for $X=D_{[d]}R$. This is impossible
+in the stated regime for a small regular rational circuit. Such
+differentiation would not be justified by approximate values.
+
+\subsection{One prescribed positive reading}
+For even retained length the following shortening is the one used by
+Zhu and Ren \cite[Lemma 4.9]{zr}. We also need odd lengths and a
+bound that persists on moving the pinned weights into the interior.
+For this test first allow any $j$ with $m=d-j\ge2$ and any full code.
+Pin $s=\lfloor j/2\rfloor$ of the omitted letters to specified values,
+using unit coordinate vectors there and all ones on the other omitted
+rows. Call the product $u_0$. The compatible words number $q^{r-s}$,
+where $r-s=\lceil m/2\rceil$. Every $\lceil m/2\rceil$ positions
+of $J$ project bijectively since the pins complete them to $r$ rows.
+Thus $Bu_0$ is an indicator. For even $m$ it is a full code.
+For odd $m$ fix one letter on $J$ in turn. Each of the $q$ slices is
+a full code on $m-1$ rows.
+
+It follows that for some $c_1>0$, all $m$ above a fixed threshold
+depending on $A$, and all large $h$,
+\begin{equation}\label{eq:pins}
+       \ov(Bu_0,Y)\le q^{-c_1m},\qquad
+       0\ne Y\in\overline{\A_A(J,q^{c_1m})}.
+\end{equation}
+Use \eqref{eq:moving} at $2\lfloor m/2\rfloor$ rows. A slice is
+obtained by taking the linear coefficient in a new variable at the
+chosen letter, increasing the individual exponent to at most $A+1$.
+Sum the slice bounds by Cauchy over the norms on both sides, with
+no extra factor of $q$. This argument uses no completion on partial
+codes. Unit phases on the unpinned weights also preserve the bound.
+
+Return to the linear code with $j\le r$. Take $t\le c_2d$ and
+$X\in\overline{\A_A(J,q^{c_2d})}$. Set $v=q^{-t}B^*X$.
+Then $Bv=P_B X$ costs at most $q^{3c_2d}$ summands, which fits
+\eqref{eq:pins} if $c_2\le c_1/6$ since $m\ge d/2$. Repeated disjoint
+supports give $\ov(u_0,v)=\ov(Bu_0,Bv)$ for nonzero $v$.
+Replace all zero pin prices by $q^{-d}$ and call the resulting
+positive product $u$. Its entries come from prices of polynomial bit
+length. Direct calculation gives
+\[
+  \frac{\|u-u_0\|}{\|u_0\|}
+   =\sqrt{(1+(q-1)q^{-2d})^s-1}\le2\sqrt{dq}\,q^{-d}.
+\]
+Since $\|u\|\ge\|u_0\|$, reducing $c_2$ to at most $1/8$ if needed,
+we obtain for all $\alpha\in\C$
+\[
+   \sum_l|u(l)v(l)|\le q^{-c_2d}\|u\|\|v\|,\qquad
+   \|\alpha v-u\|\ge\sqrt{1-q^{-2c_2d}}\,\|u\|.
+\]
+For $X=D_J R$ this is an obstruction at one set of undifferentiated
+prices, even after projection, with arbitrary positive remaining
+prices. It permits choosing the circuit after seeing the pin values.
+At $j=r$ and all omitted prices equal to one, $Bu$ is all ones and is
+easy. The prescribed weights matter.
+
+There is also a neighborhood estimate. For product $u=\bigotimes x_i$
+with nonzero factors, let $S$ be the pin positions and $U=I\setminus S$.
+Sum \eqref{eq:pins} over assignments to $S$, using suprema on $U$
+and $\|u_0\|=q^{|U|/2}$. For nonzero $v$ this gives
+\[
+ \ov(u,v)\le q^{-c_1m}
+ \prod_{i\in S}\frac{\|x_i\|_1}{\|x_i\|_2}
+ \prod_{i\in U}\frac{\sqrt q\,\|x_i\|_\infty}{\|x_i\|_2}.
+\]
+Each factor is at most two if other prices at a pin are at most
+$1/q$ times its designated price and each unpinned row varies by a
+factor at most two. The loss $2^j$ is absorbed by the earlier slack.
+Even outside the projected range, replacing zero prices by $q^{-d}$
+changes $Bu_0$ by norm at most $q^r q^{-d}$ by summing the contributions
+of all extra words. This also preserves the unprojected conclusion
+with a smaller exponent.

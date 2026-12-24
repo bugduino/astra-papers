@@ -1,0 +1,229 @@
+\documentclass[11pt,a4paper]{article}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=29mm,top=28mm,bottom=28mm,headheight=15pt,headsep=9mm]{geometry}
+\usepackage{microtype,booktabs,xcolor,fancyhdr}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{123E46}
+\definecolor{link}{HTML}{006660}
+\hypersetup{colorlinks=true,urlcolor=link,citecolor=link,linkcolor=link,
+ pdftitle={Code tensors after contraction. Arithmetic circuits and low-rank terms across many cuts},
+ pdfauthor={William Bergamo},pdfsubject={Research preprint. Study 011. Not peer reviewed. Partial Lean verification.}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\C}{\mathbb C}
+\newcommand{\R}{\mathbb R}
+\newcommand{\F}{\mathbb F}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\ov}{\operatorname{ov}}
+\newcommand{\prc}{\mathcal P}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\A}{\mathcal A}
+\newcommand{\W}{\mathcal W}
+\newcommand{\B}{\mathcal B}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Span}{\operatorname{span}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Code tensors after contraction}
+\fancyhead[R]{\small\color{ink}William Bergamo}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\numberwithin{equation}{section}
+\newcommand{\field}[1]{\textbf{\color{ink}#1.}\enspace}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{2.5pt}
+\setlength{\emergencystretch}{1.8em}
+\raggedbottom
+\linespread{1.06}
+\allowdisplaybreaks[2]
+\clubpenalty=9000\widowpenalty=9500\displaywidowpenalty=8000
+\newtheorem{definition}[theorem]{Definition}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+
+  {\small\sffamily\color{link} ASTRA PAPERS \quad / \quad 011 \quad / \quad RESEARCH PREPRINT\par}
+  \vspace{4mm}
+  {\LARGE\bfseries\color{ink} Code tensors after contraction\par}
+  \vspace{1.5mm}
+  {\large\color{ink} Arithmetic circuits and low-rank terms across many cuts\par}
+  \vspace{4mm}
+  {\large William Bergamo\par}
+  {\small\itshape Independent Researcher\par}
+  \vspace{2mm}
+  {\small 24 December 2026\par}
+\end{center}
+\begin{abstract}
+Consider codes in which any $r$ letters determine a word of length $2r$. How closely can small
+arithmetic circuits reproduce the indicator of such a code after we sum
+out $r-t$ positions with arbitrary product weights? We study codes attaining
+every half-word once, with $q=2^{2h}$ letters and $r=\lfloor\sqrt h\rfloor$.
+For each fixed $A\ge1$ there are $c>0$ and $t_0$ such that, for large
+$h$ and $t_0\le t\le r$, the absolute overlap with sums of at most
+$q^{ct}$ projected circuits of at most $q^A$ products each is at most
+$q^{-ct}$. Allowing another $q^c$ products of arbitrary complementary
+arrays on varying cuts gives the bound $q^{-c/\sqrt{\ln(2t)}}$.
+Both estimates use the norm of the entire sum and persist under limits.
+The argument uses a common geometric encoding and a random contraction
+that removes prescribed factors while preserving a test of the sum.
+We apply the estimates to mixed derivatives at positive inputs and to
+projection back onto the omitted coordinates of a linear code.
+The geometric input is taken from \emph{Arithmetic tensor geometry}.
+\end{abstract}
+
+\noindent\textit{Review status.} This preprint has not been peer reviewed.
+Selected arguments have Lean proofs. The main spectral comparison and
+the analytic applications are written arguments. Section~\ref{sec:status}
+specifies the boundary of the formal verification.
+
+\section{What survives when letters are summed out?}\label{sec:start}
+Write down the nine words
+\[
+             (a,b,a+b,a-b),\qquad a,b\in\F_3.
+\]
+Every pair of positions displays every pair of letters once. Give the
+first position weights $u_0,u_1,u_2$ with $\sum_a|u_a|^2=1$ and sum it
+out. The resulting array has value $u_a$ at $(b,a+b,a-b)$ and zero
+elsewhere. Each of its three slices at a fixed $b$ has squared norm one.
+The same is true with either of the other two positions fixed. So even
+if almost all the weight sits on a single $a$, every surviving position
+still sees a uniform share of the squared mass.
+
+Now allow a competitor to add, for example, a function of $b$ times a
+function of the other two letters, and another product separating the
+last letter instead. Bounding each term against the target is dangerous.
+The two terms can be large and nearly cancel. In higher dimension there
+can be exponentially many possible cuts. Our question is about the
+angle of the final sum, including all its entries off the code.
+The example illustrates the normalization. Our bounds require much
+larger parameters.
+
+\subsection{Model and statements}
+All array spaces are complex Hilbert spaces, with Frobenius norm denoted
+by $\|\cdot\|$ and inner product conjugate-linear in its first argument.
+For nonzero arrays put
+\[
+ \ov(V,X)=\frac{\sum_y |V(y)X(y)|}{\|V\|\,\|X\|}.
+\]
+It dominates the absolute cosine, even after independent phase changes
+at every entry. A \emph{full code} of length $2r$ on an alphabet of
+size $q$ projects bijectively to every $r$ positions. A \emph{partial
+code} only requires injectivity. An example of a full code evaluates
+all polynomials of degree below $r$ at $2r$ distinct elements of
+$\F_q$. Uniqueness and existence follow by interpolation. The alphabet
+field is used to specify the support. All circuit computations below
+are over $\C$.
+
+For a set of rows $J$, a circuit computes a polynomial in the variables
+$x_{ia}$ with $i\in J$ and $a$ a letter. Extract the coefficient of
+$\prod_{i\in J} x_{i,y_i}$ for each $y$. Call the resulting array a
+\emph{circuit array}. We count binary multiplication gates and allow
+free affine combinations and arbitrary reuse of earlier values.
+There is no degree restriction on intermediate polynomials. Write
+$\A_A(J,L)$ for sums of at most $L$ circuit arrays of individual cost
+at most $q^A$. All real upper bounds on counts are rounded down.
+A \emph{cut product} is $f(y_S)g(y_{J\setminus S})$ for a nonempty proper
+subset $S$ of $J$, with no cost restriction on $f,g$. Write $\B(J,K)$
+for sums of at most $K$ such products in total. Overlines mean Euclidean
+closure of the indicated \emph{whole} set of sums.
+
+Unless a statement specifies otherwise, take
+\[
+     h\in\mathbb N,\quad q=2^{2h},\quad w=\log_2 q,\quad
+     r=\lfloor\sqrt h\rfloor,\quad d=2r,\quad M=q^r.
+\]
+Let $T=\ind_C$ for a full code $C$. Split the rows into $I,J$ of sizes
+$j=r-t$ and $m=r+t$. Define $B$ with entries $B_{y,l}=T(l,y)$,
+$y$ on $J$, $l$ on $I$. If $j\le r$, each column contains $q^t$
+ones on disjoint supports. Hence $B^*B=q^t\mathrm{Id}$. For unit
+vectors $u_i$ on the omitted rows put
+\[
+ V=q^{-t/2}B\bigotimes_{i\in I}u_i .
+\]
+An empty product is one. The norm of $V$ is one.
+
+\begin{theorem}[Product weights]\label{th:main}
+For every fixed $A\ge1$ there are $c>0$, $t_0\ge2$ and $h_0$, depending
+only on $A$, such that for $h\ge h_0$ and $t_0\le t\le r$ the following
+hold for every full code, every choice of rows and weights and every
+nonzero $X$ in the indicated class.
+\begin{align}
+ X\in\overline{\A_A(J,q^{ct})}
+ &\quad\Longrightarrow\quad \ov(V,X)\le q^{-ct},\label{eq:ar}\\
+ X\in\overline{\A_A(J,q^{ct})+\B(J,q^c)}
+ &\quad\Longrightarrow\quad \ov(V,X)\le q^{-c/\sqrt{\ln(2t)}}.\label{eq:mix}
+\end{align}
+\end{theorem}
+One may decrease $c$ in both inequalities while keeping $t_0,h_0$
+fixed. The threshold on $t$ matters. Pin each omitted row to a single
+letter. For any fixed integer $0\le t<A$ there are only $q^t$
+surviving words. Listing their monomials uses at most
+$(m-1)q^t\le q^A$ products for large $h$, achieving overlap one.
+For any sufficiently large fixed $t$ the estimates apply
+with just $t$ rows beyond half the original length.
+
+In \eqref{eq:mix} the total
+allowance includes a separate matrix of rank at most $q^{c/2}$ at every
+cut for large $h$, since $2^m=q^{o(1)}$. If no row is omitted we obtain
+a different, larger per-cut budget.
+
+\begin{theorem}[One budget per cut]\label{th:cuts}
+For fixed $A\ge1$ there is $c>0$ such that, for large $h$, one may add to
+$\A_A([d],q^{cd})$ one matrix of rank at most $q^{c\sqrt{a}}$ for
+\emph{each} nonempty proper $S\subset[d]$, where
+$a=\min(|S|,d-|S|)$ and the matrix groups $S$ against $S^c$.
+Every nonzero $X$ in the closure of this sum satisfies
+$\ov(T,X)^2\le q^{-c/\sqrt{\ln d}}$. Both orientations are counted.
+\end{theorem}
+
+\field{Where the difficulty lies}
+Exact and border circuit bounds are known for evaluation codes
+\cite{zr}, and there are quantitative correlation bounds for other
+tensor resources \cite{wang,zrl}. For cut products alone, a theorem
+of Barez \cite{barez} gives a stronger bound in the range of
+\eqref{eq:mix}, as we show in Section~\ref{sec:marginals}. Adding
+circuits changes the question. A bound on each of two sums separately
+would be relative to its own norm, which could be arbitrarily large
+compared with the norm of their sum.
+The test here must survive arbitrary
+product weights and entries outside the support. Its quantitative
+conclusion applies even if some summands diverge along a sequence
+converging to $X$. Section~\ref{sec:status} compares the models.
+
+\field{Proof route}
+First we encode letters by groups of shares. We derive a signed
+comparison for full supports, then pass to partial supports on powers
+of the alphabet. A common choice of share positions makes every small
+circuit and every allowed cut inexpensive, even though a different
+part of the placement works for each. To put the omitted rows back
+into the argument we keep $2t$ rows moving and contract the other $j$.
+A random mask suffices for \eqref{eq:ar}. For \eqref{eq:mix} we must
+also remove products that would lose a whole side under contraction.
+We project away their last surviving vectors, charging the change to
+the test array. The later sections apply the two estimates to derivatives
+and to a compression that could in principle erase a large error.
+
+\field{Limits of the conclusions}
+These bounds are about coefficients and ordinary mixed derivatives.
+They give no lower bound for factor-two approximation of scalar values.
+The threshold $t_0$ depends on the circuit exponent. We do not obtain
+a decision lower bound or a separation of complexity classes.
+
+\input{comparison}
+\input{prices}
+\input{contractions}
+\input{derivatives}
+\input{compression}
+\input{notes}
+\end{document}

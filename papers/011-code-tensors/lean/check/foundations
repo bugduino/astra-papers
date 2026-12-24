@@ -1,0 +1,24 @@
+#!/bin/bash
+set -euo pipefail
+umask 077
+cd "$(dirname "$0")"/..
+: "${LEAN_PATH:?source your Lean 4.19 mathlib environment}"
+export LEAN_PATH="$PWD/.build:$LEAN_PATH"
+{
+  echo 'import Lean'
+  for f in src/Verify*.lean; do
+    echo "import $(basename "$f" .lean)"
+  done
+  echo 'open Lean'
+  echo 'set_option maxHeartbeats 0 in'
+  echo 'run_cmd do'
+  printf '  let selected : Array Name := #['
+  sep=""
+  for f in src/*.lean; do
+    printf '%s`%s' "$sep" "$(basename "$f" .lean)"
+    sep=","
+  done
+  echo ']'
+  cat check/Foundations.lean.inc
+} > .build/Foundations.lean
+lean -DwarningAsError=true .build/Foundations.lean

@@ -1,0 +1,4 @@
+Opening example: all half projections and 81 weighted marginals.
+Extended F5 code: all compressions with j <= 3 and 2707 balanced pin choices.
+Exact pattern costs and discarded masses checked in 200 cases.
+Example passed for both orders with identity and 31 further signed, translated wirings.

@@ -1,0 +1,321 @@
+\section{Derivatives and a common recovery map}\label{sec:deriv}
+For positive inputs (called prices) put $Z(x)=\sum_{c\in C}\prod_i x_{i,c_i}$.
+Let $D_S$ take one ordinary price derivative in each row of $S$, keeping
+all choices of letters as an array. Thus $D_{[d]}Z=T$ and
+$D_J Z=B u(x)$ for $u(x)=\bigotimes_{i\in I}x_i$.
+
+\field{The cost of a derivative}
+For scalar $C^m$ compositions we use real arguments. A holomorphic
+function also works at a complex argument. For a rational circuit
+$R$ regular gate by gate at the point, substitute
+$x+zv$ with fresh variables on the measured rows and compute through
+degree $m$ in $z$. The quotient of series $a,b$ with $b_0\ne0$ has
+coefficients $(a_k-\sum_{i=1}^k b_i c_{k-i})/b_0$ recursively for $c_k$.
+Thus the one-per-row array of the coefficient at degree $m$ is $D_JR$,
+with no factorial since rows are distinct. For $H(R)$ with $H$ of
+class $C^m$ near the value, first use the scalar Taylor polynomial with
+its derivatives as constants. The total product cost is
+$O((\mathrm{size}(R)+m+1)(m+1)^2)$. This also works with fixed
+multiplicative changes at every gate and use. For circuits of size
+polynomial in $n=dq$ fix $A$ sufficiently large once the size exponent
+is known. Throughout the circuit comparisons in this section we then
+use $c,t_0,h_0$ of Theorem~\ref{th:main} at that exponent, with
+$h\ge h_0$ and $t_0\le t\le r$. The elementary marginal bounds below
+hold on the wider range specified there.
+
+\subsection{Removing a whole span of circuit errors}
+Let $E=\bigotimes_{i\in I} E_i$ have dimension $P$. Let $\Pi$ project
+orthogonally onto a span of at most $q^{ct}$ circuit arrays in
+Theorem~\ref{th:main}, allowing individual limits. Every linear combination
+is in the closure of the allowed sum by absorbing scalars at the output.
+For each vector of a product orthonormal basis of $E$, apply
+\eqref{eq:ar} to the projection of its image under $B$. Since
+$\ip{Bu}{\Pi Bu}=\|\Pi Bu\|^2$, its squared norm is at most
+$q^{t-2ct}$. The sum of these bounds controls the operator norm squared.
+With $\eta=Pq^{-2ct}<1$ this gives
+\[
+  \sqrt{1-\eta}\,\|u\|\le q^{-t/2}\|(\mathrm{Id}-\Pi)Bu\|
+       \le\|u\|\qquad(u\in E).
+\]
+In particular, for a list of at most $q^{ct}$ readings with $u(x_s)\in E$
+and circuit derivatives in the span, for arbitrary complex $\lambda_s$,
+\[
+ \left\|\sum_s\lambda_s D_J(Z-R_s)(x_s)\right\|
+   \ge \sqrt{1-\eta}\,q^{t/2}
+           \left\|\sum_s\lambda_s u(x_s)\right\|.
+\]
+For two readings one can take $P\le2^j$. The inequality is relative even
+when the two inputs are very close. Differentiating also in prescribed
+directions in some omitted rows replaces their prices by those
+directions. The circuit cost is still polynomial by extracting the
+total order and contracting the extra rows as in Section~\ref{sec:contract}.
+For the full derivative error flattened along $I$, take one span of
+the circuit images of the $P$ product basis vectors. When $P\le q^{ct}$
+the same lower bound holds for its least singular value on $E$.
+In particular one can take the whole space if $j\le ct$.
+
+\subsection{A separate estimate for products of marginals}\label{sec:marginals}
+The following calculation does not use geometric inputs. For $1\le t\le r$ and probability
+vectors $u_i$ put $p=q^{-t}B\bigotimes u_i$ and denote by $p_S$ the
+marginal on $S\subseteq J$. For a partition $\pi$ of $J$ into nonempty
+blocks of maximum size $b_*$,
+\begin{equation}\label{eq:marginal}
+ \prod_{S\in\pi}\|p_S\|
+      \le q^{-\min(t,m-b_*)/2}\|p\|,\qquad
+ \|p\|=q^{-t/2}\prod_i\|u_i\|.
+\end{equation}
+For $s=|S|\le t$ the marginal is uniform, and for $s\ge r$ its norm
+equals $\|p\|$ by injectivity. This proves equality when $b_*\ge r$.
+For $t\le s\le r$, choose any $s-t$ omitted rows $L$.
+Condition on $I\setminus L$. With these fixed, $S$ determines the
+word, and for each tuple on $L$ there are $q^t$ possibilities.
+Averaging the conditional norm gives
+$\|p_S\|\le q^{-t/2}\prod_{i\in L}\|u_i\|$.
+When $b_*\le r$, $z=\sum_{S\in\pi}\min(|S|,t)\ge2t$ since either
+all blocks are small or at least $t$ letters remain outside a largest
+block. The choices of $L$ can be disjoint since they need $m-z\le j$
+rows. Multiply the estimates and use $\|u_i\|\ge q^{-1/2}$ on the
+$z-2t$ unused rows to get \eqref{eq:marginal}.
+
+For complex unit product weights the matrix of $V$ across a cut of
+sizes $k,l$ has operator norm at most $q^{-\min(t,k,l)/2}$. For a
+side of size at most $t$ its rows are disjoint with uniform squared
+mass. Otherwise adjoin respectively $r-k,r-l$ omitted rows to the
+two groups. Pair the two unit test vectors with the corresponding
+weights. Each has squared sum one over the code by half bijectivity,
+so Cauchy gives $q^{-t/2}$.
+
+\field{Comparison for cut products alone}
+Suppose $X\ne0$ is a sum of $R$ cut products. Rephase $V$ entry by
+entry to agree with $X$ wherever possible, giving a unit array $U$
+with $|\ip{U}{X/\|X\|}|=\ov(V,X)$. The operator norm of each
+flattening $M$ of $U$ is at most that of its entrywise absolute
+value, by the triangle inequality applied to a pair of unit test
+vectors. The preceding calculation applies to $|V|$, so for every
+proper nonempty cut $\rho_S=MM^*$ has trace one and largest eigenvalue
+at most $1/q$. Barez \cite[Theorem 3, Section 10]{barez} therefore gives
+\[
+  \ov(V,X)^4\le R\sum_{S}\tr(\rho_S^2)
+      \le R(2^{m-1}-1)/q,
+\]
+counting one orientation per cut. Continuity gives the same estimate
+in the closure. For $R\le q^c$ with small $c$, this is stronger than
+the restriction of \eqref{eq:mix} to these products. The total count
+matters here. At $R=q$ even an arbitrary array can be written by
+slicing one row. This comparison alone gives no control of a circuit
+sum added to the products, or of the larger budgets on balanced cuts
+in Theorem~\ref{th:cuts}.
+
+\field{Applying the marginal estimate}
+Let $W_x=\sum_{i\in J}\ln(\max_a x_{ia}/\min_a x_{ia})$. With $s$
+blocks, at prices one on $J$, $D_S Z/Z$ is the corresponding marginal
+for the normalized omitted prices. Scaling each measured row by a
+common factor cancels in the following ratio. Set the minima to one.
+$Z$ cannot decrease, $D_JZ$ stays fixed, and each measured row is
+undifferentiated $s-1$ times in the numerator. Thus
+\[
+ \frac{\|Z^{1-s}\bigotimes_{S\in\pi}D_S Z\|}{\|D_J Z\|}
+        \le e^{(s-1)W_x} q^{-\min(t,m-b_*)/2}.
+\]
+Suppose $F'(Z)\ne0$, $W_x\le(t/(8m))\ln q$ and
+$|Z^{s-1}F^{(s)}(Z)/F'(Z)|\le s!q^{(s-1)t/(8m)}$ for $2\le s\le m$.
+For a smooth scalar $F$ at $Z$, the partition chain rule yields
+\[
+ \|D_J F(Z)/F'(Z)-D_JZ\|\le m^{2m}q^{-1/4}\|D_JZ\|.
+\]
+Indeed $\min(t,m-b_*)\ge(s-1)t/m$ and is at least one for $s\ge2$.
+There are at most $m^m$ partitions and $s!\le m^m$. For a logarithm
+the oscillation allowance doubles. In particular an upper bound $K$
+on each measured row ratio suffices there if $t\ge8\log_2 K$, since
+$m^2\le 2\log_2 q$. Powers with $0<|\lambda|\le
+q^{t/(8m)}$ satisfy the derivative condition by multiplying the
+factors $|\lambda-i|$. In the range of Theorem~\ref{th:main}, subtract
+$D_J H(R)$ from $D_J F(Z)/F'(Z)$ with $H$ of class $C^m$ near $R(x)$
+and the Taylor circuit of individual product cost at most $q^A$.
+The span estimate with $P=1$ gives a remaining norm of at least
+$(\sqrt{1-q^{-2ct}}-m^{2m}q^{-1/4})\|D_J Z\|$.
+
+\subsection{Arbitrary positive prices}
+A stronger lower estimate needs no oscillation restriction. Let
+$f(x)=F(x,Z(x))$ with $F$ of class $C^m$ near this point. Write
+$D_J^x$ for differentiation with the scalar argument frozen. Then
+\begin{equation}\label{eq:frozen}
+ D_J f=F_z Bu(x)+D_J^x F+
+       \sum_{\varnothing\ne S\subsetneq J} D_S Z\otimes A_S
+\end{equation}
+for complementary arrays $A_S$. Here $J$ is the measured set, with $t$ in the range of Theorem~\ref{th:main}. To see this, expand the Taylor
+polynomial in the price increments and $Z(x+v)-Z(x)$. Terms with no
+scalar increment give the frozen derivative. A scalar increment using
+all rows gives the first term. Otherwise distinguish the first scalar
+increment and group by its nonempty proper set of rows. All remaining
+factors depend on the complementary letters only.
+
+Assume $D_J^x F$ is within the arithmetic allowance of \eqref{eq:mix},
+including closure. Since $2^m\le q^c$ eventually, the last two terms
+together are allowed there. Put $\eta=q^{-2c/\sqrt{\ln(2t)}}$.
+The distance from $F_z Bu$ to the line spanned by their sum gives
+\[
+          \|D_Jf\|\ge\sqrt{1-\eta}\,|F_z|q^{t/2}\prod_{i\in I}\|x_i\|.
+\]
+This covers $F(x,z)=H(R(x),z)$ by the Taylor circuit above.
+In particular let $R$ be a gatewise regular rational circuit with
+$R(x)>0$ and polynomial size in $n$, with $A$ chosen to cover the
+Taylor circuits as above. Write $g=R/Z$. Substituting $R/z$ and $\ln(R/z)$
+respectively gives
+\[
+ \min\{(Z/g)\|D_Jg\|,\, Z\|D_J\ln g\|\}
+       \ge\sqrt{1-\eta}\,q^{t/2}\prod_{i\in I}\|x_i\|.
+\]
+For $\psi(\ln g)$ the second bound gains $|\psi'(\ln g)|$ on its
+right side. No assumption on scalar accuracy was used.
+
+\field{One inverse for many measurements}
+Fix $I,J$ and the code across all readings. Suppose the frozen
+arrays lie in one span of at most $q^{ct}$ allowed circuit arrays.
+For each nonempty proper $S\subsetneq J$ let $E_S$ be the span of
+the $D_S Z$ over the readings, and assume
+$\sum_{\varnothing\ne S\subsetneq J}\dim E_S\le q^c$. Add to the circuit span
+each $E_S$ tensored with the entire complementary space. Every member
+obeys the mixed budget by expanding its left factors in a basis.
+Project onto this combined space by $\Pi$. The product basis argument
+gives $\|\Pi B|_E\|_{\op}^2\le P\eta q^t$. If $P\eta<1$, invert
+$(\mathrm{Id}-\Pi)B|_E$ on its image and extend by zero on the
+orthogonal complement. Precompose with $\mathrm{Id}-\Pi$. This gives
+one linear map $L$ with
+\[
+ L D_J f=F_z u(x),\qquad \|L\|_{\op}\le q^{-t/2}/\sqrt{1-P\eta}
+\]
+whenever $u(x)\in E$. Two readings need $P\le2^j$. On a $k$-dimensional
+affine price space, $P\le(k+1)^j$ suffices and
+$\dim E_S\le\binom{k+d}k$ by polynomial dependence. These two costs
+fit for $k=O(d)$. A common circuit span for infinitely many readings
+requires a separate argument.
+
+\section{One detector on an affine family}\label{sec:detector}
+Use $D=D_{[d]}$ here. Fix one circuit $R$ with its positive constants
+for the whole family, using binary addition, multiplication and division.
+Allow independent
+multiplicative factors on leaves, gate outputs and operand uses.
+Price derivatives hold these factors fixed. Let $n=dq$ and fix
+$C_0,b\ge1$. Suppose the graph size is at most $n^{C_0}$ and the
+set $\Omega$ of joint prices and factors lies in an affine space of
+dimension $k$ in those ordinary coordinates. At each point require
+absolute natural logs of the coordinates at most $n^{C_0}$,
+$1/2\le g=R/Z\le2$, and a bound $n^{C_0}$ on the absolute row sums
+of all gate log gradients in log prices and independent log faults.
+More explicitly, for the vector $v$ of all these ambient log coordinates
+and each node value $R_i$, require
+$\max_i\sum_j|\partial\ln R_i/\partial v_j|\le n^{C_0}$.
+This includes an independent output factor for every addition, even
+if $\Omega$ holds some factors fixed. A bound on derivatives along
+the affine space alone would not control individual gate perturbations.
+Wire nodes may be included with a fixed polynomial enlargement.
+
+\begin{proposition}\label{prop:detect}
+For some $\kappa,c'>0$ depending only on $C_0,b$ and all large $h$,
+if $k\le\kappa d$ there is one real unit array $U_0$ such that throughout
+$\Omega$, with $\eta=q^{-c'/\sqrt{\ln d}}$,
+\begin{align*}
+ \ip{U_0}T&\ge\sqrt{M(1-\eta)},\\
+ |\ip{U_0}{D R}|+|\ip{U_0}{D\ln R}|&\le e^{-n^b},\\
+ \abs{\ip{U_0}{-(Z/g)Dg}-\ip{U_0}T}&\le e^{-n^b},\\
+ \abs{\ip{U_0}{-Z D\ln g}-\ip{U_0}T}&\le e^{-n^b}.
+\end{align*}
+\end{proposition}
+\begin{proof}
+Write $H\ge1$ for the polynomial gradient bound including wire nodes.
+At an occupied center use complex relative displacements of modulus
+at most $\tau=1/(4096H^2)$. Each input log change is at most $2\tau$.
+In topological order, log multiplication and division are linear.
+At addition with nominal first share $s$, the log change before the
+output fault is $\ln(se^a+(1-s)e^b)$, where $a,b$ are operand log
+changes. For $|a|,|b|\le D_*\le1/4$, its difference from $sa+(1-s)b$
+is at most $8D_*^2$. Indeed $|e^a-1-a|\le e^{1/4}|a|^2/2$ and
+$|\ln(1+z)-z|\le |z|^2/(2(1-|z|))$ for $|z|<1$, here
+$|z|\le e^{D_*}-1$.
+
+The triangular linear system propagates each such residual exactly as
+an independent log output fault at that node. Its transfer columns
+are the nominal derivatives in the hypothesis, including all reuse.
+Thus for the maximum log change along a radial segment we have
+$D_*\le 2H\tau+8HD_*^2$ while $D_*\le1/4$. A first crossing of
+$1/(32H)$ contradicts this inequality. At these displacements every
+normalized sum stays within $e^{1/4}-1$ of one and all denominators
+stay nonzero. The recursive branches through the center therefore
+extend holomorphically on the polydisc. In particular the output
+log changes by less than one.
+
+Cut each coordinate interval by a multiplicative grid of ratio
+$1+\tau/16$. This uses polynomially many hyperplanes in total since
+the log ranges and $\tau^{-1}$ are polynomial. The induced cells
+including faces number at most $n^{O_{C_0}(k+1)}$. Indeed choose up
+to $k$ independent equalities defining a face's affine hull and use
+the hyperplane region bound $\sum_{i=0}^k\binom{N}i$ there for $N$
+hyperplanes, obtained by induction on the last hyperplane.
+Take one center in $\Omega$ per occupied cell. For any displacement
+$u$ to a point in the cell the segment with complex parameter $|z|\le2$
+remains within half of the relative polydisc about its center.
+There is still room for simultaneous price circles of radii
+$\tau x_i/4$ at the center's scale. Since $Z\le M e^{d n^{C_0}}$
+and $Z\ge M e^{-d n^{C_0}}$ at the center, Cauchy's formula bounds
+both derivative arrays along the segment by $\exp(\mathrm{poly}(n))$
+in Frobenius norm. This includes the reciprocal circle radii and
+$q^{d/2}$ from the number of entries.
+
+Truncate at $z=1$ through a polynomial order $L_0$ chosen so that
+the geometric tail $2^{-L_0}\exp(\mathrm{poly}(n))$ is at most
+$e^{-2n^b}/[100(1+M e^{d n^{C_0}})]$ for each array. An order $l$
+coefficient depends polynomially on the $k$ displacement coordinates
+and spans dimension at most $\binom{k+l}l$. Choose a basis of actual
+evaluations. Each is a circuit array by truncation in $z$ and in a
+second parameter multiplying fresh price variables, at orders $L_0,d$.
+Convolution and triangular inversion take polynomially many products.
+For the logarithm expand around the positive constant through total
+degree $L_0+d$. Thus both arrays are uniformly approximated in a
+common real span of at most $n^{C_2(k+1)}$ arrays of cost $n^{C_1}$,
+where $C_1,C_2$ depend only on $C_0,b$.
+
+Take $A\ge2C_1+1$ and then $\kappa$ small enough to fit the circuit
+count of Theorem~\ref{th:cuts}. For each proper nonempty $S$ add
+the span of $D_S Z$ tensored with all complementary arrays. Its left
+dimension is at most $\binom{k+d-|S|}k\le2^{k+d}\le q^c$ eventually.
+Project $T$ onto the perpendicular complement of the full real sum
+and normalize. By Theorem~\ref{th:cuts} its original projection onto
+the sum has squared norm at most $M\eta$. The resulting $U_0$ therefore
+has the first claimed property and kills both approximating spans.
+In $D R=D(gZ)$ all proper split terms are killed, leaving $gT+Z Dg$.
+Likewise $Z D\ln Z$ differs from $T$ only by proper split terms.
+Use $1/g\le2$ and the upper bound on $Z$ to absorb the two tails. This also covers a finite union of such families if
+the combined numbers of circuit basis evaluations and the total left
+dimension for each cut still fit their respective budgets.
+\end{proof}
+
+\field{Exact formal shares}
+At one fixed price normalize every gate's series in ordinary price
+increments by its base value. At additions use the combination
+$s_i A+(1-s_i)B$ of normalized operands, now allowing formal scalars
+$s_i$. Products and quotients retain constant term one, and the
+output is multiplied by its fixed base value. If $D_0$ is the maximum
+number of additions on a path, the order $l$ coefficients have total
+share degree at most $lD_0$. Induct using the local path bound at each
+gate. Multiplication and series inversion add the orders of the
+factors, and an addition costs one extra degree for $l\ge1$. The
+constant term stays fixed. The same degree bound holds for the
+logarithm by its truncated expansion.
+
+If polynomials of degree at most $dD_0$ restricted to a collection of
+share settings span dimension at most $q^{cd}/2$, the two full derivative
+families together have a basis of at most $q^{cd}$ circuit evaluations.
+Use Theorem~\ref{th:cuts} as above, with $A$ covering the truncated
+series. For complex settings use the real and imaginary parts. A
+real combination of the two parts of one evaluation uses that circuit
+and its conjugate in one circuit of at most twice the cost. The
+detector kills both families exactly. At actual settings with the
+base values preserved, both normalized readings equal $\ip{U_0}T$
+exactly. For $0<p,s<1$, a change of share from $p$ to $s$ at an addition
+is realized by multiplying its two incoming operand uses by $s/p$ and
+$(1-s)/(1-p)$ respectively.
+This leaves the base sum unchanged. No assertion about a prescribed
+fault radius follows. Polynomial maps of at most $\kappa d$ parameters
+with degrees bounded by a fixed polynomial in $n$ meet the dimension
+condition for small enough $\kappa$ by counting monomials.

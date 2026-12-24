@@ -1,0 +1,324 @@
+\section{Partial codes and one stationary label}\label{sec:partial}
+A subset of the moving words will often be left after a contraction.
+It would suffice to complete this partial code with small padding.
+We give another argument that loses a constant fraction of weight
+once, even on arbitrarily high powers. It uses switching as in the
+embedding literature \cite{potapov}.
+
+\begin{lemma}[Weighted switching]\label{lem:switch}
+Let $D$ be an additive full code on $2t$ rows over a fixed finite
+abelian group $A$. For every $n\ge1$ give arbitrary nonnegative
+weights to a partial code on the alphabet $A^n$. Some full code on
+that same alphabet contains at least a $1/L$ fraction of the weight,
+where $L$ depends only on $A,t$.
+\end{lemma}
+\begin{proof}
+Regard a word as $n$ columns and put $D_n=D^n$. Fix a half of the rows.
+Let $\delta(x)$ be $x$ minus the word of $D_n$ matching that half.
+Two columns have equal defects exactly when their difference belongs
+to $D$. Let $R_x$ consist of words $z\in D_n$ for which each column
+of $x-z$ is a function of the corresponding defect column, using one
+function for all columns. It contains $x-\delta(x)$.
+Replace $R_x$ by $R_x+\delta(x)$. On any given half this acts on
+projections like adding the unique word of $D_n$ with the prescribed
+half of $\delta(x)$. That word is itself a function of the defect
+column by column. Adding it permutes $R_x$ by the defining equality
+condition, so the set of projections onto the half is unchanged.
+Disjoint regions can therefore be replaced at once, giving a full
+code containing the requested words.
+
+Here is the quantitative disjointness argument. Set
+$T_0=|(A^{2t})^{A^{2t}}|$. A word $z\in R_x$ can be specified from
+$x$ by one of $T_0$ functions. Also $R_{x+u}=R_x+u$ for $u\in D_n$.
+Permute each row alphabet $A^n$ independently and uniformly by $\pi$.
+Fix \emph{both} distinct requests $x,y$ with exact agreement set $S$.
+Let $V_S$ be the words of $D_n$ vanishing on $S$. We show
+\[
+  \Pr(R_{\pi x}\cap R_{\pi y}\ne\varnothing)\,|V_S|
+                \le 2^{2t}T_0^2 .
+\]
+For a colliding permutation and any $u\in V_S$, select a common $z$.
+Record a name for $z$ relative to $\pi x$ and for $z+u$ relative to
+$\pi y+u$. In each row transpose the image of the $y$ letter with its
+translate by $u_i$, except when the translate equals the image of the
+$x$ letter. Record the changed permutations and one exception bit per
+row. The new image of $x$ is unchanged since $u$ vanishes on agreements.
+The translated image of $y$ is read from the new $y$ image, or from
+the $x$ image on exceptions. Decode the two names and subtract to
+recover $u$. This undoes each transposition and recovers $\pi$.
+Counting these records proves the inequality.
+
+For fixed $x$, fewer than $t$ rows can agree with a competitor. For
+each $S$, extending the difference on a fixed half containing $S$
+injects these competitors into $V_S$. Summing the probability bound
+over competitors and then agreement sets gives expected degree at
+most $K_0=2^{4t}T_0^2$ in the graph of intersecting regions.
+Choose a permutation with weighted total degree at most $K_0$ times
+total weight. Delete degrees above $2K_0+1$, losing at most half the
+weight. Repeatedly keep a heaviest remaining vertex and delete its
+neighbors along with it. The selected independent set retains a fraction
+at least $1/[2(2K_0+2)]$. Switch and undo the permutations.
+\end{proof}
+
+Continue with the encoding of Proposition~\ref{prop:sign}. Assume the
+sign count there, an additive full reference on its alphabet group,
+and $W>0$. For a partial code $D'$ and nonzero $X$ on moving rows, the lemma
+and Proposition~\ref{prop:sign} give
+\begin{equation}\label{eq:partial}
+ q^{-t/2}\sum_{a\in D'}|X(a)|
+       \le 2^{-(wB_0-\prc(UX))/(2W)}\,\|X\|.
+\end{equation}
+Indeed, use the weights $|X^{\otimes n}|$ on $(D')^n$. On the whole
+selected full code choose real signs aligning either real or imaginary
+parts, whichever has the larger absolute sum. This retains at least
+half the selected sum, including any extra positions. The grouped
+alphabet has the reference $D^n$, encoding is the product encoding,
+and the origin cost is $nwB_0$. The power costs at most $n\prc(UX)$.
+After taking $n$th roots the factor $2L$ disappears. In particular
+the constants need not be uniform as $t$ or $q$ grow later.
+
+\begin{proposition}[A stationary label]\label{prop:stationary}
+With the same encoding, sign count and additive reference, append one
+finite label $b$ at the origin and use the width $W>0$ including the
+origin. Let $X$ be nonzero and $V$ be unit, with the
+support at each fixed $b$ a partial code on the $2t$ moving positions.
+Suppose the marginal of $|V|^2$ on any $t$ moving positions is uniform.
+Then
+\[
+ \ov(V,X)^2\le 2^{-(wB_0-\prc(UX))/W}
+\]
+where $U$ leaves the stationary label unchanged.
+\end{proposition}
+\begin{proof}
+Normalize $X$, put $F=\ov(V,X)>0$, and take $n$ copies.
+Group the support of $V^{\otimes n}$ by the multiplicities of its
+original entries. There are at most $D_n'=(n+1)^{|\supp V|}$ types.
+Some type $E$ has constant squared weight $p>0$ with
+$\sqrt p\sum_E |X^{\otimes n}|\ge F^n/D_n'$.
+At most $1/(p q^{tn})$ members extend each half assignment.
+Hence a given member has at most $H/(p q^{tn})$ competitors agreeing
+on some half, $H=\binom{2t}t$. All competitors have different labels
+from that member.
+
+Keep each grouped label independently with probability
+$\theta=p q^{tn}/(2H)$. A member survives with its label and without
+any competitor with probability at least $\theta/2$ by a union bound.
+These isolated members give a partial code $E'$ on the moving rows.
+Contract the entire label of $X^{\otimes n}$ against independent signs
+on the kept labels, zero elsewhere, giving $Y$. Then $\E\|Y\|^2=\theta$.
+Conditional on keeping a label, pairing with its sign shows that the
+expected magnitude at its moving tuple is at least the magnitude of
+that summand. Consequently some nonzero realization satisfies
+\[
+  \frac{\sum_{E'}|Y|}{\|Y\|}
+    \ge\frac{\sqrt\theta}{2}\sum_E|X^{\otimes n}|
+    \ge \frac{q^{tn/2}F^n}{2\sqrt{2H}\,D_n'} .
+\]
+Use Lemma~\ref{lem:switch} at this $n$, with the \emph{original}
+alphabet, and sign as above. The contraction is local and costs at
+most $n\prc(UX)$. Apply Proposition~\ref{prop:sign} and take roots.
+\end{proof}
+
+\field{When a reference exists only after grouping}
+For any nontrivial finite abelian alphabet group $A$, a fixed power
+$A^b$ admits an additive full reference. Indeed decompose $A$ into
+cyclic prime-power factors. Take one $b$ with $p^b\ge 2t$ for each
+prime involved. For each factor $\mathbb Z/p^e\mathbb Z$, evaluate
+polynomials of degree below $t$ at $2t$ distinct points of $\F_{p^b}$.
+In an $\F_p$-basis this is a $2tb$ by $tb$ matrix over $\F_p$.
+Lift the entries of this one matrix to $\mathbb Z/p^e\mathbb Z$.
+Every choice of $t$ output blocks has determinant nonzero modulo $p$
+by interpolation, hence a unit in the lifted ring. The lifted image
+is therefore the required code on $(\mathbb Z/p^e\mathbb Z)^b$.
+Take the direct product over the factors.
+
+This removes the reference assumption from Proposition~\ref{prop:sign},
+\eqref{eq:partial} and Proposition~\ref{prop:stationary} by applying
+each statement to $b$ copies first. Group the stationary labels too.
+Every full or partial projection property persists, and uniform
+marginals multiply. The copy and sum rules act coordinatewise, hence
+the grouped map is $U^{\otimes b}$ up to local permutations.
+The conditional increments in letters, $B_0$ and $W$ stay fixed,
+$w$ becomes $bw$, and squared cosines and absolute overlaps take
+their $b$th powers. Since
+$\prc((UX)^{\otimes b})\le b\prc(UX)$, division by $b$ in the
+logarithmic bounds gives the original conclusions. This grouping
+is fixed before the limit in the switching argument and makes no
+claim about completing every partial code on the original alphabet.
+
+\field{Applying the stationary estimate}
+For a full code on $2r$ rows, $q^{-t/2}Bu$ with \emph{any joint} unit
+$u$ on $I$ satisfies the proposition when $J$ is partitioned into
+$2t$ moving rows and $j$ stationary rows. A half and the stationary
+tuple determine the word. At a fixed half, the omitted tuple runs once
+over all possibilities. Joint contraction of the stationary label is
+free at a single geometric position. Implementing it by a small
+arithmetic circuit is a separate issue.
+
+\section{One encoding for circuits and all cuts}\label{sec:prices}
+Write $D=2t$, $t\le r$, and use $D$ moving rows. All constants in
+this section may depend on the fixed individual exponent $A\ge1$.
+The construction puts two kinds of coordinates in one Euclidean
+space. Repeated directions allow a circuit tree to group nearby
+letters. Separate directions detect a cut even when it divides every
+repeated color in the same proportion.
+
+\subsection{Heights and their width}
+Our comparison uses the median variation in \cite[Lemma 6.3]{zr}.
+Here the repeated colors keep the width bounded as $D$ grows, and the
+private coordinates pay for cuts. See also their Section 8.2 for the
+limitation at the square-root scale.
+Choose $b=\lceil512 A^2\rceil$, a sufficiently large even $m_0$ and
+then a sufficiently large integer $s$, both fixed. Give $m_0\lfloor
+D/m_0\rfloor$ rows equally many of each of $m_0$ colors. Pair the
+leftovers. Use independent standard Gaussian coordinates
+$C_1,\ldots,C_{m_0}$, $P_1,\ldots,P_D$ and $s$ further coordinates
+whose maximum is $a_0$. Put $\eps=1/\sqrt{\ln D}$ and define
+\[
+ H_i=C_l-\operatorname{med}_{v\ne l} C_v
+ \quad\text{for color }l,\qquad
+ K_i=\eps(P_i-\operatorname{med}_{v\ne i}P_v).
+\]
+Use $C_1,-C_1$ on each leftover pair for $H$. Both lists have exactly
+half their entries positive almost surely. Set
+\[
+ h_i=\max\{\min(H_i,a_0),\,\min(K_i,-a_0),\,\min(a_0,-a_0)\}.
+\]
+This clips $H_i$ to $[-|a_0|,|a_0|]$ when $a_0>0$ and clips $K_i$
+there otherwise. Each difference with a median is a median of
+differences, hence a finite max-min formula by order statistics.
+Negation interchanges maxima and minima. The maximum absolute leaf
+projection is bounded by
+$2\max|C_l|+2\eps\max|P_i|+\max|g_{\rm aux}|$.
+Using $\E\max_{i\le D}|P_i|\le\sqrt{2\ln(2D)}$ by the exponential
+moment bound, the width including the origin is bounded by a fixed
+$W_0\ge1$. No efficiency claim is made for computing the encoding.
+
+For a regular row of color $l$ and $z$ in the color coordinates,
+\begin{equation}\label{eq:color}
+        s_i(z)\ge 1-\|e_l-z\|-1/(32b).
+\end{equation}
+Indeed replacing $h_i$ by $C_l$ gives the first two terms by
+$\mathcal G((g\cdot v)_+)=\|v\|$. The change costs at most
+$2\mathcal G(|h_i-C_l|)$. The absolute median of an odd normal sample
+is stochastically bounded by the absolute value of one observation.
+Its density divided by the half-normal density is a constant times
+$[\Phi(u)(1-\Phi(u))]^{(m_0-2)/2}$ for $u\ge0$, decreasing through
+one (or constant for a single observation). The median tends to zero
+in probability by the law of large numbers, hence in mean absolute
+value by this domination. First choose $m_0$ large. Then $a_0$ tends
+almost surely to infinity as $s$ grows. The clipped color contribution
+converges in mean by domination, and the private contribution costs
+at most $2^{-s}\E|K_i|$ in mean absolute value, uniformly in $D\ge4$.
+This proves \eqref{eq:color}.
+
+\subsection{What a circuit pays}
+Zhu and Ren \cite[Lemma 3.3]{zr} already group leaves in many
+disjoint blocks with one small index each. We give the tree argument
+to specify the costs for shared gates and for our particular placement.
+For a product $uv$ introduce the atom $(u-u(0))(v-v(0))$.
+Inductively each nonconstant gate part is a linear form in inputs and
+atoms up through that gate, by expanding the two constant terms.
+Distribute the output down to leaves. A contribution to the selected
+coefficients has an ordered full binary tree with $D$ leaves and a
+bijection of rows to leaves. There are at most $(4D)^D$ choices by
+the Catalan bound. For each fixed choice, sum the atom labels within
+one contraction. A root takes the output coefficient. Each internal
+edge carries the child label and uses its coefficient in the appropriate
+input of the parent atom. A leaf uses the coefficient of its letter.
+Invalid choices have zero coefficient. Repeated uses of the same
+gate create distinct occurrences but use the same label alphabet of at
+most $q^A$ possibilities. No factorial is divided out.
+
+Detach a deepest subtree containing at least $b$ remaining original
+leaves and replace it by a port with zero leaves. Repeat, including the
+root if necessary. Each detached piece contains between $b$ and $2b$
+original leaves, and at most $D/b$ internal edges are cut.
+The final remainder has fewer than $b$ leaves. Put each piece at
+$z=(2b)^{-1}\sum_{l\in L}e_l$ for its set $L$ of distinct regular
+colors. Then $\|z\|\le1/\sqrt{2b}$ and
+$\|e_l-z\|^2\le1-1/(2b)$ for $l\in L$.
+Regular letters supplied there save at least $1/(4b)-1/(32b)$ each
+by \eqref{eq:color}. Supply leftovers at zero and send them to
+their pieces at cost $O(m_0)$ in units of $w$.
+Cut edges cost at most $AD\sqrt{2/b}/b\le D/(16b)$ in these units.
+Each tree thus saves at least $D/(8b)$ for sufficiently large $D$.
+Choosing among all trees for up to $q^{\gamma D}$ circuits costs at most
+$W_0(D\log_q(4D)+\gamma D)$. For fixed small enough $\gamma>0$ and
+large $h$ the saving is at least $D/(16b)$, uniformly for $D\le d$.
+
+\subsection{What any one cut pays}
+Write $\mu=D^{-1}\sum_i e_i$ in the private coordinates and
+$\rho_0=2^{-s}$. For $z$ there of norm at most $\eps/2$ we claim
+\begin{equation}\label{eq:private}
+ s_i(z)\ge \rho_0 a_D(e_i-\mu)\cdot z-C_0\|z\|^2/\eps
+\end{equation}
+for fixed $C_0$ and $a_D\ge1/2$ when $D$ is sufficiently large.
+Put $u=P\cdot z$. For unclipped $K_i$ the linear contribution is
+$\mathcal G(u\ind_{K_i>0})$ since $\E u=0$. Exchangeability and
+independence of the Gaussian sample mean from centered observations
+make this $a_D(e_i-\mu)\cdot z$. In fact $a_D$ is
+$\mathcal G(\sum_{\rm top\ half}P_i)/(D-1)$. The top half differs from
+the positive list in $|\#\{P_i>0\}-D/2|$ indices. By Cauchy the expected
+absolute difference of sums is $O(D^{3/4})$ using the binomial variance
+and $\E\sum P_i^2=D$. Thus $a_D\to1$, which suffices.
+
+The loss beyond the linear term comes from switching which input of
+a maximum wins. Condition on all $P_l$ except $P_i$. Write
+$u=z_iP_i+R'$ and $M_i=\operatorname{med}_{l\ne i}P_l$.
+The two thresholds are $M_i$ and $(\eps M_i+R')/(\eps-z_i)$.
+Between them the loss is the absolute difference $|u-K_i|$,
+zero at the second threshold. Bounding the normal density by
+$1/\sqrt{2\pi}$ bounds the normalized integral by
+$\E(R'+z_i M_i)^2/[2(\eps-z_i)]\le 2\|z\|^2/\eps$ by the median
+second moment and $(x+y)^2\le2x^2+2y^2$.
+For the color height the linear term vanishes by independence and
+the loss is at most $\mathcal G(|u|\ind_{|H_i|\le|u|})=O(\|z\|^2)$
+by the bounded density of $H_i$. Weight the two estimates by the sign
+probabilities of $a_0$. Clipping changes the saving only for
+$|a_0|<|u|$, by at most $2|u|$. The bounded density of $a_0$ and
+independence from $u$ make this $O_s(\|z\|^2)$ in expectation.
+This proves \eqref{eq:private}.
+
+For a smaller side $S'$ of size $a$, set
+$v=\sum_{i\in S'}(e_i-\mu)$, so $\|v\|\ge\sqrt{a/2}$.
+Supply these letters at $z=\lambda\eps v/(\sqrt a\|v\|)$ and the rest
+at zero. For $0<\lambda\le1/2$ this saves at least
+$\eps(\rho_0\lambda/(2\sqrt2)-C_0\lambda^2)$.
+A rank at most $q^{\gamma\sqrt a}$ needs a common rank index once
+between the sites at cost at most $\gamma\lambda\eps$.
+Choose $\lambda$ small enough and then decrease $\gamma$ so that
+the net saving exceeds $c_1\eps$ for a fixed $c_1>0$.
+
+\subsection{The common bound}
+One last selector sums the arithmetic answer and at most $2^D$ cut
+answers. Its cost in units of $w$ is at most $W_0(D+1)/w=o(\eps)$
+uniformly. Hence \eqref{eq:partial} proves the following for some
+$p_0>0$ and sufficiently large $t,h$, with $t\le r$.
+For every partial code $E$ on $2t$ rows and every such sum $X$ of circuit arrays of individual cost at most $q^A$ and the indicated extra terms,
+\begin{equation}\label{eq:moving}
+ q^{-t/2}\sum_E |X|
+ \le\|X\|\begin{cases}
+ q^{-p_0 t} &\text{for at most }q^{2p_0t}\text{ circuits alone},\\
+ q^{-p_0/\sqrt{\ln(2t)}} &\text{with also rank }q^{p_0\sqrt a}
+                         \text{ per oriented cut}.
+ \end{cases}
+\end{equation}
+Here both lines use the same circuit count. Take $p_0\le\gamma$ and small enough for both savings divided
+by $2W_0$. An additive reference exists by interpolation.
+Apply the estimates at finite sums and then pass to the limit by
+continuity. We need no continuity of spectral price.
+Taking $t=r$ and $E=C$ proves Theorem~\ref{th:cuts}.
+Moreover, before passing to the limit, Proposition~\ref{prop:sign}
+applies to \emph{every} full code on grouped letters for $X^{\otimes n}$
+with $n$ times the same saving. In detail, for any signed full code
+$Y_0$ on the grouped alphabet, let $a_*=p_0t$ or
+$p_0/\sqrt{\ln(2t)}$ according to the two cases in \eqref{eq:moving}.
+Then
+\[
+  |\ip{Y_0}{X^{\otimes n}}|^2
+       \le \big(q^{-2a_*} q^t \|X\|^2\big)^n .
+\]
+For each fixed $n$ this numerical inequality extends to closure
+by continuity, even at zero. These are the signed power estimates
+used in the formal reductions, after reducing constants.

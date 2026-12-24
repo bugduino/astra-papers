@@ -19,6 +19,7 @@ Each paper builds on earlier results. I describe what I believe is new in the li
 | 008 · 18 December 2026 | [Counting additions and comparisons at any finite factor](papers/008-additions-and-comparisons/README.md) | [PDF](papers/008-additions-and-comparisons/paper.pdf) · [LaTeX](papers/008-additions-and-comparisons/paper.tex) · [Full Lean proof](papers/008-additions-and-comparisons/lean/README.md) · [Python](papers/008-additions-and-comparisons/code/verify.py) · [BibTeX](papers/008-additions-and-comparisons/CITATION.bib) |
 | 009 · 20 December 2026 | [Counting additions when the largest share is fixed](papers/009-one-share/README.md) | [PDF](papers/009-one-share/paper.pdf) · [LaTeX](papers/009-one-share/paper.tex) · [Full Lean proof](papers/009-one-share/lean/README.md) · [Python](papers/009-one-share/code/verify.py) · [BibTeX](papers/009-one-share/CITATION.bib) |
 | 010 · 21 December 2026 | [Counting additions at random finite prices](papers/010-finite-prices/README.md) | [PDF](papers/010-finite-prices/paper.pdf) · [alphaXiv](https://www.alphaxiv.org/abs/2612.counting-additions-at-random-finite-prices) · [LaTeX](papers/010-finite-prices/paper.tex) · [Full Lean proof](papers/010-finite-prices/lean/README.md) · [Python](papers/010-finite-prices/code/verify.py) · [BibTeX](papers/010-finite-prices/CITATION.bib) |
+| 011 · 24 December 2026 | [Code tensors after contraction](papers/011-code-tensors/README.md) | [PDF](papers/011-code-tensors/paper.pdf) · [LaTeX](papers/011-code-tensors/paper.tex) · [Partial Lean verification](papers/011-code-tensors/lean/README.md) · [Python](papers/011-code-tensors/code/check_paper.py) · [BibTeX](papers/011-code-tensors/CITATION.bib) |
 
 **How much information can 64 devices store?** Suppose each device holds one bit. If it loses that bit, it must recover it by reading seven particular neighbors. On the folded 7-cube, researchers already knew how to store 36 independent bits this way. The first paper shows that 36 is the maximum, even with arbitrary recovery rules. The same proof gives a formula for the entire family of odd folded cubes.
 
@@ -44,9 +45,13 @@ Suppose two solutions have weights 8 and 8. Now change the second weight to 1. T
 
 These five papers are research preprints. Studies 005 and 006 have partial Lean verification. Study 008 includes Lean proofs of both main bounds and the minimum-gate corollary. Study 009 includes Lean proofs of all its numbered results. Study 010 includes Lean proofs of the finite-price and all-price bounds, the uniform constructions and their polynomial running time in a binary stack model. The complexity equivalences leave P versus NP open. I combined the earlier 005 and 007 drafts into Study 005. The [version history](papers/007-common-numerator/README.md) maps the old statements to the merged paper.
 
+## Code tensors and arithmetic circuits
+
+**[011 · Code tensors after contraction](papers/011-code-tensors/README.md)** starts with a code in which any half of the letters determine the whole word. I give some positions weights and sum them out. How closely can small arithmetic circuits reproduce the remaining array? Even if I add products of arbitrary functions on different groups of positions, the overlap stays small in the stated range. The bound measures the final sum, so it allows large terms to cancel.
+
 ## What's been checked
 
-Studies 001–004 and 008–010 have **full Lean proofs of their main results**. Studies 005 and 006 have **partial Lean verification** of the steps listed below. Each proof guide gives the precise statements and assumptions. The Python checks test finite examples.
+Studies 001–004 and 008–010 have **full Lean proofs of their main results**. Studies 005, 006 and 011 have **partial Lean verification** of the steps listed below. Each proof guide gives the precise statements and assumptions. The Python checks test finite examples.
 
 | Study | Evidence included here |
 | --- | --- |
@@ -59,6 +64,7 @@ Studies 001–004 and 008–010 have **full Lean proofs of their main results**.
 | [008 · Additions and comparisons](papers/008-additions-and-comparisons/README.md) | [Full Lean proof](papers/008-additions-and-comparisons/lean/README.md) of both circuit bounds and Corollary 8.1, including the verifier scan count, the reduction from three-literal SAT and the cost of the formula encoding. The [statement guide](papers/008-additions-and-comparisons/lean/STATEMENTS.md) gives the models and quantifiers. |
 | [009 · Fixed largest share](papers/009-one-share/README.md) | [Full Lean proof](papers/009-one-share/lean/README.md) of the exact share criterion, separation of levels, SAT score test and addition bounds. The [statement guide](papers/009-one-share/lean/STATEMENTS.md) distinguishes the formal results from the written complexity discussion. |
 | [010 · Random finite prices](papers/010-finite-prices/README.md) | [Full Lean proof](papers/010-finite-prices/lean/README.md) of the addition, comparison, depth and formula bounds, including the integer samplers and resource estimates. The [running-time proofs](papers/010-finite-prices/runtime/README.md) cover all three samplers, their membership tests and the SAT reduction in a binary stack model. |
+| [011 · Code tensors](papers/011-code-tensors/README.md) | [Partial Lean verification](papers/011-code-tensors/lean/README.md) covers finite estimates, adaptive contraction and the deduction of both main theorems from two signed estimates. The signed estimates rely on written geometric and circuit arguments. |
 
 ## My role
 
@@ -70,6 +76,6 @@ I used OpenAI Astra (`gpt-6.3-astra`) in Codex to develop the arguments, search 
 
 These drafts haven't been peer reviewed. If you spot a mistake or know of related work, please [open an issue](https://github.com/bugduino/astra-papers/issues).
 
-The literature notes for [001](papers/001-folded-cubes/PRIOR-WORK.md), [002](papers/002-hazard-free-circuits/PRIOR-WORK.md), [003](papers/003-linear-extensions/PRIOR-WORK.md), [004](papers/004-witness-isolation/PRIOR-WORK.md), [005](papers/005-weighted-counts/PRIOR-WORK.md), [006](papers/006-depth-and-degree/PRIOR-WORK.md), [008](papers/008-additions-and-comparisons/PRIOR-WORK.md), [009](papers/009-one-share/PRIOR-WORK.md) and [010](papers/010-finite-prices/PRIOR-WORK.md) explain what I believe each paper adds to the existing results.
+The literature notes for [001](papers/001-folded-cubes/PRIOR-WORK.md), [002](papers/002-hazard-free-circuits/PRIOR-WORK.md), [003](papers/003-linear-extensions/PRIOR-WORK.md), [004](papers/004-witness-isolation/PRIOR-WORK.md), [005](papers/005-weighted-counts/PRIOR-WORK.md), [006](papers/006-depth-and-degree/PRIOR-WORK.md), [008](papers/008-additions-and-comparisons/PRIOR-WORK.md), [009](papers/009-one-share/PRIOR-WORK.md), [010](papers/010-finite-prices/PRIOR-WORK.md) and [011](papers/011-code-tensors/PRIOR-WORK.md) explain what I believe each paper adds to the existing results.
 
 Please cite the individual study using its BibTeX entry. The repository also includes [citation metadata](CITATION.cff).

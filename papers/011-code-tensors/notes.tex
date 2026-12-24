@@ -1,0 +1,169 @@
+\section{Related results and limits of verification}\label{sec:status}
+\field{Comparison with earlier work}
+The arithmetic model and the use of shares for median formulas have
+close predecessors in Zhu and Ren \cite{zr}. They prove exact and
+border bounds over arbitrary fields with a stronger individual size
+range, even for nonlinear supports and arbitrary nonzero coefficients. A border exclusion by itself gives no rate of decay for the
+best cosine. The collision estimates for restricted supports in
+Liu \cite{liu} motivate looking at half projections. Here even a small
+error can have full support. The two estimates here give a quantitative
+bound on the whole array after product contraction, with a second
+bound allowing a sum of arbitrary cut products in the same comparison.
+
+The geometry and the use of a box, probes and a selector come from
+\cite{atg}. Its shared-label correlation theorem treats a different
+target. Rao \cite{rao} gives fidelity bounds for shared labels in
+post-selected circuits. The price-gap argument of Zhu, Ren and Liu
+\cite[Section 7]{zrl} already handles cancellation and relative error
+for prescribed cuts of graph tensors. Wang \cite[Theorem 2]{wang}
+proves a fidelity estimate for coherent sums of pairwise resources
+for linear half-rate codes. Section 4 of that paper already obtains
+a logarithmic fidelity penalty before inserting the resource budget.
+Translations and dual characters there use linearity. In
+Proposition~\ref{prop:sign} we project onto orthogonal components
+and compare the signed support to an additive reference with matching
+free decisions. The target need have no translation symmetry. We use
+a single placement serving small arithmetic trees and all cuts. The
+circuit cost counts shared product gates. Converting that cost to a
+uniform saving for all branches is essential. Diao \cite{diao,diaog} studies
+the evaluation of stabilizer states via abelian codes and extends
+the subgroup price formula to finite groups. Labib and Russo
+\cite{lr} use planar tensor stability in approximate stabilizer rank.
+
+Barez \cite[Sections 7 and 10]{barez} uses adaptive projections to
+remove factors at their last row and obtains a stronger bound for
+cut products alone in the range of \eqref{eq:mix}. See
+Section~\ref{sec:marginals} for the reduction. Our sparse contraction
+must preserve a comparison for the remaining sum as well as remove
+factors. The telescoping method in
+Lemma~\ref{lem:adapt} is related to sequential measurement bounds
+\cite{gao,ov}. The estimate needed here is the sparse fourth moment
+\eqref{eq:purity} for a weighted code, together with the choice of
+rejected spaces that annihilates the prescribed factors.
+
+\field{Weighted completion}
+Potapov \cite{potapov} embeds a partial code into a larger alphabet.
+Lemma~\ref{lem:switch} gives a direct switching proof with a fixed
+fraction of the weight and no alphabet enlargement. Its existence
+conclusion also follows by thinning and applying Keevash
+\cite[Definition 1.6 and Theorem 1.7]{keevash}. Here are the details.
+For $t=1$ complete a matching. For fixed $t\ge2$ let $H$ be the
+complete $t$-uniform hypergraph on $2t$ vertices and replace each
+vertex by a part of $Q=|A|^n$ letters. Words specify partite copies of
+$H$, edge-disjoint by half-injectivity. Retain each requested copy
+independently with a sufficiently small fixed probability $\delta$
+and delete its edges from the complete blowup. The remainder is
+$H$-balanced since each deleted copy preserves the extension
+equalities. With probability $1-o(1)$ every transversal $(t-1)$-tuple
+loses at most $2\delta Q$ neighbors in each remaining part, by a
+binomial tail bound and a union bound over $O_t(Q^{t-1})$ choices.
+Thus each part density is at least $1-2\delta$. For any fixed list
+of $k$ links in the typicality condition the common neighborhood
+has size between $(1-2k\delta)Q$ and $Q$, as does the product of
+the corresponding densities times $Q$. This gives the required
+typicality by choosing $\delta$ small for the bounded list lengths
+before taking $Q$ large. Keevash decomposes the remainder, producing
+a full code together with the retained words. Counting zero on failure,
+the expected retained weight is at least $(\delta-o(1))$ times the
+total. For bounded $Q$, translate a reference code through a heaviest
+word.
+
+\field{Verification}
+The accompanying Lean development checks the subgroup flattening
+rank, its expression by ordered increments after integration under
+a symmetry hypothesis, finite share and grid calculations, weighted
+switching, marginal inequalities, the adaptive fourth moment and
+loss estimate, and algebraic projection identities. In particular,
+the check of a numerical integral does not prove that the integral
+is a spectral value. The proofs of the spectral inputs are taken
+from \cite{atg}. Their application in Proposition~\ref{prop:sign},
+the Gaussian savings and the circuit tree pricing in
+Section~\ref{sec:prices} are written arguments. The fixed-power
+extension to arbitrary finite abelian groups in
+Section~\ref{sec:partial} is also a written argument.
+
+The formal reductions use two signed power estimates from the end of
+Section~\ref{sec:prices}. In the file \texttt{Headline.lean},
+\texttt{Candidate.headline} takes \texttt{SignedMoving} and
+\texttt{SignedPerSplit} as hypotheses. It gives both inequalities
+of Theorem~\ref{th:main} with common constants and thresholds, and
+an even-length version of Theorem~\ref{th:cuts}. The statements
+square both sides of the comparison and clear the norms. With the
+same hypotheses Lean derives further array
+comparisons, recovery on a supplied span, and the compressed diagonal
+and positive pin bounds. The formal stationary result also requires the
+corresponding estimate on joint contractions. The formal proofs and
+the written proofs sometimes use different sampling or grouping
+arguments and can give different admissible constants. Smooth and
+rational Taylor recursions, analytic stability on the affine family,
+and the neighborhood refinement are justified in the text.
+A proof of an implication in Lean leaves its hypotheses to be checked.
+
+\field{Contributions}
+William Bergamo directed the investigation, designed and refined the
+research prompts, redirected the search when approaches stalled, and
+selected the connected results and verification criteria. OpenAI Astra
+was used extensively to develop mathematical arguments, write the
+manuscript, implement Lean proofs and compare the claims with the
+literature. This assistance does not constitute independent peer review.
+
+\clearpage
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{atg} OpenAI.
+\emph{Arithmetic tensor geometry}. 9 December 2026.
+\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/preprints/Arithmetic-tensor-geometry-December-11-2026/build/main.tex}{Source at revision d8a83e9}.
+See Theorems 5.8 and A.1 and Lemmas 7.1 and 8.2.
+
+\bibitem{barez} S. Barez.
+\emph{All cuts at once. Asymptotic partition rank and simultaneous quantum smoothing}.
+\href{https://hexagonmath.org/pdf/2612.06905v1}{Hexagon 2612.06905v1}.
+
+\bibitem{zr} Z. Zhu and J. Ren.
+\emph{General Arithmetic Circuit Lower Bounds for the Nisan--Wigderson Polynomial}.
+\href{https://arxiv.org/abs/2612.29936v2}{arXiv:2612.29936v2}.
+
+\bibitem{liu} Y. Liu.
+\emph{Superpolynomial arithmetic lower bounds for subset sum polynomials}.
+\href{https://hexagonmath.org/pdf/2612.06384v1}{Hexagon 2612.06384v1}, Lemma 4.
+
+\bibitem{zrl} Z. Zhu, J. Ren and Q. Liu.
+\emph{Sharp Two-Cut Trade-offs and Three-Cut Separations for Restricted Partition Rank}.
+\href{https://arxiv.org/abs/2612.31998}{arXiv:2612.31998}.
+
+\bibitem{wang} Z. Wang.
+\emph{Coherent sums of pairwise resources for half-rate linear MDS tensors}.
+\href{https://hexagonmath.org/pdf/2612.04691v1}{Hexagon 2612.04691v1}.
+
+\bibitem{diao} Z. Diao.
+\emph{The Tensor Spectrum of Stabilizer States and the Failure of Cancellation}.
+\href{https://hexagonmath.org/pdf/2612.01744v1}{Hexagon 2612.01744v1}.
+
+\bibitem{diaog} Z. Diao.
+\emph{Gaussian Cuts for Finite Group Codes and a Sixteen-Party Separation}.
+\href{https://hexagonmath.org/pdf/2612.01834v1}{Hexagon 2612.01834v1}.
+
+\bibitem{rao} X. Rao.
+\emph{Euclidean tensor geometry bounds fidelity of post-selected circuits}.
+\href{https://arxiv.org/abs/2612.39574v1}{arXiv:2612.39574v1}.
+
+\bibitem{lr} F. Labib and V. Russo.
+\emph{Exponential lower bounds on approximate stabilizer rank from planar tensor stability}.
+\href{https://arxiv.org/abs/2612.22763}{arXiv:2612.22763}.
+
+\bibitem{potapov} V. N. Potapov.
+\emph{Embedding in MDS codes and Latin cubes}.
+\href{https://arxiv.org/abs/2109.14962}{arXiv:2109.14962}.
+
+\bibitem{keevash} P. Keevash.
+\emph{The existence of designs II}.
+\href{https://arxiv.org/abs/1802.05900}{arXiv:1802.05900}.
+
+\bibitem{gao} J. Gao.
+\emph{Quantum union bounds for sequential projective measurements}.
+\href{https://arxiv.org/abs/1410.5688}{arXiv:1410.5688}.
+
+\bibitem{ov} R. O'Donnell and R. Venkateswaran.
+\emph{The Quantum Union Bound made easy}.
+\href{https://www.cs.cmu.edu/~odonnell/papers/quantum-union-bound.pdf}{Author's copy}.
+\end{thebibliography}

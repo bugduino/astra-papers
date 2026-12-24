@@ -1,0 +1,289 @@
+\section{A comparison for signed supports}\label{sec:comparison}
+We first fix $t\ge1$, an alphabet of size $q\ge2$ and the dimension
+of the placement. A position is a point in
+a Euclidean space, and all indices at one position are grouped. Use
+$\mathcal G(u)=\sqrt{2\pi}\,\E u(g)$ for a standard Gaussian direction
+$g$ and $W(S)=\mathcal G(\max_{s\in S}g\cdot s)$ for finite nonempty $S$.
+A letter of an abelian group of order $q$ carries $w=\log_2 q$ bits.
+
+\subsection{External geometric results used}
+Here are the inputs from \cite{atg}, stated to specify exactly where we
+use that preprint. Write $\prc$ for the supremum of log-base-two values
+over ordinary spectral systems on the whole ambient flat over $\C$.
+The ambient dimension stays fixed in every box limit.
+\begin{enumerate}
+\item In a system, local linear operations cannot increase value.
+Tensor products add values. A nonzero local vector has value zero.
+A label of dimension $b$ shared at $S$ costs $W(S)\log_2 b$.
+In particular a two-site wire costs length times bits.
+A sum of $b$ tensors can use a common branch label at cost
+$W(S)\log_2 b$ above the largest summand value, by direct sum and
+local maps. These upper rules hold for $\prc$ by taking a supremum.
+See Sections 3--4 of \cite{atg}.
+\item For an abelian subgroup indicator at positions $z_i$, the
+Gaussian cut formula of Appendix A gives, in each such system,
+\[
+ \frac12\mathcal G\left(\int_{\R}\log_2\operatorname{rank}
+     T_{\{i:g\cdot z_i>s\}\mid\{i:g\cdot z_i\le s\}}\,ds\right).
+\]
+The two sides of the subscript index a matrix. Translates are allowed.
+\item A uniform bound holds at every nonexpansive image of the positions
+in a complete ordinary spectral space. Uniform bounds add under network
+contraction and scale with the placement. To turn $\prc(X)\le a$
+into a uniform bound, for each $\delta>0$ one may append a fixed
+product of binary wires of total length $\lambda$ and obtain the bound
+$a+\delta+\lambda$. Additional points used in the test may be included
+in the network. The same wires can serve finitely many alternatives by
+taking their union with multiplicity. See the opening of Section 7 and
+the wire test in Section 8 of \cite{atg}.
+\item Use the boundary flux lemma of Section 7 with its high-precision
+alternative. On a fixed finite set of points, take signed $0,\pm1$
+tensors with $O(N)$ total bits of format. For every chamber of a fixed
+finite central hyperplane arrangement, suppose designated incoming
+indices parametrize the support bijectively by their full product.
+If the entrywise error is $2^{-\omega(N)}$, a uniform bound on the
+approximant is at least
+\[
+  \mathcal G\Big(\sum_{\text{incoming }i}
+             (g\cdot z_i)\log_2 b_i\Big)-o(N)
+\]
+for leg dimensions $b_i$. Gaussian normalization follows by polar
+coordinates. The required modular flat exists by the Euclidean flats
+theorem of Section 5, proved by the dimension induction in \cite{atg}.
+\end{enumerate}
+These inputs concern different objects. In particular the subgroup
+price formula will only be applied to subgroups. The incoming indices
+in the last input allow us to handle signs and nonlinear codes.
+
+\subsection{From ordered letters to a price}
+For the ordered entropy and share calculations we follow the approach
+of Zhu and Ren \cite[Theorem 5.1 and Sections 6.1--6.3]{zr}.
+For a subgroup $D$ write $h(S)=\log_2|\pi_S D|$. Its nonzero matrix
+rows across $S$ are indicators of equal or disjoint cosets of the
+subgroup on the other side with zero $S$ coordinates. Hence the rank
+is $|\pi_S D||\pi_{S^c}D|/|D|$, over any field. In the order of
+decreasing projections $u_i=g\cdot z_i$, let $\Delta_i$ be the
+increment of $h$ on adjoining $i$ to its predecessors. The integral
+of log rank is the sum of $\sum_i u_i\Delta_i$ and its analogue for
+$-u$. Indeed, expand $h(S)+h(S^c)-h(\text{all})$ as two sums of
+increments and integrate the steps relative to a step at zero.
+Ties telescope within each equal-height group. By symmetry the price
+is $\mathcal G(\sum_i u_i\Delta_i)$.
+
+Encode each of $2t$ letters by a finite formula of maxima and minima
+of linear forms in $g$. Use a separate leaf for each occurrence at
+the coefficient vector of that form. At a maximum copy the letter to
+both children. At a minimum choose two letters summing to the parent
+in all possible ways. The linear map $U$ takes a basis word to the
+indicator of the resulting leaf assignments. All these fibers are
+disjoint and equally large. Indeed complete shares reconstruct every input, and
+the number of free split choices is independent of it. Consequently
+$U^*U$ is a positive scalar multiple of the identity. Thus $U$ preserves cosines. The relation
+including an input leg is a subgroup.
+
+For uniform independent choices at the splits, a partially exposed
+subtree either determines its parent or has observations independent
+of that parent. At a copy, either child suffices. At a split, both
+child letters are needed, since one unobserved summand with independent
+observations makes the other uniform. More precisely, conditional on
+a parent, multiply the two conditional support counts at a copy.
+At a split multiply them and include one extra factor $q$ if at least
+one child is determined by its own observations. If both are determined
+their letters must sum correctly. If neither is determined the child
+supports are independent of their letters. This induction also gives
+uniform probabilities on feasible observations. On exposing one more
+leaf every conditional log count therefore gains zero or $w$ bits
+(the gain cannot exceed one letter). At the first determination of the
+parent its conditional gain is zero, since with unknown uniform parent
+there is an additional gain of one letter.
+
+Write $h_i(g)$ for the value of the formula. This is the projection
+where the parent is first determined in decreasing order. Let $w\beta_i$
+be $\mathcal G$ applied to the sum of projected conditional increments
+given the parent. Including the input at $z$ adds
+$w\mathcal G(\max(h_i,g\cdot z))$. Assume exactly $t$ of the $2t$
+heights are positive almost surely. Put
+\[
+ B_0=\sum_i\big(\beta_i+\mathcal G(\max(h_i,0))\big),\qquad
+ s_i(z)=\mathcal G\big(\max(h_i,0)-\max(h_i,g\cdot z)\big).
+\]
+Thus supplying arbitrary inputs at the origin costs at most $wB_0$,
+and using $z_i$ saves $w\sum_i s_i(z_i)$ before charging the supply.
+
+For any prefix of the exposed leaves let $F_i$ count the feasible
+observations at row $i$ conditional on its input. Let $u$ count the
+rows whose own observations reveal their input. The number of feasible
+prefixes for an encoded full code is
+\[
+                        q^{\min(u,t)}\prod_i F_i .
+\]
+Indeed the revealed inputs have $q^{\min(u,t)}$ possible joint values,
+each with $q^{\max(t-u,0)}$ extensions to words. Observations in the
+remaining rows have the same support for every input. Hence every
+feasible prefix has the same number of completions. Beyond the
+conditional increments, a full letter is added at each of the first
+$t$ determinations. The encoded full code, even a nonlinear one, has
+the same free indices in every order as the additive reference. A free index ranges over its whole alphabet
+for every feasible prefix. A determined index has one possible value.
+The integrated sum of the free bits times their projections is $wB_0$.
+
+\begin{proposition}[Signed comparison]\label{prop:sign}
+Let $U$ be the encoding above on $2t$ moving letters, with exactly
+$t$ positive heights almost surely. Assume its alphabet group admits
+an additive full reference code. Let $Y_0$ take values in $\{-1,1\}$
+on any full code and vanish elsewhere. For nonzero $X$, put
+\[
+ f=\frac{|\ip{Y_0}X|^2}{\|Y_0\|^2\|X\|^2}.
+\]
+If $f>0$ and the leaf sites $S$ have $W=W(S)>0$, then
+\[
+                wB_0-\prc(UX)\le W\log_2(1/f).
+\]
+One may include the origin in $S$. At width zero all sites coincide,
+so the integrated free sum and the price are both zero.
+\end{proposition}
+
+\begin{proof}
+Put $a=\prc(UX)$ and suppose $b=2^{(a-wB_0)/W}<f$. Fix an integer
+$k$ with $b^k<f^k/4$. Form $Y=(UY_0)^{\otimes k}$ and $X_k=(UX)^{\otimes k}$.
+Decompose the ideal tile orthogonally as
+\[
+              Z=\frac{\ip{X_k}Y}{\|X_k\|^2}X_k,\qquad J'=Y-Z .
+\]
+Their relative squared masses are $p=f^k$ and $1-p$. The projection
+costs at most $ka$ by the product rule and scalar invariance. The
+remainder costs at most $kwB_0$ by origin supply, since it is in
+the image of $U^{\otimes k}$.
+Omit zero summands. In particular the argument includes $p=1$.
+Set
+\[
+       \rho=\sqrt{p b^k}+\sqrt{1-p}<1
+\]
+using $\sqrt{1-p}\le1-p/2$. Choose $2\delta<-W\log_2\rho$.
+Append to every tile the same probes testing the two alternatives
+with slack $\delta$, and separate probes for one binary label shared
+on $S$ with slack $\delta$. Write $\lambda$ for their combined length.
+The ideal augmented tile has integrated free sum $kwB_0+\lambda$.
+
+\field{The network}
+Give every leaf in every copy and every probe end its own slot,
+including coincident ones. Let $K$ be their number, $z_i$ their positions,
+$e_i$ the abstract coordinate steps and $L e_i=z_i$.
+The additive reference for the tile includes identical probe wires.
+A check is the indicator of its annihilator in the product of character
+groups. Identify each dual alphabet with a set of the same size.
+In reverse order the check makes exactly the complementary free
+decisions. Indeed for any suffix $A$ the size of its check projection is
+\[
+       \Big(\prod_{i\in A} b_i\Big)\frac{|\pi_{A^c}D|}{|D|}
+\]
+for reference $D$ and slot sizes $b_i$, by counting characters trivial
+on the subgroup supported in $A$. This follows also by dividing the
+annihilator size by its kernel on projection. The ratio for one slot
+is $b_i$ divided by the forward ratio. All subgroups have uniform
+projection fibers.
+
+Take a tile at each $u\in\{0,\ldots,R-1\}^K$ with port $i$ at
+$L(u+e_i)/R$. At every $v$ in the union of the translated boxes
+put a local check at $Lv/R$. Join slot $i$ to tile $v-e_i$ when
+present. Leave all other ports external. Use $T'=R^3$ independent
+replicas, $n=T'R^K$ tiles and $N=n/R$. Only $O(N)$ bits are external,
+since missing neighbors occur in a fixed number of boundary layers.
+
+Order steps by decreasing projection, breaking ties by one secondary
+linear form on the abstract lattice with distinct step values. Sweep
+tiles by decreasing projected centers with the same secondary order.
+For every free tile port $i$, the check determines its value from
+check-free slots $l$ later in step order. Their source tiles
+$u+e_i-e_l$, when present, are earlier in the sweep. Thus every
+assignment of external check-free symbols extends uniquely. At the end
+complete the checks in reverse slot order. Independent permutations
+and signs at every port preserve this argument, interpreting each
+symbol in the local basis. Each boundary entry on the support is
+therefore $\pm1$. Its squared norm is the number of incoming assignments,
+say $2^{A'}$ with $A'=O(N)$ independent of the permutations.
+
+To compute the flux, sum the projected bits of all check-free slots
+and subtract their internal occurrences. Check center contributions
+integrate to zero because the total number of free bits of a check
+is independent of order. Internal check-free slots are exactly the
+nonfree tile slots. Their tile centers likewise integrate to zero.
+The negative sum over their offsets equals the sum over free offsets
+after integration since the sum over all offsets has mean zero.
+This yields $N(kwB_0+\lambda)$. The chambers depend only on the fixed
+slot differences, with permanent ties resolved as above.
+
+\field{Select patterns before charging for the sum}
+Expand all tiles as $Z+J'$, leaving probes fixed. For a particular
+pattern with $l$ copies of $Z$ write
+\[
+        P=p^l(1-p)^{n-l},\qquad D'=(b^k)^l .
+\]
+Keep the patterns with $D'\le P$. Over all patterns
+$\sum\sqrt{PD'}=\rho^n$, so the discarded $P$ mass and the retained
+$D'$ mass are each at most $\rho^n$.
+
+At each port choose a uniform permutation and independent unbiased
+signs for its letters, independently across ports, using the same
+choices for all patterns. The expected boundary inner product of two
+networks is the product of their vertex inner products divided by the
+product of internal dimensions. In the double expansion a disagreement
+at a port averages to zero by the signs. For equal indices, averaging
+permutations gives a local inner product divided by all local dimensions.
+Summing common edge and external indices cancels all but one factor
+per internal edge. The same cancellation is obtained by uniform translations instead of
+permutations when the alphabet is a group. Thus patterns are orthogonal in expectation and
+each diagonal mean is $2^{A'}P$, by comparison with the ideal network.
+Some choice has squared error at most $2^{A'}\rho^n$. This implies
+entrywise error $2^{-\omega(N)}$ since $n=RN$.
+
+Group patterns by the count $l_u$ of $Z$ among the $T'$ copies at each
+position. Keep whole groups. For one group of total count $l$ the
+multiplicity $H=\prod_u\binom{T'}{l_u}$ satisfies $H(b^k)^l\le\rho^n$.
+At each position sum over local choices before the checks. The sum
+uses a label of dimension $\binom{T'}{l_u}$ on the original leaf sites.
+For any nonexpansive image, each branch has the tested cost for its
+$Z,J'$ tiles with their probes. The probe product is common and can
+be factored out before summing. The selector uses at most $T'$ bits.
+Multiply the one-bit tested inequality by its log dimension and bound
+the unused probe fraction directly by wire length. Explicitly, with
+$h_u=\log_2\binom{T'}{l_u}$ and selector probes $W'$ of length
+$\lambda'$, the label charge plus its probes in that image is
+\[
+ h_u H_{\rm im}(\text{binary label})+T'H_{\rm im}(W')
+ \le h_u(W+\delta)+T'\lambda',
+\]
+where $H_{\rm im}$ here denotes the log value in the image. This follows by
+splitting $T'$ into $h_u$ and $T'-h_u$. Equivalently round
+up to a whole bit at a cost of at most $W+\delta$ per position.
+The fixed permutations and signs are local maps after this sum.
+Adding position costs and scaling by $1/R$ gives a uniform bound
+\[
+ \begin{aligned}
+ &N(kwB_0+\lambda+2\delta)
+     +\frac{W}{R}\log_2\big(H(b^k)^l\big)+o(N)\\
+ &\hspace{12mm}\le N(kwB_0+\lambda+2\delta+W\log_2\rho)+o(N).
+ \end{aligned}
+\]
+Local checks add no cost. The rounding contribution is $O(R^{K-1})$.
+
+\field{Return to fixed terminals}
+All boundary locations are bounded independently of $R$. Move them
+to a fixed mesh of radius $\xi$ by wires. This changes both the uniform
+bound and the ideal flux by at most $O(\xi N)$, retaining the same
+incoming lists. There are at most $(T'+1)^{R^K}$ groups. At the mesh
+one can sum them with a common label distributed from one mesh point
+by wires for $O_\xi(R^K\log(T'+1))=o(N)$ bits times distance.
+Choose $\xi$ small compared with the strict per-$N$ gap, then let
+$R$ grow. The resulting bound contradicts boundary flux. All dimensions,
+probe lists and sector choices were fixed before this limit.
+\end{proof}
+
+\field{Why the sign count matters}
+For two binary rows and the diagonal code, use a single leaf per row
+at $1$ and $2$ on the real line. Take $X=Y_0$ with all signs positive.
+The two heights $g,2g$ are simultaneously positive or simultaneously
+negative. The origin supply costs $1+2=3$, but the diagonal is one
+binary wire of length one and $f=1$. The proposition would fail if
+the sign count were dropped. In Section~\ref{sec:prices} each of two
+branches has precisely half of its heights positive.

@@ -1,0 +1,29 @@
+import Finite539
+open Candidate
+#print axioms Layout.site_split
+#print axioms Layout.dependent
+#print axioms Layout.active_right
+#print axioms depends.function
+#print axioms separate
+#print axioms stationary_only
+#print axioms Layout.split_choice
+#print axioms Layout.split_list
+#print axioms Layout.contract_cost
+#print axioms Layout.contract_sum
+#print axioms joined_right
+#print axioms PartialCap.smul
+#print axioms Layout.branch_cap
+#print axioms aligned_norm
+#print axioms aligned_cross
+#print axioms Layout.input_mass
+#print axioms Layout.target_cross
+#print axioms Layout.target_align
+#print axioms levelCost_mono
+#print axioms HalfCode.joined_level
+#print axioms flat_norm
+#print axioms flat_unit
+#print axioms rank_majorant
+#print axioms HalfCode.block_majorant
+#print axioms HalfCode.joined_blocks
+#print axioms HalfCode.empty_joined
+#print axioms HalfCode.finite539

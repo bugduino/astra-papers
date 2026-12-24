@@ -1,0 +1,34 @@
+import LeafWiring
+open Candidate
+#print axioms Row.Dual.agree
+#print axioms Row.Dual.residual_add
+#print axioms Row.Dual.vanishes
+#print axioms Row.Dual.fixed
+#print axioms Row.Dual.on_free
+#print axioms Row.Dual.residual_zero
+#print axioms Row.Dual.on_residual
+#print axioms Row.Dual.dual_project
+#print axioms Row.Dual.future
+#print axioms Row.Dual.reverse
+#print axioms Row.Dual.check_side
+#print axioms Row.Plan.leaf_additive
+#print axioms Row.Plan.additive.parts_sum
+#print axioms Row.Plan.additive.copy
+#print axioms Row.Plan.additive.splitLetter
+#print axioms Row.Plan.corresponds
+#print axioms Row.Dual.on_range
+#print axioms Row.Dual.Backward.translate
+#print axioms Row.Plan.opposite
+#print axioms Row.Net.agree
+#print axioms Row.Net.unique
+#print axioms Row.Net.from_tile
+#print axioms Row.Net.check_free
+#print axioms Row.Net.tile_free
+#print axioms Row.Net.triangular
+#print axioms Row.Net.wiring
+#print axioms Row.Net.solve
+#print axioms Row.Net.edge_val
+#print axioms Row.Net.edge_inj
+#print axioms Row.Net.time_edge
+#print axioms Row.Net.precedes
+#print axioms Row.Plan.box

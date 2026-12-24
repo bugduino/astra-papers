@@ -1,0 +1,29 @@
+import Level539
+open Candidate
+#print axioms Mask.draw_norm
+#print axioms Mask.not_live
+#print axioms Mask.live_prod
+#print axioms Mask.kernel_sq
+#print axioms Mask.live_one
+#print axioms Mask.pair_survival
+#print axioms Mask.flip_live
+#print axioms Mask.flip_prob
+#print axioms Mask.flip_kernel
+#print axioms mass_orth
+#print axioms Mask.flip_column
+#print axioms Mask.column_orth
+#print axioms Mask.column_mass
+#print axioms Mask.crowded_mask
+#print axioms Mask.crowded_estimate
+#print axioms Mask.bad_energy
+#print axioms Mask.thin_good
+#print axioms Mask.split_good
+#print axioms Mask.point_overlap
+#print axioms Mask.good_cap
+#print axioms Mask.weighted_cross
+#print axioms Mask.good_total
+#print axioms Mask.masked_bound
+#print axioms HalfCode.output_unique
+#print axioms HalfCode.target_whole
+#print axioms HalfCode.masked_level
+#print axioms HalfCode.level539
