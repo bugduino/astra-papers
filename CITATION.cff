@@ -85,7 +85,9 @@ references:
         given-names: William
     year: 2026
     month: 12
-    notes: "Astra Papers, study 010. Research preprint dated 20 December 2026. Full Lean proofs of the main mathematical results, including the integer samplers and resource bounds. No peer review."
+    doi: "10.83249/ydkp-j919"
+    url: "https://www.alphaxiv.org/abs/2612.counting-additions-at-random-finite-prices"
+    notes: "Astra Papers, study 010. Research preprint dated 21 December 2026. Full Lean proofs of the main mathematical results, including the integer samplers and resource bounds. No peer review."
     filename: "papers/010-finite-prices/paper.pdf"
   - type: unpublished
     title: "Code tensors after contraction: Arithmetic circuits and low-rank terms across many cuts"
@@ -94,6 +96,8 @@ references:
         given-names: William
     year: 2026
     month: 12
+    doi: "10.83249/swgz-rz76"
+    url: "https://www.alphaxiv.org/abs/2612.code-tensors-after-contraction"
     notes: "Astra Papers, study 011. Research preprint, version 2 dated 26 December 2026. Partial Lean verification. No peer review."
     filename: "papers/011-code-tensors/paper.pdf"
   - type: unpublished
