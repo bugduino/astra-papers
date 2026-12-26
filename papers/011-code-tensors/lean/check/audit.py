@@ -17,4 +17,5 @@ for decl in re.findall(r"'Candidate\.([^']+)' does not depend on any axioms", lo
 if not expected or set(expected) != set(seen) or len(expected) != len(seen):
     raise SystemExit(f"Mismatch in proof audit: {sorted(set(expected)^set(seen))}")
 print(f"Component proof audit passed for {len(seen)} declarations.")
-print("The two signed power estimates are hypotheses in Lean. See the written proof in Sections 2–4.")
+print("Theorems 1.1 and 1.2 use two signed power estimates as hypotheses.")
+print("The uniform one-circuit case of Theorem 1.3 assumes LargeMoving. See Sections 2–5.")

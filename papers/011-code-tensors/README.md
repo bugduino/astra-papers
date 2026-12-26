@@ -4,9 +4,9 @@
 
 **William Bergamo** · Independent Researcher
 
-Study 011 · 24 December 2026 · Research preprint · No peer review · Partial Lean verification
+Study 011 · Version 2 · 26 December 2026 · Research preprint · No peer review · Partial Lean verification
 
-[Paper](paper.pdf) · [LaTeX](paper.tex) · [Prior work](PRIOR-WORK.md) · [Lean proofs and assumptions](lean/README.md) · [Examples](code/check_paper.py) · [BibTeX](CITATION.bib)
+[Paper](paper.pdf) · [LaTeX](paper.tex) · [Prior work](PRIOR-WORK.md) · [Lean proofs and assumptions](lean/README.md) · [Examples](code/check_paper.py) · [Extension checks](code/check_extension.py) · [BibTeX](CITATION.bib)
 
 ## How much of a code survives when I sum out some letters?
 
@@ -24,7 +24,7 @@ I also allow a second kind of term. Split the positions into two nonempty groups
 
 **The hard case is cancellation.** Two large arrays can each point almost entirely away from the target while their sum points straight at it. So I compare the target with the final sum, using the norm of that sum. I even let the entries match in absolute value regardless of phase.
 
-## The bounds
+## The original bounds
 
 Let $q=2^{2h}$ and $r=\lfloor\sqrt h\rfloor$. Take any code of length $2r$ in which each choice of $r$ positions displays every possible tuple exactly once. Sum out $r-t$ positions with arbitrary unit weight vectors, one per position. This leaves $r+t$ positions. For target $V$ and nonzero competitor $X$, the score is
 
@@ -40,15 +40,33 @@ For each fixed $A\ge 1$ there are constants $c>0$, $t_0$ and $h_0$ depending onl
 
 The bounds include limits of whole sums. The lower threshold on $t$ is essential. If I pin the missing letters and $t<A$ is fixed, listing the $q^t$ remaining words fits in one circuit for large $h$.
 
+## What survives when I allow a larger circuit?
+
+In [version 1](https://github.com/bugduino/astra-papers/tree/a8db68951766bebcb437330a3c424c65546f3862/papers/011-code-tensors) I put a separate limit on each circuit. One larger circuit can reuse the same multiplication in many places. Cutting the computation into small pieces need not give a sum of small circuits. I wanted to know how much reuse the result could tolerate.
+
+[Theorem 1.3](paper.pdf#page=3) allows all three contributions **at once**. For fixed $A\ge1$ and $0<\varepsilon<1/2$, the constant $c>0$ and the thresholds on $h,t$ can now depend on both parameters. Put $D=2t$. The competitor can add
+
+- up to $q^{ct}$ circuits of at most $q^A$ multiplications each,
+- one more circuit of at most $q^{(1/2-\varepsilon)\sqrt D}$ multiplications,
+- a separate matrix of rank at most $q^{1-\varepsilon}$ on every nonempty proper cut, counting both orientations.
+
+The score of the whole sum, including nonzero limits, is at most $q^{-c/\sqrt{\ln D}}$. Some cuts allow more. Choose any one set of $D$ surviving positions and use it for all cuts. If a side contains $a$ of those positions, the rank exponent can be raised to
+
+$$
+(1-\varepsilon)\max\left\{1,\sqrt{a(D-a)/D}\right\}.
+$$
+
+With all positions retained, $D$ is the original length. Each position I sum out reduces $D$ by two. This distinction matters. If I leave just a fixed $t$ positions beyond halfway and pin all the missing letters, listing the remaining words takes at most $(r+t-1)q^t$ multiplications. A budget whose exponent keeps growing with the original length would eventually buy an exact copy.
+
 The paper also studies mixed derivatives and projection back onto the omitted letters. The results concern coefficient arrays and derivatives. They leave scalar approximation and P versus NP open.
 
 ## What I think this adds
 
-Earlier work already gives strong exact circuit lower bounds, and a sharper estimate is available for the extra products alone. The contribution I see is a quantitative bound for the **combined sum** after arbitrary product weighting, even for nonlinear codes. The [literature notes](PRIOR-WORK.md) explain the overlap, including the derivation from Barez's theorem.
+[Zhu and Ren](https://arxiv.org/abs/2612.29936v2) obtained the leading constant $1/2$ for exact and border circuit lower bounds. The contribution I see here is a quantitative bound for the **combined sum** after arbitrary product weighting, even for nonlinear codes. A key step is to choose which small circuit to use while its pieces are still grouped together. That keeps the cost of making this choice low enough to allow the larger circuit too. The [literature notes](PRIOR-WORK.md) explain the overlap, including the derivation from Barez's theorem.
 
 ## How to check it
 
-The [Lean guide](lean/README.md) identifies two signed estimates proved in writing in Sections 2–4. Lean derives both headline theorems from these hypotheses. It checks several ingredients separately, including the adaptive contraction estimate. The geometric comparison and parts of the applications have written proofs. This is **partial Lean verification**.
+The [Lean guide](lean/README.md) describes **partial Lean verification**. Lean derives Theorems 1.1 and 1.2 from two signed estimates. For Theorem 1.3 it proves the contraction step from a partial-code estimate for one large circuit and a uniform rank budget, with no extra list of small circuits. The geometric estimates, the full simultaneous argument and parts of the applications have written proofs.
 
 From this directory, run `make check` for the finite Python examples and `make pdf` to rebuild the paper with pdfLaTeX. For Lean, run `make deps` once and then `make proof`. The [Makefile](Makefile) keeps the proof build separate from the examples.
 

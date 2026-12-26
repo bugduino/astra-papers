@@ -11,7 +11,7 @@
 \definecolor{link}{HTML}{006660}
 \hypersetup{colorlinks=true,urlcolor=link,citecolor=link,linkcolor=link,
  pdftitle={Code tensors after contraction. Arithmetic circuits and low-rank terms across many cuts},
- pdfauthor={William Bergamo},pdfsubject={Research preprint. Study 011. Not peer reviewed. Partial Lean verification.}}
+ pdfauthor={William Bergamo},pdfsubject={Research preprint. Study 011, version 2. Not peer reviewed. Partial Lean verification.}}
 \newcommand{\E}{\mathbb E}
 \newcommand{\C}{\mathbb C}
 \newcommand{\R}{\mathbb R}
@@ -62,24 +62,26 @@
   {\large William Bergamo\par}
   {\small\itshape Independent Researcher\par}
   \vspace{2mm}
-  {\small 24 December 2026\par}
+  {\small 26 December 2026 \quad / \quad Version 2\par}
 \end{center}
 \begin{abstract}
-Consider codes in which any $r$ letters determine a word of length $2r$. How closely can small
-arithmetic circuits reproduce the indicator of such a code after we sum
-out $r-t$ positions with arbitrary product weights? We study codes attaining
-every half-word once, with $q=2^{2h}$ letters and $r=\lfloor\sqrt h\rfloor$.
-For each fixed $A\ge1$ there are $c>0$ and $t_0$ such that, for large
-$h$ and $t_0\le t\le r$, the absolute overlap with sums of at most
-$q^{ct}$ projected circuits of at most $q^A$ products each is at most
-$q^{-ct}$. Allowing another $q^c$ products of arbitrary complementary
-arrays on varying cuts gives the bound $q^{-c/\sqrt{\ln(2t)}}$.
-Both estimates use the norm of the entire sum and persist under limits.
-The argument uses a common geometric encoding and a random contraction
-that removes prescribed factors while preserving a test of the sum.
-We apply the estimates to mixed derivatives at positive inputs and to
-projection back onto the omitted coordinates of a linear code.
-The geometric input is taken from \emph{Arithmetic tensor geometry}.
+Let every choice of $r$ positions of a length-$2r$ code display
+each possible tuple exactly once. Sum out $r-t$ positions of the
+indicator with arbitrary complex product weights. We bound how well
+the remaining array can be matched by coefficients of arithmetic
+circuits over $\C$. Put $q=2^{2h}$, $r=\lfloor\sqrt h\rfloor$ and
+fix $A\ge1$ and $0<\eps<1/2$. For sufficiently large $h,t$ with
+$t\le r$, a sum of $q^{ct}$ circuits of at most $q^A$ products each
+has normalized entrywise absolute overlap at most $q^{-ct}$, for
+some $c>0$. We can add one circuit of
+at most $q^{(1/2-\eps)\sqrt{2t}}$ products and a separate matrix
+of rank at most $q^{1-\eps}$ for \emph{each} nonempty proper cut, with overlap
+at most $q^{-c/\sqrt{\ln(2t)}}$. Some cuts allow larger ranks.
+The denominator uses the norm of the whole sum, and the estimates
+persist under limits. We use \emph{Arithmetic tensor geometry} and
+the three-part circuit decomposition of Zhu and Ren. Choosing
+among small circuits before encoding their letters lets us retain
+both circuit budgets in a single comparison.
 \end{abstract}
 
 \noindent\textit{Review status.} This preprint has not been peer reviewed.
@@ -151,7 +153,9 @@ vectors $u_i$ on the omitted rows put
 \[
  V=q^{-t/2}B\bigotimes_{i\in I}u_i .
 \]
-An empty product is one. The norm of $V$ is one.
+An empty product is one. The norm of $V$ is one. Any nonzero
+weight vectors can be normalized separately without changing the
+overlap. A zero vector would make the overlap undefined.
 
 \begin{theorem}[Product weights]\label{th:main}
 For every fixed $A\ge1$ there are $c>0$, $t_0\ge2$ and $h_0$, depending
@@ -187,6 +191,59 @@ Every nonzero $X$ in the closure of this sum satisfies
 $\ov(T,X)^2\le q^{-c/\sqrt{\ln d}}$. Both orientations are counted.
 \end{theorem}
 
+\subsection{One larger circuit alongside the smaller ones}
+The separate limit on each circuit in Theorem~\ref{th:main} matters.
+A single circuit can reuse products across its entire computation.
+Splitting its gates into short lists need not split its output into
+a sum of cheap arrays. We now allow one larger circuit \emph{in
+addition} to the original list, with a possibly smaller constant $c$.
+
+Set $D=2t$. Choose any $K\subseteq J$ of $D$ positions. These are
+the rows that will remain in the comparison after a second, auxiliary
+contraction. Call them moving rows. The other $j$ rows of $J$ are
+stationary. For an oriented cut $S\mid J\setminus S$ put
+\[
+ a=|S\cap K|,\qquad
+ g_D(a)=\max\left\{1,\sqrt{a(D-a)/D}\right\}.
+\]
+Thus every cut has an allowance, even if it puts all of $K$ on one
+side. When $a=t$, the second term is $\sqrt{2t}/2$.
+
+\begin{theorem}[Simultaneous budgets]\label{th:large}
+Fix $A\ge1$ and $0<\eps<1/2$. There are $c>0$, $t_0\ge2$ and $h_0$
+depending only on $A,\eps$ such that for $h\ge h_0$ and
+$t_0\le t\le r$ the following holds for every full code, choice of
+omitted rows, unit product weights and set $K$ as above. The sum
+may include all three kinds of arrays below.
+\begin{enumerate}
+\item at most $q^{ct}$ circuit arrays with at most $q^A$ products each,
+\item one further circuit array with at most
+      $q^{(1/2-\eps)\sqrt{2t}}$ products,
+\item for each nonempty proper $S\subset J$, one matrix across the
+      indicated cut of rank at most $q^{(1-\eps)g_D(|S\cap K|)}$.
+\end{enumerate}
+Every nonzero $X$ in the Euclidean closure of these sums satisfies
+\begin{equation}\label{eq:large}
+                   \ov(V,X)\le q^{-c/\sqrt{\ln(2t)}}.
+\end{equation}
+\end{theorem}
+The second allowance can cover several circuits if their combined
+product count fits, since addition is free. Both orientations of a
+cut count. In particular we may take rank $q^{1-\eps}$ everywhere
+without choosing preferred rows. At rank $q$ a single one-row cut
+would already allow every array.
+
+\field{How much of the exponent survives?}
+With all positions retained, $2t=d$, so the exponent on the additional
+circuit approaches $\sqrt d/2$ in leading constant. If $r$ is even and we sum out
+half of the $r$ omittable positions, $2t=r$ and the exponent loses
+a factor of $\sqrt2$. For fixed $t$ one cannot keep an exponent that
+grows as $\sqrt d$ uniformly over all weights. The pinned example
+above costs at most $(m-1)q^t$ and has rank at most $q^t$ on every
+cut. It also rules out basing the growing cut allowance just on the
+size of a balanced cut of $J$ when $t$ stays fixed. We make no
+optimality claim for the dependence on $t$.
+
 \field{Where the difficulty lies}
 Exact and border circuit bounds are known for evaluation codes
 \cite{zr}, and there are quantitative correlation bounds for other
@@ -205,13 +262,17 @@ converging to $X$. Section~\ref{sec:status} compares the models.
 First we encode letters by groups of shares. We derive a signed
 comparison for full supports, then pass to partial supports on powers
 of the alphabet. A common choice of share positions makes every small
-circuit and every allowed cut inexpensive, even though a different
-part of the placement works for each. To put the omitted rows back
-into the argument we keep $2t$ rows moving and contract the other $j$.
-A random mask suffices for \eqref{eq:ar}. For \eqref{eq:mix} we must
+circuit, the larger circuit and every allowed cut inexpensive.
+The crucial order of operations is to add the small circuits at a
+fixed set of sites for each tree shape and row assignment, then
+encode their letters. This keeps the cost of
+choosing a circuit independent of the width needed to handle the
+large circuit. We then contract the $j$ stationary rows of $J$ to
+reduce the test to $2t$ rows.
+A random mask suffices for \eqref{eq:ar}. For \eqref{eq:mix} and \eqref{eq:large} we must
 also remove products that would lose a whole side under contraction.
 We project away their last surviving vectors, charging the change to
-the test array. The later sections apply the two estimates to derivatives
+the test array. The later sections apply Theorem~\ref{th:main} to derivatives
 and to a compression that could in principle erase a large error.
 
 \field{Limits of the conclusions}

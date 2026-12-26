@@ -156,66 +156,121 @@ free at a single geometric position. Implementing it by a small
 arithmetic circuit is a separate issue.
 
 \section{One encoding for circuits and all cuts}\label{sec:prices}
-Write $D=2t$, $t\le r$, and use $D$ moving rows. All constants in
-this section may depend on the fixed individual exponent $A\ge1$.
-The construction puts two kinds of coordinates in one Euclidean
-space. Repeated directions allow a circuit tree to group nearby
-letters. Separate directions detect a cut even when it divides every
-repeated color in the same proportion.
+Write $D=2t$, with $t\le r$. In this section we work on $D$ rows,
+before introducing the extra stationary rows. We prove two estimates
+for any partial code $E$. Even if $E$ has very few words we divide
+by $q^{t/2}$, the norm of the \emph{full} code indicator.
 
-\subsection{Heights and their width}
-Our comparison uses the median variation in \cite[Lemma 6.3]{zr}.
-Here the repeated colors keep the width bounded as $D$ grows, and the
-private coordinates pay for cuts. See also their Section 8.2 for the
-limitation at the square-root scale.
-Choose $b=\lceil512 A^2\rceil$, a sufficiently large even $m_0$ and
-then a sufficiently large integer $s$, both fixed. Give $m_0\lfloor
-D/m_0\rfloor$ rows equally many of each of $m_0$ colors. Pair the
-leftovers. Use independent standard Gaussian coordinates
-$C_1,\ldots,C_{m_0}$, $P_1,\ldots,P_D$ and $s$ further coordinates
-whose maximum is $a_0$. Put $\eps=1/\sqrt{\ln D}$ and define
+\begin{proposition}[Comparison on the moving rows]\label{prop:move}
+Fix $A\ge1$ and $0<\eps<1/2$. For some $p_0>0$ and all sufficiently
+large $t,h$ with $t\le r$,
+\begin{equation}\label{eq:moving}
+ q^{-t/2}\sum_{y\in E}|X(y)|
+ \le\|X\|\begin{cases}
+ q^{-p_0t} &\text{for the small circuits alone},\\
+ q^{-p_0/\sqrt{\ln D}} &\text{for the simultaneous sum}.
+ \end{cases}
+\end{equation}
+Both cases allow $q^{p_0t}$ circuits of $q^A$ products each.
+The simultaneous sum also allows one circuit of
+$q^{(1/2-\eps)\sqrt D}$ products and, on each nonempty proper
+oriented cut with sides $a,D-a$, a matrix of rank at most
+$q^{(1-\eps)g_D(a)}$. Both estimates extend to the closure of the
+corresponding sums.
+\end{proposition}
+
+The proof occupies the rest of the section. We measure savings
+relative to the origin cost $wB_0$ of Section~\ref{sec:comparison},
+in units of $w=\log_2 q$. A saving of $u$ means an upper bound
+$w(B_0-u)$ on $\prc(UX)$. By \eqref{eq:partial} this gives a factor
+$q^{-u/(2W)}$ at output width $W$. Two small costs must be kept
+separate. Selecting a circuit from a long list is cheap if the
+selection is made at sites of bounded width. Selecting one of the
+possible ways to expand a circuit into a tree can use more widely
+separated sites, since there are relatively few trees.
+
+\subsection{Heights and their first-order savings}
+Use $m_0$ colors, with $m_0$ an even constant to be fixed below.
+Give $m_0\lfloor D/m_0\rfloor$ rows equally many of each color.
+The remaining rows come in pairs. Use independent standard Gaussian
+coordinates $C_1,\ldots,C_{m_0}$ for colors and $P_1,\ldots,P_D$
+for individual positions. Write
 \[
  H_i=C_l-\operatorname{med}_{v\ne l} C_v
- \quad\text{for color }l,\qquad
- K_i=\eps(P_i-\operatorname{med}_{v\ne i}P_v).
+ \quad\text{on a row of color }l,\qquad
+ K_i=P_i-\operatorname{med}_{v\ne i}P_v.
 \]
-Use $C_1,-C_1$ on each leftover pair for $H$. Both lists have exactly
-half their entries positive almost surely. Set
-\[
- h_i=\max\{\min(H_i,a_0),\,\min(K_i,-a_0),\,\min(a_0,-a_0)\}.
-\]
-This clips $H_i$ to $[-|a_0|,|a_0|]$ when $a_0>0$ and clips $K_i$
-there otherwise. Each difference with a median is a median of
-differences, hence a finite max-min formula by order statistics.
-Negation interchanges maxima and minima. The maximum absolute leaf
-projection is bounded by
-$2\max|C_l|+2\eps\max|P_i|+\max|g_{\rm aux}|$.
-Using $\E\max_{i\le D}|P_i|\le\sqrt{2\ln(2D)}$ by the exponential
-moment bound, the width including the origin is bounded by a fixed
-$W_0\ge1$. No efficiency claim is made for computing the encoding.
+Use $C_1,-C_1$ on each leftover pair for $H$. Each list has
+exactly $D/2$ positive entries almost surely. For example, $K_i>0$
+precisely when $P_i$ is in the top half. Both medians of differences
+are finite max-min formulas by order statistics.
 
-For a regular row of color $l$ and $z$ in the color coordinates,
-\begin{equation}\label{eq:color}
-        s_i(z)\ge 1-\|e_l-z\|-1/(32b).
+For the small circuits alone use height $H_i$. For the simultaneous
+comparison choose $s$ so that $\rho=2^{-s}\le\eps/8$ and let $a_0$
+be the maximum of $s$ further independent standard normals. Use
+\begin{equation}\label{eq:combined}
+ h_i=\max\{\min(K_i,a_0),\,\min(H_i,-a_0),\,\min(a_0,-a_0)\}.
 \end{equation}
-Indeed replacing $h_i$ by $C_l$ gives the first two terms by
-$\mathcal G((g\cdot v)_+)=\|v\|$. The change costs at most
-$2\mathcal G(|h_i-C_l|)$. The absolute median of an odd normal sample
-is stochastically bounded by the absolute value of one observation.
-Its density divided by the half-normal density is a constant times
-$[\Phi(u)(1-\Phi(u))]^{(m_0-2)/2}$ for $u\ge0$, decreasing through
-one (or constant for a single observation). The median tends to zero
-in probability by the law of large numbers, hence in mean absolute
-value by this domination. First choose $m_0$ large. Then $a_0$ tends
-almost surely to infinity as $s$ grows. The clipped color contribution
-converges in mean by domination, and the private contribution costs
-at most $2^{-s}\E|K_i|$ in mean absolute value, uniformly in $D\ge4$.
-This proves \eqref{eq:color}.
+This clips $K_i$ to $[-|a_0|,|a_0|]$ when $a_0>0$ and clips $H_i$
+there otherwise. Thus the same branch is selected for every row and
+the required sign count is preserved. The color branch has probability
+$\rho$. In the first construction the output width is bounded by a
+constant. In the second it is $O_{s,m_0}(\sqrt{\ln D})$, since all
+leaves are signed coordinates or differences of two coordinates and
+$\E\max_i|P_i|\le\sqrt{2\ln(2D)}$ by the exponential moment bound.
+Include the origin in both widths.
 
-\subsection{What a circuit pays}
-Zhu and Ren \cite[Lemma 3.3]{zr} already group leaves in many
-disjoint blocks with one small index each. We give the tree argument
-to specify the costs for shared gates and for our particular placement.
+Let $\mu_n=n^{-1}\sum_{l=1}^n e_l$ in a block of $n$ coordinates.
+There is a constant $C\ge1$ depending only on $s$ such that, for
+$\|z\|\le1/2$, the savings $s_i(z)$ defined in Section~\ref{sec:comparison}
+satisfy
+\begin{align}
+ s_i(z)&\ge \alpha_C(e_l-\mu_{m_0})\cdot z-C\|z\|^2
+       &&\text{for color }l,\ z\text{ in color coordinates},\label{eq:color}\\
+ s_i(z)&\ge \alpha_P(e_i-\mu_D)\cdot z-C\|z\|^2
+       &&\text{for }z\text{ in private coordinates}.\label{eq:private}
+\end{align}
+In the first construction only \eqref{eq:color} is needed. For
+large enough $m_0,D$, $\alpha_C\ge\rho/2$ in both constructions and
+$\alpha_P\ge1-\eps/4$ in the second.
+
+Here are details of the median estimate, following
+\cite[Lemma 6.3]{zr}. For $u=g\cdot z$ the linear contribution
+to $s_i(z)$ is $\mathcal G(u\ind_{h_i>0})$, since $\E u=0$.
+In a block $G$ of even size $n$ with active median height
+$G_l-M_l$, $M_l=\operatorname{med}_{v\ne l}G_v$, its coefficient
+vector is $a_n(e_l-\mu_n)$. Indeed the other coordinates have equal
+coefficients and the sample mean is independent of the order.
+Summing the diagonal coefficients gives
+\[
+ a_n=\mathcal G\Big(\sum_{\rm top\ half}G_v\Big)/(n-1)\longrightarrow1.
+\]
+The top half differs from the positive list in
+$|\#\{v:G_v>0\}-n/2|$ observations. The expected sum of the
+absolute values in the difference is $O(n^{3/4})$ by Cauchy,
+the binomial variance and $\E\sum G_v^2=n$. The positive list has
+$\mathcal G$-sum $n$. An inactive independent block contributes
+zero to the linear term. Thus $\alpha_C$ is $a_{m_0}$ or
+$\rho a_{m_0}$, and $\alpha_P=(1-\rho)a_D$.
+
+To bound the loss from the linear term, a switch of the maximum
+requires $|h_i|\le |u|$ and costs at most $|u|$. First ignore clipping.
+In the active block write $u=z_l G_l+R$ and condition on all coordinates
+other than $G_l$. With $v=G_l-M_l$, the switch condition implies
+$|v|\le 2|R+z_l M_l|$, and there $|u|\le2|R+z_lM_l|$.
+The conditional density of $v$ is bounded, so the expected loss is
+$O(\E R^2+z_l^2\E M_l^2)=O(\|z\|^2)$. Uniformly in $n$,
+$\E M_l^2\le2$, since at least half the observations have magnitude
+at least $|M_l|$. If $u$ is independent of the selected height,
+the same loss bound follows from its bounded density, conditioning on
+the median when needed. Finally clipping can introduce a switch
+only on $|a_0|\le |u|$. The bounded density of $a_0$ and its
+independence from $u$ give $O_s(\E u^2)$ further loss, as claimed.
+
+\subsection{Small circuits and the location of their selector}
+We use the tree expansion and blocking of Zhu and Ren
+\cite[Lemma 3.3 and Appendix C.2]{zr}. We spell out where the
+circuit-dependent coefficients are used.
 For a product $uv$ introduce the atom $(u-u(0))(v-v(0))$.
 Inductively each nonconstant gate part is a linear form in inputs and
 atoms up through that gate, by expanding the two constant terms.
@@ -234,81 +289,160 @@ Detach a deepest subtree containing at least $b$ remaining original
 leaves and replace it by a port with zero leaves. Repeat, including the
 root if necessary. Each detached piece contains between $b$ and $2b$
 original leaves, and at most $D/b$ internal edges are cut.
-The final remainder has fewer than $b$ leaves. Put each piece at
-$z=(2b)^{-1}\sum_{l\in L}e_l$ for its set $L$ of distinct regular
-colors. Then $\|z\|\le1/\sqrt{2b}$ and
-$\|e_l-z\|^2\le1-1/(2b)$ for $l\in L$.
-Regular letters supplied there save at least $1/(4b)-1/(32b)$ each
-by \eqref{eq:color}. Supply leftovers at zero and send them to
-their pieces at cost $O(m_0)$ in units of $w$.
-Cut edges cost at most $AD\sqrt{2/b}/b\le D/(16b)$ in these units.
-Each tree thus saves at least $D/(8b)$ for sufficiently large $D$.
-Choosing among all trees for up to $q^{\gamma D}$ circuits costs at most
-$W_0(D\log_q(4D)+\gamma D)$. For fixed small enough $\gamma>0$ and
-large $h$ the saving is at least $D/(16b)$, uniformly for $D\le d$.
+The final remainder has fewer than $b$ leaves. Choose
+\[
+ 0<\lambda\le\rho/(16C),\qquad
+ \sqrt b\ge32\sqrt2 A/\rho,\qquad m_0\ge4b
+\]
+with $b$ integral and $m_0$ even and sufficiently large for
+\eqref{eq:color}. These choices are consistent since $C$ is independent
+of both $b$ and $m_0$.
+Put each piece, including the remainder, at
+\[
+ z=\frac{\lambda}{b}\sum_{l\in L}e_l
+\]
+where $L$ is its set of distinct regular colors. A color repeated
+inside the piece occurs just once in this sum. Then
+$\|z\|^2\le2\lambda^2/b$, and each regular row in the piece saves at least
+\[
+ \frac{\rho\lambda}{2b}(1-2b/m_0)-2C\lambda^2/b
+       \ \ge\ \frac{\rho\lambda}{8b}.
+\]
+Supply leftover letters at zero and send them to their pieces at
+total cost $O(m_0)$ in our units. The cut edges together cost at most
+$2\lambda\sqrt{2/b}\,AD/b\le\rho\lambda D/(16b)$.
 
-\subsection{What any one cut pays}
-Write $\mu=D^{-1}\sum_i e_i$ in the private coordinates and
-$\rho_0=2^{-s}$. For $z$ there of norm at most $\eps/2$ we claim
-\begin{equation}\label{eq:private}
- s_i(z)\ge \rho_0 a_D(e_i-\mu)\cdot z-C_0\|z\|^2/\eps
-\end{equation}
-for fixed $C_0$ and $a_D\ge1/2$ when $D$ is sufficiently large.
-Put $u=P\cdot z$. For unclipped $K_i$ the linear contribution is
-$\mathcal G(u\ind_{K_i>0})$ since $\E u=0$. Exchangeability and
-independence of the Gaussian sample mean from centered observations
-make this $a_D(e_i-\mu)\cdot z$. In fact $a_D$ is
-$\mathcal G(\sum_{\rm top\ half}P_i)/(D-1)$. The top half differs from
-the positive list in $|\#\{P_i>0\}-D/2|$ indices. By Cauchy the expected
-absolute difference of sums is $O(D^{3/4})$ using the binomial variance
-and $\E\sum P_i^2=D$. Thus $a_D\to1$, which suffices.
+\field{Where the choice is made}
+Fix the tree shape and the bijection of rows to leaves. Break ties in
+the blocking rule independently of the circuit. Now every circuit
+uses identical piece sites, identical wires after padding their index
+alphabets with zeros, and identical encoding maps on the letters.
+Only the local coefficient tables change. Give every piece the same
+label $k$ specifying the circuit and let it use table $k$. Summing
+that common label computes the sum over circuits. For example, two
+pieces with tables $L_k,R_k$ and a joining wire $v$ give
+\[
+         \sum_k\sum_v L_k(x,v)R_k(v,y).
+\]
+Separate choices of $k$ on the two sides would introduce cross terms.
+The label can stop at the pieces because applying the common row
+maps to the resulting sum is linear. No external leaf needs to
+receive $k$.
 
-The loss beyond the linear term comes from switching which input of
-a maximum wins. Condition on all $P_l$ except $P_i$. Write
-$u=z_iP_i+R'$ and $M_i=\operatorname{med}_{l\ne i}P_l$.
-The two thresholds are $M_i$ and $(\eps M_i+R')/(\eps-z_i)$.
-Between them the loss is the absolute difference $|u-K_i|$,
-zero at the second threshold. Bounding the normal density by
-$1/\sqrt{2\pi}$ bounds the normalized integral by
-$\E(R'+z_i M_i)^2/[2(\eps-z_i)]\le 2\|z\|^2/\eps$ by the median
-second moment and $(x+y)^2\le2x^2+2y^2$.
-For the color height the linear term vanishes by independence and
-the loss is at most $\mathcal G(|u|\ind_{|H_i|\le|u|})=O(\|z\|^2)$
-by the bounded density of $H_i$. Weight the two estimates by the sign
-probabilities of $a_0$. Clipping changes the saving only for
-$|a_0|<|u|$, by at most $2|u|$. The bounded density of $a_0$ and
-independence from $u$ make this $O_s(\|z\|^2)$ in expectation.
-This proves \eqref{eq:private}.
+All piece sites are in the fixed $m_0$-dimensional color space,
+in the ball of radius $\lambda\sqrt{2/b}$. Their width is at most
+a constant $W_*\ge1$ independent of $D$, by Cauchy applied to the
+Gaussian restricted to that space. Thus choosing among $q^{\gamma D}$
+circuits costs at most $W_*\gamma D$. Choose $\gamma>0$ with
+$W_*\gamma\le\rho\lambda/(64b)$. Only now do we sum at the
+output leaves over the at most $(4D)^D$ shapes and assignments.
+That selector costs $O(\sqrt{\ln D}\,D\log_q(4D))=o(1)$ as
+$h\to\infty$, uniformly for $4\le D\le d$, since $w\ge d^2/2$.
+For sufficiently large $D,h$ we have saved at least
+$\rho\lambda D/(32b)$ in either construction.
+Sending the circuit label all the way to the leaves would instead
+charge it the output width, which can grow with $D$.
 
-For a smaller side $S'$ of size $a$, set
-$v=\sum_{i\in S'}(e_i-\mu)$, so $\|v\|\ge\sqrt{a/2}$.
-Supply these letters at $z=\lambda\eps v/(\sqrt a\|v\|)$ and the rest
-at zero. For $0<\lambda\le1/2$ this saves at least
-$\eps(\rho_0\lambda/(2\sqrt2)-C_0\lambda^2)$.
-A rank at most $q^{\gamma\sqrt a}$ needs a common rank index once
-between the sites at cost at most $\gamma\lambda\eps$.
-Choose $\lambda$ small enough and then decrease $\gamma$ so that
-the net saving exceeds $c_1\eps$ for a fixed $c_1>0$.
+\subsection{The larger circuit}
+We now use the simultaneous encoding \eqref{eq:combined}. The
+following three-part decomposition and width estimate are due to
+Zhu and Ren \cite[Lemma 3.2 and equation (53)]{zr}. We recall why
+a shared gate is charged only once and where $1/2$ enters the bound.
 
-\subsection{The common bound}
-One last selector sums the arithmetic answer and at most $2^D$ cut
-answers. Its cost in units of $w$ is at most $W_0(D+1)/w=o(\eps)$
-uniformly. Hence \eqref{eq:partial} proves the following for some
-$p_0>0$ and sufficiently large $t,h$, with $t\le r$.
-For every partial code $E$ on $2t$ rows and every such sum $X$ of circuit arrays of individual cost at most $q^A$ and the indicated extra terms,
-\begin{equation}\label{eq:moving}
- q^{-t/2}\sum_E |X|
- \le\|X\|\begin{cases}
- q^{-p_0 t} &\text{for at most }q^{2p_0t}\text{ circuits alone},\\
- q^{-p_0/\sqrt{\ln(2t)}} &\text{with also rank }q^{p_0\sqrt a}
-                         \text{ per oriented cut}.
- \end{cases}
-\end{equation}
-Here both lines use the same circuit count. Take $p_0\le\gamma$ and small enough for both savings divided
-by $2W_0$. An additive reference exists by interpolation.
-Apply the estimates at finite sums and then pass to the limit by
-continuity. We need no continuity of spectral price.
-Taking $t=r$ and $E=C$ proves Theorem~\ref{th:cuts}.
+For an intermediate polynomial and a subset of the rows, take the
+coefficient array selecting one variable in each of those rows and
+none elsewhere. Start at the output with all $D$ rows. Distribute
+over linear combinations. At a multiplication gate, split the current
+rows in all possible ways between its ordered inputs. If one input
+receives more than $D/2$ rows, continue at that input and keep the
+other factor outside. There is at most one such input. If neither
+does, stop. A path reaching an affine input before stopping contributes
+zero since more than $D/2$ rows are still requested.
+
+At a stopping gate $v$ the two child sets $B_1,B_2$ and the outside
+set $B_3$ form an ordered partition with all sizes at most $D/2$.
+For a fixed partition the first two tables are determined by $v$.
+Sum all the outside multipliers for paths reaching the same $v$
+into one table on $B_3$. Thus each partition contributes
+\[
+             \sum_v F_{1,v}(y_{B_1})F_{2,v}(y_{B_2})F_{3,v}(y_{B_3}).
+\]
+There are at most $3^D$ partitions and one common label $v$ per
+partition, of dimension at most the number of physical products.
+Reusing a gate creates more paths, which change the third table.
+
+Write $\mu=\mu_D$, $p_j=|B_j|/D$ and
+$f_j=D^{-1/2}\sum_{i\in B_j}(e_i-\mu)$ in the private coordinates.
+Let $S=\sum_j\|f_j\|^2=1-\sum_j p_j^2\ge1/2$. Then $\|f_j\|\le1/2$
+and the three sites $f_j$ have width at most $2S$.
+Indeed the width is half their perimeter. For three real projections
+the range is half the sum of their three pairwise distances, and
+the expected maximum is half the expected range by symmetry.
+For any ordering $x,y,z$ of the three proportions the distance
+for the first pair is bounded by
+\[
+ \sqrt{x+y-(x-y)^2}
+ \le \frac12+\frac{2xy}{1-z}
+ \le \frac12+2xy+4xyz.
+\]
+The first inequality is arithmetic-geometric mean applied to
+$x+y$ and $z+4xy/(x+y)$, and $z\le1/2$ gives the second.
+Since $(1-2x)(1-2y)(1-2z)\ge0$, we have
+$xy+yz+zx\ge1/4+2xyz$. Summing the distance bounds gives perimeter
+at most $8(xy+yz+zx)=4S$. This includes an empty outside part.
+
+Put $\tau=\eps/(8C)$ and supply the letters of $B_j$ at
+$\tau f_j/\sqrt D$. Their total linear term in \eqref{eq:private}
+is $\alpha_P\tau S$. The sum of squared displacements is at most
+$\tau^2/4$. The common label costs at most
+$2S\tau(1/2-\eps)$. Each partition therefore saves at least
+\[
+ \tau S\big(1-\eps/4-2(1/2-\eps)\big)-C\tau^2/4
+       \ \ge\ \eps\tau/2 .
+\]
+
+\subsection{One rank allowance on each cut}
+Take a side $B$ of size $a$ and write $L=\sqrt{a(D-a)/D}$.
+On either side $U$ place all its letters at
+$z_U=\tau(\mu_U-\mu)$, where $\mu_U$ is the average of its basis
+vectors. Both sites have norm at most $\tau$ and their distance is
+$\tau/L$. The sum of $(e_i-\mu)\cdot z_U$ over the two sides is
+$\tau$, since a side of size $u$ contributes $\tau(1-u/D)$.
+The squared displacements similarly sum to $\tau^2$.
+
+Factor the matrix across the cut, using one rank index between
+the sites. Its cost is at most $\tau(1-\eps)g_D(a)/L$.
+Since $L\ge\sqrt{1-1/D}$, this is at most $\tau(1-3\eps/4)$
+for sufficiently large $D$, including singleton cuts. By
+\eqref{eq:private} the net saving is at least
+\[
+           \tau(1-\eps/4)-C\tau^2-\tau(1-3\eps/4)
+                    \ \ge\ \eps\tau/4 .
+\]
+This explains the dependence on both side sizes in the exponent.
+The index is cheapest when the two sites can be close.
+
+\subsection{Adding the three contributions}
+The sum of small circuits already has a saving linear in $D$.
+One last selector chooses between that whole sum, at most $3^D$
+parts of the large circuit and at most $2^D$ cut terms. They all
+have the same encoded output sites. In units of $w$ the selector
+cost is $O(\sqrt{\ln D}\,D/w)=o(1)$ uniformly, leaving a saving of
+at least $\eps\tau/8$ for sufficiently large $D,h$. Since the output
+width is $O_{s,m_0}(\sqrt{\ln D})$, \eqref{eq:partial} gives the
+second line of \eqref{eq:moving}. With just the small circuits use
+the first encoding, of bounded width, to get the first line.
+In both cases an additive reference exists by interpolation.
+Choose $p_0\le 2\gamma$ small enough for both conclusions.
+The inequality for a partial code uses $q^{-t/2}$ even when $E$
+is a singleton. Dividing by $\sqrt{|E|}$ instead would fail for a
+single monomial.
+
+The numerical estimates extend by continuity at fixed budgets.
+No continuity of spectral price is needed. This proves
+Proposition~\ref{prop:move}. Taking $t=r$, $E=C$ and, for example,
+$\eps=1/4$ proves Theorem~\ref{th:cuts} after decreasing its constant,
+since $g_D(a)\ge\sqrt{\min(a,D-a)/2}$ and $D=2r$.
 Moreover, before passing to the limit, Proposition~\ref{prop:sign}
 applies to \emph{every} full code on grouped letters for $X^{\otimes n}$
 with $n$ times the same saving. In detail, for any signed full code

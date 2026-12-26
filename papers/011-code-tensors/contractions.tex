@@ -1,19 +1,38 @@
 \section{Contracting rows without losing the test}\label{sec:contract}
-We prove Theorem~\ref{th:main}. Partition $J$ into $2t$ moving rows
-and $j$ stationary rows. Write a surviving tuple as $(a,b)$ in that
-order. We can assume $j\ge1$ by \eqref{eq:moving}. Work first with a
-finite sum $X$ normalized to norm one. Any prescribed product of
-stationary functionals contracts a circuit array at cost at most
-$q^{A+1}$. Substitute the prescribed constants times a common variable
-$z$ on these rows. Use inclusion-exclusion over subsets of the stationary
-rows, zeroing each excluded row. Retain the coefficient of $z^j$ by
-truncated convolution at each gate. Each surviving row must have degree
-at least one and their degrees sum to $j$, so the extracted coefficient
-is exactly the desired one. The cost is at most
-$O(2^j(j+1)^2(q^A+1))\le q^{A+1}$ uniformly for large $h$.
-Choose $p\le1/100$ small enough for both bounds in \eqref{eq:moving}
-at exponent $A+1$. We allow $q^{pt}$ circuits, and in the mixed case
-$q^p$ products in total. The final $c$ will be smaller.
+We prove \eqref{eq:ar} and Theorem~\ref{th:large} together.
+The bound \eqref{eq:mix} follows by taking $\eps=1/4$ and omitting
+the larger circuit. Fix the $D=2t$ moving positions $K$ from
+Theorem~\ref{th:large}. Write a surviving tuple as $(a,b)$ with
+$a$ on $K$ and $b$ on the $j$ stationary rows $J\setminus K$.
+The case $j=0$ follows directly from \eqref{eq:moving}. Work first
+with a finite sum $X$ normalized to norm one, and take $j\ge1$.
+
+\field{The cost of a contraction}
+Contracting the stationary positions by any product of linear
+functionals costs at most $3^j$ times the original number of products.
+For each stationary row $i$ substitute its prescribed scalars times
+a variable $z_i$ and compute modulo $z_i^2$ for all such $i$.
+The coefficient of the product of all $z_i$ selects exactly one
+letter per stationary row with the prescribed weights. At each gate
+keep all squarefree coefficients as polynomials on $K$. A product
+requires one multiplication per ordered pair of disjoint subsets
+of the stationary rows. Each row goes left, right or to neither
+subset. Affine operations stay free, and the coefficient list of a
+shared gate is computed only once.
+
+Use Proposition~\ref{prop:move} with $A+1$ and $\eps/2$ in place
+of $A,\eps$. Since $\log_q(3^j)=O(h^{-1/2})$, for large $h$ the
+small circuits fit the new individual budget. The larger one fits
+because
+\[
+ 3^j q^{(1/2-\eps)\sqrt D}
+       \le q^{(1/2-\eps/2)\sqrt D}.
+\]
+Thus the change in circuit cost is absorbed uniformly, even for
+fixed $t$ above threshold. Choose $0<p\le\min(p_0,\eps/16,1/100)$
+for these new parameters and allow $q^{pt}$ small circuits for now.
+The constants used to contract the circuits may depend on the
+other terms in the sum.
 
 \subsection{Support levels and collisions}
 Discard letters of $u_i$ below $q^{-2d}$ in magnitude. This removes
@@ -154,16 +173,34 @@ We use the last-row elimination rule of Barez \cite[Section 7]{barez}.
 Here we use it only on sides that would disappear in the contraction.
 The sparse draws in Lemma~\ref{lem:adapt} leave a test on the moving
 rows, where we can still compare circuits and the surviving products.
-In each cut product with a stationary-only side, mark the last row
-of that side. Use the whole declared side even if its factor happens
-to be constant. At row $i$ contract every factor ending there against
-the earlier $v$ vectors on its other rows. Project away the span of the
-remaining letter vectors. This uses codimension at most $R_*\le q^p$,
-and annihilates each marked factor identically. Thus $Y=L_vX$
-satisfies \eqref{eq:moving} with its mixed budget for every realization.
-The constants used for each contraction may depend on all summands.
-Lemma~\ref{lem:adapt} bounds the change in the test by
-$q^{-(1-p)/4+o(1)}$, regardless of the norms of the summands.
+First consider an oriented cut $S$ that separates the moving rows.
+A product contraction acts on its two factors separately. All
+original cuts with $S\cap K=U$ give matrices on the same moving cut.
+There are at most $2^j$ such choices of $S$. Writing $a=|U|$, the
+combined rank is at most
+\[
+  2^j q^{(1-\eps)g_D(a)}
+       \le q^{(1-\eps/2)g_D(a)}
+\]
+for large $h$, because $g_D(a)\ge1$. This accounts for both
+orientations without identifying them.
+
+For the other cuts one side consists solely of stationary rows.
+Here $g_D(a)=1$. Expand each matrix into products and mark the last
+row of its stationary-only side in each product. Use the whole
+declared side even if its factor happens to be constant. At row $i$
+contract every marked factor ending there against the earlier $v$
+vectors on its other rows. Project away the span of the remaining
+letter vectors. The total number of marked factors bounds the
+codimension at every step. We can take
+\[
+ R_*\le 2^m q^{1-\eps}\le q^{1-\eps/2}
+\]
+for large $h$. Each marked factor vanishes identically.
+Consequently $Y=L_vX$ satisfies the mixed bound in \eqref{eq:moving}
+for every realization. Lemma~\ref{lem:adapt} bounds the change in
+the test by $q^{-\eps/8+o(1)}$, regardless of the norms of the
+summands.
 
 On the independent branch $L_zU'$, a surviving word contributes at
 most $2^j q^{-t/2}$ in magnitude. Build the competitor graph on surviving words of this level from the
@@ -193,5 +230,7 @@ these errors over levels, including the discarded tail, is at most
 $q^{-e/6}$ for all sufficiently large $h$. Choose the phases of $U'$
 to give the absolute overlap. Taking $c$ small enough, for instance
 at most $p/8$ with the preceding thresholds enlarged, proves
-\eqref{eq:mix}. The case of limits follows by normalizing the nonzero
-approximating sums and taking limits. This proves Theorem~\ref{th:main}.
+\eqref{eq:large}. The case of limits follows by normalizing the nonzero
+approximating sums and taking limits. This proves Theorems~\ref{th:main}
+and~\ref{th:large}, decreasing the constant once more if needed
+to use the same one in both lines of Theorem~\ref{th:main}.

@@ -1,21 +1,34 @@
 \section{Related results and limits of verification}\label{sec:status}
 \field{Comparison with earlier work}
-The arithmetic model and the use of shares for median formulas have
-close predecessors in Zhu and Ren \cite{zr}. They prove exact and
-border bounds over arbitrary fields with a stronger individual size
-range, even for nonlinear supports and arbitrary nonzero coefficients. A border exclusion by itself gives no rate of decay for the
-best cosine. The collision estimates for restricted supports in
-Liu \cite{liu} motivate looking at half projections. Here even a small
-error can have full support. The two estimates here give a quantitative
-bound on the whole array after product contraction, with a second
-bound allowing a sum of arbitrary cut products in the same comparison.
+Zhu and Ren \cite{zr} prove exact and border lower bounds over
+arbitrary fields, even for nonlinear supports and arbitrary nonzero
+coefficients. The leading constant $1/2$ in the square-root exponent
+for one circuit comes from their work. We use their three-part
+decomposition and their analysis of grouped leaves and median heights
+\cite[Lemmas 3.2, 3.3 and 6.3, (53) and Appendix C.2]{zr}.
+Border exclusion alone gives no rate of decay for the best cosine.
+Liu \cite{liu} controls support defects by half projections. Ju
+\cite[Theorems 1 and 2]{ju} treats ordinary tensor rank under structured
+integer errors on partial codes. Small norm errors here can occupy
+every off-code entry and have arbitrary complex values.
+
+Theorems~\ref{th:main} and \ref{th:cuts} appeared in the first
+version of this paper. Theorem~\ref{th:large} allows the larger
+circuit, the original list and a rank allowance on every cut in one
+comparison after weighting. The order of summation matters. Forming a
+local sum before applying common maps has a precedent in
+\cite[Section 8]{atg}. Here we select the small circuit at bounded
+width and pay the larger width only for combining the resulting
+trees, the three-part terms and the cuts.
 
 The geometry and the use of a box, probes and a selector come from
 \cite{atg}. Its shared-label correlation theorem treats a different
 target. Rao \cite{rao} gives fidelity bounds for shared labels in
 post-selected circuits. The price-gap argument of Zhu, Ren and Liu
 \cite[Section 7]{zrl} already handles cancellation and relative error
-for prescribed cuts of graph tensors. Wang \cite[Theorem 2]{wang}
+for prescribed cuts of graph tensors. Zhan \cite[Theorem 1.1 and
+Lemma 2.1]{zhan} gives a sharp fidelity threshold for two cuts of a
+four-party linear erasure code. Wang \cite[Theorem 2]{wang}
 proves a fidelity estimate for coherent sums of pairwise resources
 for linear half-rate codes. Section 4 of that paper already obtains
 a logarithmic fidelity penalty before inserting the resource budget.
@@ -97,6 +110,14 @@ the written proofs sometimes use different sampling or grouping
 arguments and can give different admissible constants. Smooth and
 rational Taylor recursions, analytic stability on the affine family,
 and the neighborhood refinement are justified in the text.
+For Theorem~\ref{th:large}, \texttt{Growing.lean} proves a further
+implication. Its hypothesis \texttt{LargeMoving} is the partial-code
+estimate of Proposition~\ref{prop:move} for one larger circuit and
+at most $q^{1-\eps}$ cut products in total. The conclusion
+\texttt{LargeContraction} allows one such circuit and rank
+$q^{1-\eps}$ on each oriented cut after weighting, including limits.
+The proof of the hypothesis, the simultaneous extra list of small
+circuits and the larger cut-dependent ranks are written arguments.
 A proof of an implication in Lean leaves its hypotheses to be checked.
 
 \field{Contributions}
@@ -134,6 +155,14 @@ See Theorems 5.8 and A.1 and Lemmas 7.1 and 8.2.
 \bibitem{wang} Z. Wang.
 \emph{Coherent sums of pairwise resources for half-rate linear MDS tensors}.
 \href{https://hexagonmath.org/pdf/2612.04691v1}{Hexagon 2612.04691v1}.
+
+\bibitem{zhan} X. Zhan.
+\emph{Sharp link-dimension thresholds for coherent routing of quantum erasure codes}.
+\href{https://hexagonmath.org/pdf/2612.02102v2}{Hexagon 2612.02102v2}.
+
+\bibitem{ju} A. Ju.
+\emph{Simultaneous-cut rigidity of high-distance code tensors under sparse arithmetic error}.
+\href{https://hexagonmath.org/pdf/2612.07876v1}{Hexagon 2612.07876v1}.
 
 \bibitem{diao} Z. Diao.
 \emph{The Tensor Spectrum of Stabilizer States and the Failure of Cancellation}.
