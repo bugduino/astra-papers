@@ -53,7 +53,7 @@ In [version 1](https://github.com/bugduino/astra-papers/tree/a8db68951766bebcb43
 The score of the whole sum, including nonzero limits, is at most $q^{-c/\sqrt{\ln D}}$. Some cuts allow more. Choose any one set of $D$ surviving positions and use it for all cuts. If a side contains $a$ of those positions, the rank exponent can be raised to
 
 $$
-(1-\varepsilon)\max\left\{1,\sqrt{a(D-a)/D}\right\}.
+(1-\varepsilon)\max\left(1,\sqrt{a(D-a)/D}\right).
 $$
 
 With all positions retained, $D$ is the original length. Each position I sum out reduces $D$ by two. This distinction matters. If I leave just a fixed $t$ positions beyond halfway and pin all the missing letters, listing the remaining words takes at most $(r+t-1)q^t$ multiplications. A budget whose exponent keeps growing with the original length would eventually buy an exact copy.
