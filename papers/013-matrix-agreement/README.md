@@ -2,7 +2,9 @@
 
 **William Bergamo** · Independent Researcher · Study 013 · Research preprint · 26 December 2026
 
-[Read the paper](paper.pdf) · [LaTeX](paper.tex) · [Prior work](PRIOR-WORK.md) · [Partial Lean verification](lean/README.md) · [Python checks](code/verify.py) · [BibTeX](CITATION.bib)
+[Read the paper](paper.pdf) · [alphaXiv](https://www.alphaxiv.org/abs/2612.matrix-multiplication-partial-agreement) · [DOI 10.83249/prgh-zt92](https://doi.org/10.83249/prgh-zt92) · [LaTeX](paper.tex) · [Prior work](PRIOR-WORK.md) · [Partial Lean verification](lean/README.md) · [Python checks](code/verify.py) · [BibTeX](CITATION.bib)
+
+For version 1 please cite [DOI 10.83249/prgh-zt92](https://doi.org/10.83249/prgh-zt92).
 
 ## How short can the two lists be?
 
