@@ -6,7 +6,7 @@
 
 Study 011 · Version 2 · 26 December 2026 · Research preprint · No peer review · Partial Lean verification
 
-[Paper](paper.pdf) · [alphaXiv](https://www.alphaxiv.org/abs/2612.code-tensors-after-contraction) · [DOI 10.83249/swgz-rz76](https://doi.org/10.83249/swgz-rz76) · [LaTeX](paper.tex) · [Prior work](PRIOR-WORK.md) · [Lean proofs and assumptions](lean/README.md) · [Examples](code/check_paper.py) · [Extension checks](code/check_extension.py) · [BibTeX](CITATION.bib)
+[Paper](paper.pdf) · [alphaXiv](https://www.alphaxiv.org/abs/2612.code-tensors-after-contraction) · [DOI 10.83249/swgz-rz76](https://doi.org/10.83249/swgz-rz76) · [Hexagon v1](https://hexagonmath.org/2612.08487v1) · [LaTeX](paper.tex) · [Prior work](PRIOR-WORK.md) · [Lean proofs and assumptions](lean/README.md) · [Examples](code/check_paper.py) · [Extension checks](code/check_extension.py) · [BibTeX](CITATION.bib)
 
 ## How much of a code survives when I sum out some letters?
 
