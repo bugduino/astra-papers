@@ -1,0 +1,448 @@
+\documentclass[11pt,a4paper]{article}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=28mm,headheight=15pt,headsep=8mm]{geometry}
+\usepackage{microtype,booktabs,xcolor,fancyhdr}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{153D47}
+\definecolor{link}{HTML}{006660}
+\hypersetup{colorlinks=true,urlcolor=link,linkcolor=link,citecolor=link,
+ pdftitle={Two gate counts for weighted SAT: Global approximation and one random input},
+ pdfauthor={William Bergamo},pdfsubject={Astra Papers 012. Research preprint, version 1. Partial Lean verification. Not peer reviewed.}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Two gate counts for weighted SAT}
+\fancyhead[R]{\small\color{ink}William Bergamo}
+\fancyfoot[L]{\small\color{ink}Astra Papers \enspace / \enspace 012}
+\fancyfoot[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.25pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\F}{\mathbb F}
+\newcommand{\R}{\mathbb R}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\E}{\mathbb E}
+\newcommand{\ol}{\overline}
+\newcommand{\sm}{s_{\mathrm m}}
+\newcommand{\spg}{s_+}
+\newcommand{\Pow}{\mathcal P}
+\DeclareMathOperator{\rank}{rank}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks[1]
+\begin{document}
+\begin{center}
+  {\small\sffamily\color{link} ASTRA PAPERS \quad / \quad 012 \quad / \quad RESEARCH PREPRINT\par}
+  \vspace{4mm}
+  {\LARGE\bfseries\color{ink}Two gate counts for weighted SAT\par}
+  \vspace{1.5mm}
+  {\large\color{ink}Global approximation and one random input\par}
+  \vspace{4mm}
+  {\large William Bergamo\par}
+  {\small\itshape Independent Researcher\par}
+  \vspace{2mm}
+  {\small 26 December 2026 \quad / \quad Version 1\par}
+\end{center}
+\begin{abstract}
+Give a positive weight to each bit position of a formula and its satisfying assignment. Sum the products of the weights at the ones, over all accepted words of a fixed length $N$. A positive arithmetic circuit may share intermediate results and divide. For every fixed $\eps>0$, approximation within any finite factor on the whole positive orthant requires $\Omega_\eps(N^{13/9-\eps})$ additions and, separately, that many products and quotients combined. Each bound allows arbitrarily many gates of the other kind. We also sample one input in polynomial time by writing its integer log weights. With at most $N^{4/3-\eps}$ products and quotients the probability of log error at most $2^N$ is at most $2^{-N^{8/9-\eps}}$. The same holds for that many additions given a fixed polynomial ceiling on products and quotients. The common step bounds how many choices must disappear as random bits of a coded matrix product are exposed.
+\end{abstract}
+\noindent\textit{Status.} Research preprint. No peer review. Selected steps have Lean proofs. Section~\ref{status} describes their scope and the use of AI.
+
+\section{Can free additions replace multiplication?}
+Take the three words $00,10,01$. Their weighted sum is $1+x+y$. At $x=2^7,y=2^3$ its base-two logarithm lies between $7$ and $7+\log 3$. Multiplying both exponents by a large integer and dividing the logarithm by that integer leaves $7$ in the limit. The largest linear score identifies the word $10$. If the exponents tie, a second, smaller price can decide which word wins.
+
+We ask this question on one explicit family of much larger sets of words. A circuit can prepare enormous sums for free when we count only its products and quotients. Conversely it can produce very large positive or negative integer coefficients in log coordinates for free when we count only additions. Does either freedom permit nearly linear size in the remaining operations?
+
+\paragraph{The family.}
+Throughout, $\log x$ has base two and $\ln x$ is natural. Let $N=5P+1$. The set $\mathcal W_N$ contains the zero word and words $(f,u,1)$ with $P$ formula bits and $4P$ assignment bits. Use the formula convention of \cite{eight,ten}. Put $\nu(j)=\lceil\log(j+1)\rceil$. Read two unsigned big-endian $\nu(P)$-bit integers, the number of bits to skip in the remaining body and the number of consecutive clauses to read there. A clause has three literals. Each consists of a sign and a big-endian $\nu(4P)$-bit index from $1$ to $4P$. A literal is true when the assignment bit differs from the sign. Require a complete header, an interval inside the body, valid indices and a true literal in each clause. Repetitions are allowed. Other body and assignment bits are free. Define
+\[
+ Z_N(z)=\sum_{w\in\mathcal W_N}\prod_{j:w_j=1}z_j,
+ \qquad h(p)=\max_{w\in\mathcal W_N} w\cdot p .
+\]
+The input to the circuit is the vector $z$ of positive reals. The formula itself ranges over the sum. When we speak of pinning one formula, we choose weights which give that formula priority over the others.
+
+\paragraph{Costs.}
+Use finite acyclic circuits with input variables, arbitrary positive real constants and binary addition, multiplication and division. Let $\spg$ count additions and $\sm$ count products and quotients together. Count a gate once regardless of fan-out. Repeated arguments are allowed. The circuit can depend on $N$ and need not be uniform.
+
+\begin{theorem}[Global approximation]\label{global}
+Fix $\eps>0$. At every sufficiently large encoded length, if some $1\le K_N<\infty$ satisfies $Z_N/K_N\le C\le K_N Z_N$ everywhere on the positive orthant, then
+\[
+  \spg=\Omega_\eps(N^{13/9-\eps}),\qquad
+  \sm=\Omega_\eps(N^{13/9-\eps}).
+\]
+There is no bound on the other count in either inequality.
+\end{theorem}
+
+\begin{theorem}[One random input]\label{finite}
+Fix $0<\theta\le 1/3$, $\eps>0$ and a polynomial ceiling $S_0(N)\ge N^2$. There is one distribution, independent of the circuit, sampled in worst-case polynomial bit time using fair bits. It outputs $p\in\mathbb Z^N$ with polynomially many bits. At every sufficiently large encoded length,
+\begin{equation}\label{pr}
+ \Pr\big[\,|\log C(2^p)-\log Z_N(2^p)|\le 2^N\,\big]
+ \ \le\ 2^{-N^{1-\theta/3-\eps}}
+\end{equation}
+if either $\sm\le N^{1+\theta-\eps}$, or $\spg\le N^{1+\theta-\eps}$ and $\sm\le S_0(N)$. Here $2^p$ is coordinatewise. The first case allows any number of additions. Independent randomization of the circuit is allowed with the bounds on every realization.
+\end{theorem}
+
+For $\theta=1/3$ the powers approach $4/3$ and $8/9$ from below. The error allowance is large, a factor $2^{2^N}$. Only the log weights have short representations. The distribution tests one value, with no requirement to answer related queries. Section~\ref{end} gives the limiting version for additions with unlimited other operations.
+
+\paragraph{Comparison.}
+For this SAT encoding, Study 008 \cite{eight} obtained an addition power $4/(1+\log 5)\simeq 1.20412$, including a comparison bound with real affine operations. Study 010 \cite{ten} gave a finite test with powers $\operatorname{log}_{48}108\simeq 1.20948$ and $\operatorname{log}_{48}27\simeq 0.85137$ up to slack, with a total size budget and an error allowance that can grow with it. Here $\operatorname{log}_{48}$ denotes logarithm to base 48. The stronger table bounds there concern a different verifier. We increase both SAT powers and obtain a separate multiplication and division bound even with unlimited additions. Our parity argument needs integer slopes. We make no extension to unrestricted real affine operations or to all tolerance and depth results in those papers. Study 005 \cite{five} relates uniform polynomial approximation to decision complexity. These fixed powers leave larger polynomials open and give no separation of P from NP.
+
+\paragraph{How the proof works.}
+Think of each maximum as a list of possible answers. Each price can rule out some of those answers. A list of length $a$ starts with a budget $\ln a$. We put a matrix $A$ and hidden data $x$ in a satisfying assignment. After fixing $A$ we inspect some bits of a linearly encoded product. A circuit which still has many possible data slopes but rarely changes its answers would describe a large part of a random matrix in too few bits. We turn that observation into a bound for one block, even when the circuit reuses earlier choices. For a finite test a circuit that settles on a slope early must guess the rest of the hidden data. For global approximation we can keep two distinct possible winners alive instead. By making several possible winners share one matrix multiplication in the formula we get the larger exponent.
+
+\section{From gates to lists}\label{lists}
+A \emph{selector} takes the maximum of a list of affine forms called arms. Each uses the input log prices and earlier selector outputs, with integral linear coefficients. There is a final affine readout. A resolution chooses one arm at every selector and gives a formal affine form at each node, whether those choices can win together or not. Its input coefficient vector is its slope. A fixed offset may be any real number.
+
+\begin{lemma}\label{flatten}
+For either tested count $s=\spg$ or $s=\sm$ the circuit admits a selector calculation with $S\le 2s+1$ selectors, at most $N+s+1$ arms each, having the following properties.
+\begin{enumerate}
+\item Under the global hypothesis the homogeneous calculation, with all offsets set to zero, computes $h$ exactly.
+\item Under the corresponding finite size bounds, its affine calculation approximates $\log C(2^p)$ uniformly with error at most $2^{S_0}(s+1)$ for additions and $2^{s+2}\log(N+s+1)$ for products and quotients. Treating its offsets as extra variables, the joint coefficient norms in $\ell_1$ of all formal forms are at most $2^{S_0}$ and $2^{s+3}$ respectively. The number of offset variables is polynomial in $N$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+For additions replace log-sums by maxima. The local error is at most one. A maximum propagates the larger error, and a product or quotient in the original circuit at most doubles the worst earlier error. The norm bound follows by the same induction starting with unit coefficients on inputs and constant logs. Absorb the signed linear operations between maxima. Only leaves used by the output graph matter, at most twice the number of gates plus one.
+
+For $s=\sm$, divide every value by its value at the all-one input. Use as basic names the input variations, a constant one and all normalized products and quotients. Each operand of a counted gate is a convex combination of earlier basic names. Indeed, after normalization an addition takes a weighted average, and we can combine repeats after expanding addition-only portions. This holds even with sharing. In log coordinates replace
+\[
+ \log\sum_j \lambda_j 2^{z_j}
+ \quad\text{by}\quad
+ \max_j (z_j+\log\lambda_j),\qquad
+ \lambda_j>0,\quad\sum_j\lambda_j=1 .
+\]
+Use two lists per counted gate, one final list and the actual output log at one as terminal offset. Each list costs at most $\log(N+s+1)$ in error. A new basic log takes a sum or difference of two list outputs. Thus its error is at most twice the previous maximum plus twice the list error. For the norm, a chosen arm adds at most one unit for its offset. Iterating and including the terminal proves the stated estimates. There are at most $(2s+1)(N+s+1)+1$ offsets.
+
+For any fixed finite circuit these approximations have finite error even without the size ceilings. Also $0\le \log Z_N(2^p)-h(p)\le N$. Evaluate at $tp$, divide by $t$ and let $t\to\infty$. The offsets disappear and so does the error $\log K_N/t$.
+\end{proof}
+For example, the normalized operand $3x+2y$ gives one list with biases $\log(3/5)$ and $\log(2/5)$. Even huge multiplicities require only one entry per distinct basic name.
+
+\paragraph{Priorities.}
+We compare tuples in lexicographic order, applying every linear operation slot by slot. A price row $p_j$ contributes the input reading $a\cdot p_j$ for slope $a$. A signed unit row fixes a desired bit among surviving words if that bit is feasible. A row constant on all survivors keeps them all. For a homogeneous exact calculation any finite priority test agrees with the support calculation as a tuple. Indeed, replace the rows by their sum with successive powers of a small positive parameter. All formal comparisons and all word comparisons stabilize by the first nonzero coefficient, as there are finitely many. Equality on an interval gives equality of coefficients. In particular appending all $N$ unit rows forces the final slope to be the winning word. For affine calculations we will prove the corresponding assertion for a single finite input in Section~\ref{offsets}.
+
+\section{A formula containing a coded product}\label{lay}
+We describe a block with many data directions and many ways to measure each of them. Write
+\[
+ n=2^v,\quad d=n^2/8,\quad e=2^{\lceil\log(4v)\rceil},\quad
+ u=n/e,\quad R=u/2,\quad r=R/2,\quad q=nr.
+\]
+We take $v$ sufficiently large. All these quantities are integers. There are $n$ lists, each containing $n$ bits before encoding. The letter $e$ here denotes the extension degree. We write $\exp(1)$ for Euler's number.
+
+\begin{lemma}[Binary measurements]\label{fold}
+There are binary linear maps $F:x\mapsto (X_i(x))_{i=1}^n$ from $d$ bits to $n$ lists of $n$ bits, and $E$ from $2n$ to $T=64n$ bits, such that
+\begin{enumerate}
+\item each nonzero $x$ has at least $7n/8$ nonzero lists,
+\item on each binary $R$-dimensional data space at least half the lists have rank at least $r$,
+\item $E$ has relative distance at least $3/32$.
+\end{enumerate}
+The map $F$ and $n$ copies of $E$ together use $O(n^2v^3)$ binary XOR, zero and copy gates and wires. Their descriptions can be generated in time polynomial in $n$.
+\end{lemma}
+\begin{proof}
+We give the rank argument since it matters that the input space is binary. The determinant method follows the folded evaluation constructions of \cite{gk,fg}. Work in $K=\F_{2^e}$ with a primitive element $\alpha$. Set $M=nu$. Group the data in the power basis into $M/8$ coefficients. Evaluate this polynomial at $\alpha^j$, $0\le j<M$, taking $u$ consecutive values per list. The order of $\alpha$ exceeds $8M$. The root bound proves the first assertion.
+
+First take any $K$-space of polynomials of dimension $w\le R$, $w>0$. Choose a basis $f_1,\ldots,f_w$ with distinct degrees. For $\beta=\alpha$ or any Frobenius conjugate,
+\[
+   \det\big(f_j(\beta^i Z)\big)_{0\le i<w,\ 1\le j\le w}
+\]
+has degree at most $w(M/8-1)$ and is nonzero. Its leading coefficient is a product of the leading coefficients and a Vandermonde determinant on the distinct $\beta^{\deg f_j}$. If list $b$ with base $\beta$ has rank $w_b$, at each start of a run of $w$ evaluations within it the determinant vanishes to order at least $w-w_b$. Constant column operations put that many basis vectors in the list kernel, giving a vanishing factor in each of those columns. All starts are distinct. Hence
+\[
+ (u-w+1)\sum_b(w-w_b)\le w(M/8-1),\qquad \sum_b(w-w_b)\le nw/4 .
+\]
+
+Extend the binary map and the given binary space to $K$. On each symbol, change coordinates to all $e$ conjugate evaluations of its power-basis expansion, extended $K$-linearly. The matrix of this change is Vandermonde on the distinct conjugates of $\alpha$. Multiplication by a fixed field element now acts diagonally, so the map splits into conjugate polynomial evaluations. Filter the input space by setting the first successive copies to zero and projecting onto the next copy. The dimensions $w$ of the projected spaces sum to $R$ by rank-nullity. On each list, independent images in a given projection lift to vectors zero on earlier copies. Their union is independent by examining the first nonzero copy. The list deficits thus sum to at most $nR/4$. Extension of scalars preserves binary matrix rank, so at least half the lists have rank at least $R/2$.
+
+For $E$ use $2n/e$ coefficients and evaluate at $8n/e$ successive powers. Each nonzero message has more than three quarters of its symbols nonzero. Encode each symbol linearly into $8e$ bits with distance at least $e$. Build the generator one row at a time, avoiding all translates of the radius-$(e-1)$ ball by the current span. There is room since
+\[
+ 2^{e-1}\sum_{j<e}\binom{8e}{j}
+ \le 2^{e-1}(8\exp(1))^e <2^{8e}.
+\]
+This gives the length and distance claimed.
+
+Here are details of the cost. The identity
+$ij=\binom{i+j}{2}-\binom i2-\binom j2$
+reduces evaluation at geometric powers to scaling, reversal and one convolution against a fixed sequence. Indeed pre-scale coefficient $j$ by $\alpha^{-\binom j2}$, convolve in reverse against $\alpha^{\binom{i+j}2}$ and post-scale by $\alpha^{-\binom i2}$. For length $m$ of the evaluation vector, a binary subspace of $K$ of size $4m$ suffices for evaluating and interpolating the convolution, since the product degree is below $4m$. For nested binary subspaces of dimension $\ell$ their monic vanishing polynomials $A_\ell$ satisfy
+\[
+ A_0(Z)=Z,\qquad A_{\ell+1}=A_\ell^2-A_\ell(b_\ell) A_\ell
+\]
+when adjoining $b_\ell$. This follows by taking the product on two cosets and inducting on additivity. Only powers of two occur as exponents. Divide a polynomial of degree $<2^{\ell+1}$ into $Q A_\ell+B$ with both smaller degrees $<2^\ell$. On the two half cosets evaluate $B+c_i Q$ for the two distinct constant values $c_i$ of $A_\ell$. Conversely, subtract their interpolants to recover $Q$ and then $B$. Sparse division and multiplication take $O((\ell+1)2^\ell)$ operations per node. The total is $O(m\log^2 m)$ field additions and fixed scalar products, including pointwise multiplication by a fixed transform. Each costs $O(e^2)$ binary gates and wires. Summing with $m=M$ and $n$ times $m=8n/e$ proves the claim. The field, generator and inner code can all be found by enumeration since $e=O(\log n)$. For instance test irreducibility by trial division and primitivity by listing powers.
+\end{proof}
+
+For a binary $n$ by $n$ matrix $A$, let
+\[
+       B_A(x)=\big(E(X_i(x),\,A X_i(x)\bmod 2)\big)_{i=1}^n .
+\]
+A uniform physical position among the $nT$ bits detects any nonzero data vector with probability at least $\rho=(7/8)(3/32)$, for every $A$. Positions are sampled with replacement. Here $nT$ is a power of two.
+
+\begin{lemma}[Implementing one product]\label{pass}
+Fix a rational $9/4<\tau<5/2$, and write $W=\lceil n^\tau\rceil$. One ordinary integer product of two binary $n$ by $n$ matrices, including every bit of every entry, uses $O(Wv^2)$ bounded fan-in Boolean gates and wire occurrences.
+\end{lemma}
+\begin{proof}
+We use Pass \cite[Corollary 4.4 and proof of Theorem 1.1]{pass} in the form of a fixed exact rational bilinear identity of side $n_0\ge2$ and rank $r_0<n_0^\tau$. Clear denominators in its three linear maps to get a positive integer multiple $\Delta$ of the product. Pad with zeros to side $n_0^a$ for $a=\lceil\log n/\log n_0\rceil$ and take the tensor power. Apply each linear transform one axis at a time. Since $r_0\ge n_0^2$ by output dimension, the number of bounded word operations and wires is $O((1+a)r_0^a)=O(W)$ by the strict inequality. Row absolute sums are bounded by a fixed constant per axis, and there is only one pointwise product layer. Hence $O(v)$ bits suffice, with signs and partial sums included. Divide by $\Delta^a$ exactly at the end. School multiplication and binary long division fit the cost. For fixed $\tau$ the identity is a constant. It can also be found by enumerating rational identities in increasing description length and verifying coefficients. No practical time bound for this length-independent search is asserted.
+\end{proof}
+
+\paragraph{Physical bits and equations.}
+The assignment contains $x,A$, the lists $X_i$, the full $(v+1)$-bit reports $Y_{ji}$ of the ordinary product, and the encoded positions of $B_A(x)$ using the low report bits. Implement $F,E$ with their wires. Include carries, so an XOR has an ordinary identity $a+b-c-2t=0$ on inputs, output and carry. Include the analogous copy and zero identities. After pinning $A$ by signed units, append as priority rows all these identities and, for each entry, the row
+\begin{equation}\label{report}
+ \sum_l A_{jl}(X_i)_l-\sum_{h=0}^v 2^h(Y_{ji})_h=0 .
+\end{equation}
+The entries of $A$ in this display are now price coefficients. Every intended assignment satisfies these equalities. There is no price constraint on an internal wire of the fast integer product.
+
+The use of the full report is important. For instance $1+1$ has low bit zero. Subtracting that bit from the two inputs leaves $2$, whereas including the high bit leaves zero. We need exact equality to preserve all intended assignments under a price. Later, on a difference of two integral slopes annihilated by those rows, we can reduce modulo two. If the projection onto the data coordinates is $u'$ modulo two, the encoded coordinates of that difference are then exactly $B_A(u')$. The difference need not itself be a legal word.
+
+\paragraph{Fitting the fixed verifier.}
+Any Boolean gate with at most two inputs has a constant number of forbidden local rows. For each, include the clause excluding that assignment of inputs and output, repeating a literal if necessary. This enforces the full truth table. Each wire value needed as a coordinate has an assignment slot. Require any constraint output to be one. Use zero skip. With $G$ clauses the length needed is
+\[
+ 2\nu(P)+3G(1+\nu(4P)).
+\]
+Pin the flag to one, all formula bits including padding to this description, and unused assignment slots to zero by signed units. These priorities precede the choice of any matrix. Every intended input of the Boolean computation has a lift, namely its assignment with the computed auxiliary bits. One block costs $O(Wv^2+n^2v^3)$ gates, wires and clauses before addresses. The estimates below allow an additional factor $O(\log N)$ for addresses.
+
+\section{How much uncertainty survives a block?}\label{settle}
+In this section $s\le N^2$, $v=\Theta(\log N)$ and
+\[
+ L=\lceil\log((N+s+10)^6)\rceil,\qquad H=\lfloor d/8\rfloor .
+\]
+We work with ordered prices as in Section~\ref{lists}. We allow fixed offsets split into slots provided that at every prefix, tied formal forms have equal \emph{pure} readings on all input rows so far. The slot decomposition must be fixed in advance. These conditions are automatic in the homogeneous case. Section~\ref{offsets} will arrange them in the affine case.
+
+\paragraph{The experiment.}
+Fix the history up to a block and any string $x$ for its data. Reveal a fresh uniform binary matrix $A$, pin it, and apply the equation rows of Section~\ref{lay}. Take $H$ independent uniform positions of $B_A$, one at a time. At each position use a positive unit row for a one of $B_A(x)$ and a negative unit row for a zero. Stop before pinning the data. In one application we always take $x=0$. These steps describe the distribution of priorities. No assumption of circuit accuracy is made in this section.
+
+\paragraph{Open arms.}
+Start with all arms open. At each slot and each selector discard any open arm whose pure reading differs from the selector's pure reading there. For the latter use an attaining resolution on the prefix. This is well-defined. At a tie, formal forms have equal pure readings, and any attaining resolution for an extension attains on the prefix. Thus every future attaining choice stays open. We deliberately retain some arms that might never win.
+
+In fact \emph{every} choice of open arms in graph order yields the prescribed pure readings through the current prefix, even at arms evaluated with these upstream choices. For the first slot follow the linear rules in order. At a selector all arms still open give the same reading on these inputs by the deletion rule. For a new slot the same induction works because an attaining prefix resolution is available and the older readings persist under deletion. In particular open sets depend only on the prefix, independent of any order used to choose representatives below.
+
+For the current block project slopes to the $d$ data coordinates modulo two. A selector is \emph{settled} if all resolutions by open arms give it the same projected row. Settlement persists. If every selector is settled, the final affine readout has a fixed projected row for every continuation. With $F_j,F'_j$ the nonempty sets at selector $j$ immediately before the matrix pins and immediately after the probes, put
+\[
+                         V=\sum_j\ln(|F_j|/|F'_j|).
+\]
+
+\begin{proposition}[Cost of remaining unsettled]\label{mass}
+There are absolute constants $c,c'>0$ such that, given the past and fixed data as above,
+\[
+ \Pr\big[\,\text{some selector remains unsettled and }
+                   V<c\,dR/L\,\big]\le 2^{-c'q}
+\]
+for sufficiently large lengths. The bound includes changes during the matrix pins and equation rows.
+\end{proposition}
+
+We prove the proposition in three steps. First relate the rows in a consecutive portion of the graph to one reference choice. Next show how little change would encode information about the fresh matrix. Finally count the changes without charging a long list for each of its arms.
+
+\subsection{Comparing resolutions}\label{span}
+Fix orders of all arm lists before the experiment. Our reference uses the first open arm in each list. Count one change each time a representative is deleted and replaced. A named pair means two arm indices at one selector. Its row is the difference of the arms on the reference inputs, projected as above. After the equation rows each open pair, and each difference between resolutions at the same name, has physical bits given by $B_A$ applied to its row. This is the conclusion of \eqref{report} since the two pure readings agree on each equation. In particular the row of a surviving pair vanishes on all previous probes under this map. The sign of a probe disappears modulo two.
+
+Consider an interval in selector order whose predecessors are settled. The span of its open pair rows is independent of the reference. To see this, switch from one reference to another. At a selector its output changes by the difference of the two arms on the old inputs plus the changes in earlier outputs propagated through the new arm. Predecessors contribute zero. By induction all changes are in the old span, and each new pair differs from the old pair by a combination of those changes. Interchanging the references proves equality. This also proves that the span only shrinks under deletion, by using a surviving reference on both sides. If a sequence of probes detects every nonzero vector of the starting span, every remaining pair has zero row. The interval then settles, successively from left to right.
+
+Over a time window with $U$ changes in this interval, changes to all rows from any intermediate reference to the final one lie in a space of dimension at most $U$. For each selector whose representative differs between the two times take its new-minus-old arm on the earlier inputs. Propagating these generators suffices by the same induction. Hence pairs independent at the end had rank at least their final rank minus $U$ at each earlier time. No independence of the selector choices is required.
+
+\subsection{A short description of matrix equations}\label{decoder}
+Set
+\[
+ g=\left\lfloor\frac{q}{2^{14}L}\right\rfloor,\quad
+ b=\lfloor g/T\rfloor,\quad \delta=2^{-20},\quad \eta=\delta/16.
+\]
+Thus $b=\Theta(R/L)$, $g=\Theta(nR/L)$ and $RT\le192q$. Before the next probe, a pair's \emph{risk} is the conditional probability of losing at least one of its members at this probe. Call an interval eligible if its predecessors are settled, at most $g$ distinct selectors there have changed since just before the matrix pins, and the open pairs of risk at most $\eta$ have rank at least $R$ in the reference.
+
+\begin{lemma}\label{eligible}
+Except for probability at most $2^{-q/2}$ over $A$ alone, at every possible probe prefix and for every eligible interval, the next probe has probability at least $\eta$ of changing at least $b$ representatives in that interval.
+\end{lemma}
+\begin{proof}
+Assume the probability is smaller. Choose $R$ independent low-risk pairs. From the same prefix try each of the $nT$ positions as the next probe with its prescribed sign. For each column write the parity readings of the $R$ named pairs on that probe with the \emph{new} reference after deletions, even if a named arm was deleted. Call the resulting array $U$. Each surviving pair reads zero, so $\operatorname{wt}(U)\le\eta RnT$.
+
+Before these hypothetical deletions the readings on list $i$ form a table $W_i$ with rows $E(X_i(u'),A X_i(u')\bmod 2)$ for the chosen pair rows $u'$. At least half the lists have rank at least $r$ on their first projections, by Lemma~\ref{fold}. At most $n/16$ lists have more than $\delta RT$ ones in $U$ and at most $n/16$ have more than $\delta T$ positions with at least $b$ changes. Choose one high-rank list passing both tests.
+
+We describe $W_i$ to a decoder given the graph, orders and history \emph{before} the fresh matrix. It knows neither $A$ nor the current open sets.
+\begin{enumerate}
+\item Give the interval, list and names of the $R$ pairs. Give the indices and current representatives of the at most $g$ distinct selectors changed in the interval since entry. All other representatives there are known from entry. This is why pinning the matrix is counted.
+\item Send a $T$-bit mask of the costly positions with at least $b$ changes. Send $W_i$ directly on these columns. On the other columns describe the support of $U$ on this list. Specifying its weight and the subset takes at most $\delta RT\log(\exp(1)/\delta)+O(\log(RT+1))$ bits by the binomial bound.
+\item In each remaining column take, at each selector of the interval, the parity $Z$ of the new arm minus the old arm, both on the new inputs at that price. Send just the nonzero locations in this array. There are fewer than $bT\le g$, as unchanged representatives give zero.
+\end{enumerate}
+To decode a column, the change in each selector output is $Z$ plus the change in the old arm on moving from old to new inputs. The latter is a known integral linear combination of earlier changes modulo two. Before the interval all changes vanish on this probe by settlement and the equation rows. The decoder proceeds in graph order and obtains the changes of the named pairs from their two fixed rules. Subtract these changes from $U$ to get the desired column. The sign and the actual new representatives never have to be sent.
+
+For example, if the first selector switches by a bit $z_1$ and the second keeps the arm $3y_1-2p_j$, its output still changes by $z_1$ modulo two. If the second also switches by $z_2$ on the new inputs, its change is $z_1+z_2$. Sending only the second switch as the total change would lose information.
+
+The total cost for indices and counts of pairs, switches, interval and list is at most $20(g+R+1)L$ bits for large $N$. An index fits in $L$ bits, a pair takes three indices and each changed representative or nonzero location takes two. Use fixed fields or counts followed by indexed fields. Including the mask and tables, the cost is below $q/4$. Indeed $RL+T=o(q)$, $20gL\le20q/2^{14}$ and the two table costs together, apart from logarithmic overhead, are at most
+\[
+   \delta RT(1+\log(\exp(1)/\delta)) < 24 RT/2^{20}.
+\]
+The bound does not charge for the number of free gates.
+
+For any fixed description the table is now fixed independently of $A$. Reject a malformed table. By injectivity of $E$ the table prescribes $R$ input-output pairs on this list. If the inputs have rank at least $r$, each row of $A$ must satisfy at least $r$ independent binary equations. A uniform $A$ passes with probability at most $2^{-nr}=2^{-q}$. A union bound over descriptions, allowing one extra bit for variable length, proves the lemma. This argument covers even a prefix and pairs chosen after seeing $A$.
+\end{proof}
+
+\subsection{Counting changes over time}\label{scan}
+Fix the orders. Outside Lemma~\ref{eligible}'s matrix exception, write $U_*$ for all representative changes from just before the pins through the last probe. Take
+\[
+ h_0=\lceil C_1 L\rceil,\qquad J=h_0\lceil C_2 R/h_0\rceil
+\]
+for sufficiently large absolute constants. Partition the $H$ probes into complete periods of $J$ steps and each period into windows of $h_0$ steps. Leave the last $<J$ steps aside. We have $J=\Theta(R)$ and $h_0=o(R)$. Except with probability $\exp(-\Omega(H))$, all three assertions below hold.
+\begin{enumerate}
+\item Outside periods totaling at most $H/16$ steps, every interval starting the period with settled predecessors and rank below $4R$ settles by the period end.
+\item Outside windows totaling at most $H/16$ steps, each pair surviving the whole window has cumulative risk at most $\eta h_0/16$ there.
+\item If at least $H/8$ steps start with some eligible interval, at least $\eta H/32$ steps cause $b$ or more changes.
+\end{enumerate}
+For the first assertion the conditional probability of a bad period is bounded by
+$(S+1)^2 2^{4R}(1-\rho)^J$. Use the starting spans and Section~\ref{span}. For the second, multiply the survival indicator of a fixed pair by the exponential of its accumulated risk while alive. Conditional expectation cannot increase since $(1-p)\exp(p)\le1$ at risk $p$. Markov's inequality and a union bound over polynomially many pairs give at most $\operatorname{poly}(N)\exp(-\eta h_0/16)$ per window. By taking $C_1,C_2$ large, the respective probabilities are exponentially small in the period or window length. These are conditional bounds for any past. For units of length $j=J$ or $h_0$, multiply for a prescribed subset of more than $H/(16j)$ failures and sum over at most $2^{H/j}$ subsets. This gives the stated total exceptions.
+
+For the third assertion select the first eligible interval in a fixed order whenever one exists, \emph{before} the next probe. Let $D$ count these opportunities and $P_*$ the successes in the selected intervals. By Lemma~\ref{eligible},
+\[
+ \E\exp(\eta D/2-P_*)\le1,\qquad
+ \exp(\eta/2)\big(1-\eta(1-\exp(-1))\big)\le1 .
+\]
+The second inequality follows from $1-\exp(-1)>1/2$ and proves the first by successive conditioning. When $D\ge H/8$ and $P_*<\eta H/32$, the exponent exceeds $\eta H/32$. Markov proves the assertion. Using $\eta D/4$ here would leave no uniform positive margin.
+
+\begin{proof}[Conclusion of Proposition~\ref{mass}]
+Suppose some selector is still unsettled. Looking back, partition the selector order just after every $g$th distinct changed selector in that order. This gives at most $1+U_*/g$ intervals. Each has at most $g$ selectors that ever changed their representative. At each period start take the first interval still unsettled. It has settled predecessors, and once it settles we never return. Periods of completion or crossing from rank at least $4R$ to lower rank cost at most $2(1+U_*/g)J$ steps by monotonicity. Periods starting below $4R$ without completion cost at most $H/16$ more by assertion 1.
+
+In every other period the rank stays at least $4R$. Discard the exceptional windows from assertion 2. In a remaining window choose $4R$ independent open pairs at its end. If there are at least $R$ changes in the interval during the window, count its $h_0$ steps against them. Otherwise the pairs have rank at least $3R$ throughout. Their total risk is at most $4R\eta h_0/16$. On at least half the steps at most $R$ of them have risk above $\eta$, since more than $R$ such pairs can occur on at most $h_0/4$ steps. Dropping them leaves rank at least $2R$. Thus some eligible interval existed on each such step. This retrospective argument certifies existence only. Assertion 3 used a predictable selection independent of this partition.
+
+If $D\ge H/8$ we have $U_*\ge\eta Hb/32$. Otherwise at most $H/4$ steps were in the last class of windows and
+\[
+ H\le J+2(1+U_*/g)J+H/8+h_0U_*/R+H/4 .
+\]
+Since $J=o(H)$, $J/g=O(L/n)$ and $h_0/R=O(L/R)$, either case forces $U_*=\Omega(HR/L)$. Including the matrix exception gives probability $2^{-\Omega(q)}$ for nonsettlement with $U_*<2c\,dR/L$ for small enough $c$, since $H=\Omega(q)$.
+
+Finally choose each list order independently and uniformly at the start. Conditional on the entire open-set trajectory these orders are still uniform. A shrink from size $a$ to $a'$ changes the first member with probability $1-a'/a\le\ln(a/a')$. By summation the conditional expected $U_*$ is at most $V$. If $V<c\,dR/L$, the conditional probability of $U_*<2c\,dR/L$ is at least half. Nonsettlement is determined by the trajectory. Averaging the fixed-order bound and multiplying by two proves the proposition.
+\end{proof}
+
+\section{Keeping two winners alive}\label{globalproof}
+\begin{proof}[Proof of Theorem~\ref{global}]
+It suffices to take small $\eps>0$. Choose rational $9/4<\tau<5/2$ with $1+1/\tau>13/9-\eps/2$. Take $v$ maximal with $C_0Wv^5\le P$ for a sufficiently large constant $C_0$, so $N=\Theta(Wv^5)$ by bounded successive ratios. Let $m$ be the largest power of two at most $W/n^2$.
+
+In one formula allow exactly one of $m$ alternatives to be active. Give each its own free matrix $A_i$, even when inactive. Give each its own data, requiring inactive data to be zero. Compute the $m$ arrays of lists separately. Select the active matrix and array, multiply just once by Lemma~\ref{pass}, and distribute the full reports to the active alternative with zeros to the others. Encode the lists and low reports separately in all alternatives. Thus every inactive alternative has zero measured bits and satisfies its own equations, even for an arbitrary value of its matrix. Every active data string is feasible.
+
+Use one bit per alternative, an OR for at least one and pairwise exclusions. For each entry use AND with the active bit and an OR over the alternatives to select, and AND again to distribute. The cost before addresses is
+\[
+ O(m^2+mn^2v^3+Wv^2)=O(Wv^3)
+\]
+because $mn^2\le W$ and $m^2\le W$. The choice of $v$ pays for all clauses, addresses and assignment slots. Equation prices refer only to each alternative's own lists, reports and linear wires, never to the shared product's internal computation.
+
+Test either gate count $s$. We may take $s\le N^2$, since larger counts suffice. By Lemma~\ref{flatten} use the homogeneous exact computation. After the common pins visit the alternatives in order. At alternative $i$ pin a fresh uniform matrix, append its equations, and use $H$ negative unit probes as in Proposition~\ref{mass} with data zero. Do not pin the data. A choice of any active index with zero data always survives. Just after the probes at $i$, every vector in the kernel of the $H$ sampled binary rows has a surviving lift active at $i$. Earlier alternatives are then inactive. The kernel has dimension at least $d-H$, so two different active data strings survive.
+
+If the selectors were settled on this projection, every continuation would have the same terminal data slope modulo two. For either surviving word append its own signed unit preferences and then all positive units. This exposes that exact word and forces its slope by global equality. The two strings contradict settlement. This argument applies separately at each visit, with no need to test both continuations in a common run.
+
+By conditioning on the past, the probability of some visit with $V<c\,dR/L$ is at most $m2^{-c'q}<1$. Choose a run with no such visit. The open sets only shrink, so the sum of all the $V$'s is at most the initial sum of log list sizes, $O((s+1)L)$. Consequently
+\[
+ s+1=\Omega(mdR/L^2)=\Omega(Wn/(vL^2)).
+\]
+As $N=\Theta(n^\tau v^5)$, the power slack absorbs every logarithm. This proves both inequalities, allowing an arbitrary finite number of gates of the uncounted kind in each.
+\end{proof}
+
+\section{Combining the priorities into one input}\label{offsets}
+A difficulty remains for a single finite test. Choosing a large scale alone cannot overwhelm circuit constants of unknown size. Worse, even two very large constants can nearly cancel. We choose a random common multiplier to protect nonzero readings, then divide the constant terms among the priority slots for the analysis.
+
+\begin{lemma}[Finite separation]\label{sep}
+Consider $\ell$ integer priority rows $p_j$ and offsets given by $k$ real variables $c$. Include all formal arm, node, terminal and target word forms. Suppose every pair difference has input and offset coefficients $(a,\delta')$ integral and bounded entrywise by $D\ge2$, and $|a\cdot p_j|\le P_0$ with $P_0\ge1$. Let $A_0$ be a power of two at least
+\[
+ \max\{2^{N^2+10},\,P_0,\,\ell(2P_0+1)(2D+1)^k,\,
+                  (4(k+1)(D+1))^{4(k+1)}\}.
+\]
+It may be increased to cover any desired error budget. Put
+\[
+ M_0=A_0^{100(k+2)},\quad R_j=M_0^{\ell-j},\quad
+ p=\lambda\sum_{j=1}^{\ell}R_jp_j ,
+\]
+where $\lambda$ is uniform among the integers in $[A_0^8,2A_0^8)$. For any fixed graph and constants, except with probability at most $4/A_0^2$, simultaneously for all tapes within the bounds above,
+\begin{enumerate}
+\item comparisons on $p$ agree with lexicographic comparisons on the slots $\lambda R_jp_j$ with a fixed splitting $c=\sum_j c_j$ among them, and prefix ties have equal pure readings,
+\item a pair with some different pure reading has absolute difference greater than $A_0$ on $p$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+For every slot, integer $0<|b'|\le P_0$ and allowed offset row $\delta'$ require
+\[
+ |\lambda R_j b'+\delta'\cdot c|>A_0^4 R_j .
+\]
+Each test excludes at most $2A_0^4+1$ integers, with at most $A_0$ tests. This gives the exception bound. At the first nonzero pure reading, the remaining pure tail is bounded in absolute value by $4A_0^9 R_j/M_0$, proving the second assertion.
+
+For $j<\ell$ we choose $U$ between $A_0^{14} R_{j+1}$ and $R_j/A_0^3$ so that no value $|\delta'\cdot c|$ lies in $(U,A_0^2U]$. Here is the dimension argument. For any cutoff $B>0$, take a basis of the allowed rows whose absolute readings are at most $B$. Match their true readings by solving on a nonsingular set of columns and setting other variables to zero, obtaining $c'$. For the empty basis take zero. The nonzero integer determinant has magnitude at least one. With $t$ basis rows, determinant expansion bounds each solved coordinate by $t!D^{t-1}B$ for $t>0$. Thus $|\delta'\cdot c'|\le A_0 B$ on every allowed row, and $c'$ agrees with $c$ on the span of the basis.
+
+Try $k+1$ thresholds starting at $A_0^{14}R_{j+1}$, multiplying by $A_0^3$ each time. They fit by the definition of $M_0$. An offending row at a failed threshold $U$ is independent of the previously selected offending rows. Those earlier rows have readings at most $U/A_0$, so every bounded row in their span reads at most $U$ by the construction with $B=U/A_0$. There cannot be $k+1$ failures.
+
+For a successful threshold take $d_j=c'$ with $B=U$. Set $d_0=c$, $d_\ell=0$ and $c_j=d_{j-1}-d_j$. The offset tail on any allowed row is at most $A_0U\le R_j/A_0^2$ and it matches the original value on every small row. These choices do not depend on the input rows of the tape.
+
+For two forms tied through slot $j-1$, inductively their earlier pure readings agree and $\delta'\cdot d_{j-1}=\delta'\cdot c$. Their next difference is
+\[
+ \lambda R_j(a\cdot p_j)+\delta'\cdot c-\delta'\cdot d_j .
+\]
+For a nonzero pure difference the separation estimate gives the sign of the ordinary difference, even allowing the offset and pure tails. For a zero pure difference at $j<\ell$, a small row ties exactly. Otherwise $|\delta'\cdot c|>A_0^2U$, dominating the offset tail and the future pure readings bounded by $4A_0^9R_{j+1}$. At $j=\ell$ only the actual offset remains in the zero case. This proves the induction. Applying it in graph order proves the assertion for the calculation.
+\end{proof}
+
+\paragraph{Setting the sizes in advance.}
+Take an integer polynomial bound $S_1\ge S_0$ and $s\le N^2$. We can use $k=10(S_1+N+2)^2$ slots for constants, padding by zeros, and $D=2^{S_1+6}$ by Lemma~\ref{flatten}. Use $P_0=ND$ times a common bound on the absolute entries of the rows, at least one. Enlarge $A_0$ to the next sufficient power of two covering also
+\[
+   2^N+N+2^{S_1}(N^2+1)+2^{N^2+2}\log(N+N^2+1).
+\]
+One may replace the logarithm by its ceiling. All these bounds are known without seeing the graph. The row counts and entry bounds will be polynomial in bit length with polynomially many rows. In particular $A_0$, $M_0$ and all $R_j$ have polynomially many bits. The vector $c$ and its splitting are never computed by the sampler.
+
+With all unit rows appended, a successful approximation in \eqref{pr} forces the attaining terminal slope to equal the winning word, outside the multiplier exception. Indeed the target maximum is attained by that word by the ordering assertion, the terminal and that word differ by at most $A_0$ using both log error bounds, and a different slope would differ on a unit row. This applies to every attaining resolution.
+
+\section{Predicting the hidden data}\label{end}
+\begin{proof}[Proof of Theorem~\ref{finite}]
+Reduce $\eps$ if needed so that $0<\eps<\theta/4$. Choose rational $0\le\beta<1$ and $9/4<\tau<5/2$ with
+\[
+ \beta+3(1-\beta)/\tau>1+\theta-\eps/2,\qquad
+ \beta+2(1-\beta)/\tau>1-\theta/3-\eps/2 .
+\]
+At $\beta=1-3\theta,\tau=9/4$ the two left sides are $1+\theta$ and $1-\theta/3$. Continuity gives the choices, with $\beta=0$ allowed for $\theta=1/3$.
+
+Use $B=\lceil N^\beta\rceil$ simultaneous, separate blocks of Section~\ref{lay}, each with its own product. Choose $v$ maximal with $C_0 B W v^5\le P$. As before $v=\Theta(\log N)$ and $W=\Theta(N^{1-\beta}/v^5)$. The formula fits by Section~\ref{lay}. All matrices and data strings are free in the assignment. After pinning the common formula, flag and unused bits, visit the blocks in order. Choose all matrices and data uniformly and independently. At each visit perform the block experiment including the signed probes, then pin its data bits to the true string with individual signed units. Append all $N$ positive units at the very end. The true assignment survives throughout. Earlier slots contain no future matrix. In particular an equation row uses coefficients only from its own already pinned matrix.
+
+Apply Lemma~\ref{sep} with the displayed sizes and fix any good multiplier. The total log loss over the $B$ visits is at most $O((s+1)L)$ by nesting, even across intervening data pins. With $K_*=c\,dR/L$ from Proposition~\ref{mass},
+\[
+ BK_*/L=\Omega(Bn^3/(vL^2))\gg N^{1+\theta-\eps},
+ \qquad Bq=\Theta(Bn^2/v)\gg N^{1-\theta/3-\eps}.
+\]
+Here the ratios tend to infinity by the strict power slack. Fewer than $B/4$ visits can cost at least $K_*$.
+
+First fix all data. For a prescribed subset of visits, the probability that every one ends unsettled with loss below $K_*$ is at most $2^{-c'q}$ raised to the subset size. Condition successively at the entries to these visits and use the fresh matrices and probes. A union bound over at most $2^B$ subsets leaves probability at most $2^{B-c'q B/4}$ that at least $B/4$ such visits occur. Average over data. Outside this exception at least half the blocks are settled in their own projections just before their own data pins.
+
+For a second bound fix all matrices and probe positions, without conditioning on the settlement events. Consider the data tuples with at least half the visits settled and the correct final data slope at every block. Send the $B$-bit mask of settled visits. For each other block send its $d$ data bits. For each settled block send just its $H$ answers at the chosen positions. This code is injective. Decode in order. For a settled block the preceding pins and those answers specify the prefix through its last probe, hence the open sets. Every resolution still available gives the same terminal data slope modulo two. It must equal that block's data by correctness. We can now reproduce the data pins and proceed to the next block. Counting descriptions for each mask and using the unconditional uniform data gives probability at most
+\[
+                         2^{B-(d-H)B/2}.
+\]
+In particular this does not assume that data remain uniform given a settlement mask. Both bounds also hold for $B=1$.
+
+The sum of these two probabilities and $4/A_0^2$ is at most the right hand side of \eqref{pr} for large $N$. The choice of multiplier protects all hypothetical probe sequences at once. The estimate holds for every fixed allowed circuit, so averaging proves the assertion for independent randomization.
+
+Finally the sampler computes the Boolean description and an actual lift from its sampled inputs. The prescribed rows use signed units, copies, carries and \eqref{report}, with polynomially many rows and polynomial bit lengths. The number of rows is fixed before sampling. The $nT=64n^2$ possible positions and the $A_0^8$ possible multipliers both have power-of-two cardinality. Exact draws use fixed numbers of bits. Integer arithmetic suffices for all ceilings of rational powers, the finite field searches and the final coordinates. The fixed identity in Lemma~\ref{pass} can be hardwired. Output zero log weights on any finite exceptional range. This proves the worst-case bit bound.
+\end{proof}
+
+\paragraph{Unlimited products in a limit.}
+Keep the same priority rows for the small-addition case and use $p(t)=\sum_{j=1}^{\ell} t^{\ell-j+1}p_j$ for integer $t\to\infty$. At each fixed $N$ and fixed finite graph the log circuit differs from its homogeneous calculation by a bounded graph-dependent error. Every comparison eventually has its lexicographic order on each tape. A disagreement in any terminal slot then gives unbounded absolute error. Thus the limsup of the success probability is bounded by the right side of \eqref{pr}, using the same two counts and no multiplier exception. For any fixed law of graphs at this length apply reverse Fatou to bounded indicators. This gives no common finite $t$ for graphs with unbounded numbers of products and quotients.
+
+\section{Relation to other models and verification}\label{status}
+A circuit may divide by a computed sum. For instance $x/(y+z)$ yields the leading score $p_x-\max(p_y,p_z)$. Lower bounds for ordinary monotone circuits or for reciprocal inputs alone do not account for that operation. See Jukna, Seiwert and Sergeev \cite[Problems 4 and 6]{jss} on these distinctions and Fomin, Grigoriev and Koshevoy \cite{fgk} on exact subtraction-free computation. Counting arguments for almost all matroids, such as \cite[Theorem 1.2]{black}, address other families. Here a single fixed polynomial-time verifier works at every encoded length. The new ingredient relative to \cite{eight,ten} is the use of sparse corrections for all potential next positions followed by the logarithmic accounting of surviving choices. It allows one proof to charge either count with sharing.
+
+The \href{https://github.com/bugduino/astra-papers/tree/main/papers/012-weighted-sat/lean}{Lean files and statement guide}
+contain 21 component results. In particular \texttt{adaptive\_tail} proves the exponential bound for assertion 3 of Section~\ref{scan} in a finite tree model with arbitrary unmarked splits and conditional probability at least $\eta$ at each marked split. One can first split according to success and then reveal the conditional outcome by unmarked splits. The formal proof assumes the tree description. Other components include the scalar parity correction, a kernel dimension bound, the risk and counting inequalities, offset comparisons and the mask length estimate. The circuit reduction, folding and implementation, the general description argument, the passage to the tree model, settlement, the offset construction, the sampler and both main theorems rely on the written proofs. Finite tests in the accompanying code illustrate the calculations. They cannot establish asymptotic bounds.
+
+William Bergamo directed the investigation, requested independent checks and selected the two questions for joint study. OpenAI Astra in Codex developed the mathematical arguments, searched the literature, drafted this text and produced the code and Lean proofs under that direction. This preprint has not been peer reviewed.
+
+\begingroup\small
+\begin{thebibliography}{99}
+\raggedright\setlength{\itemsep}{2pt}
+\bibitem{five} W. Bergamo.
+\href{https://github.com/bugduino/astra-papers/tree/main/papers/005-weighted-counts}{Weighted counting with positive circuits and a common numerator}.
+Astra Papers, Study 005, preprint, 2026.
+\bibitem{eight} W. Bergamo.
+\href{https://github.com/bugduino/astra-papers/tree/main/papers/008-additions-and-comparisons}{Counting additions and comparisons at any finite factor}.
+Astra Papers, Study 008, preprint, 2026.
+\bibitem{ten} W. Bergamo.
+\href{https://doi.org/10.83249/ydkp-j919}{Counting additions at random finite prices}.
+Astra Papers, Study 010, preprint, 2026. DOI 10.83249/ydkp-j919.
+\bibitem{black} A. E. Black, C. Hertrich, S. Kober and G. Loho.
+\href{https://arxiv.org/abs/2610.15909}{Two linear programs are better than one}. arXiv:2610.15909.
+\bibitem{fgk} S. Fomin, D. Grigoriev and G. Koshevoy.
+\href{https://arxiv.org/abs/1307.8425}{Subtraction-free complexity, cluster transformations, and spanning trees}. arXiv:1307.8425.
+\bibitem{fg} M. A. Forbes and V. Guruswami.
+\href{https://arxiv.org/abs/1411.7455}{Dimension expanders via rank condensers}. arXiv:1411.7455.
+\bibitem{gk} V. Guruswami and S. Kopparty.
+\href{https://www.math.utoronto.ca/swastik/subspace-designs.pdf}{Explicit subspace designs}. \emph{Combinatorica} 36 (2016), 161--185.
+\bibitem{jss} S. Jukna, H. Seiwert and I. Sergeev.
+\href{https://web.vu.lt/mif/s.jukna/ftp/recip-eccc.pdf}{Reciprocal inputs in arithmetic and tropical circuits}. ECCC TR20-178, 2020.
+\bibitem{pass} R. Pass.
+\href{https://arxiv.org/abs/2610.28627v2}{Matrix multiplication from polynomial packings: A constructive and elementary proof of $\omega\le9/4$}. arXiv:2610.28627v2.
+\end{thebibliography}
+\endgroup
+\end{document}

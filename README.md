@@ -20,6 +20,7 @@ Each paper builds on earlier results. I describe what I believe is new in the li
 | 009 · 20 December 2026 | [Counting additions when the largest share is fixed](papers/009-one-share/README.md) | [PDF](papers/009-one-share/paper.pdf) · [LaTeX](papers/009-one-share/paper.tex) · [Full Lean proof](papers/009-one-share/lean/README.md) · [Python](papers/009-one-share/code/verify.py) · [BibTeX](papers/009-one-share/CITATION.bib) |
 | 010 · 21 December 2026 | [Counting additions at random finite prices](papers/010-finite-prices/README.md) | [PDF](papers/010-finite-prices/paper.pdf) · [alphaXiv](https://www.alphaxiv.org/abs/2612.counting-additions-at-random-finite-prices) · [DOI 10.83249/ydkp-j919](https://doi.org/10.83249/ydkp-j919) · [Hexagon v1](https://hexagonmath.org/2612.08422v1) · [LaTeX](papers/010-finite-prices/paper.tex) · [Full Lean proof](papers/010-finite-prices/lean/README.md) · [Python](papers/010-finite-prices/code/verify.py) · [BibTeX](papers/010-finite-prices/CITATION.bib) |
 | 011 · 26 December 2026 (v2) | [Code tensors after contraction](papers/011-code-tensors/README.md) | [PDF](papers/011-code-tensors/paper.pdf) · [LaTeX](papers/011-code-tensors/paper.tex) · [Partial Lean verification](papers/011-code-tensors/lean/README.md) · [Python](papers/011-code-tensors/code/check_paper.py) · [Extension checks](papers/011-code-tensors/code/check_extension.py) · [BibTeX](papers/011-code-tensors/CITATION.bib) |
+| 012 · 26 December 2026 | [Two gate counts for weighted SAT](papers/012-weighted-sat/README.md) | [PDF](papers/012-weighted-sat/paper.pdf) · [LaTeX](papers/012-weighted-sat/paper.tex) · [Partial Lean verification](papers/012-weighted-sat/lean/README.md) · [Python](papers/012-weighted-sat/code/verify.py) · [BibTeX](papers/012-weighted-sat/CITATION.bib) |
 
 **How much information can 64 devices store?** Suppose each device holds one bit. If it loses that bit, it must recover it by reading seven particular neighbors. On the folded 7-cube, researchers already knew how to store 36 independent bits this way. The first paper shows that 36 is the maximum, even with arbitrary recovery rules. The same proof gives a formula for the entire family of odd folded cubes.
 
@@ -43,7 +44,9 @@ Suppose two solutions have weights 8 and 8. Now change the second weight to 1. T
 
 **[010 · Counting additions at random finite prices](papers/010-finite-prices/README.md)** lets the circuit decide which tests it gets right. I choose a distribution of finite prices before I see the circuit. Even if it can fail on almost every input, there are limits on how often it can succeed with few additions. The paper improves the exponent for the SAT family in 008 and saves one logarithmic factor on a revised table family.
 
-These five papers are research preprints. Studies 005 and 006 have partial Lean verification. Study 008 includes Lean proofs of both main bounds and the minimum-gate corollary. Study 009 includes Lean proofs of all its numbered results. Study 010 includes Lean proofs of the finite-price and all-price bounds, the uniform constructions and their polynomial running time in a binary stack model. The complexity equivalences leave P versus NP open. I combined the earlier 005 and 007 drafts into Study 005. The [version history](papers/007-common-numerator/README.md) maps the old statements to the merged paper.
+**[012 · Two gate counts for weighted SAT](papers/012-weighted-sat/README.md)** asks what happens if additions are free. The circuit still needs many multiplications and divisions. Counting additions with the other operations free gives the same global lower bound, at every power below $13/9$. The second theorem bounds the chance of success on one random input, with separate conditions on the two counts.
+
+These six papers are research preprints. Studies 005, 006 and 012 have partial Lean verification. Study 008 includes Lean proofs of both main bounds and the minimum-gate corollary. Study 009 includes Lean proofs of all its numbered results. Study 010 includes Lean proofs of the finite-price and all-price bounds, the uniform constructions and their polynomial running time in a binary stack model. The complexity equivalences leave P versus NP open. I combined the earlier 005 and 007 drafts into Study 005. The [version history](papers/007-common-numerator/README.md) maps the old statements to the merged paper.
 
 ## Code tensors and arithmetic circuits
 
@@ -51,7 +54,7 @@ These five papers are research preprints. Studies 005 and 006 have partial Lean 
 
 ## What's been checked
 
-Studies 001–004 and 008–010 have **full Lean proofs of their main results**. Studies 005, 006 and 011 have **partial Lean verification** of the steps listed below. Each proof guide gives the precise statements and assumptions. The Python checks test finite examples.
+Studies 001–004 and 008–010 have **full Lean proofs of their main results**. Studies 005, 006, 011 and 012 have **partial Lean verification** of the steps listed below. Each proof guide gives the precise statements and assumptions. The Python checks test finite examples.
 
 | Study | Evidence included here |
 | --- | --- |
@@ -65,6 +68,7 @@ Studies 001–004 and 008–010 have **full Lean proofs of their main results**.
 | [009 · Fixed largest share](papers/009-one-share/README.md) | [Full Lean proof](papers/009-one-share/lean/README.md) of the exact share criterion, separation of levels, SAT score test and addition bounds. The [statement guide](papers/009-one-share/lean/STATEMENTS.md) distinguishes the formal results from the written complexity discussion. |
 | [010 · Random finite prices](papers/010-finite-prices/README.md) | [Full Lean proof](papers/010-finite-prices/lean/README.md) of the addition, comparison, depth and formula bounds, including the integer samplers and resource estimates. The [running-time proofs](papers/010-finite-prices/runtime/README.md) cover all three samplers, their membership tests and the SAT reduction in a binary stack model. |
 | [011 · Code tensors](papers/011-code-tensors/README.md) | [Partial Lean verification](papers/011-code-tensors/lean/README.md) covers adaptive contraction and derives Theorems 1.1 and 1.2 from two signed estimates. For Theorem 1.3, Lean proves a conditional reduction for one circuit with uniform cut ranks. The geometric estimates and full simultaneous bound have written proofs. |
+| [012 · Weighted SAT](papers/012-weighted-sat/README.md) | [Partial Lean verification](papers/012-weighted-sat/lean/README.md) covers 21 statements including a probability bound for adaptive trials. The circuit reduction, the sampler and both main theorems have written proofs. |
 
 ## My role
 
@@ -76,6 +80,6 @@ I used OpenAI Astra (`gpt-6.3-astra`) in Codex to develop the arguments, search 
 
 These drafts haven't been peer reviewed. If you spot a mistake or know of related work, please [open an issue](https://github.com/bugduino/astra-papers/issues).
 
-The literature notes for [001](papers/001-folded-cubes/PRIOR-WORK.md), [002](papers/002-hazard-free-circuits/PRIOR-WORK.md), [003](papers/003-linear-extensions/PRIOR-WORK.md), [004](papers/004-witness-isolation/PRIOR-WORK.md), [005](papers/005-weighted-counts/PRIOR-WORK.md), [006](papers/006-depth-and-degree/PRIOR-WORK.md), [008](papers/008-additions-and-comparisons/PRIOR-WORK.md), [009](papers/009-one-share/PRIOR-WORK.md), [010](papers/010-finite-prices/PRIOR-WORK.md) and [011](papers/011-code-tensors/PRIOR-WORK.md) explain what I believe each paper adds to the existing results.
+The literature notes for [001](papers/001-folded-cubes/PRIOR-WORK.md), [002](papers/002-hazard-free-circuits/PRIOR-WORK.md), [003](papers/003-linear-extensions/PRIOR-WORK.md), [004](papers/004-witness-isolation/PRIOR-WORK.md), [005](papers/005-weighted-counts/PRIOR-WORK.md), [006](papers/006-depth-and-degree/PRIOR-WORK.md), [008](papers/008-additions-and-comparisons/PRIOR-WORK.md), [009](papers/009-one-share/PRIOR-WORK.md), [010](papers/010-finite-prices/PRIOR-WORK.md), [011](papers/011-code-tensors/PRIOR-WORK.md) and [012](papers/012-weighted-sat/PRIOR-WORK.md) explain what I believe each paper adds to the existing results.
 
 Please cite the individual study using its BibTeX entry. The repository also includes [citation metadata](CITATION.cff).

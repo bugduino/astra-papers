@@ -1,0 +1,1 @@
+[('adaptive states', 549), ('decoded tuples', 726), ('kernel tests', 4096), ('mask cases', 131072), ('member changes', 19640), ('nonzero corrections', 9217), ('pair recoveries', 191664), ('tail margins', 6120), ('uniform-order checks', 84)]
