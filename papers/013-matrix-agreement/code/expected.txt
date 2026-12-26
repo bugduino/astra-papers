@@ -1,0 +1,4 @@
+Nonlinear encoders: 40 trials, 40 strict restrictions, 140 error terms, 5276 repaired pairs
+Binary 2 by 2: 67 spaces, 134 strata, 147456 trace identities
+Boundary arithmetic: 2080 rational parameter pairs
+Interpolation over F_17: 136 sets of 15 workers

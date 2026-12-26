@@ -1,0 +1,417 @@
+\documentclass[11pt,a4paper]{article}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=28mm,headheight=15pt,headsep=8mm]{geometry}
+\usepackage{microtype,booktabs,xcolor,fancyhdr}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{153D47}
+\definecolor{link}{HTML}{006660}
+\hypersetup{colorlinks=true,urlcolor=link,linkcolor=link,citecolor=link,
+ pdftitle={Matrix multiplication from partial agreement over finite fields},
+ pdfauthor={William Bergamo},pdfsubject={Astra Papers 013. Research preprint, version 1. Partial Lean verification. Not peer reviewed.}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Matrix multiplication from partial agreement}
+\fancyhead[R]{\small\color{ink}William Bergamo}
+\fancyfoot[L]{\small\color{ink}Astra Papers \enspace / \enspace 013}
+\fancyfoot[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.25pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\F}{\mathbb F}
+\newcommand{\E}{\mathbb E}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\im}{\operatorname{im}}
+\newtheorem{corollary}[theorem]{Corollary}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks[1]
+\begin{document}
+\begin{center}
+  {\small\sffamily\color{link} ASTRA PAPERS \quad / \quad 013 \quad / \quad RESEARCH PREPRINT\par}
+  \vspace{4mm}
+  {\LARGE\bfseries\color{ink}Matrix multiplication from partial agreement\par}
+  \vspace{1.5mm}
+  {\large\color{ink}over finite fields\par}
+  \vspace{4mm}
+  {\large William Bergamo\par}
+  {\small\itshape Independent Researcher\par}
+  \vspace{2mm}
+  {\small 26 December 2026 \quad / \quad Version 1\par}
+\end{center}
+\begin{abstract}
+Two encoders see one matrix each. They may compute arbitrary functions for free. A receiver multiplies corresponding field symbols and combines the products linearly. Suppose the receiver gets the entire matrix product right on a fraction $\rho$ of independent uniform inputs over $\F_q$. We prove that $w$ products give an exact bilinear algorithm of rank at most $24{,}000\,w\max\{1,\log_q(4/\rho)\}$ when $n\ge96$ and the logarithmic factor is at most $n^2/1024$. Thus at fixed positive success the minimum width is within a constant factor of ordinary matrix multiplication rank over the same field. We also allow a high-entropy input or a prescribed positive fraction of independent linear measurements of the answer. The latter case gives a lower bound for distributed multiplication even if the decoder has extra nonlinear gates. The proof finds one subspace on which many linear maps have small rank, repairs the errors on a basis and restores all three tensor arguments.
+\end{abstract}
+\noindent\textit{Status.} Research preprint. No peer review. Selected steps have Lean proofs. Section~\ref{status} describes their scope and the use of AI.
+
+\section{How much can separate preprocessing save?}
+
+Imagine two machines holding matrices $A$ and $X$. Each sends a list of numbers to a receiver. The receiver multiplies the first number on one list by the first on the other, then pairs the second numbers, and so on. It has a fixed recipe for adding multiples of these products to form each entry of the answer. The machines can spend unlimited time preparing their lists. If the receiver only needs to succeed one time in ten, how short can the lists be?
+
+Write $F=\F_q$, $V=F^{n\times n}$ and $d=n^2$. The ordinary tensor rank $R_F(n)$ is the least $r$ for which there are linear forms $\ell_i,m_i$ on $V$ and fixed $C_i\in V$ with
+\[
+ AX=\sum_{i=1}^{r}\ell_i(A)m_i(X)C_i\qquad(A,X\in V).
+\]
+We allow instead
+\begin{equation}\label{model}
+ H(A,X)=b(A)+c(X)+\sum_{i=1}^{w} f_i(A)g_i(X) C_i .
+\end{equation}
+All $f_i,g_i:V\to F$ and $b,c:V\to V$ are arbitrary functions. Only the $w$ products count. This also covers sending longer messages followed by fixed linear maps on each list before multiplication. The matrices $C_i$ are fixed before either input is seen.
+
+\begin{theorem}[Uniform inputs]\label{uniform}
+Let $A,X$ be independent and uniform in $V$. Suppose $\Pr[H(A,X)=AX]\ge\rho>0$. Put
+\[
+ a=\max\{1,\log_q(4/\rho)\}.
+\]
+If $n\ge96$ and $a\le d/1024$, then
+\[
+ w\ge d/4,\qquad R_F(n)\le24{,}000\,a w .
+\]
+\end{theorem}
+
+For example, over the binary field at success $1/10$ the factor $a$ is $\log_2 40$, independent of $n$. An exact rank decomposition works as a predictor with success one. Thus at any fixed positive success the least width is $\Theta_\rho(R_F(n))$, uniformly in the field for large $n$. For success $n^{-c}$ over a fixed field the loss is at most logarithmic in $n$. The constants allow a common proof for several settings. The assertion concerns existence. It supplies neither a fast algorithm for finding the decomposition nor a new numerical lower bound on $R_F(n)$.
+
+\paragraph{Why full success would be easy.}
+If every pair works, subtract the predictions at $(A,0)$ and $(0,X)$ and add the prediction at $(0,0)$. The answer is
+\[
+ AX=\sum_i \big(f_i(A)-f_i(0)\big)\big(g_i(X)-g_i(0)\big) C_i .
+\]
+Use this identity on pairs of basis elements and extend their coefficients linearly. This gives rank at most $w$. Under partial agreement the pairs containing zero may all fail. Even finding many correct pairs does not give a pair of bases with every crossing correct.
+
+\paragraph{The proof idea.}
+We first choose one successful left input as a reference. Lift a right input $X$ to $(X,g(X))$, where $g$ is the list of right symbols. Each further left input defines a linear residual on this larger space. It is constant wherever that input and the reference both succeed. We choose a single set of lifted points that balances dimension against probability. If a residual that is constant on many points had high rank there, passing to its constant fiber would improve the balance. A linear section then gives a common linear replacement for the right encoding. We repair the residual separately on each left basis element. Finally we recover unrestricted multiplication by changes of variables over $F$.
+
+\paragraph{Two precedents.}
+Bogdanov and collaborators~\cite[Theorem 13]{bsm} bound the number of multiplication gates for an arithmetic referee with polynomial preprocessing. They allow further multiplication layers and use the component of bidegree $(1,1)$ of an exact polynomial identity. Equality of functions on finite inputs need not preserve that component. Even $x^q y$ and $xy$ agree everywhere over $F$. Worst-case to average-case reductions such as Golovnev and collaborators~\cite[Theorem 1.2]{average} recover algorithms with running-time guarantees. The cost here can ignore arbitrarily complex functions of one input. We need a single exact bilinear identity with controlled rank. Calling a predictor several times and choosing among its answers does not directly give such an identity.
+
+\paragraph{What the receiver may do.}
+The output theorem in Section~\ref{general} lets us give the receiver extra nonlinear gates. Each scalar gate can affect many entries, but its contribution through the final linear operations has only one fixed direction. Projecting away those directions still leaves a large part of the multiplication tensor. Section~\ref{apps} applies this observation to Boolean circuits and to recovery from a subset of workers.
+
+\newpage
+\section{A more general statement}\label{general}
+
+Let $\pi:V\to Y$ be a fixed surjective linear map to an $F$-space $Y$. In~\eqref{model} now take $b,c,C_i$ valued in $Y$. Success means simultaneous equality to $\pi(AX)$ in $Y$. For a random matrix $Z$ define
+\[
+ h_Z=\frac{-\log_q\max_z\Pr[Z=z]}{d},\qquad k=\frac{\dim Y}{d}.
+\]
+Thus $h_Z$ is normalized min-entropy. A uniform matrix has $h_Z=1$, and a uniform point of an affine space of dimension $u$ has $h_Z=u/d$.
+
+\begin{theorem}[One smaller argument]\label{main}
+Fix $0<s\le1$. Let $A$ and $X$ be independent. Assume that each of $h_A,h_X,k$ is at least $s$ and at least two of them are at least $1-s^2/128$. If $\Pr[H(A,X)=\pi(AX)]\ge\rho>0$ and
+\[
+ n\ge 96/s,\qquad a=\max\{1,\log_q(4/\rho)\}\le s^2d/1024 ,
+\]
+then
+\[
+ w\ge sd/4,\qquad R_F(n)\le \frac{24{,}000}{s^3}\,a w .
+\]
+\end{theorem}
+
+Theorem~\ref{uniform} is the case $s=1$. The more general form covers two useful examples. First, one input may be uniform on any set of at least $q^{sd}$ matrices and the other uniform on $V$, with the full product required. Second, both inputs may be uniform on $V$ and the target may consist of any fixed collection of at least $sd$ independent linear measurements. The measurements can mix entries. They must be correct together.
+
+By replacing $(A,X)$ with $(X^{\mathsf T},A^{\mathsf T})$ and composing $\pi$ with transpose if necessary, take
+\begin{equation}\label{ent}
+ h_A\ge1-s^2/128,\qquad h_X+k\ge 1+s-s^2/128 .
+\end{equation}
+Here and below rank without a tensor argument means the dimension of the image of a linear map or matrix.
+
+\subsection{There must already be many products}\label{width}
+
+We use a counting fact twice. An $l$ by $m$ matrix of rank $r$ factors through $F^r$, with exactly $|\mathrm{GL}_r(F)|$ full-rank factorizations, one per ordered basis of the image. Since
+\[
+ |\mathrm{GL}_r(F)|=q^{r^2}\prod_{i=1}^r (1-q^{-i})\ge q^{r^2}/4 ,
+\]
+there are at most $4q^{(l+m)r-r^2}$ such matrices. For the product estimate keep the first factor and use $\prod_{i=2}^r(1-q^{-i})\ge 1-\sum_{i=2}^\infty2^{-i}=1/2$. The formula includes rank zero with the empty product convention.
+
+Draw $A'$ independently with the law of $A$. The probability that $A$ and $A'$ both succeed on the same $X$ is at least $\rho^2$, by averaging the square of the conditional success probability given $X$. Each atom of $A-A'$ has mass at most $q^{-h_A d}$ by conditioning on $A'$. Hence
+\[
+ \Pr[\rank(A-A')<(1-s/2)n]
+ \le 4q^{(1-h_A)d}\sum_{t>sn/2} q^{-t^2}
+ \le 8q^{-31s^2d/128} < \rho^2/2 .
+\]
+Here $t$ is the integer nullity, successive terms decrease by at least a factor two, $s^2d\ge96^2$ and $\rho\ge q^{-a}$. Fix a pair outside this low-rank event with common success probability at least $\rho^2/2$ over $X$.
+
+On those common successes $\pi((A-A')X)$ lies in the translate of $\Span\{C_i\}$ by $b(A)-b(A')$. The map $x\mapsto (A-A')x$ has kernel dimension at most $sd/2$ by considering columns. Applying $\pi$ increases the kernel dimension by at most $(1-k)d$. The preimage of that translate is empty or has dimension at most $(1-k+s/2)d+w$. If $w<sd/4$ its probability under $X$ is at most
+\[
+ q^{(1-k+s/2+s/4-h_X)d}\le q^{-sd/8}<\rho^2/2 ,
+\]
+using~\eqref{ent} and the bounds on $a,n$. This proves $w\ge sd/4$. The pair was fixed before counting the possible $X$.
+
+\section{Turning agreement into a bilinear identity}\label{graph}
+
+\subsection{Fixing a reference}
+
+Let $S_0$ consist of right inputs in the support of $X$ on which the success probability over $A$ is at least $\rho/2$. Its mass is at least $\rho/2$, since the contribution of its complement is at most $\rho/2$. Averaging over $A$ on $S_0$ gives a reference matrix $A_0$ whose successes there form a set $S_1$ of mass at least $\rho^2/4$. We will only take nonempty subsets of $S_1$.
+
+Write $v(x)=(x,g(x))\in V\oplus F^w$ with $g(x)=(g_i(x))_i$. For a matrix $A$ put
+\[
+ L_A(x,y)=\pi((A-A_0)x)-\sum_i(f_i(A)-f_i(A_0))y_i C_i .
+\]
+This is a linear map on the lifted space. Subtract the equations at $A$ and $A_0$ to see that
+\begin{equation}\label{fiber}
+ L_A(v(x))=b(A)-b(A_0)
+ \quad\text{if }x\in S_1\text{ and }A\text{ succeeds on }x .
+\end{equation}
+The arbitrary function $c$ has disappeared.
+
+\subsection{One set for many matrices}
+
+For nonempty $T\subseteq S_1$ let
+\[
+ U(T)=\Span\{v(x)-v(x'):x,x'\in T\},\qquad
+ \lambda(T)=-\log_q\Pr[X\in T].
+\]
+The following finite minimization is the main step. Its conclusion holds simultaneously for all the indicated fibers.
+
+\begin{lemma}\label{select}
+For $p>0$, there exists a nonempty $T\subseteq S_1$ such that
+\[
+ p(\lambda(T)-\lambda(S_1))\le d+w.
+\]
+If $L$ is any linear map constant on the lifted points of a nonempty $T'\subseteq T$, then
+\[
+ \rank(L|_{U(T)})\le p(\lambda(T')-\lambda(T)).
+\]
+\end{lemma}
+\begin{proof}
+Minimize $\dim U(T)+p\lambda(T)$ over the allowed subsets. Comparison with $S_1$ gives the first assertion. Constancy gives $U(T')\subseteq U(T)\cap\ker L$. By rank-nullity and comparison with $T'$,
+\[
+ \rank(L|_{U(T)})\le\dim U(T)-\dim U(T')
+ \le p(\lambda(T')-\lambda(T)).
+\]
+\end{proof}
+
+\paragraph{A small example of the dimension drop.}
+Over $\F_2$, lift $(x_1,x_2)$ to $(x_1,x_2,x_1x_2)$. The four points are $000,100,010,111$. Their differences span dimension three. The last coordinate vanishes on the first three points. Keeping these leaves dimension two, a drop of one at a cost of $\log_2(4/3)$ for uniform inputs. On the original graph there is no linear formula for $x_1x_2$. The proof uses the dimension drop without assuming such a formula.
+
+Apply Lemma~\ref{select} with
+\[
+ p=\frac{128(d+w)}{sd},\qquad B=pa,\qquad U=U(T).
+\]
+Since $\lambda(S_1)\le 2a$ we have
+\begin{equation}\label{loss}
+ \lambda(T)\le 2a+sd/128\le sd/100 .
+\end{equation}
+Let $S$ be the projection of $U$ onto $V$. Fixing one point of $T$ puts $T$ in a translate of $S$. Since every atom has mass at most $q^{-h_Xd}$,
+\begin{equation}\label{xdim}
+ \dim S\ge h_Xd-\lambda(T)\ge(h_X-s/100)d .
+\end{equation}
+
+Let $G$ be the set of matrices succeeding with probability at least $\rho/4$ under the law of $X$ conditioned on $T$. Every point of $T$ still has success probability at least $\rho/2$ over $A$. Hence $\Pr[A\in G]\ge\rho/4$ by averaging. For each $A\in G$, its successes $T'$ in $T$ have $\lambda(T')-\lambda(T)\le a$. By~\eqref{fiber} and the lemma,
+\begin{equation}\label{small}
+ \rank(L_A|_U)\le B\qquad(A\in G).
+\end{equation}
+Crucially $U$ is the same space for all these maps. Their kernels may differ.
+
+\subsection{Paying for each basis error once}\label{repair}
+
+Put $D=\Span\{A-A_0:A\in G\}$. As $G\subseteq A_0+D$, its mass gives
+\begin{equation}\label{adim}
+ \dim D\ge h_A d-a .
+\end{equation}
+Choose a basis $D_j=A_j-A_0$ of $D$ with $A_j\in G$. Choose a linear section $x\mapsto(x,Mx)\in U$ for $x\in S$ by lifting a basis of $S$. This need not agree with the original graph at any particular point of $T$.
+
+Define linear forms $\ell_i$ on $D$ by prescribing $\ell_i(D_j)=f_i(A_j)-f_i(A_0)$ and write $u_j$ for the basis coordinates. On $D\times S$ we have the exact identity
+\begin{equation}\label{identity}
+ \pi(Ax)=\sum_i\ell_i(A)(Mx)_i C_i+\sum_j u_j(A)E_j x,
+ \qquad E_jx=L_{A_j}(x,Mx).
+\end{equation}
+Indeed this holds on every $D_j$ by definition and both sides are linear in $A$. Each $E_j$ has rank at most $B$ by~\eqref{small}. In a basis of its image write $E_jx=\sum_t m_{jt}(x)Z_{jt}$ with linear $m_{jt}$. The term $u_j(A)m_{jt}(x)Z_{jt}$ costs one product. Thus the rank on the restricted inputs and output is at most
+\begin{equation}\label{budget}
+ w+dB=w+128a(d+w)/s \le 641\,a w/s^2 ,
+\end{equation}
+using $d\le4w/s$, $s\le1$ and $a\ge1$. There is no charge of $w$ for each basis element. All the $\ell_i$ were defined on the entire basis before using the first sum.
+
+\section{Recovering unrestricted multiplication}\label{restore}
+
+One obstacle remains. The two inputs in~\eqref{identity} are restricted to subspaces, and the answer may be projected. We first show that a few invertible left and right changes of variables make copies of any sufficiently large matrix space span $V$. The uniformity in the field matters, especially over $\F_2$.
+
+\subsection{How often can a rank stratum meet a space?}
+
+\begin{lemma}\label{stratum}
+If $W\le V$ has codimension $h$ and $Z$ is uniform among matrices of rank $1\le r\le n$, then
+\[
+ \Pr[Z\in W]\le 64(r+1)q^{-rh/n}.
+\]
+\end{lemma}
+
+\begin{proof}
+Let $V_i$ be the space of possible rows $i$ of members of $W$ whose earlier rows vanish. If $b_i=n-\dim V_i$, then $\sum_i b_i=h$ by taking successive kernels of the row projections. Conditional on the row space $R$ of $Z$, let $t_i$ be the dimension of the image of $R$ modulo $V_i$. After fixing earlier rows, two allowed choices for row $i$ differ in $R\cap V_i$, of dimension $r-t_i$. Thus there are at most $q^{nr-\sum_i t_i}$ choices of the matrix in $W$. At least $q^{nr}/4$ matrices have row space exactly $R$, by choosing a full-column-rank coefficient matrix in a basis of $R$ and using the product estimate of Section~\ref{width}. The row space is uniform among $r$-planes by invariance under invertible changes on the right. H\"older's inequality gives
+\[
+ \Pr[Z\in W]\le 4\,\E_R q^{-\sum_i t_i}
+ \le 4\prod_i\left(\E_R q^{-nt_i}\right)^{1/n}.
+\]
+No independence of the $t_i$ is needed.
+
+For one $i$ write $b=b_i$. Sample $r$ independent uniform rows of length $n$ and condition on their linear independence, an event of probability at least $1/4$. Their span then has the required law. Before conditioning, their images in the quotient form a uniform $r$ by $b$ matrix. The probability of rank $t$ is at most $4q^{-(r-t)(b-t)}$ by the factor count. After conditioning multiply this upper bound by four and keep only feasible ranks. In particular $t\ge r+b-n$, since the kernel in $R$ has dimension at most $n-b$. Thus
+\[
+ nt+(r-t)(b-t)=rb+t(t+n-r-b)\ge rb .
+\]
+Summing over at most $r+1$ values gives $\E_R q^{-nt_i}\le16(r+1)q^{-rb_i}$. Substitution proves the lemma.
+\end{proof}
+
+The exponent has a simple check. If $W$ requires $u$ fixed rows to vanish and $r\le n-u$, at least $q^{(n-u)r}/4$ of the coefficient matrices for each $R$ obey the restriction, out of at most $q^{nr}$. This gives probability at least $q^{-ru}/4$ with $h=nu$.
+
+\begin{lemma}\label{cover}
+Let $U_0\le V$ have dimension at least $\alpha d$. If $j$ is a positive integer with $(j\alpha-2)n-7j\ge3$, there are invertible $P_i,Q_i$ over $F$ such that
+\[
+ V=\sum_{i=1}^{j} P_i U_0 Q_i .
+\]
+\end{lemma}
+\begin{proof}
+Use the entrywise pairing and set $W=U_0^\perp$. Take $j$ independent copies $P_i W Q_i$ with independent uniform invertible factors. Each fixed matrix of rank $r$ lies in one copy with probability at most $64(r+1)q^{-\alpha nr}$ by transitivity on that stratum and Lemma~\ref{stratum}. The expected number of nonzero matrices common to all copies is at most
+\[
+ \sum_{r=1}^n 4q^{2nr-r^2}\big(64(r+1)q^{-\alpha nr}\big)^j
+ \le 4\sum_{r\ge1}2^{-4r}=4/15<1 .
+\]
+Indeed $64(r+1)\le 2^{7r}$, and the exponent after absorbing this factor is at most $-3r-r^2$. Some intersection is zero. Taking orthogonal complements gives the result, since the complementary factors are inverse transposes.
+\end{proof}
+
+\subsection{Three arguments in the right order}
+
+Write $\mathcal T(A,X,Z)=\tr(AXZ)$. Its trilinear rank is the minimum number of products of three linear forms, one in each argument, summing to $\mathcal T$. This equals $R_F(n)$ because $Z\mapsto (M\mapsto\tr(MZ))$ identifies $V$ with its dual, as can be checked on matrix units. Under that identification let $C$ be the image of the dual injection $\pi^*:Y^*\to V^*$. Then $\dim C=kd$. Pairing~\eqref{identity} with each output functional shows
+\[
+ \rank(\mathcal T|_{D\times S\times C})\le641\,a w/s^2 .
+\]
+
+Here is the cost of restoring one argument. Suppose the first space $U_0$ is covered as in Lemma~\ref{cover}. Choose linear maps $A\mapsto A_i\in U_0$ with $A=\sum_i P_iA_i Q_i$ by taking a linear right inverse of the surjective sum map. Cyclicity of trace gives
+\[
+ \mathcal T(A,X,Z)=\sum_{i=1}^{j}\mathcal T(A_i,Q_i X,ZP_i).
+\]
+If the other two arguments were restricted to spaces $U_1,U_2$, use $X$ in $\bigcap_i Q_i^{-1}U_1$ and $Z$ in $\bigcap_i U_2P_i^{-1}$. Each new codimension is at most $j$ times its old value. Rank increases by a factor at most $j$ by linear substitution and addition. A full argument stays full. By cycling the trace we may start with any of the three arguments.
+
+\begin{proof}[Completion of Theorem~\ref{main}]
+Designate one argument as the smaller one so that the other two have original fractions at least $1-s^2/128$. By~\eqref{xdim}, \eqref{adim} and the hypothesis on $a$, the smaller space has dimension at least $0.99sd$. Each other space has codimension at most $sd/50$, since $s^2/128+s/100\le s/50$.
+Restore the smaller argument first, using $j=\lceil 3/s\rceil\le4/s$ copies. Indeed
+\[
+ (0.99js-2)n-7j\ge0.97n-28/s\ge3 .
+\]
+The remaining two spaces each have codimension at most $4d/50$. Restoring one of them with three copies leaves the last with codimension at most $12d/50$. Three copies suffice for both steps, since even at dimension fraction $1-12/50$ the condition reads $0.28n-21\ge3$ for $n\ge96$. Thus
+\[
+ R_F(n)\le 9j\cdot641\,a w/s^2 \le 24{,}000\,a w/s^3 .
+\]
+Together with Section~\ref{width} this proves the theorem.
+\end{proof}
+
+\newpage
+\section{Receivers and workers}\label{apps}
+
+\subsection{How far can the receiver go beyond linear decoding?}
+
+\begin{corollary}[Nonlinear corrections]\label{decoder}
+For independent uniform inputs, allow the receiver to add to~\eqref{model} an arbitrary function of the pair taking values in a fixed subspace of dimension at most $(1-s)d$. Under the size and agreement conditions of Theorem~\ref{main} its two bounds on $w$ still hold.
+\end{corollary}
+\begin{proof}
+Project onto the quotient by that subspace. Every original success remains a success and the quotient has dimension at least $sd$.
+\end{proof}
+
+For example, after receiving the products, allow any affine operations and $t$ additional gates, each returning one field element computed by an arbitrary function of earlier values. They can depend on one another. Treat their outputs as new formal symbols. By induction on the affine operations the final answer is affine in the original values and the $t$ new symbols. Their coefficient matrices span at most $t$ dimensions. Thus the corollary applies whenever $t\le(1-s)d$. The same reasoning permits additional separate messages entering the affine operations, with their linear contributions absorbed into $b,c$.
+
+This restriction has content. With $d$ unrestricted scalar gates the receiver can form each entry of $AX$ from the input entries. Even if it receives only products, $2d$ products with a constant one transmit both matrices. A receiver which can change the coefficient matrices freely with $A$ needs only the $d$ entries of $X$. Neither construction has to produce a fixed linear projection of positive dimension fraction without these extra operations.
+
+\begin{corollary}[A finite choice of rules]\label{menu}
+Suppose an arbitrary choice depending on both inputs can select from $J$ fixed predictors of width at most $w$ and the selected answer succeeds with probability at least $\rho$. The bounds of Theorem~\ref{main} apply with $a$ replaced throughout by $\max\{1,\log_q(4J/\rho)\}$, subject to the resulting size condition. Each rule may have its own correction space as in Corollary~\ref{decoder} for uniform inputs.
+\end{corollary}
+\begin{proof}
+Some fixed rule succeeds on mass at least $\rho/J$, since the union of their success events contains all selected successes. If corrections are present, project for that rule alone.
+\end{proof}
+
+Input-independent randomness shared by the parties can be fixed by averaging at no loss when success is measured jointly over inputs and coins. A data-dependent choice among many rules can be much more expensive. For example, a list of $q^d$ constant answers covers every input with zero products. The size condition excludes this use of Corollary~\ref{menu}.
+
+\subsection{A Boolean receiver with some additional gates}\label{boolean}
+
+Bogdanov and collaborators ask in~\cite[Section 6]{bsm} about the power of preprocessing when the receiver is a Boolean circuit. Here is a restricted result over $\F_2$. Count only binary AND gates. XOR, constants and negation are free. The two senders may each supply arbitrarily many bits depending only on their own matrix.
+
+\begin{corollary}\label{bool}
+Suppose exactly $m$ AND gates have no AND gate among their ancestors and there are at most $(1-s)d$ other AND gates in total. If the receiver computes $AX$ on a fraction at least $\rho$ of independent uniform inputs, then under the size conditions of Theorem~\ref{main},
+\[
+ m\ \ge\ \max\{sd/8,\ s^3 R_{\F_2}(n)/(48{,}000\,a)\}.
+\]
+\end{corollary}
+\begin{proof}
+Each input to a first AND is affine in the messages, hence of the form $u(A)+v(X)$ after assigning its constant to one side. The product of two such inputs is
+\[
+ u(A)u'(A)+v(X)v'(X)+u(A)v'(X)+u'(A)v(X).
+\]
+The first two terms are free functions of one input. The others cost two separated products. Treating every later AND output as a new variable leaves an affine readout of the messages and gate outputs. Corollary~\ref{decoder} now applies with width at most $2m$.
+\end{proof}
+
+For example, even with $\lfloor d/2\rfloor$ further AND gates arranged at arbitrary depth, fixed positive success requires $\Omega(R_{\F_2}(n))$ first AND gates. This recovers the order of the exact one-layer upper bound in this regime. It leaves unrestricted Boolean receivers open.
+
+\subsection{Distributed multiplication}\label{workers}
+
+Consider $N$ workers. Worker $i$ receives a $b$ by $b$ matrix depending only on $A$ and another depending only on $X$. It returns their product over $F$. Both encoding functions are arbitrary. A receiver uses a linear map of the returned blocks, which can depend on the identities of the responding workers. Given any prescribed set of $t$ responders, require success at least $\rho$ on independent uniform matrices. Different sets can succeed on different pairs. We allow shared input-independent randomness.
+
+\begin{corollary}\label{distributed}
+For any such scheme, under the size conditions of Theorem~\ref{uniform},
+\[
+ t R_F(b)\ \ge\ \max\left\{d/4,\ R_F(n)/(24{,}000\,a)\right\}.
+\]
+If the receiver also uses up to $(1-s)d$ nonlinear scalar gates as above, the lower bound becomes $\max\{sd/4,s^3R_F(n)/(24{,}000\,a)\}$ under the conditions of Theorem~\ref{main}.
+\end{corollary}
+\begin{proof}
+Fix any required responder set and then fix the coins by averaging. Expand each worker's multiplication by an exact rank decomposition over $F$. Applying its left and right forms to the two encoded blocks gives functions of separate inputs. Composing with the receiver gives~\eqref{model} with at most $tR_F(b)$ products, plus the indicated corrections when allowed.
+\end{proof}
+
+\paragraph{Comparison with exact codes.}
+Yu, Maddah-Ali and Avestimehr~\cite[Theorem 3 and Section VI]{workers} give a rank lower bound and a $2R-1$ upper bound for exact linear block codes, where $R$ is the rank of the product on block indices. Their Corollary 2 compares general nonlinear schemes to the minimum worker count for such schemes without erasures. It does not identify that count with ordinary tensor rank. Corollary~\ref{distributed} permits arbitrary encoders and errors on a fraction of input pairs, while retaining a restriction on the receiver. Its block lower bound uses the ratio $R_F(n)/R_F(b)$. We make no identification of this ratio with $R_F(n/b)$.
+
+For clarity, suppose $b$ divides $n$ and put $r=R_F(n/b)$. With no missing workers, $r$ workers suffice. Apply a rank decomposition to the block indices, keeping left blocks on the left in each product. This is valid for noncommuting blocks since the coefficient identity holds for every ordered pair of matrix units. With $q\ge N\ge2r-1$, the interpolation construction of~\cite{workers} works as follows. Interpolate the $r$ left blocks and $r$ right blocks at the same $r$ field points by matrix polynomials of degree at most $r-1$. Send their evaluations at $N$ distinct points to the workers. Any $2r-1$ responses determine the product polynomial entry by entry. Evaluate at the original $r$ points and combine by the rank decomposition. All decoding operations are linear in the responses.
+
+For scalar workers ($b=1$) the upper and lower bounds therefore agree up to a constant at fixed success, both without erasures and in the indicated interpolation regime. For growing blocks and a fixed field there is also an exponent comparison without erasures. Define $\omega_F=\inf_{m\ge2}\log_m R_F(m)$. We have $R_F(n)=n^{\omega_F+o(1)}$. The lower bound follows by definition. For each fixed $m$, padding and recursion give $R_F(n)\le R_F(m)^{\lceil\log_m n\rceil}$. Take a limit superior of $\log_n R_F(n)$ and then the infimum over $m$. If $b\mid n$ and $b=n^{\beta+o(1)}$ for fixed $0<\beta<1$, both bounds give optimal worker count $n^{(1-\beta)\omega_F+o(1)}$ at fixed positive success. This argument uses no proposed numerical value of $\omega_F$.
+
+\subsection{Products over extensions}\label{extensions}
+
+Suppose the symbols in~\eqref{model} lie in an extension $K/F$ of degree $e$ and the receiver applies a fixed $F$-linear map $K^w\to Y$ to their products. Charge $e$ per product. Theorems~\ref{uniform} and~\ref{main} hold with $18ew$ in place of $w$ and rank still measured over $F$.
+
+Indeed multiplication in $K$ has $F$-bilinear rank at most $18e$ by Pieltant and Randriam~\cite[Theorems 4.1--4.3]{extensions}. For $e=1$ this is immediate. For $e\ge2$ the binary estimate $(189/22)e+18$ is at most $18e$. Their bounds for $q=3,4,5$ are at most $6e$, and for $q>5$ their Theorem 4.2(c) is at most $3(1+q/(q-2))e$. Expand every product before applying our theorem. Compose its two families of base-field forms with the corresponding separate encoders, and absorb the fixed output vectors into the readout. This preserves the prediction on every pair. In particular at fixed positive success on uniform inputs the minimum cost $ew$, even when the extension can be chosen, is within a constant factor of $R_F(n)$. For the upper bound choose $e=1$.
+
+\section{Scope and verification}\label{status}
+
+\paragraph{What must be correct together?}
+The success event refers to one specified vector of answers. A method that always spoils just one uniformly chosen entry can have excellent individual success rates and zero whole-output agreement. Reductions from average entry agreement, including those of Gola, Shinkar and Singh~\cite{entries}, study a different guarantee. Similarly, a small numerical error over the reals as in~\cite{approx} is different from exact recovery on a fraction of field inputs. The bounds here give no general circuit lower bound for matrix multiplication with many unrestricted layers.
+
+\paragraph{A motivating example.}
+Take the sufficiently large powers of two $n$ in the weighted SAT construction of~\cite[Section 3]{sat}. Its binary data encoding has $d/8$ message bits in our notation. Its polynomial evaluations are injective because there are more distinct evaluation points than the degree. Hence uniform messages give $h_X=1/8$. The low bits of the integer dot products are the entries of $AX$ over $\F_2$. With $A$ independently uniform, Theorem~\ref{main} applies to computing all those bits by~\eqref{model}. A circuit specialized to each matrix, or a computation using internal carries, need not have this form. This observation does not strengthen the weighted SAT exponents.
+
+\paragraph{Evidence and credit.}
+The accompanying \href{https://github.com/bugduino/astra-papers/tree/main/papers/013-matrix-agreement/lean}{Lean files and statement guide} prove selected results, including the dimension drop, the common-set minimization for a general loss function and the basis expansion of the repair. The probability estimates, application to the encoders, rank-stratum counting, restoration of the three arguments and the full theorems have written proofs. The accompanying Python checks illustrate small cases. They cannot establish asymptotic statements or priority.
+
+William Bergamo directed the investigation, requested independent checks and selected this question for further work. OpenAI Astra in Codex developed the mathematical arguments, searched the literature and produced the text, code and Lean proofs under that direction. This preprint has not been peer reviewed.
+
+\begin{thebibliography}{9}
+\small
+\bibitem{bsm} A. Bogdanov, K. Dinesh, Y. Filmus, Y. Ishai, A. Kaplan and S. Sekar.
+\href{https://doi.org/10.4230/LIPIcs.FSTTCS.2023.23}{Bounded simultaneous messages}.
+FSTTCS 2023, LIPIcs 284, article 23. See also \href{https://arxiv.org/abs/2310.00334v4}{arXiv:2310.00334v4}, Theorem 3.1.
+
+\bibitem{average} A. Golovnev, S. Nagargoje, I. Shinkar, H. Singh and N. Stephens-Davidowitz.
+\href{https://arxiv.org/abs/2612.21504}{Worst-case to average-case reductions for linear algebra: Optimal, simple, and general}.
+arXiv:2612.21504, 2026.
+
+\bibitem{workers} Q. Yu, M. A. Maddah-Ali and A. S. Avestimehr.
+\href{https://arxiv.org/abs/1801.07487v5}{Straggler mitigation in distributed matrix multiplication: Fundamental limits and optimal coding}.
+arXiv:1801.07487v5, 2020.
+
+\bibitem{extensions} J. Pieltant and H. Randriam.
+\href{https://doi.org/10.1090/S0025-5718-2015-02921-4}{New uniform and asymptotic upper bounds on the tensor rank of multiplication in extensions of finite fields}.
+Math. Comp. 84 (2015), 2023--2045. Theorem numbers refer to \href{https://arxiv.org/abs/1305.5166}{arXiv:1305.5166}.
+
+\bibitem{entries} A. Gola, I. Shinkar and H. Singh.
+\href{https://arxiv.org/abs/2404.08085}{Matrix multiplication reductions}.
+arXiv:2404.08085, 2024.
+
+\bibitem{approx} H. Jeong, A. Devulapalli, V. R. Cadambe and F. Calmon.
+\href{https://arxiv.org/abs/2105.01973}{$\epsilon$-Approximate coded matrix multiplication is nearly twice as efficient as exact multiplication}.
+arXiv:2105.01973, 2021.
+
+\bibitem{sat} W. Bergamo.
+\href{https://doi.org/10.83249/mh6j-4525}{Two gate counts for weighted SAT: Global approximation and one random input}.
+Astra Papers, Study 012, preprint, 2026.
+\end{thebibliography}
+\end{document}
