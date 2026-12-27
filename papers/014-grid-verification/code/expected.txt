@@ -1,0 +1,8 @@
+Joint second differential, all tensor entries: 64
+Singular plane, one lost and one retained report: 75 cases
+Coordinate spaces for sides 2 through 5: 15424
+Distinct Vandermonde tests: 62
+Right-difference rank frequencies: [(0, 16), (1, 136), (2, 104)]
+Pair fibers over coordinate quotients: 4096
+Finite report errors separated, excluding zero: 556
+Thresholds for sides 2 through 400 and the binary open interval: OK

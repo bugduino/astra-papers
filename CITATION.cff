@@ -122,3 +122,12 @@ references:
     url: "https://www.alphaxiv.org/abs/2612.matrix-multiplication-partial-agreement"
     notes: "Astra Papers, study 013. Research preprint, version 1 dated 26 December 2026. Partial Lean verification. No peer review."
     filename: "papers/013-matrix-agreement/paper.pdf"
+  - type: unpublished
+    title: "Verifying real matrix products on finite grids"
+    authors:
+      - family-names: Bergamo
+        given-names: William
+    year: 2026
+    month: 12
+    notes: "Astra Papers, study 014. Research preprint, version 1 dated 27 December 2026. Partial Lean verification. No peer review."
+    filename: "papers/014-grid-verification/paper.pdf"

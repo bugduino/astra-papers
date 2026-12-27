@@ -22,6 +22,7 @@ Each paper builds on earlier results. I describe what I believe is new in the li
 | 011 · 26 December 2026 (v2) | [Code tensors after contraction](papers/011-code-tensors/README.md) | [PDF](papers/011-code-tensors/paper.pdf) · [alphaXiv](https://www.alphaxiv.org/abs/2612.code-tensors-after-contraction) · [DOI 10.83249/swgz-rz76](https://doi.org/10.83249/swgz-rz76) · [Hexagon v1](https://hexagonmath.org/2612.08487v1) · [LaTeX](papers/011-code-tensors/paper.tex) · [Partial Lean verification](papers/011-code-tensors/lean/README.md) · [Python](papers/011-code-tensors/code/check_paper.py) · [Extension checks](papers/011-code-tensors/code/check_extension.py) · [BibTeX](papers/011-code-tensors/CITATION.bib) |
 | 012 · 26 December 2026 | [Two gate counts for weighted SAT](papers/012-weighted-sat/README.md) | [PDF](papers/012-weighted-sat/paper.pdf) · [alphaXiv](https://www.alphaxiv.org/abs/2612.two-gate-counts-for-weighted-sat) · [DOI 10.83249/mh6j-4525](https://doi.org/10.83249/mh6j-4525) · [Hexagon v1](https://hexagonmath.org/2612.08531v1) · [LaTeX](papers/012-weighted-sat/paper.tex) · [Partial Lean verification](papers/012-weighted-sat/lean/README.md) · [Python](papers/012-weighted-sat/code/verify.py) · [BibTeX](papers/012-weighted-sat/CITATION.bib) |
 | 013 · 26 December 2026 | [Matrix multiplication from partial agreement over finite fields](papers/013-matrix-agreement/README.md) | [PDF](papers/013-matrix-agreement/paper.pdf) · [alphaXiv](https://www.alphaxiv.org/abs/2612.matrix-multiplication-partial-agreement) · [DOI 10.83249/prgh-zt92](https://doi.org/10.83249/prgh-zt92) · [Hexagon v1](https://hexagonmath.org/2612.08710v1) · [LaTeX](papers/013-matrix-agreement/paper.tex) · [Partial Lean verification](papers/013-matrix-agreement/lean/README.md) · [Python](papers/013-matrix-agreement/code/verify.py) · [BibTeX](papers/013-matrix-agreement/CITATION.bib) |
+| 014 · 27 December 2026 | [Verifying real matrix products on finite grids](papers/014-grid-verification/README.md) | [PDF](papers/014-grid-verification/paper.pdf) · [LaTeX](papers/014-grid-verification/paper.tex) · [Partial Lean verification](papers/014-grid-verification/lean/README.md) · [Python](papers/014-grid-verification/code/verify.py) · [BibTeX](papers/014-grid-verification/CITATION.bib) |
 
 **How much information can 64 devices store?** Suppose each device holds one bit. If it loses that bit, it must recover it by reading seven particular neighbors. On the folded 7-cube, researchers already knew how to store 36 independent bits this way. The first paper shows that 36 is the maximum, even with arbitrary recovery rules. The same proof gives a formula for the entire family of odd folded cubes.
 
@@ -57,9 +58,13 @@ These six papers are research preprints. Studies 005, 006 and 012 have partial L
 
 **[013 · Matrix multiplication from partial agreement](papers/013-matrix-agreement/README.md)** asks how much two machines can save if each sees just one matrix. They send lists of numbers to a receiver that multiplies matching entries and combines the products linearly. Even if the machines can prepare their lists however they like and need to get the whole answer right only one time in ten on independent uniform inputs, their lists can be shorter than those in the best exact bilinear algorithm by at most a constant factor.
 
+## Verifying a proposed matrix product
+
+**[014 · Verifying real matrix products on finite grids](papers/014-grid-verification/README.md)** asks how much a verifier can save when someone offers extra real numbers as hints. Each input entry has a fixed list of possible values. The proposed answer can be any real matrix. I show how the number of choices per entry determines when exact checking already costs the matrix multiplication exponent, even with those hints.
+
 ## What's been checked
 
-Studies 001–004 and 008–010 have **full Lean proofs of their main results**. Studies 005, 006, 011 and 012 have **partial Lean verification** of the steps listed below. Each proof guide gives the precise statements and assumptions. The Python checks test finite examples.
+Studies 001–004 and 008–010 have **full Lean proofs of their main results**. Studies 005, 006, 011, 012, 013 and 014 have **partial Lean verification** of the steps listed below. Each proof guide gives the precise statements and assumptions. The Python checks test finite examples.
 
 | Study | Evidence included here |
 | --- | --- |
@@ -75,6 +80,7 @@ Studies 001–004 and 008–010 have **full Lean proofs of their main results**.
 | [011 · Code tensors](papers/011-code-tensors/README.md) | [Partial Lean verification](papers/011-code-tensors/lean/README.md) covers adaptive contraction and derives Theorems 1.1 and 1.2 from two signed estimates. For Theorem 1.3, Lean proves a conditional reduction for one circuit with uniform cut ranks. The geometric estimates and full simultaneous bound have written proofs. |
 | [012 · Weighted SAT](papers/012-weighted-sat/README.md) | [Partial Lean verification](papers/012-weighted-sat/lean/README.md) covers 21 statements including a probability bound for adaptive trials. The circuit reduction, the sampler and both main theorems have written proofs. |
 | [013 · Matrix multiplication](papers/013-matrix-agreement/README.md) | [Partial Lean verification](papers/013-matrix-agreement/lean/README.md) covers 19 statements including the common set in Lemma 3.1, the error expansion and the trace identity. The probability arguments, restoration of unrestricted multiplication and main theorems have written proofs. |
+| [014 · Real matrix verification](papers/014-grid-verification/README.md) | [Partial Lean verification](papers/014-grid-verification/lean/README.md) covers 25 statements including the polarization identity, kernel calculation and counting inequalities. The geometric argument, recovery of the full product and main theorem have written proofs. |
 
 ## My role
 
@@ -86,6 +92,6 @@ I used OpenAI Astra (`gpt-6.3-astra`) in Codex to develop the arguments, search 
 
 These drafts haven't been peer reviewed. If you spot a mistake or know of related work, please [open an issue](https://github.com/bugduino/astra-papers/issues).
 
-The literature notes for [001](papers/001-folded-cubes/PRIOR-WORK.md), [002](papers/002-hazard-free-circuits/PRIOR-WORK.md), [003](papers/003-linear-extensions/PRIOR-WORK.md), [004](papers/004-witness-isolation/PRIOR-WORK.md), [005](papers/005-weighted-counts/PRIOR-WORK.md), [006](papers/006-depth-and-degree/PRIOR-WORK.md), [008](papers/008-additions-and-comparisons/PRIOR-WORK.md), [009](papers/009-one-share/PRIOR-WORK.md), [010](papers/010-finite-prices/PRIOR-WORK.md), [011](papers/011-code-tensors/PRIOR-WORK.md), [012](papers/012-weighted-sat/PRIOR-WORK.md) and [013](papers/013-matrix-agreement/PRIOR-WORK.md) explain what I believe each paper adds to the existing results.
+The literature notes for [001](papers/001-folded-cubes/PRIOR-WORK.md), [002](papers/002-hazard-free-circuits/PRIOR-WORK.md), [003](papers/003-linear-extensions/PRIOR-WORK.md), [004](papers/004-witness-isolation/PRIOR-WORK.md), [005](papers/005-weighted-counts/PRIOR-WORK.md), [006](papers/006-depth-and-degree/PRIOR-WORK.md), [008](papers/008-additions-and-comparisons/PRIOR-WORK.md), [009](papers/009-one-share/PRIOR-WORK.md), [010](papers/010-finite-prices/PRIOR-WORK.md), [011](papers/011-code-tensors/PRIOR-WORK.md), [012](papers/012-weighted-sat/PRIOR-WORK.md), [013](papers/013-matrix-agreement/PRIOR-WORK.md) and [014](papers/014-grid-verification/PRIOR-WORK.md) explain what I believe each paper adds to the existing results.
 
 Please cite the individual study using its BibTeX entry. The repository also includes [citation metadata](CITATION.cff).

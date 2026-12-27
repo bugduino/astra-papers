@@ -1,0 +1,498 @@
+\documentclass[11pt,a4paper]{article}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools}
+\usepackage[hmargin=27mm,vmargin=25mm,headheight=15pt,headsep=7mm]{geometry}
+\usepackage{microtype,booktabs,xcolor,fancyhdr}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{153D47}
+\definecolor{link}{HTML}{006660}
+\hypersetup{colorlinks=true,urlcolor=link,linkcolor=link,citecolor=link,
+ pdftitle={Verifying real matrix products on finite grids},
+ pdfauthor={William Bergamo},pdfsubject={Astra Papers 014. Research preprint, version 1. Partial Lean verification. No peer review.}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Verifying real matrix products on finite grids}
+\fancyhead[R]{\small\color{ink}William Bergamo}
+\fancyfoot[L]{\small\color{ink}Astra Papers \enspace / \enspace 014}
+\fancyfoot[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.25pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\trdeg}{\operatorname{trdeg}}
+\newcommand{\MM}{\mathcal M}
+\newcommand{\Mat}{\operatorname{Mat}}
+\newcommand{\om}{\omega_{\R}}
+\newcommand{\brk}{\operatorname{\underline{R}}_{\C}}
+\newcommand{\dd}{\mathrm d}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks[1]
+\begin{document}
+\begin{center}
+  {\small\sffamily\color{link} ASTRA PAPERS \quad / \quad 014 \quad / \quad RESEARCH PREPRINT\par}
+  \vspace{4mm}
+  {\LARGE\bfseries\color{ink}Verifying real matrix products\\[1mm] on finite grids\par}
+  \vspace{4mm}
+  {\large William Bergamo\par}
+  {\small\itshape Independent Researcher\par}
+  \vspace{2mm}
+  {\small 27 December 2026 \quad / \quad Version 1\par}
+\end{center}
+\begin{abstract}
+How large must a finite input grid be to force the matrix multiplication exponent for exact verification? Take two $n$ by $n$ matrices over the reals, $n\ge2$. Each input entry has its own set of $2^b$ possible values, with $b$ a positive integer. A verifier may use arbitrary real witnesses and free affine equations. It offers $P$ systems, each with at most $s$ product equations. For a fraction $\rho>0$ of input pairs, suppose there is a solution near which every solution of the same system at that input reports the exact product. The system can depend on the input. We prove
+\[
+ s+\log_2(P/\rho)\ \ge\ \tfrac1{324}\min\{n^{\omega_{\R}},n^2 b\}.
+\]
+The claimed product can be any real matrix. The proof covers correct answers by algebraic sets of controlled degree. A large set forces a low-rank limit for a restriction of matrix multiplication, even when the certificate equations become singular. A separate counting argument handles binary entries.
+\end{abstract}
+\noindent\textit{Status.} Research preprint. No peer review. Selected steps have Lean proofs. Section~\ref{scope} describes their scope and the use of AI.
+
+\section{How much can a certificate save?}
+
+Suppose Alice knows the two input matrices $X,Y$. Bob supplies a claimed product $Z$ and as many extra real numbers as an agreed test allows. Alice wants to verify that $Z=XY$. How much arithmetic can those extra numbers save if the inputs have only a few possible values per entry?
+
+There are two simple ways to verify. Alice can compute the product. Or she can identify each entry by comparisons and look up the answer in a large table. With $2^b$ choices per entry, the second method uses $2n^2b$ comparisons to find the entry of the table. We show that the cheaper of these two strategies gives the right exponent. The lower bound also quantifies how much one can save by checking just part of the table.
+
+\paragraph{Why the finite promise matters.}
+Chen~\cite[Theorem 1]{chen} extracts a low-rank approximation to a bilinear map from a deterministic verifier correct on all real inputs. An accepting path works on an open set of input pairs. Even a verifier correct on every point of a finite grid may have no such path. It can select a different equality at each point. Our bound charges for that choice and permits a different hidden witness at every point.
+
+\subsection{Model and theorem}
+
+Put $n\ge2$, $d=n^2$, $D=2d$ and $p=(X,Y)\in\R^D$. The target is $T(p)=XY\in\R^d$. Take a Cartesian product $\mathcal G$ of $D$ sets of $M\ge2$ distinct reals each. The sets may differ. All logarithms are to base two.
+
+There are $P\ge1$ fixed systems. A system has variables $p,w$, where $w$ includes the reported matrix $Z$ and any finite list of auxiliary real variables. It imposes any finite list of affine equations and at most $s$ equations of the form
+\begin{equation}\label{product}
+             A_j(p,w)B_j(p,w)=D_j(p,w)
+\end{equation}
+with jointly affine forms and arbitrary real coefficients. Registers may be shared. At a fixed input $p$, the system \emph{covers} $p$ if it has a solution $w_0$ and there is a neighborhood of $w_0$ in which every solution at this same $p$ reports $T(p)$. In particular $w_0$ reports $T(p)$. We require this for at least one system at each counted input. Write $\rho>0$ for the fraction of $\mathcal G$ covered.
+
+The neighborhood may be arbitrarily small. Other solutions outside it, other systems and all inputs outside the counted set are unrestricted. Thus a lower bound applies in particular to ordinary exact certificates, which must exclude every wrong report. Strict sign conditions holding at a solution persist on a neighborhood and can be dropped there. Equality branches still count as different systems when the equations change.
+
+Let $R_{\R}(n)$ denote the least number of products of a linear form in $X$ and a linear form in $Y$ that suffice, with linear recombination, to compute $XY$. Write $\om=\inf\{\tau:R_{\R}(n)=O(n^\tau)\}$. A simple tensor here means a product of one linear form in each input times a fixed output vector. Let $\brk(n)$ be the complex Euclidean border rank, the least $r$ for which the coefficient tensor is the limit of tensors each expressible as a sum of $r$ simple tensors over $\C$.
+
+\begin{theorem}\label{main}
+With $m=\lceil d/54\rceil$, we have the following alternative.
+\begin{equation}\label{alternatives}
+    n^{\om}\le\brk(n)\le108s
+    \qquad\text{or}\qquad
+    \rho\le P\,8^s(2/M)^m .
+\end{equation}
+Independently, for every $M\ge2$,
+\begin{equation}\label{pairbound}
+                 (\rho/P)^2 \le 2^n M^{\,2s-3d/4}.
+\end{equation}
+If $M=2^b$ for an integer $b\ge1$, then
+\begin{equation}\label{bits}
+ s+\log(P/\rho)\ \ge\ \frac{1}{324}\min\{n^{\om},\,n^2b\}.
+\end{equation}
+\end{theorem}
+
+To see the last step, put $\ell=\log(P/\rho)\ge0$. For $b\ge2$ the second alternative gives $3s+\ell\ge m(b-1)\ge db/108$. The first alternative already gives $s\ge n^{\om}/108$. For $b=1$, \eqref{pairbound} gives $2s+2\ell\ge3d/4-n\ge d/4$. The proof of the two bounds occupies Sections~\ref{lift}--\ref{binary}.
+
+\subsection{What the bound means}
+
+A tree with at most $t$ ternary sign tests per path has at most $3^t$ leaves. On an accepting path, replace a division $q=a/b'$ by $qb'=a$ and retain $b'\ne0$ locally. Record multiplication registers by \eqref{product}, affine operations and equality outcomes by affine equations. Strict tests persist near the witness. If the tree accepts the correct report with some witness and rejects every incorrect real report with every witness on the promised inputs, those inputs are covered. This counts products and divisions together. For a finite tree with one list of real guesses and no additional discrete choices, \eqref{bits} gives
+\[
+ s+t\log 3+\log(1/\rho)\ \ge\ \tfrac1{324}\min\{n^{\om},n^2b\}.
+\]
+A further choice among $J$ trees would add $\log J$ on the left. A proof with a different syntax is charged through its actual number of equation systems.
+
+For full coverage one can take a single system with $R_{\R}(n)$ products. Alternatively, for each fixed grid input $p_*$ use the affine equations $p=p_*$ and $Z=T(p_*)$. This costs $s=0$ and $\log P=2db$. Consequently for $b=\lceil n^\alpha\rceil$ with fixed $\alpha\ge0$, the minimum $s+\log P$ for full coverage has exponent $\min\{\om,2+\alpha\}$. In particular $b$ of order $n^{\om-2}$ suffices to force cost of order at least $n^{\om}$. This conclusion uses no proposed numerical value of $\om$. The parameter $b$ is the logarithm of the number of choices. It need not bound the encoding length of a real entry.
+
+\paragraph{A different promise admits a shortcut.}
+Suppose $Z$ too is promised to come from a fixed finite set. Choose $u,v$ so that $u^{\mathsf T}Ev\ne0$ for every possible nonzero error $E=XY-Z$. Such a choice exists because the product of these finitely many nonzero polynomials in $u,v$ is nonzero. The scalar test
+\[
+       (u^{\mathsf T}X)(Yv)=u^{\mathsf T}Zv
+\]
+then uses just $n$ charged products. For unrestricted $Z$ this scalar equation has arbitrarily close wrong solutions. The distinction matters even for matrices with binary inputs. See also Korec and Wiedermann~\cite{kw} on integer verification in a different cost model.
+
+\section{From table entries to derivatives}\label{idea}
+
+Consider the scalar test $z=xy$ on the four binary pairs. The two affine rules $x=0,\ z=0$ and $x=1,\ z=y$ cover the table with no product. On either rule the $x$ direction is missing. Taking a mixed derivative there cannot recover multiplication. A third, unrestricted rule $xy=z$ covers the table with one product and retains both directions.
+
+The proof scales up this example. We will associate finitely many complex algebraic sets to each system. Each set carries a certain number $k$ of independently varying input coordinates. A set of degree $\delta$ contributes at most $\delta M^k$ grid inputs. A large covered fraction forces one set to retain almost all $2d$ input directions unless the systems already cost enough.
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{.28\linewidth}p{.64\linewidth}@{}}
+\toprule
+Step & What must survive\\
+\midrule
+Eliminate witnesses & At most $3s$ quadratic equations suffice to describe the critical points used in the proof.\\[2pt]
+Count the grid & Each independent quadratic cut costs at most a factor two in degree and saves a dimension.\\[2pt]
+Pass to a singular limit & Losing $h$ input directions can cost at most $h$ further output directions in the recovered tensor.\\[2pt]
+Recover the product & If $54h<d$, at most $27$ copies of the restricted tensor suffice for the full tensor.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Here the difficult direction is from a correct value to a statement about derivatives. The verifier need never work near a grid input. Even at that input its equations may have a singular zero. We perturb the equations, take a limit within a component, and use an identity on the resulting algebraic set. We will never differentiate the choice of a real witness at the grid points.
+
+\section{A quadratic system for critical points}\label{lift}
+
+Fix a system covering at least one input. Pad with zero residuals to use exactly $s$ products. Everything up to the construction of the critical equations takes place over $\R$.
+
+\subsection{Removing directions invisible to the factors}
+
+The affine equations project onto an affine input plane. Parameterize it by
+$p=p_c+Ju$, with $u\in\R^a$ and $J$ injective. Choose an affine section for $w$ by solving the affine equations. At fixed $p$ the remaining directions form the same linear space for every $u$.
+
+Within that space take the common kernel of the linear parts of all $A_j,B_j$. A complementary space has dimension $f\le 2s$. Give it coordinates $z$. On the common kernel only the right sides $D_j$ of \eqref{product} can vary. Every direction there that preserves all $D_j$ also preserves the report. Indeed, the line through one covering witness in that direction consists of solutions, and a short segment must have constant report. The report map on directions is linear, so this conclusion holds throughout the system.
+
+Discard these completely invisible directions. In coordinates $y$ on a complement to them within the common kernel, the product equations become
+\[
+ R(u,z)=Ny,\qquad
+ R_j(u,z)=A_j(u,z)B_j(u,z)-D_j(u,z,0),
+\]
+where $N$ has independent columns. Indeed, the directions on which $N$ would vanish were just discarded. Choose a left inverse $S$ of $N$ and a surjective linear map $C$ with kernel $\im N$, taking values in $\R^t$, $t\le s$. The equations are equivalent to
+\begin{equation}\label{reduced}
+       G(u,z):=CR(u,z)=0,\qquad y=SR(u,z).
+\end{equation}
+The report now has the form $\Phi(u,z)=\Psi(u,z)+L R(u,z)$ for affine $\Psi$ and fixed linear $L$.
+
+At a covered input with chosen witness coordinate $z_0$, each zero of $G$ sufficiently close to $z_0$ lifts continuously to a nearby solution by \eqref{reduced}, retaining the original discarded coordinates. All these zeros therefore give the correct report. Eliminating $y$ made the report quadratic. We count this extra derivative explicitly below.
+
+\paragraph{Example.}
+For two equations $ab=y$ and $cd'=y$, suppose the report is $y$. Then $R=(ab,cd')$, $Ny=(y,y)$, $G=ab-cd'$ and one possible report is $ab$. Even when $G$ vanishes there is no reason to drop the mixed derivative of the report.
+
+
+\subsection{The lifted equations}
+
+For a center $c\in\R^f$ and $\lambda>0$, minimize at fixed $u$
+\begin{equation}\label{objective}
+       \tfrac12\|G(u,z)\|^2+\tfrac{\lambda}{2}\|z-c\|^2 .
+\end{equation}
+Introduce an independent residual variable $e\in\R^t$. Write $v=(e,z)$, $q=(u,v)$ and consider
+\begin{equation}\label{H}
+ H(\lambda,u,v)=
+ \begin{pmatrix}
+ G(u,z)-e\\
+ G_z(u,z)^{\mathsf T}e+\lambda(z-c)
+ \end{pmatrix}=0 .
+\end{equation}
+The second line is stationarity after imposing the first. The number of equations is $t+f\le3s$. Each has total degree at most two, including in $\lambda$. Substituting for $e$ too early would give cubic equations. Write $\Phi(q)$ for the same report, independent of $e$.
+
+\begin{lemma}\label{polar}
+At fixed $\lambda$, the second differential $\dd_q^2(H,\Phi)$ is a sum of at most $4s$ simple tensors. The bound holds over every extension of $\C$.
+\end{lemma}
+\begin{proof}
+Pair the outputs with $(\xi,\zeta,\gamma)$ dual to the two blocks of $H$ and the report. For product $j$ define three linear forms on a direction $\dot q$ by
+\[
+ a=\dd A_j(\dot q),\qquad b'=\dd B_j(\dot q),\qquad
+ c'=(C^{\mathsf T}\dot e)_j .
+\]
+Use $(a_1,b_1,c_1)$ and $(a_2,b_2,c_2)$ for their values on the two directions of differentiation. For the third argument put
+\[
+ a_3=\partial_z A_j\,\zeta,\quad
+ b_3=\partial_z B_j\,\zeta,\quad
+ c_3=(C^{\mathsf T}\xi+L^{\mathsf T}\gamma)_j .
+\]
+The term from $G$ and the report is $(a_1 b_2+b_1 a_2)c_3$. The second block contributes
+$c_1(a_2 b_3+b_2 a_3)+c_2(a_1 b_3+b_1 a_3)$, since the only quadratic part there is a residual variable times a first derivative. These six terms sum to
+\begin{equation}\label{sign}
+ \frac14\sum_{\sigma,\tau\in\{-1,1\}}\sigma\tau
+       \prod_{i=1}^{3}(a_i+\sigma b_i+\tau c_i).
+\end{equation}
+Indeed, only monomials with one $b$ and one $c$ survive both sign sums. Each summand separates the three arguments. Including $L^{\mathsf T}\gamma$ in $c_3$ pays for the output within the same four terms.
+\end{proof}
+
+\subsection{One center for the whole grid}
+
+We now work with complex algebraic sets. Irreducible components are maximal irreducible closed subsets in the Zariski topology. A component of the zero set of \eqref{H} is \emph{retained} if it meets the open set $\lambda\det H_v\ne0$, where $H_v$ is the square Jacobian in $v$. Empty blocks have the usual conventions, including determinant one in dimension zero.
+
+\begin{lemma}\label{centers}
+One can fix a center $c_*$ for this system so that every covered grid point has a lift to a retained component $A$ for $c_*$ satisfying
+\begin{equation}\label{special}
+      \lambda=0,\qquad \Phi(q)=T(p_c+Ju).
+\end{equation}
+The lift in this conclusion may be complex.
+\end{lemma}
+\begin{proof}
+Let $k_0\subset\R$ be the countable field generated over $\mathbb Q$ by all fixed coefficients, choices in the affine reductions, grid coordinates and corresponding $u$ coordinates wherever defined. Choose $c_*$ with coordinates algebraically independent over $k_0$.
+
+First consider a single covered point. At its $u$ choose a zero $z_0$ as above. Pick a radius $r>0$ on which the local conclusion holds and a center $c$ within $r/4$ of $z_0$ with coordinates algebraically independent over $k_0$. Such tuples are dense, by avoiding countably many proper polynomial zero sets. With $\lambda=1/j$ for positive integers $j$, the coercive continuous function \eqref{objective} has a minimizer $z_j$. Comparison with $z_0$ gives
+\[
+ \|z_j-c\|\le\|z_0-c\|,\qquad
+ \|G(u,z_j)\|^2\le\lambda\|z_0-c\|^2 .
+\]
+Every limit point is therefore a zero within $r/2$ of $z_0$ and has the correct report.
+
+At such a minimizer before taking the limit, stationarity expresses
+$c=z_j+\lambda^{-1} G_z^{\mathsf T}G$ polynomially in $z_j$ over $k_0$. Hence the $f$ entries of $z_j$ are algebraically independent over $k_0$. The determinant of the derivative in $z$ of
+$G_z^{\mathsf T}G+\lambda(z-c)$ is a polynomial in $z,\lambda$ with leading $\lambda$ coefficient one at degree $f$. It is independent of $c$. At fixed $u$ it is a nonzero polynomial in $z$ for all but finitely many of the chosen $\lambda$. It cannot vanish at the corresponding $z_j$. This also makes $H_v$ invertible. Indeed a kernel vector first has $\dot e=G_z\dot z$, and substitution in the second block gives precisely the derivative just tested acting on $\dot z$.
+
+Take a convergent subsequence in one retained component for $c$. This is possible by boundedness, finiteness of the components and $e_j=G(u,z_j)$. The limit belongs to the component because polynomial zero sets are closed in the ordinary topology. It satisfies \eqref{special}.
+
+Finally there is an automorphism of $\C$ over $k_0$ taking $c$ to $c_*$. Extend the two independent tuples to transcendence bases, match the remaining basis elements and extend the resulting isomorphism to algebraic closures. The bases have the same infinite cardinality since $k_0$ is countable. The automorphism fixes the input and carries polynomial zero sets, components and nonvanishing to their counterparts for $c_*$. Apply it to the component and the limiting point. Only this algebraic incidence is transported. Neither the order on $\R$ nor convergence is needed after the transport.
+\end{proof}
+
+\section{How many grid points can a component cover?}\label{count}
+
+The degree of a closed algebraic set is the sum of the degrees of its irreducible components, including components of different dimensions. We use the affine B\'ezout inequality of Heintz~\cite[Theorem 1]{heintz}, in the form given in~\cite[Definition A.4.5 and Theorem A.4.7]{mittmann}. Cutting by a nonconstant polynomial of degree $r$ costs at most a factor $r$ in total degree. A zero equation has no effect, and a nonzero constant leaves nothing.
+
+For each retained $A$, take every irreducible component $B$ of its intersection with \eqref{special}. Keep repetitions from different parents if needed. Let
+\[
+        k_B=\trdeg_{\C}\C(p|_B)
+\]
+be the maximum number of algebraically independent input coordinates on $B$. Here $\C(p|_B)$ is the subfield generated by the input coordinates in the function field $\C(B)$. This counts only input variation. Extra variation among witnesses cannot increase it.
+
+\begin{lemma}\label{weight}
+The sets $B$ over all systems cover the counted inputs by projection and satisfy
+\begin{equation}\label{weightineq}
+      \sum_B(\deg B)\,2^{k_B}\ \le\ P\,8^s\,2^D .
+\end{equation}
+Each $B$ contributes at most $(\deg B)M^{k_B}$ distinct grid inputs.
+\end{lemma}
+\begin{proof}
+Coverage is Lemma~\ref{centers}. For one system the retained components have total degree at most $2^{t+f}\le8^s$ by \eqref{H}. Each has dimension at most $a+1$. Indeed, in $\C(A)$ the coordinates of $v$ are algebraic over $\C(\lambda,u)$. Otherwise a derivation fixing that base field could differentiate one independent $v$ coordinate to one. Differentiating $H=0$ would give $H_v\dot v=0$, a contradiction. Here and below a coordinate derivation on a transcendence basis extends over algebraic extensions in characteristic zero by implicit differentiation of separable minimal polynomials.
+
+The cut $\lambda=0$ has degree one and lowers the dimension on each remaining component to at most $a$. We use that a proper closed subset of an irreducible variety has smaller dimension. Equivalently, if a full transcendence basis of coordinates survived on a proper irreducible subset, a nonzero function vanishing there would be algebraic over the basis with a nonzero constant term in its minimal polynomial. Clearing denominators and restricting would give a nontrivial relation on the surviving basis.
+
+Give a component $V$ weight $(\deg V)2^{\dim V}$. Impose the coordinates of $\Phi=T(p)$ one by one. If a cut is proper, the children's degrees sum to at most twice the parent degree and each child loses at least one dimension. The weight cannot increase. If the equation is an identity, keep the parent unchanged. Using $k_B\le\dim B$ and $a\le D$ proves \eqref{weightineq}.
+
+For the grid count, induct on $k_B$. If it is zero, every input coordinate is constant. Otherwise slice at the $M$ allowed values of one nonconstant input coordinate $x$. Each slice has total degree at most $\deg B$ and each component of the slice has at most $k_B-1$ independent input coordinates. To see the latter, suppose $k_B$ other coordinates survived independently. They were independent on $B$, so $x$ satisfied a polynomial relation over them. For the slice $x=x_0$ divide out every factor $x-x_0$ in this polynomial before restricting. This preserves the relation on $B$ because its coordinate ring is a domain and $x$ varies. Restriction leaves a nonzero polynomial relation on the surviving coordinates, a contradiction. Summing the inductive bounds over the slices finishes the count.
+\end{proof}
+
+If all $k_B\le D-m$, then $M/2\ge1$ gives
+\[
+ \rho M^D\le\sum_B(\deg B)2^{k_B}(M/2)^{k_B}
+          \le P\,8^s\,2^D(M/2)^{D-m}.
+\]
+This is the second alternative of \eqref{alternatives}. Otherwise fix one $B\subset A$ with $k=k_B>D-m$. Then $h=D-k<d/54$, since $h$ is an integer smaller than $\lceil d/54\rceil$.
+
+\section{Recovering derivatives at a singular limit}\label{specialize}
+
+This section explains why a high-dimensional set of correct answers can be used even if $H_v$ is singular everywhere on it. A simple failure illustrates the problem. Let
+\[
+  H=\lambda z-u_2,\qquad \Phi=z,\qquad
+  T(u)=u_1^2+u_2^2+u_3^2 .
+\]
+At $\lambda=0$ take $u_2=0$ and $z=T(u)$. For $\lambda\ne0$, $z=u_2/\lambda$ is linear at fixed $\lambda$. Yet $T$ has nonzero curvature on the limiting plane. The direction $(\dot u_2,\dot z)=(\lambda,1)$ has become vertical. We must allow a lost output direction. This example concerns the implicit equations alone, before using any structure of matrix multiplication.
+
+Write $K((x))$ for Laurent series in $x$ with coefficients in a field $K$, with finitely many negative powers. A series is regular if it has no negative powers. To obtain a tensor as a \emph{limit of length $r$}, we allow a sum of $r$ simple tensors over $K((x))$ with regular sum and the given constant term. Individual factors may have poles.
+
+\begin{lemma}\label{specialization}
+Let $B\subset A$ be as above with $k$ independent input coordinates. Over an extension $K$ of $\C$ there are subspaces $E\subset K^D$ of dimension $k$ and $F\subset K^d$ of dimension at most $a-k$ such that
+\[
+         \dd^2T|_{E\times E}\pmod F
+\]
+is a limit of length $4s$. Here $\dd^2 T$ is the constant second differential of the quadratic target.
+\end{lemma}
+
+\subsection{A path toward the generic point of the correct set}
+
+We first construct a formal path on $A$ whose constant terms represent the coordinate functions of $B$ in a field. This retains all algebraic independence on $B$, unlike specialization at a single numerical input.
+
+Localize the coordinate domain of $A$ at the prime ideal of $B$. The resulting Noetherian local domain is not a field, since $\lambda$ is nonzero on $A$ as a function and lies in the maximal ideal. The dominating valuation lemma~\cite[Tag 00PH]{stacks}, with no extension of the fraction field, gives a discrete valuation ring in $\C(A)$ containing this local domain with the same center. Thus regular coordinates have nonnegative order, $\lambda$ has positive order and the residue field $K_0$ contains $\C(B)$. Nonzero elements of $\C(A)$ remain nonzero in its valuation completion.
+
+Here are details on the choice of coefficients. In the complete valuation ring lift a transcendence basis of $K_0$ over $\C$ by arbitrary representatives, keeping $\C$ fixed. This embeds the rational function field in the ring, since every nonzero denominator has nonzero residue. The section extends to the rest of $K_0$ by adjoining algebraic elements. For each new element lift its minimal polynomial using the current section and start Newton iteration at any representative of the prescribed residue. The derivative is a unit by separability. The order of the error at least doubles at each iteration, giving a root with that residue. This extends the section, since the minimal polynomial is irreducible over the current coefficient field. Taking unions along a well-ordering gives a section for $K_0$.
+
+Subtracting the lifted residue and dividing by a uniformizer repeatedly identifies the complete ring with a power series ring over $K_0$. Write $\lambda$ as the uniformizer to power $e_0>0$ times a unit. Adjoin an $e_0$-th root of the unit's constant term to obtain $K$. The remaining unit with constant one has an $e_0$-th root by solving coefficients recursively. We may therefore take a new parameter $x$ with $\lambda=x^{e_0}$. Its linear coefficient in the old parameter is nonzero, so the change is invertible. This yields regular series $q(x),p(x)$ satisfying \eqref{H}, with $H_v$ invertible over $K((x))$. Use subscript $0$ for reduction at $x=0$. In particular $\Phi_0=T(p_0)$.
+
+\subsection{A plane of first derivatives}
+
+Choose $k$ independent entries of $p_0$, extend them to a transcendence basis of $K/\C$, and take the coordinate derivations $\partial_i$ dual to those $k$ entries. Extend over algebraic elements by separability and to Laurent series coefficientwise, fixing $x$. This fixes $\lambda$. The vectors $v_i=\partial_i p_0$ are independent because they have an identity matrix on the chosen entries. Put $E=\operatorname{span}_K\{v_i\}$.
+
+Over $K((x))$ consider the $a$-dimensional plane of joint input and report variations
+\begin{equation}\label{plane}
+ \mathcal L(x)=
+ \big\{(Jb,\ \Phi_u b-\Phi_v H_v^{-1}H_u b): b\in K((x))^a\big\}.
+\end{equation}
+All matrices here are evaluated along the path. Since $H=0$, the regular vectors $(\partial_i p,\partial_i\Phi)$ lie in this plane.
+
+We need a limit of the plane even when the displayed inverse has poles. In any basis matrix with columns spanning $\mathcal L(x)$ choose a nonzero $a$-row minor of least order. Let $S_0$ select those rows. Multiply the basis matrix on the right by the inverse of that submatrix, giving a matrix $U(x)$ with $S_0 U(x)=I$. By Cramer's rule every other entry is a signed ratio of minors with numerator of at least the denominator's order. Hence $U(x)$ is regular. Its reduction has rank $a$. Every regular vector of the plane reduces into $\mathcal L_0=\im U(0)$ because its coordinates in this basis are its selected entries.
+
+Thus $\mathcal L_0$ contains the $k$ independent vectors $(v_i,\dd T(p_0)v_i)$ obtained by differentiating the residue identity. Put
+\[
+ F=\{w-\dd T(p_0)b:(b,w)\in\mathcal L_0\}.
+\]
+Rank-nullity gives $\dim F\le a-k$. Write $\pi$ for the quotient map onto $K^d/F$. The constant linear map $Q_0(b,w)=\pi(w-\dd T(p_0)b)$ kills $\mathcal L_0$. The regular matrix
+\begin{equation}\label{liftQ}
+                 Q(x)=Q_0(I-U(x)S_0)
+\end{equation}
+kills $\mathcal L(x)$ and reduces to $Q_0$, since $Q_0 U(0)=0$.
+
+\subsection{The surviving second differential}
+
+\begin{proof}[Completion of the proof of Lemma~\ref{specialization}]
+Write $q_i=\partial_i q$. Differentiating $H=0$ twice gives
+\[
+ H_v\,\partial_i\partial_j v
+ =-H_u\,\partial_i\partial_j u-\dd_q^2 H[q_i,q_j].
+\]
+The term involving $\partial_i\partial_j u$ and its implicit response is exactly a vector of \eqref{plane} after mapping to the input and report. Consequently
+\begin{align}
+ Q(x)(\partial_i\partial_j p,\partial_i\partial_j\Phi)
+   &=Q(x)\big(0,\ \dd_q^2\Phi[q_i,q_j]
+            -\Phi_v H_v^{-1}\dd_q^2H[q_i,q_j]\big).
+ \label{second}
+\end{align}
+For all $i,j$ together the right side is obtained by linear maps on the three arguments of the \emph{joint} tensor in Lemma~\ref{polar}. Its length is at most $4s$. The left side is regular. Its residue is
+\[
+ \pi\big(\partial_i\partial_j T(p_0)
+           -\dd T(p_0)\,\partial_i\partial_j p_0\big)
+       =\pi\big(\dd^2 T[v_i,v_j]\big).
+\]
+Here the derivations act before the map $Q(x)$ is applied. No derivative of the choice of a basis for the plane occurs. This proves the claimed limit.
+\end{proof}
+
+\section{Restoring the three matrix arguments}\label{restore}
+
+Work first over any infinite field $K$ of characteristic zero and put $V=\Mat_n(K)$. Write $\MM(X,Y,Z)=\tr(XYZ)$. Pairing an output with $Z$ is legitimate since $\tr(WZ)$ is nondegenerate, as can be checked on the matrix units.
+
+\begin{lemma}\label{three}
+If $U\subset V$ has codimension $c<d/6$, three subspaces of the form $L_i U R_i$, with $L_i,R_i$ invertible, span $V$.
+\end{lemma}
+\begin{proof}
+Suppose first $U$ is spanned by matrix units. Call a column light if more than half of its units are present. Each other column costs at least $n/2$ missing units, so fewer than $n/3$ columns are not light. On three copies permute the columns so that the three sets of nonlight columns are disjoint. Each target column then has at least two light sources.
+
+For the three left matrices take Vandermonde matrices whose columns are $(1,t,\ldots,t^{n-1})^{\mathsf T}$ at $3n$ distinct values of $t$, one value per column of each matrix. At each target column the light sources together contribute at least $n$ distinct such vectors. They span $K^n$, and a coordinate space permits varying each column separately. This proves the claim in this case.
+
+In general order cells $(i,j)$, indexed from zero, by weight $ni+j$ and row-reduce a basis of $U$ in that order. Scale rows by $t^{ni}$ and columns by $t^j$. Divide each scaled basis vector by $t$ to its pivot weight. The resulting vectors have polynomial entries and specialize at zero to the pivot units. Apply the three transformations for that coordinate space. A full-size minor of the combined list is nonzero at zero, hence nonzero at some $t\ne0$ as well. At that value the scalings are invertible and can be incorporated in $L_i,R_i$.
+\end{proof}
+
+\begin{lemma}\label{twentyseven}
+If $U,V',W\subset V$ each have codimension at most $h<d/54$, the full form $\MM$ is a sum of at most $27$ copies of $\MM|_{U\times V'\times W}$ with linear substitutions in the three arguments separately.
+\end{lemma}
+\begin{proof}
+The symmetry
+\[
+        (X,Y,Z)\longmapsto (LXR,\ R^{-1}Y,\ ZL^{-1})
+\]
+preserves $\MM$. Choose three such transformations by Lemma~\ref{three} for $U$. Intersect the three transformed second spaces and likewise the three transformed third spaces. Each intersection has codimension at most $3h$. Keeping the other two arguments in these intersections, decompose any $X$ into a sum from the three transformed first spaces. This can be done linearly by choosing a right inverse of the surjective summation map. Apply the respective inverse symmetries to the three terms.
+
+The first space is now unrestricted. By cyclic symmetry restore the second in the same way, keeping the first unrestricted and leaving codimension at most $9h$ in the third. Since $9h<d/6$, restore the last argument. Each step triples the number of copies at most.
+\end{proof}
+
+\begin{proof}[Proof of the first alternative when the counting bound fails]
+In Lemma~\ref{specialization}, $E$ has codimension $h$ in the two input spaces taken together. Its intersections with the pure $X$ and pure $Y$ spaces have codimension at most $h$ in those spaces separately. Call them $U,V'$. Also $\dim F\le a-k\le h$, so the trace annihilator $W$ of $F$ has codimension at most $h$. Since
+\[
+        \dd^2 T[(X,0),(0,Y)]=XY,
+\]
+restriction to the two pure spaces and pairing with $W$ give a limit of length $4s$ for $\MM|_{U\times V'\times W}$. Lemma~\ref{twentyseven} gives a limit of length $r=108s$ for the full form.
+
+Here is the passage from series to the exponent, included to specify the fields. If the largest pole order of any factor is at most $b_0\ge0$, truncate all factors through degree $2b_0$. An omitted term multiplied by any two others contributes only positive powers. All nonpositive coefficients of the sum are unchanged. The finitely many coefficients involved generate a finitely generated field over $\mathbb Q$. Embed this field into $\C$ by mapping a transcendence basis to algebraically independent complex numbers and extending algebraically. The target tensor has integer coefficients, so it remains unchanged. Taking $x$ to zero through nonzero real values gives $\brk(n)\le r$.
+
+For completeness let $r_0=\brk(n)$ and let $A_j$ be complex tensors of rank at most $r_0$ tending to $\MM$. For fixed $l$, the powers $A_j^{\otimes l}$ span a space of dimension at most $\binom{N+l-1}{l}$ where $N$ is the dimension of the ambient tensor space. Indeed their entries are monomials of degree $l$ in $N$ coordinates. This space is closed and contains $\MM^{\otimes l}$. Choose a basis from the powers. Thus the product of side $n^l$ has complex rank at most $\binom{N+l-1}{l}r_0^l$, by indexing rows and columns with $l$-tuples. Taking real parts of each simple tensor costs at most four real simple terms, by expanding the three factors. The binomial coefficient grows polynomially in $l$ at fixed $n$. Padding intermediate sizes to the next power of $n$ shows $\om\le\log_n r_0$. This is the usual approximate-to-exact exponent argument~\cite{bini}. It gives $n^{\om}\le\brk(n)$ as required.
+\end{proof}
+
+\begin{corollary}\label{general}
+Let $T$ be any real bilinear map on two finite-dimensional spaces. Use the same verifier model, with $M$ choices per input coordinate. If $\rho>2P\,8^s/M$, the complex border rank of $T$ is at most $4s$. In particular this holds for a fixed finite collection of systems covering all real inputs, regardless of the number of systems.
+\end{corollary}
+\begin{proof}
+Use the total input and output dimensions in place of $D,d$ in Sections~\ref{lift}--\ref{specialize}. The count after Lemma~\ref{weight} with $m=1$ forces $k=D$. Then $E$ is the whole input space and $F=0$. The mixed block of the second differential is $T$ itself, so no restoration is needed. In the field embedding after truncation, fix the finitely generated field of target coefficients. This is possible because it is countable and $\C$ has infinite transcendence degree over it. For the last assertion take arbitrarily large grids with the same $P$ and $s$.
+\end{proof}
+
+\section{A separate bound that includes binary inputs}\label{binary}
+
+At $M=2$ the factor $(2/M)^m$ saves nothing. Instead we compare two correct products sharing the left matrix. The key is to find a \emph{fixed} low-dimensional space of possible report corrections before choosing either input.
+
+\begin{lemma}\label{affine}
+For each system covering at least one point there are an affine map $A(X,Y)$ and a linear subspace $L_0\subset\R^d$ of dimension at most $2s$ such that every solution reports a value in $A(X,Y)+L_0$.
+\end{lemma}
+\begin{proof}
+Return to the original equations. Let $K_w$ be the homogeneous kernel of the affine equations in the $w$ directions and $L_0$ its projection onto the report. An affine section of the affine equations on their projected domain, extended affinely to all inputs, gives $A$ by projection to the report.
+
+At one locally correct solution, restrict directions $v\in K_w$ by the following two linear equations for each product, using values at that solution.
+\[
+       \dd A_j(v)=0,\qquad A_j\,\dd B_j(v)=\dd D_j(v).
+\]
+The entire line in any such direction still solves the product equations, since the first factor stays fixed. The report must be constant on a small segment, so the direction projects to zero. A subspace of codimension at most $2s$ in $K_w$ thus lies in the projection kernel, proving the bound.
+\end{proof}
+
+The dimension can exceed $s$. For example, with three report coordinates $x,y,z$ and no affine equations the two constraints $xy=z$ and $(x+y)^2=2z$ imply $x^2+y^2=0$. They isolate the real zero, although the original affine kernel has three report directions.
+
+\begin{proof}[Proof of \eqref{pairbound}]
+Choose a system covering a set $S\subset\mathcal G$ of fraction at least $\rho/P$. With independent uniform matrices $X,Y,Y'$ on the corresponding grids, $Y'$ distributed as $Y$, we have
+\[
+ \Pr\big((X,Y),(X,Y')\in S\big)
+       =\mathbb E_X\big[\Pr_Y((X,Y)\in S)^2\big]\ge(\rho/P)^2 .
+\]
+On that event, with $B=Y-Y'$ and $A_Y$ the linear part in the second input,
+\[
+                         XB-A_Y(B)\in L_0 .
+\]
+For fixed $Y,Y'$ with $\rank B=r$, right multiplication by $B$ has rank $nr$ on matrices, since it acts independently on each row. Quotienting by $L_0$ loses at most $2s$ dimensions. The condition on $X$ therefore has probability at most $M^{2s-nr}$, by solving for pivot entries of this affine system. If the exponent is positive the bound is just loose.
+
+For the other factor, fix $Y'$ and a proposed set of $r$ spanning rows of $B$. Expose those rows of $Y$. Each remaining row must lie in a translate of a space of dimension at most $r$. Again solving for pivot entries bounds its conditional probability by $M^{r-n}$. The other rows are independent before imposing this event. Taking a union over choices of the spanning rows gives
+\[
+ \Pr(\rank B=r)\ \le\ \binom nr M^{-(n-r)^2}.
+\]
+Multiplying the two bounds and summing over $r$ proves \eqref{pairbound}, since $(n-r)^2+nr=3d/4+(r-n/2)^2$. This completes Theorem~\ref{main}.
+\end{proof}
+
+\section{Relation to earlier results and limits}\label{scope}
+
+\paragraph{The earlier question.}
+B\"urgisser, Karpinski and Lickteig~\cite[Example 1]{bkl} discuss the complexity of testing the graph of real matrix multiplication. K\"unnemann~\cite[p.~2]{kunne} asks about a verifier that can guess extra information in addition to the product. For an exact real arithmetic and sign tree as described in Section~1, our result forces the multiplication exponent even with these guesses on grids with $b\ge n^{\om-2}$ and constant coverage. In particular an all-real verifier of this kind must pay the same exponent, by restricting its inputs to such grids. In this model a verifier with $n^{2+o(1)}$ total cost on all real inputs would imply $\om=2$, since $R_{\R}(n)\ge n^2$ by output dimension. We do not infer a numerical superquadratic bound or a result for general bit algorithms.
+
+\paragraph{What carries over from the continuous argument.}
+Chen~\cite[Sections 4.1--4.4]{chen} uses a perturbed minimum and mixed derivatives on an open set to pass from a deterministic all-real verifier of a bilinear map to real border rank at most $30$ times total tree cost. We use the same underlying idea of regularizing an exact test. The same idea suggests keeping minimizers close to a family of hidden witnesses on a smaller open set. Corollary~\ref{general} recovers an all-real consequence by taking large grids instead. The distinguishing issue here is that even the union of all promised input pairs has empty interior. The degree bound in Lemma~\ref{weight} finds a component with many independent inputs. Lemma~\ref{specialization} recovers derivatives modulo a controlled space of outputs on its singular limit. Restoring the lost arguments costs a constant for this particular tensor. The result gives a complex border-rank bound for that tensor. It does not assert an ordinary rank bound linear in $s$.
+
+\paragraph{Other methods.}
+Ben-Or's component bound~\cite[Theorem 3]{benor} applies to a set decided in the ambient space. Here there is no condition away from the promised grid. Many grid points can lie on one connected accepting set. Yao's integer-domain theorem~\cite{yao} uses the number of positive-measure components of a scale-invariant, rationally dispersed set. The exact product graph has measure zero and the finite promise gives no such ambient description. Verification complexity for prime ideals~\cite{bl} and the scalar polynomial graph reduction of B\"urgisser~\cite[Lemma 1.1 and Corollary 1.5]{burg} concern different algebraic descriptions of membership. Counting a separate scalar computation for each output could lose the sharing between all $d$ outputs. Equation~\eqref{second} handles all of them at once. Randomized verification with error on wrong reports, and tests under sparsity promises on the error matrix~\cite{code}, have other soundness conditions.
+
+\paragraph{Why exactness matters.}
+For binary $x,y$ and any $\delta>0$, the four open affine inequalities
+\[
+      t>-\delta,\qquad t>x+y-1-\delta,\qquad
+      t<x+\delta,\qquad t<y+\delta
+\]
+describe precisely $|t-xy|<\delta$. Summing one such variable per elementary product yields entrywise error less than $n\delta$ with no product equations and one system. Thus even a tiny positive error changes the statement when open conditions are free.
+
+\paragraph{Verification and credit.}
+The accompanying \href{https://github.com/bugduino/astra-papers/tree/main/papers/014-grid-verification/lean}{Lean 4 files} check 25 supporting statements, including the joint polarization identity, a kernel calculation, dimension losses, weighted counting inequalities and the final arithmetic implication. The construction of components, valuation and specialization argument, tensor restoration and full theorem have written proofs. The Python examples test finite instances and algebraic identities. Neither check establishes priority.
+
+William Bergamo directed the investigation, requested independent checks and selected the research program. OpenAI Astra in Codex developed the mathematical arguments, searched the literature and prepared the text, code and Lean proofs under that direction. This preprint has not been peer reviewed.
+
+\begin{thebibliography}{99}
+\small
+\bibitem{benor} M. Ben-Or.
+\href{https://doi.org/10.1145/800061.808735}{Lower bounds for algebraic computation trees}.
+STOC, 80--86, 1983.
+\bibitem{code} H. Bennett, K. Gajulapalli, A. Golovnev and E. Warton.
+\href{https://arxiv.org/abs/2309.16176}{Matrix multiplication verification using coding theory}.
+arXiv:2309.16176.
+\bibitem{bini} D. Bini.
+\href{https://doi.org/10.1007/BF02575865}{Relations between exact and approximate bilinear algorithms. Applications}.
+Calcolo 17, 87--97, 1980.
+\bibitem{burg} P. B\"urgisser.
+\href{https://arxiv.org/abs/1812.06828}{The complexity of factors of multivariate polynomials}.
+arXiv:1812.06828.
+\bibitem{bkl} P. B\"urgisser, M. Karpinski and T. Lickteig.
+\href{https://theory.cs.uni-bonn.de/ftp/reports/cs-reports/1992/8580-CS.pdf}{On randomized algebraic test complexity}.
+Bonn technical report, 1992.
+\bibitem{bl} P. B\"urgisser and T. Lickteig.
+\href{https://doi.org/10.1016/0022-4049(92)90059-O}{Verification complexity of linear prime ideals}.
+J. Pure Appl. Algebra 81, 247--267, 1992.
+\bibitem{chen} X. Chen.
+\href{https://arxiv.org/abs/2611.34814v1}{Deterministic verification and computation of real matrix products have the same arithmetic exponent}.
+arXiv:2611.34814v1, 2026.
+\bibitem{heintz} J. Heintz.
+\href{https://doi.org/10.1016/0304-3975(83)90002-6}{Definability and fast quantifier elimination in algebraically closed fields}.
+Theor. Comput. Sci. 24, 239--277, 1983.
+\bibitem{kw} I. Korec and J. Wiedermann.
+\href{https://doi.org/10.1007/978-3-319-04298-5_33}{Deterministic verification of integer matrix multiplication in quadratic time}.
+SOFSEM, 375--382, 2014.
+\bibitem{kunne} M. K\"unnemann.
+\href{https://arxiv.org/abs/1806.09189}{On nondeterministic derandomization of Freivalds' algorithm}.
+arXiv:1806.09189, 2018.
+\bibitem{mittmann} J. Mittmann.
+\href{https://d-nb.info/1045872121/34\#page=148}{Independence in algebraic complexity theory}.
+PhD dissertation, University of Bonn, 2013.
+\bibitem{stacks} The Stacks Project Authors.
+\href{https://stacks.math.columbia.edu/tag/00PH}{Lemma 10.119.13, Tag 00PH}. Discrete valuation rings.
+\bibitem{yao} A. C.-C. Yao.
+\href{https://doi.org/10.1137/0220041}{Lower bounds for algebraic computation trees of functions with finite domains}.
+SIAM J. Comput. 20, 655--668, 1991.
+\end{thebibliography}
+\end{document}
