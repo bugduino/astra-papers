@@ -11,7 +11,7 @@
 \definecolor{link}{HTML}{006660}
 \hypersetup{colorlinks=true,urlcolor=link,linkcolor=link,citecolor=link,
  pdftitle={Matrix multiplication from partial agreement over finite fields},
- pdfauthor={William Bergamo},pdfsubject={Astra Papers 013. Research preprint, version 1. Partial Lean verification. Not peer reviewed.}}
+ pdfauthor={William Bergamo},pdfsubject={Astra Papers 013. Research preprint, version 2. Lean proofs of all numbered results. External multiplication bound in Section 5.4. Not peer reviewed.}}
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[L]{\small\color{ink}Matrix multiplication from partial agreement}
 \fancyhead[R]{\small\color{ink}William Bergamo}
@@ -42,12 +42,12 @@
   {\large William Bergamo\par}
   {\small\itshape Independent Researcher\par}
   \vspace{2mm}
-  {\small 26 December 2026 \quad / \quad Version 1\par}
+  {\small 27 December 2026 \quad / \quad Version 2\par}
 \end{center}
 \begin{abstract}
 Two encoders see one matrix each. They may compute arbitrary functions for free. A receiver multiplies corresponding field symbols and combines the products linearly. Suppose the receiver gets the entire matrix product right on a fraction $\rho$ of independent uniform inputs over $\F_q$. We prove that $w$ products give an exact bilinear algorithm of rank at most $24{,}000\,w\max\{1,\log_q(4/\rho)\}$ when $n\ge96$ and the logarithmic factor is at most $n^2/1024$. Thus at fixed positive success the minimum width is within a constant factor of ordinary matrix multiplication rank over the same field. We also allow a high-entropy input or a prescribed positive fraction of independent linear measurements of the answer. The latter case gives a lower bound for distributed multiplication even if the decoder has extra nonlinear gates. The proof finds one subspace on which many linear maps have small rank, repairs the errors on a basis and restores all three tensor arguments.
 \end{abstract}
-\noindent\textit{Status.} Research preprint. No peer review. Selected steps have Lean proofs. Section~\ref{status} describes their scope and the use of AI.
+\noindent\textit{Status.} All numbered results have Lean proofs. Section~\ref{extensions} uses a published multiplication bound in one case. See Section~\ref{status} for verification and AI use. No peer review.
 
 \section{How much can separate preprocessing save?}
 
@@ -369,7 +369,22 @@ For scalar workers ($b=1$) the upper and lower bounds therefore agree up to a co
 
 Suppose the symbols in~\eqref{model} lie in an extension $K/F$ of degree $e$ and the receiver applies a fixed $F$-linear map $K^w\to Y$ to their products. Charge $e$ per product. Theorems~\ref{uniform} and~\ref{main} hold with $18ew$ in place of $w$ and rank still measured over $F$.
 
-Indeed multiplication in $K$ has $F$-bilinear rank at most $18e$ by Pieltant and Randriam~\cite[Theorems 4.1--4.3]{extensions}. For $e=1$ this is immediate. For $e\ge2$ the binary estimate $(189/22)e+18$ is at most $18e$. Their bounds for $q=3,4,5$ are at most $6e$, and for $q>5$ their Theorem 4.2(c) is at most $3(1+q/(q-2))e$. Expand every product before applying our theorem. Compose its two families of base-field forms with the corresponding separate encoders, and absorb the fixed output vectors into the readout. This preserves the prediction on every pair. In particular at fixed positive success on uniform inputs the minimum cost $ew$, even when the extension can be chosen, is within a constant factor of $R_F(n)$. For the upper bound choose $e=1$.
+To see where the factor comes from, first suppose we can multiply in $K$ with $r$ products over $F$. Write $uv=\sum_{j=1}^r\ell_j(u)m_j(v)z_j$ with $F$-linear forms and $z_j\in K$. For each of the $w$ pairs the senders compute the two lists of forms separately. The receiver uses its old linear map on the vector with $z_j$ in the corresponding slot and zeros elsewhere as the coefficient of product $j$. The new predictor therefore agrees with the old one on \emph{every} input pair. Its width is $rw$.
+
+There are two elementary ways to get $r\le18e$. For $e\le18$, multiply all pairs of coordinates in a basis, using $e^2$ products. If $q\ge2e-1$, represent $K$ in a power basis. The product of two polynomials of degree below $e$ has degree at most $2e-2$. Evaluate at $2e-1$ distinct points of $F$, multiply pointwise, interpolate and evaluate at the generator. Everything after the products is $F$-linear.
+
+For $e>18$ and $q<2e-1$ we use an external result of Pieltant and Randriam~\cite[Theorems 4.1--4.3]{extensions}. Their binary bound is $(189/22)e+18\le18e$. For $q=3,4,5$ the bounds are at most $6e$. For $q>5$, writing $p$ for the characteristic, their Theorem 4.2(c) gives
+\[
+ r\le 3\left(1+\frac{p}{q-2+(p-1)q/(q+1)}\right)e
+ \le 9e \le 18e ,
+\]
+since $p\le q$ and $q\le 2(q-2)$. Only in this case does the formal proof need an external multiplication bound.
+
+Fix $0<\rho\le1$ and assume the size conditions of Theorem~\ref{uniform}. Let $P$ be the least $ew$ over all extensions, encoders and linear readouts attaining success at least $\rho$ on independent uniform inputs. Then
+\[
+ \frac{R_F(n)}{432{,}000\,a}\le P\le R_F(n).
+\]
+The lower bound uses $24{,}000\cdot18=432{,}000$ and holds for every choice. For the upper bound use $K=F$ and an exact rank decomposition. Thus the comparison at fixed positive success is uniform in the extension.
 
 \section{Scope and verification}\label{status}
 
@@ -379,9 +394,14 @@ The success event refers to one specified vector of answers. A method that alway
 \paragraph{A motivating example.}
 Take the sufficiently large powers of two $n$ in the weighted SAT construction of~\cite[Section 3]{sat}. Its binary data encoding has $d/8$ message bits in our notation. Its polynomial evaluations are injective because there are more distinct evaluation points than the degree. Hence uniform messages give $h_X=1/8$. The low bits of the integer dot products are the entries of $AX$ over $\F_2$. With $A$ independently uniform, Theorem~\ref{main} applies to computing all those bits by~\eqref{model}. A circuit specialized to each matrix, or a computation using internal carries, need not have this form. This observation does not strengthen the weighted SAT exponents.
 
-\paragraph{Evidence and credit.}
-The accompanying \href{https://github.com/bugduino/astra-papers/tree/main/papers/013-matrix-agreement/lean}{Lean files and statement guide} prove selected results, including the dimension drop, the common-set minimization for a general loss function and the basis expansion of the repair. The probability estimates, application to the encoders, rank-stratum counting, restoration of the three arguments and the full theorems have written proofs. The accompanying Python checks illustrate small cases. They cannot establish asymptotic statements or priority.
+\paragraph{What Lean checks.}
+The \href{https://github.com/bugduino/astra-papers/tree/main/papers/013-matrix-agreement/lean}{formal proofs and statement guide} cover both theorems, all three lemmas and all four corollaries. None uses the external bound in Section~\ref{extensions}. For a direct check of the main statements, \texttt{CheckClaims.lean} starts with the fraction or total probability of successful pairs and ends with explicit linear forms computing every product. These are reformulations of the same proofs.
 
+Some arguments differ in detail. In Section~\ref{width} the formal proof counts independent tuples in kernels to exclude large nullity. For Lemma~\ref{stratum} it averages normalized row counts by the arithmetic--geometric mean inequality. The hypotheses, conclusions and constants are unchanged.
+
+For Section~\ref{extensions}, Lean proves both elementary constructions, the conversion to a base-field predictor and the comparison of minimum costs. In the remaining case the published estimates enter as an explicit hypothesis, \texttt{CitedMultiplication}. Lean checks the deduction from those estimates. The proof of the estimates themselves is external. The Python checks illustrate small cases.
+
+\paragraph{Credit and status.}
 William Bergamo directed the investigation, requested independent checks and selected this question for further work. OpenAI Astra in Codex developed the mathematical arguments, searched the literature and produced the text, code and Lean proofs under that direction. This preprint has not been peer reviewed.
 
 \begin{thebibliography}{9}

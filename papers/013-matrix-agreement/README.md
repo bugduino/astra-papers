@@ -1,10 +1,12 @@
 # Matrix multiplication from partial agreement over finite fields
 
-**William Bergamo** · Independent Researcher · Study 013 · Research preprint · 26 December 2026
+**William Bergamo** · Independent Researcher · Study 013 · Research preprint · Version 2 · 27 December 2026
 
-[Read the paper](paper.pdf) · [alphaXiv](https://www.alphaxiv.org/abs/2612.matrix-multiplication-partial-agreement) · [DOI 10.83249/prgh-zt92](https://doi.org/10.83249/prgh-zt92) · [Hexagon v1](https://hexagonmath.org/2612.08710v1) · [LaTeX](paper.tex) · [Prior work](PRIOR-WORK.md) · [Partial Lean verification](lean/README.md) · [Python checks](code/verify.py) · [BibTeX](CITATION.bib)
+[Read the paper](paper.pdf) · [alphaXiv v1](https://www.alphaxiv.org/abs/2612.matrix-multiplication-partial-agreement) · [DOI 10.83249/prgh-zt92](https://doi.org/10.83249/prgh-zt92) · [Hexagon v1](https://hexagonmath.org/2612.08710v1) · [LaTeX](paper.tex) · [Prior work](PRIOR-WORK.md) · [Lean proofs of all numbered results](lean/README.md) · [Python checks](code/verify.py) · [BibTeX](CITATION.bib)
 
-For version 1 please cite [DOI 10.83249/prgh-zt92](https://doi.org/10.83249/prgh-zt92).
+**What changed in version 2?** The statements and constants of the main results are unchanged. The new Lean proofs cover both theorems, all three lemmas and all four corollaries. Section 5.4 now spells out the extension-field calculation and the one external input to that application.
+
+The GitHub manuscript and proofs are version 2. The alphaXiv and Hexagon links and [DOI 10.83249/prgh-zt92](https://doi.org/10.83249/prgh-zt92) refer to version 1, dated 26 December 2026. The [BibTeX file](CITATION.bib) has separate entries for the two versions.
 
 ## How short can the two lists be?
 
@@ -39,7 +41,13 @@ pdflatex -halt-on-error paper.tex
 pdflatex -halt-on-error paper.tex
 ```
 
-[Lean instructions and individual statements](lean/README.md) use Lean and mathlib v4.19.0. Lean checks 19 statements, including the common-set argument in Lemma 3.1, the expansion of the repair, the trace identity and product budgets. The main theorems rely on the written proofs.
+## What Lean verifies
+
+The [statement guide](lean/STATEMENTS.md) maps the paper to the proofs. In [CheckClaims.lean](lean/Agreement/CheckClaims.lean) you can read the main results directly in terms of successful pairs of matrices and exact lists of linear forms. The [build instructions](lean/README.md) use Lean and mathlib v4.19.0.
+
+**Products over extensions, Section 5.4.** For degree $e$ over a field of $q$ elements, Lean proves the multiplication bound directly if $e\le18$ or $q\ge2e-1$. When $e>18$ and $q<2e-1$, Lean takes [Pieltant and Randriam's estimates](https://arxiv.org/abs/1305.5166) as an [explicit hypothesis](lean/Agreement/Extensions.lean). It checks the deduction of the $18e$ bound, the conversion of the encoders and the comparison of minimum costs. No numbered result uses this hypothesis.
+
+### Finite checks
 
 For small binary matrices the program tests perturbed encoders, weighted right inputs, projections, simultaneous rank bounds, linear sections, repairs, all 67 subspaces and changes of variables in the trace. It also checks arithmetic at sampled parameter values and decodes one product over the field of order 17 from all 136 sets of 15 workers. The graph examples deliberately use smaller penalties so the tradeoff is visible at this scale. The matrix sizes in those examples are below the hypotheses of the main theorems.
 
