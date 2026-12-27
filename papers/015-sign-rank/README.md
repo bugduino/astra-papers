@@ -2,7 +2,7 @@
 
 William Bergamo · Independent Researcher · Study 015 · Preprint v1 · 27 December 2026
 
-[Paper](paper.pdf) · [alphaXiv](https://www.alphaxiv.org/abs/2612.higher-moments-sign-rank-pattern-matrices) · [DOI 10.83249/az2y-jv23](https://doi.org/10.83249/az2y-jv23) · [LaTeX source](paper.tex) · [Prior work and novelty](PRIOR-WORK.md) · [Lean coverage](lean/README.md) · [Exact examples](code/verify.py) · [Citation](CITATION.bib)
+[Paper](paper.pdf) · [alphaXiv](https://www.alphaxiv.org/abs/2612.higher-moments-sign-rank-pattern-matrices) · [DOI 10.83249/az2y-jv23](https://doi.org/10.83249/az2y-jv23) · [Hexagon v1](https://hexagonmath.org/2612.09473v1) · [LaTeX source](paper.tex) · [Prior work and novelty](PRIOR-WORK.md) · [Lean coverage](lean/README.md) · [Exact examples](code/verify.py) · [Citation](CITATION.bib)
 
 For version 1 please cite [DOI 10.83249/az2y-jv23](https://doi.org/10.83249/az2y-jv23).
 
