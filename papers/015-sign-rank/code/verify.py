@@ -283,4 +283,101 @@ for q in range(1, 6):
         for mask in cube(2 * q):
             assert prod(x * y for x, y in zip(bits, mask)) == prod(mask) * prod(bits)
 print("oracle parity and mask signs for q=1..5")
+
+
+# Version 2. Amano's dyadic vectors, with a common power of two on each
+# side so that every computation is integral. Columns always use the full
+# pair of lists. The last row block need not have the requested width.
+def block_test(k, b):
+    inputs = cube(k)
+    total = 0
+    matrix = []
+    for first in range(0, k, b):
+        h = min(b, k - first)
+        patterns = [(1,) + w for w in cube(h - 1)]
+        q = len(patterns)
+        assert q == 2 ** (h - 1)
+        length = k + q - 1
+        total += length
+
+        def vector(i, signs):
+            return [
+                signs[s - i] << (4 * length**2 - (s - 2 * i) ** 2)
+                if 0 <= s - i < len(signs) else 0
+                for s in range(length)
+            ]
+
+        def column(u, v):
+            sigma = v[first]
+            a = patterns.index(tuple(sigma * x for x in v[first:first + h]))
+            return vector(a, [sigma * x for x in u])
+
+        columns = [column(u, v) for v in inputs for u in inputs]
+        for i in range(k):
+            for j in range(h):
+                row = vector(i, [w[j] for w in patterns])
+                values = [dot(row, c) for c in columns]
+                assert all(
+                    value * u[i] * v[first + j] > 0
+                    for value, (v, u) in zip(values, product(inputs, repeat=2))
+                )
+                # At fixed v, reconstruct the row from its linear coefficients.
+                m = len(inputs)
+                for start in range(0, m * m, m):
+                    part = values[start:start + m]
+                    coeff = [dot(part, x) for x in zip(*inputs)]
+                    assert all(dot(coeff, u) == m * y for u, y in zip(inputs, part))
+                matrix.append(values)
+    assert total <= ((k + b - 1) // b) * (k + 2 ** (b - 1) - 1)
+    actual = rank(matrix)
+    assert actual <= total
+    print("Amano blocks, k,b,entries,dimension,actual rank", k, b,
+          k**2 * 4**k, total, actual)
+
+
+for k, b in [(2, 1), (2, 2), (3, 2), (4, 3), (4, 4), (5, 2)]:
+    block_test(k, b)
+assert 4 * (16 + 2**3 - 1) == 92
+
+
+def degree_test(d):
+    # A test family of degree d. Positive v-dependent factors are shared
+    # across each u-fiber. Divide them out to get conditional mean one.
+    k = 3
+    inputs = cube(k)
+    m, M = len(inputs), k * k
+    pairs = list(product(range(k), repeat=2))
+    H, A = [], []
+    for i, j in pairs:
+        row = []
+        for v in inputs:
+            scale = 3 + v[i] - v[j]
+            f = [
+                u[i] * v[j] * prod(2 + u[(i + h) % k] * v[(j + h) % k]
+                                    for h in range(1, d))
+                for u in inputs
+            ]
+            raw = [scale * y for y in f]
+            assert all(y * u[i] * v[j] > 0 for u, y in zip(inputs, raw))
+            g = F(sum(map(abs, raw)), m)
+            assert g == scale * 2 ** (d - 1)
+            part = [F(y, g) for y in raw]
+            assert sum(map(abs, part)) == m
+            assert sum(y**2 for y in part) <= m * 3 ** (2 * d)
+            row.extend(part)
+        A.append(row)
+        H.append([F(sum(y * u[h] * v[l] for y, (v, u) in
+                        zip(row, product(inputs, repeat=2))), m**2)
+                  for h, l in pairs])
+    assert all(H[a][a] == 1 for a in range(M))
+    assert rank(H) <= rank(A)
+    max_sq = max(dot(z, z) for z in H)
+    assert M <= rank(H) * max_sq
+    for p in (1, 2, 3):
+        assert max_sq**p <= (3 * (4 * d - 1) * (2 * p - 1))**p * M
+
+
+for d in (1, 2, 3):
+    degree_test(d)
+print("one-list degree checks, k=3 and d=1..3")
 print("all finite checks passed")

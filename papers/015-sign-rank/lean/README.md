@@ -25,8 +25,9 @@ Taking the positive $p$th root for $p\ge1$ and dividing by $K>0$ recovers Theore
 
 | Paper | Lean names | Exact coverage |
 |---|---|---|
-| Theorem 1.1 | None directly | The two support witnesses, tree argument, parity reduction and final estimate are in writing. |
+| Theorem 1.1 | None directly | The support witnesses, tree argument, parity reduction, application of Amano’s vectors to blocks and asymptotic upper estimate are written proofs. |
 | Theorem 1.2 | `lift_from_moment` | Given the homogeneous moment estimate with $K=M(a/T)^d$, derives $(g^2T^d)^p\le r^{p+1}(a^d)^p$. The paper supplies $a=2p-1$, the smooth witness, its moment bound, and the optimization in $p$. |
+| Theorem 1.3 | None directly | Balancing the conditional means uses the result of Lemma 2.4. The degree interpolation, two moment estimates, their assembly and the matching order use written proofs. |
 | Theorem 2.1 | `strict_moment` | Full integer-power inequality above for any finite strict representative. No supplied scaling or diagonal hypothesis. |
 | Lemma 2.2 | `energy`, `small_diagonal` | Euclidean coordinate identity and the small diagonal entry via an orthonormal basis of the row space. |
 | Lemma 2.3 | `quiet_column` | The case with no zero entries and absolute row sums exactly one, used for the strict theorem. The more general form for rows of mass at most one with zeros, used in Section 5, has a written proof. |
@@ -36,7 +37,7 @@ Taking the positive $p$th root for $p\ge1$ and dividing by $K>0$ recovers Theore
 | Lemma 3.2 and use in Theorem 1.2 | `fiber_square`, `fiber_energy`, `weighted_level` | Cauchy–Schwarz over a fiber, the sum over fibers assuming their sizes, and the upper bound for a surviving Fourier level. The mask transform, coefficient identity, fiber cardinalities, Parseval and their assembly with Lemma 3.1 remain in writing. |
 | Corollary 3.3 and Sections 4–5 | None directly | Interpolation, oracle and Hamming reductions, restricted columns, sparse balancing and the direct product are written proofs. Proposition 2.5 is reused in Section 5. |
 
-There are 19 named theorems. All axiom reports list only propositional extensionality, classical choice and quotient soundness. There are no admitted proofs or added axioms. The file imports mathlib. It imports no external project-specific developments.
+Version 2 retains the same Lean source and axiom report as version 1. There are 19 named theorems. All axiom reports list only propositional extensionality, classical choice and quotient soundness. There are no admitted proofs or added axioms. The file imports mathlib. It imports no external project-specific developments.
 
 ## Reproduce
 

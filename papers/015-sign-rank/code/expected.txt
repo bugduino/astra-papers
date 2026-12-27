@@ -12,4 +12,11 @@ limited independence, k,p,bits 8 2 15
 limited independence, k,p,bits 10 2 18
 padding feasibility for all target distances, N=4..109
 oracle parity and mask signs for q=1..5
+Amano blocks, k,b,entries,dimension,actual rank 2 1 64 4 4
+Amano blocks, k,b,entries,dimension,actual rank 2 2 64 3 3
+Amano blocks, k,b,entries,dimension,actual rank 3 2 576 7 7
+Amano blocks, k,b,entries,dimension,actual rank 4 3 4096 11 11
+Amano blocks, k,b,entries,dimension,actual rank 4 4 4096 11 11
+Amano blocks, k,b,entries,dimension,actual rank 5 2 25600 17 17
+one-list degree checks, k=3 and d=1..3
 all finite checks passed

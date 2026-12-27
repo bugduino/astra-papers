@@ -2,7 +2,7 @@
 
 [Manuscript](paper.pdf) · [Study guide](README.md) · [Lean coverage](lean/README.md)
 
-Literature review for version 1, 27 December 2026. All ranks are over the reals. All sign constraints in the sign-rank problem are strict.
+Literature review for version 2, 28 December 2026. All ranks are over the reals. All sign constraints in the sign-rank problem are strict.
 
 ## Which claims are new?
 
@@ -16,6 +16,14 @@ $$
 $$
 
 The parameter $T$ is the block width. There are $n$ blocks. The orthogonality level $d$ and the weight floor $\gamma$ belong to the outer rule. For fixed $d$ and $\gamma>0$ the guaranteed power of $T$ increases from $d/2$ to $d$ up to logarithmic factors. A fixed symmetric profile with $s$ transitions has limiting exponent $s$. Two-bit parity gives the sharp power in the general support-rank conversion. Parity across blocks gives the corresponding depth-$q$ oracle conclusion. The ordinary rank statement for prescribed zeros uses the same method with a density factor. These are related consequences of one argument.
+
+## The two-list revision
+
+**Credit for the upper bound.** [Amano, Theorem 2 and equation (2)](https://hexagonmath.org/pdf/2612.00218v1#page=2) proves the $p+q-1$ bound for a grid of rank-one blocks and gives the vectors we use. [His equation (3)](https://hexagonmath.org/pdf/2612.00218v1#page=4) states the corresponding bound for arbitrary tensor products. [Werby, Theorem 2.3](https://hexagonmath.org/pdf/2612.00725v5) also gives the argument with credit to Amano. The construction, vectors and grid bound are Amano’s. We split the second index into blocks, normalize patterns up to a sign, and stack the resulting realizations. The block size is chosen to keep the number of patterns small compared with $k$ while approaching $\log_2 k$. This is an application of an existing theorem.
+
+**What changes relative to version 1.** Applying the tensor-product bound directly to the whole second list incurs exponentially many patterns. The block argument yields $(1+o(1))k^2/\log_2 k$. It answers the specific question in [version 1, Section 6](https://hexagonmath.org/pdf/2612.09473v1#page=10) in the negative. The unrestricted lower bound $\Omega(k^2/\ln^2 k)$ still leaves a single logarithmic factor. This upper bound for $E_k$ says nothing further about the worst case over all support-rank-$s$ matrices.
+
+**One list of bounded degree.** Theorem 1.3 concerns the polynomial degree of the actual entries of a sign realization when one list is fixed. This differs from the threshold degree of the outer Boolean rule in Theorem 1.2. Amano’s vectors on these blocks are linear in the first list. For the matching order we scale the conditional means of absolute values over that list, preserve its degree and choose separate moment orders for the two lists. The ingredients are the balancing and diagonal estimates of Section 2 and classical cube hypercontractivity. Our search also covered sign realizations of bounded degree, index matrices and tensor products in both orientations. We did not find this restricted lower bound in the sources checked. The proof offers no reduction of arbitrary realizations to this restricted class.
 
 ## Direct antecedents
 
@@ -44,4 +52,4 @@ The parameter $T$ is the block width. There are $n$ blocks. The orthogonality le
 
 The search covered preprint and journal versions, author-hosted PDFs, recent arXiv and Hexagon records, citations indexed by OpenAlex, and public GitHub sources including Lean repositories. Search terms included support-rank, equality rank, nondeterministic rank, sign-rank and higher moments, dimension complexity of parities, pattern matrices, smooth threshold degree, lifting, exact Hamming distance, symmetric XOR, Kronecker products, and minimum rank with prescribed signs and zeros.
 
-We found no earlier proof of the displayed higher-moment conversion or a result implying the stated general exponent and its two-list application. This is a literature assessment. Database coverage is incomplete, and equivalent formulations and new postings can be missed. The prior theorem numbers refer to the specific linked editions. Recent preprints and repositories are cited as such. This preprint has not been peer reviewed.
+We found no earlier proof of the displayed higher-moment conversion or a result implying the stated general lower-bound exponent and its two-list specialization. This is a literature assessment. Database coverage is incomplete, and equivalent formulations and new postings can be missed. The prior theorem numbers refer to the specific linked editions. Recent preprints and repositories are cited as such. This preprint has not been peer reviewed.

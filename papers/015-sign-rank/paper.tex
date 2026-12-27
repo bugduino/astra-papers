@@ -11,11 +11,11 @@
 \definecolor{link}{HTML}{006660}
 \hypersetup{colorlinks=true,urlcolor=link,linkcolor=link,citecolor=link,
  pdftitle={Higher moments and the sign-rank of pattern matrices},
- pdfauthor={William Bergamo},pdfsubject={Astra Papers 015. Research preprint. Partial Lean verification. No peer review.}}
+ pdfauthor={William Bergamo},pdfsubject={Astra Papers 015, version 2. Research preprint. Partial Lean verification. No peer review.}}
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[L]{\small\color{ink}Higher moments and the sign-rank of pattern matrices}
 \fancyhead[R]{\small\color{ink}William Bergamo}
-\fancyfoot[L]{\small\color{ink}Astra Papers \enspace / \enspace 015\enspace / \enspace Preprint v1}
+\fancyfoot[L]{\small\color{ink}Astra Papers \enspace / \enspace 015\enspace / \enspace Preprint v2}
 \fancyfoot[R]{\small\thepage}
 \renewcommand{\headrulewidth}{0.25pt}
 \newtheorem{theorem}{Theorem}[section]
@@ -44,17 +44,17 @@
   {\large William Bergamo\par}
   {\small\itshape Independent Researcher\par}
   \vspace{2mm}
-  {\small 27 December 2026 \quad / \quad Version 1\par}
+  {\small 28 December 2026 \quad / \quad Version 2\par}
 \end{center}
 \begin{abstract}
-How much can rank increase when a zero versus nonzero test must become a negative versus positive test? For a table of support-rank $s$, squaring gives a sign-rank upper bound of order $s^2$. We exhibit tables requiring $\Omega(s^2/\ln^2 s)$ even when the complementary support also has rank $s$.
+Turning a zero versus nonzero test into a strict sign test can almost square the rank. Comparing entries of two sign lists of length $k$ gives support-rank $2k-1$ for both answers and sign-rank $\Omega(k^2/\ln^2 k)$. Applying Amano's construction in blocks gives an upper bound of $(1+o(1))k^2/\log_2 k$, answering a question from version~1. For each fixed degree bound $d\ge1$ in one list and arbitrary dependence on the other, the minimum rank is $\Theta(k^2/\ln k)$.
 
-The proof bounds sign-rank by higher moments of linear combinations of rows. For a pattern matrix with block width $T$ and an outer function of $\gamma$-smooth threshold degree at least $d$, we obtain
+Our lower bounds use higher moments of linear combinations of rows. For a pattern matrix of block width $T$ and an outer function of $\gamma$-smooth threshold degree at least $d$, we obtain
 \[
   \sr \ \ge\ \left[\gamma^2\left(\frac{T}{2p-1}\right)^d\right]^{p/(p+1)}
   \qquad (p\in\mathbb N,\ 1\le 2p-1\le T).
 \]
-The case $p=1$ recovers the classical $\gamma T^{d/2}$ bound. For fixed $\gamma>0$ and $d$, choosing $p=\lceil\ln T\rceil$ gives a lower bound of order $(T/\ln T)^d$. For every fixed symmetric outer function this determines the limiting exponent exactly. We also obtain a uniform direct product for ordinary rank under prescribed zeros and positive entries.
+At $p=1$ this recovers the classical $\gamma T^{d/2}$ bound. For fixed $\gamma>0$ and $d$, choosing $p=\lceil\ln T\rceil$ gives a lower bound of order $(T/\ln T)^d$. For every fixed symmetric outer function this determines the limiting exponent exactly. We also obtain a uniform direct product for ordinary rank under prescribed zeros and positive entries.
 \end{abstract}
 \noindent\textit{Status.} Research preprint. No peer review. A Lean proof covers the general strict-sign moment inequality. Section~\ref{sec:scope} specifies the remaining written proofs and the role of AI.
 
@@ -69,9 +69,9 @@ A real matrix of rank $r$ expresses each entry as an inner product of a row vect
 \end{itemize}
 The product table has high rank, but we are free to change the magnitude at every position. Could a clever choice make the strict test as cheap as the support test?
 
-\subsection{Two main results}
+\subsection{Main results}
 
-For a Boolean matrix $E$, let $\su(E)$ be the minimum real rank of a support representation and $\sr(E)$ the minimum real rank of a strict sign representation. For a sign matrix $S$ we use $\sr(S)$ for the least rank of $A$ with $A_{ix}S_{ix}>0$ everywhere. Thus $\sr(E)=\sr(2E-\mathbf 1)$, where $\mathbf 1$ is the all-ones matrix. All matrices here are finite and nonempty. We use natural logarithms.
+For a Boolean matrix $E$, let $\su(E)$ be the minimum real rank of a support representation and $\sr(E)$ the minimum real rank of a strict sign representation. For a sign matrix $S$ we use $\sr(S)$ for the least rank of $A$ with $A_{ix}S_{ix}>0$ everywhere. Thus $\sr(E)=\sr(2E-\mathbf 1)$, where $\mathbf 1$ is the all-ones matrix. All matrices here are finite and nonempty. We use natural logarithms unless the base is shown.
 
 If $s=\su(E)$, square a realizing matrix entrywise. Expanding the square of a sum of $s$ separated terms uses at most $\binom{s+1}{2}$ terms. Subtract a small positive constant from every entry to obtain
 \begin{equation}\label{eq:square}
@@ -80,16 +80,17 @@ If $s=\su(E)$, square a realizing matrix entrywise. Expanding the square of a su
 This standard conversion underlies the decision-tree bound of G\"o\"os, Harms, Imbach and Sokolov~\cite[Section 2]{ghis}. Its exponent is necessary.
 
 \begin{theorem}\label{th:lists}
-For $k\ge2$,
+For $k\ge2$, $\su(E_k)=\su(\mathbf1-E_k)=2k-1$. For every integer $1\le b\le k$,
 \[
- \su(E_k)=\su(\mathbf1-E_k)=2k-1,\qquad
- \left(\frac{k}{e(2\lceil\ln k\rceil-1)}\right)^2
- \le \sr(E_k)\le k^2 .
+ \max\left\{2k-1,\left(\frac{k}{e(2\lceil\ln k\rceil-1)}\right)^2\right\}
+ \le \sr(E_k)\le \lceil k/b\rceil\bigl(k+2^{b-1}-1\bigr).
 \]
-In particular no fixed exponent below two can replace two in a universal polynomial upper bound in terms of support-rank.
+In particular $\sr(E_k)\le (1+o(1))k^2/\log_2 k$, while no fixed exponent below two suffices in the general support-rank conversion.
 \end{theorem}
 
-The general result concerns a \emph{pattern matrix}. One party has $n$ blocks of $T$ bits. The other chooses one bit from each block and can flip each selected bit. A fixed rule $f$ supplies the answer. In sign notation, the rows are $(I,w)\in[T]^n\times\cube^n$, the columns are $x\in\cube^{n\times T}$, and
+Version~1 asked if a positive constant times $k^2$ is necessary for $E_k$. The answer is no. The upper bound applies Amano's theorem on rank-one blocks~\cite[Theorem 2 and (3)]{amano} to short pieces of the second list. This leaves one logarithmic factor between the bounds for $E_k$. It does not improve~\eqref{eq:square} for arbitrary tables.
+
+The general lower bound concerns a \emph{pattern matrix}. One party has $n$ blocks of $T$ bits. The other chooses one bit from each block and can flip each selected bit. A fixed rule $f$ supplies the answer. In sign notation, the rows are $(I,w)\in[T]^n\times\cube^n$, the columns are $x\in\cube^{n\times T}$, and
 \[
  P_{f,T}((I,w),x)=f(w_1x_{1,I_1},\dots,w_nx_{n,I_n}).
 \]
@@ -117,6 +118,16 @@ In particular, for $T\ge2$,
 \end{theorem}
 
 Theorem~\ref{th:lists} uses two-bit parity $f(y)=y_1y_2$ with $\gamma=1$ and $d=2$. The flips only repeat or negate rows. This is the simplest case where the power in the upper bound~\eqref{eq:square} is at issue.
+
+There is a natural restriction under which the order of the new upper bound is exact. Let $R_d(k)$ be the minimum rank of a strict realization $A$ of $E_k$ such that, for every row $(i,j)$ and fixed $v$, the function $u\mapsto A_{(i,j),(u,v)}$ is a polynomial of degree at most $d$ on the sign cube. We may reduce powers using $u_h^2=1$. The coefficients may depend arbitrarily on $v$. The degree condition is on the real entries themselves.
+
+\begin{theorem}\label{th:degree}
+For all integers $k\ge2$ and $d\ge1$,
+\[
+ R_d(k)\ \ge\ \frac{k^2}{3e(4d-1)(2\lceil\ln(k^2)\rceil-1)} .
+\]
+The construction in Theorem~\ref{th:lists} is linear in $u$. Thus $R_d(k)=\Theta_d(k^2/\ln k)$ for every fixed $d\ge1$. The same conclusions hold with the lists interchanged.
+\end{theorem}
 
 \subsection{Where the gain comes from}
 
@@ -333,9 +344,29 @@ On three signs define $f(a,b,c)=a$ if $a=b$ and $f(a,b,c)=ac$ otherwise. The pol
 \begin{proof}[Proof of Theorem~\ref{th:lists}]
 The vectors $e_i+e'_j$ for the sums lie in the hyperplane orthogonal to $(\mathbf1,-\mathbf1)$ in $\R^{2k}$. The vectors $e_i-e'_j$ for the differences lie in the hyperplane orthogonal to $(\mathbf1,\mathbf1)$. This gives both support upper bounds.
 
-Regard the pairs $(i,j)$ as edges of a complete bipartite graph. Those with $i=1$ or $j=1$ form a spanning tree with $2k-1$ edges. Prescribe arbitrary equalities and inequalities on these edges. Assign a sign to the root and determine the rest successively along the tree. In particular, for each edge we can make it the unique yes edge among the tree edges. The corresponding submatrix is diagonal with nonzero diagonal in every support representation. The same holds for the reverse question by making each edge the unique no edge.
+Regard the pairs $(i,j)$ as edges of a complete bipartite graph. Those with $i=1$ or $j=1$ form a spanning tree with $2k-1$ edges. Prescribe arbitrary equalities and inequalities on these edges. Assign a sign to the root and determine the rest successively along the tree. In particular, for each edge we can make it the unique yes edge among the tree edges. The corresponding submatrix is diagonal with nonzero diagonal in every support representation. The same holds for the reverse question by making each edge the unique no edge. Every sign pattern on these tree rows occurs. In a strict realization any nontrivial dependence of those rows would contradict a column whose signs agree with the nonzero coefficients of the dependence. This gives $\sr(E_k)\ge 2k-1$.
 
-The strict sign table is $S_{(i,j),(u,v)}=u_i v_j$. For $f(y_1,y_2)=y_1 y_2$, $P_{f,k}$ consists of these rows, their negatives and repetitions. Such additions preserve sign-rank by copying or negating the representing rows. Uniform $\mu$ satisfies~\eqref{eq:smooth} with $d=2,\gamma=1$. Theorem~\ref{th:pattern} proves the lower bound. The number of rows gives the upper bound.
+The strict sign table is $S_{(i,j),(u,v)}=u_i v_j$. For $f(y_1,y_2)=y_1 y_2$, $P_{f,k}$ consists of these rows, their negatives and repetitions. Such additions preserve sign-rank by copying or negating the representing rows. Uniform $\mu$ satisfies~\eqref{eq:smooth} with $d=2,\gamma=1$. Theorem~\ref{th:pattern} gives the second lower bound.
+
+\smallskip
+\noindent\emph{Amano's construction on a block.}
+Partition the second indices $j$ into $\lceil k/b\rceil$ sets $J$ of at most $b$ positions. Keep every column. On one such set, write $v|_J=\sigma w$ where $\sigma$ is its first sign and $w$ starts with $+1$. There are $q=2^{|J|-1}$ possible $w$. Group the rows by $i$ and columns by $w$. In any one of these $kq$ cells the sign factors as
+\[
+                            u_i v_j=w_j(\sigma u_i).
+\]
+The first factor depends only on the row within the cell, the second only on the column. Amano's theorem~\cite[Theorem 2]{amano} therefore gives rank at most $k+q-1$ in sign. Equivalently, his Kronecker bound~\cite[(3)]{amano} applies after removing opposite and duplicate patterns.
+
+We spell out Amano's vectors~\cite[(2)]{amano} to track the degree. Number the first indices $i$ from $0$ to $k-1$ and the patterns $w^a$ from $a=0$ to $q-1$. Extend $w^a_j$ by zero outside this range of $a$ and $u_i$ by zero outside its index range. For $s=0,\ldots,k+q-2$ take
+\[
+ X_{ij}(s)=w^{s-i}_j\,2^{-(s-2i)^2},\qquad
+ Y_{u,v}(s)=\sigma u_{s-a}\,2^{-(s-2a)^2},
+ \qquad v|_J=\sigma w^a.
+\]
+At $s=i+a$ the product has sign $w^a_j\sigma u_i$ and magnitude $2^{-2(i-a)^2}$. At distance $h\ge1$ from that index the ratio to this magnitude is at most $4^{-h^2}$. The other terms together have relative absolute sum at most $2\sum_{h\ge1}4^{-h}=2/3$. Thus the inner product has strict sign $u_i v_j$ and is linear in $u$ for fixed $v$.
+
+Stack these matrices vertically in the original column order. Equivalently, concatenate the column vectors and give each row zeros outside its own block. The total dimension is the sum of the block dimensions even though every block reads the same $u,v$. A shorter last block only reduces $q$. For instance, $k=16$ and $b=4$ give four blocks of dimension at most $16+8-1=23$, hence at most 92 dimensions for all 256 rows.
+
+For all sufficiently large $k$, take $b=\lfloor\log_2 k-\log_2\log_2 k\rfloor$. Then $b\sim\log_2 k$, $2^{b-1}=O(k/\log_2 k)$ and $\lceil k/b\rceil\sim k/\log_2 k$. Substitution gives the stated asymptotic upper bound.
 \end{proof}
 
 \paragraph{A small case where the rank drops.}
@@ -347,7 +378,53 @@ For $k=2$, with both lists $(+1,-1)$, the four rows in order $11,12,21,22$ give
  u_i v_j&1&-1&-1&1
 \end{array}
 \]
-Every column $c$ of the product table has product $+1$. Fix $b=(1,1,1,-1)$. Both signs occur among the four numbers $b_i c_i$ because their product is $-1$. Replace $c_i$ by $c_i$ times the number of opposite signs to $b_i c_i$ in that list. The total positive and negative contributions to the inner product with $b$ now cancel. All resulting columns lie in $b^\perp$, so the strict rank is at most three. On the three tree rows, every sign pattern occurs. Any linear dependence would contradict a column whose signs agree with the nonzero coefficients of that dependence. Thus the strict rank is exactly three. Counting the four independent unweighted rows would have overstated the minimum.
+Every column $c$ of the product table has product $+1$. Fix $b=(1,1,1,-1)$. Both signs occur among the four numbers $b_i c_i$ because their product is $-1$. Replace $c_i$ by $c_i$ times the number of opposite signs to $b_i c_i$ in that list. The total positive and negative contributions to the inner product with $b$ now cancel. All resulting columns lie in $b^\perp$, so the strict rank is at most three. The tree lower bound gives three as well. Thus the strict rank is exactly three. Counting the four independent unweighted rows would have overstated the minimum.
+
+\subsection{A matching order with bounded degree in one list}
+
+The general proof uses the same moment order on both lists. A degree bound lets us use a much smaller moment on one of them. To retain that advantage, the column rescaling must be constant in $u$ for each fixed $v$.
+
+\begin{proof}[Proof of Theorem~\ref{th:degree}]
+Let $M=k^2$ and fix an admissible $A$ of rank $r$. Write $\alpha=(i,j)$ for a row. The positive matrix $g_{\alpha v}=\E_u|A_{\alpha,(u,v)}|$ has rank at most $M$ by its row count. Apply Lemma~\ref{lem:balance} to $g$, and multiply the normalized result by $2^k$ to pass from sums to means. Apply these same positive row factors and $v$-dependent column factors to $A$. Neither its rank nor its degree in $u$ changes. Using $A,g$ for the scaled matrices, we have
+\[
+           \E_v g_{\alpha v}=1,\qquad 0<g_{\alpha v}\le M.
+\]
+All averages here use independent uniform sign lists. Define the $M$ by $M$ matrix
+\[
+     H_{\alpha,(h,\ell)}=\E_{u,v} A_{\alpha,(u,v)}u_h v_\ell .
+\]
+It is a right multiple of $A$, so $\rk H\le r$. Each diagonal entry is one by the prescribed signs and the normalization.
+
+Fix $\alpha,v$ and let $f(u)=A_{\alpha,(u,v)}$. Lemma~\ref{lem:cube} with moment four gives $\|f\|_4\le3^{d/2}\|f\|_2$. By H\"older interpolation,
+$\|f\|_2\le\|f\|_1^{1/3}\|f\|_4^{2/3}$, hence $\|f\|_2\le3^d\|f\|_1$. For any positive integer $t$, interpolating between $1$ and $2$ with weight $1/t$ on the latter gives
+\[
+      \|f\|_{2t/(2t-1)}\le3^{d/t}\|f\|_1=3^{d/t}g_{\alpha v}.
+\]
+Test row $\alpha$ of $H$ against any real $k$ by $k$ matrix $Z$ of Frobenius norm one. At fixed $v$, H\"older's inequality and Lemma~\ref{lem:cube} for the linear form $u^\top Zv$ give
+\[
+    |\E_u f(u)\,u^\top Zv|
+       \le 3^{d/t}g_{\alpha v}\sqrt{2t-1}\,\|Zv\|_2 .
+\]
+For the average in $v$, take any positive integer $p$. Jensen's inequality for the probability weights $2^{-k}g_{\alpha v}$ and the cap give
+\[
+   \E_v g_{\alpha v}\|Zv\|_2
+    \le M^{1/(2p)}\bigl(\E_v\|Zv\|_2^{2p}\bigr)^{1/(2p)}.
+\]
+Writing $z_h$ for the rows of $Z$, the triangle inequality in $L^p$ and the linear case of Lemma~\ref{lem:cube} yield
+\[
+  \bigl(\E_v\|Zv\|_2^{2p}\bigr)^{1/p}
+  \le \sum_h\|\langle z_h,v\rangle\|_{2p}^2
+  \le (2p-1)\sum_h\|z_h\|_2^2=2p-1.
+\]
+Taking the supremum over $Z$ bounds every squared row norm of $H$ by
+$3^{2d/t}(2t-1)M^{1/p}(2p-1)$. Lemma~\ref{lem:diag} therefore gives
+\[
+ M\le r\,3^{2d/t}(2t-1)M^{1/p}(2p-1).
+\]
+Set $t=2d$ and $p=\lceil\ln M\rceil$, so $M^{1/p}\le e$. The block construction above gives the upper bound. Exchanging the two lists and the corresponding row indices preserves the problem.
+\end{proof}
+
+The signs alone allow entries of full degree. For example, multiply each column of the literal product table by $2+\prod_{h=2}^k u_h$. The signs and rank stay fixed, but rows with $i=1$ now have degree $k$ in $u$. Applying Theorem~\ref{th:degree} to an unrestricted minimum would require a separate argument controlling the degree.
 
 \subsection{The cost of several oracle queries}
 
@@ -440,11 +517,11 @@ already has the correct signs and rank at most $bk^2+1$. For the original suppor
 
 \section{Scope, verification and attribution}\label{sec:scope}
 
-The estimates determine the exponent in the support conversion and for fixed symmetric profiles. They leave logarithmic gaps. We do not know whether $\sr(E_k)$ is bounded below by a positive constant times $k^2$. The results do not settle the analogous lifting question for general threshold degree without smoothness. They concern exact signs and prescribed zeros, with no error probability in the entries. They imply no separation of general complexity classes.
+The block construction rules out a quadratic lower bound for $E_k$, answering the question in Section~6 of version~1. The unrestricted bounds here still differ by one factor of order $\ln k$. Any sequence of realizations of rank $o(k^2/\ln k)$ would need degrees tending to infinity in both lists. The worst-case conversion over all tables of support-rank $s$ is a separate problem. We determine the exponent in that conversion and for each fixed symmetric profile. The lifting bound assumes smoothness. Our bounds concern exact signs and prescribed zeros, with no error probability in the entries. They imply no separation of general complexity classes.
 
-The accompanying Lean 4.19.0 file \texttt{SignRank.lean} proves Theorem~\ref{th:moment} in integral-power form. More precisely, for any $K\ge0$ bounding $K_p(B)^2$ via the homogeneous moment inequality, it proves $(M\gamma^2)^p\le r(Kr)^p$. The proof includes normalization, the diagonal estimate and Proposition~\ref{prop:cap}. It also proves the algebraic implication of the pattern moment bound and two ingredients of the Fourier estimate. Lemma~\ref{lem:cube}, the complete mask expansion and norm estimate, the pattern applications, the sparse normalization and the direct product rely on the written proofs. The Lean guide maps the individual statements and their assumptions. Exact finite computations test examples, identities and boundary cases. They cannot establish the universal claims.
+The accompanying Lean 4.19.0 file \texttt{SignRank.lean} proves Theorem~\ref{th:moment} in integral-power form. More precisely, for any $K\ge0$ bounding $K_p(B)^2$ via the homogeneous moment inequality, it proves $(M\gamma^2)^p\le r(Kr)^p$. The proof includes normalization, the diagonal estimate and Proposition~\ref{prop:cap}. It also proves the algebraic implication of the pattern moment bound and two ingredients of the Fourier estimate. The block construction in Theorem~\ref{th:lists}, Theorem~\ref{th:degree}, Lemma~\ref{lem:cube}, the complete mask expansion and norm estimate, the pattern applications, the sparse normalization and the direct product rely on the written proofs. The Lean guide maps the individual statements and their assumptions. Exact finite computations test examples, identities and boundary cases. They cannot establish the universal claims.
 
-William Bergamo directed the investigation. OpenAI Astra in Codex developed the mathematical arguments, conducted the literature search and prepared the text, code and Lean proofs under that direction. Earlier AI-assisted work on nonnegative matrices supplied the scaling and direct-product questions. The strict-sign argument and the pattern-matrix application emerged during the subsequent review. No human proof check is asserted. This draft has not been peer reviewed.
+William Bergamo directed the investigation. OpenAI Astra in Codex developed the mathematical arguments, conducted the literature search and prepared the text, code and Lean proofs under that direction. Earlier AI-assisted work on nonnegative matrices supplied the scaling and direct-product questions. The strict-sign argument and the pattern-matrix application emerged during the subsequent review. Further AI-assisted analysis for version~2 applied Amano's construction to the two-list example and developed the degree-restricted lower bound. A separate AI review challenged both bounds for the two-list example. No human proof check is asserted. This draft has not been peer reviewed.
 
 
 \begin{thebibliography}{99}
@@ -453,6 +530,10 @@ William Bergamo directed the investigation. OpenAI Astra in Codex developed the 
 \bibitem{afk} A. Ada, O. Fawzi and R. Kulkarni.
 \href{https://arxiv.org/abs/1704.03176v1}{On the spectral properties of symmetric functions}.
 arXiv:1704.03176v1, 2017, Section 4.
+
+\bibitem{amano} K. Amano.
+\href{https://hexagonmath.org/pdf/2612.00218v1}{The sign-rank of Sylvester Hadamard matrices is $\Theta(\sqrt N)$}.
+Hexagon 2612.00218v1, 2026, Theorem 2 and equations (2)--(3).
 
 \bibitem{forster} J. Forster.
 \href{https://doi.org/10.1016/S0022-0000(02)00019-3}{A linear lower bound on the unbounded error probabilistic communication complexity}.
