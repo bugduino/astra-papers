@@ -1,0 +1,15 @@
+signed scaling, matrices and halvings 18 609
+strict sign compression, k=2, rank 3, halvings 58
+index supports, tree restrictions and balanced-slice embedding, k=1..5
+two-block rank, strict separator rank and halvings 16 7 22
+exact Walsh, Parseval and even moments 2 4 2 64 256
+exact Walsh, Parseval and even moments 4 2 2 256 256
+exact Walsh, Parseval and even moments 3 3 2 216 512
+strict vs weak threshold control passed
+symmetric profiles including constants, n=1..8 1020
+limited independence, k,p,bits 5 1 8
+limited independence, k,p,bits 8 2 15
+limited independence, k,p,bits 10 2 18
+padding feasibility for all target distances, N=4..109
+oracle parity and mask signs for q=1..5
+all finite checks passed

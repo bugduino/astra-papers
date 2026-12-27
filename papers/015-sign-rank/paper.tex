@@ -1,0 +1,504 @@
+\documentclass[11pt,a4paper]{article}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools}
+\usepackage[hmargin=27mm,vmargin=25mm,headheight=15pt,headsep=7mm]{geometry}
+\usepackage{microtype,booktabs,xcolor,fancyhdr}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{153D47}
+\definecolor{link}{HTML}{006660}
+\hypersetup{colorlinks=true,urlcolor=link,linkcolor=link,citecolor=link,
+ pdftitle={Higher moments and the sign-rank of pattern matrices},
+ pdfauthor={William Bergamo},pdfsubject={Astra Papers 015. Research preprint. Partial Lean verification. No peer review.}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Higher moments and the sign-rank of pattern matrices}
+\fancyhead[R]{\small\color{ink}William Bergamo}
+\fancyfoot[L]{\small\color{ink}Astra Papers \enspace / \enspace 015\enspace / \enspace Preprint v1}
+\fancyfoot[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.25pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\sr}{\operatorname{sr}}
+\newcommand{\su}{\operatorname{rk}_0}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\cube}{\{-1,1\}}
+\newcommand{\nn}[1]{\left\lVert #1\right\rVert}
+\newcommand{\abs}[1]{\left|#1\right|}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks[1]
+\fancypagestyle{opening}{\fancyhead{}\renewcommand{\headrulewidth}{0pt}}
+\begin{document}
+\thispagestyle{opening}
+\begin{center}
+  {\small\sffamily\color{link} ASTRA PAPERS \quad / \quad 015 \quad / \quad PREPRINT\par}
+  \vspace{4mm}
+  {\LARGE\bfseries\color{ink}Higher moments and the sign-rank\\[1mm] of pattern matrices\par}
+  \vspace{4mm}
+  {\large William Bergamo\par}
+  {\small\itshape Independent Researcher\par}
+  \vspace{2mm}
+  {\small 27 December 2026 \quad / \quad Version 1\par}
+\end{center}
+\begin{abstract}
+How much can rank increase when a zero versus nonzero test must become a negative versus positive test? For a table of support-rank $s$, squaring gives a sign-rank upper bound of order $s^2$. We exhibit tables requiring $\Omega(s^2/\ln^2 s)$ even when the complementary support also has rank $s$.
+
+The proof bounds sign-rank by higher moments of linear combinations of rows. For a pattern matrix with block width $T$ and an outer function of $\gamma$-smooth threshold degree at least $d$, we obtain
+\[
+  \sr \ \ge\ \left[\gamma^2\left(\frac{T}{2p-1}\right)^d\right]^{p/(p+1)}
+  \qquad (p\in\mathbb N,\ 1\le 2p-1\le T).
+\]
+The case $p=1$ recovers the classical $\gamma T^{d/2}$ bound. For fixed $\gamma>0$ and $d$, choosing $p=\lceil\ln T\rceil$ gives a lower bound of order $(T/\ln T)^d$. For every fixed symmetric outer function this determines the limiting exponent exactly. We also obtain a uniform direct product for ordinary rank under prescribed zeros and positive entries.
+\end{abstract}
+\noindent\textit{Status.} Research preprint. No peer review. A Lean proof covers the general strict-sign moment inequality. Section~\ref{sec:scope} specifies the remaining written proofs and the role of AI.
+
+\section{How expensive is a change of convention?}
+
+Take two lists of signs $u,v\in\cube^k$. For each pair of indices $i,j\in[k]=\{1,\dots,k\}$ ask whether $u_i=v_j$. Put the $k^2$ questions on the rows of a table $E_k$ and all $2^{2k}$ pairs of lists on its columns. Write $1$ for yes and $0$ for no.
+
+A real matrix of rank $r$ expresses each entry as an inner product of a row vector and a column vector in $\R^r$. Consider two ways of reading such an inner product.
+\begin{itemize}
+\item In a \emph{support representation} it must vanish exactly on the no entries. For $E_k$ use $u_i+v_j$. For the reverse question use $u_i-v_j$.
+\item In a \emph{strict sign representation} it must be positive for yes and negative for no. The product $u_i v_j$ works. Its $k^2$ rows are mutually orthogonal as functions of the two lists.
+\end{itemize}
+The product table has high rank, but we are free to change the magnitude at every position. Could a clever choice make the strict test as cheap as the support test?
+
+\subsection{Two main results}
+
+For a Boolean matrix $E$, let $\su(E)$ be the minimum real rank of a support representation and $\sr(E)$ the minimum real rank of a strict sign representation. For a sign matrix $S$ we use $\sr(S)$ for the least rank of $A$ with $A_{ix}S_{ix}>0$ everywhere. Thus $\sr(E)=\sr(2E-\mathbf 1)$, where $\mathbf 1$ is the all-ones matrix. All matrices here are finite and nonempty. We use natural logarithms.
+
+If $s=\su(E)$, square a realizing matrix entrywise. Expanding the square of a sum of $s$ separated terms uses at most $\binom{s+1}{2}$ terms. Subtract a small positive constant from every entry to obtain
+\begin{equation}\label{eq:square}
+                    \sr(E)\le \binom{s+1}{2}+1 .
+\end{equation}
+This standard conversion underlies the decision-tree bound of G\"o\"os, Harms, Imbach and Sokolov~\cite[Section 2]{ghis}. Its exponent is necessary.
+
+\begin{theorem}\label{th:lists}
+For $k\ge2$,
+\[
+ \su(E_k)=\su(\mathbf1-E_k)=2k-1,\qquad
+ \left(\frac{k}{e(2\lceil\ln k\rceil-1)}\right)^2
+ \le \sr(E_k)\le k^2 .
+\]
+In particular no fixed exponent below two can replace two in a universal polynomial upper bound in terms of support-rank.
+\end{theorem}
+
+The general result concerns a \emph{pattern matrix}. One party has $n$ blocks of $T$ bits. The other chooses one bit from each block and can flip each selected bit. A fixed rule $f$ supplies the answer. In sign notation, the rows are $(I,w)\in[T]^n\times\cube^n$, the columns are $x\in\cube^{n\times T}$, and
+\[
+ P_{f,T}((I,w),x)=f(w_1x_{1,I_1},\dots,w_nx_{n,I_n}).
+\]
+We take $n,T\ge1$. For any real $\phi$ on the $n$-cube the same formula defines $P_{\phi,T}$. This orientation transposes the convention of Sherstov and Wu~\cite{sw}.
+
+Write $\chi_S(y)=\prod_{j\in S}y_j$ for $S\subseteq[n]$. A sign function $f$ has \emph{$\gamma$-smooth threshold degree at least $d$} if there is a probability distribution $\mu$ with
+\begin{equation}\label{eq:smooth}
+ \mu(y)\ge\gamma 2^{-n}\quad\text{for every }y,\qquad
+ \sum_y \mu(y) f(y)\chi_S(y)=0\quad (|S|<d).
+\end{equation}
+We use $0<\gamma\le1$ and integers $0\le d\le n$. The second condition says that a signed weighting cancels every low-degree monomial. The first prevents the weighting from ignoring any input.
+
+\begin{theorem}\label{th:pattern}
+Under \eqref{eq:smooth}, for every positive integer $p$ with $2p-1\le T$,
+\begin{equation}\label{eq:lift}
+ \sr(P_{f,T})\ge
+ \left[\gamma^2\left(\frac{T}{2p-1}\right)^d\right]^{p/(p+1)} .
+\end{equation}
+In particular, for $T\ge2$,
+\begin{equation}\label{eq:growth}
+ \sr(P_{f,T})\ge
+ \max\left\{\gamma T^{d/2},\
+       \gamma^2\left(\frac{T}{e(2\lceil\ln T\rceil-1)}\right)^d\right\}.
+\end{equation}
+\end{theorem}
+
+Theorem~\ref{th:lists} uses two-bit parity $f(y)=y_1y_2$ with $\gamma=1$ and $d=2$. The flips only repeat or negate rows. This is the simplest case where the power in the upper bound~\eqref{eq:square} is at issue.
+
+\subsection{Where the gain comes from}
+
+The spectral argument of Forster and its extensions~\cite{forster,fk,rs} compare a sign realization with a real witness of the prescribed signs. Sherstov's pattern matrix method~\cite{pattern,symmetric} makes the spectral norm of an appropriate witness small. This gives the first term in~\eqref{eq:growth}, as stated in Sherstov and Wu~\cite[Theorem B.4]{sw}.
+
+Our starting point is that the spectral norm measures only a second moment. We need to control how much a row of a low-rank realization can concentrate on the rare columns where a witness is large. Positive rescaling makes every absolute row sum one while limiting the mass on any column. A $2p$-th moment then charges only the $p$-th root of the rank in the squared estimate. On the cube, hypercontractivity bounds that moment. The flips make the Fourier estimate uniform in $n$.
+
+For example, at $T=10\,000$, $d=2$ and $\gamma=1$, the old bound gives $10\,000$. Taking $p=10$ in~\eqref{eq:lift} gives $(10\,000/19)^{20/11}>88\,000$. Both numbers are lower bounds. The choice $p=1$ remains useful for small $\gamma$ or small $T$.
+
+Section~\ref{sec:moment} proves the matrix inequality. Section~\ref{sec:pattern} proves the lift and determines the power of $T$ for fixed symmetric rules. Section~\ref{sec:tests} treats the two-list example, several oracle queries and exact Hamming distance. Section~\ref{sec:zeros} explains why exact zeros give a different result for conjunctions.
+
+
+\section{A rank bound from even moments}\label{sec:moment}
+
+Let $B$ be an $M$ by $m$ real matrix. Throughout this section averages are uniform over its $m$ columns. Put
+\begin{equation}\label{eq:k}
+ K_p(B)=\sup_{\sum_i z_i^2=1}
+          \left(\E_x\left|\sum_i z_i B_{ix}\right|^{2p}\right)^{1/(2p)} .
+\end{equation}
+This convention uses the ordinary Euclidean norm on the coefficients and a probability norm on the resulting function.
+
+\begin{theorem}[Moment bound]\label{th:moment}
+Let $A$ be real of rank $r$ with no zero entries. Suppose $A$ and $B$ have the same size and for some $\gamma>0$,
+\begin{equation}\label{eq:align}
+                  A_{ix} B_{ix}\ge\gamma |A_{ix}|\quad\text{for all }i,x .
+\end{equation}
+For every integer $p\ge1$,
+\begin{equation}\label{eq:main}
+                 r^{1+1/p}\ \ge\ M\gamma^2/K_p(B)^2 .
+\end{equation}
+\end{theorem}
+
+For $p=1$, $K_1(B)=\|B\|_{\rm op}/\sqrt m$, so the bound is
+$r\ge\gamma\sqrt{Mm}/\|B\|_{\rm op}$. If $B$ has orthonormal rows under uniform probability, this gives only $\sqrt M$ when $\gamma=1$. If all unit combinations have moderate higher moments, \eqref{eq:main} can give almost $M$.
+
+\subsection{Two linear algebra facts}
+
+\begin{lemma}\label{lem:diag}
+For a real $M$ by $M$ matrix $H$, some $i$ satisfies
+\[
+               M H_{ii}^2\le \rk(H)\sum_j H_{ij}^2 .
+\]
+\end{lemma}
+\begin{proof}
+Choose an orthonormal basis $b_1,\dots,b_a$ of the row space, with $a=\rk(H)$. The average over $i$ of $\sum_\ell b_\ell(i)^2$ is $a/M$. Choose an index where it is at most that average. Expand row $i$ in the basis and apply Cauchy--Schwarz to its $i$th coordinate. The sum of squares of the expansion coefficients is the squared row norm.
+\end{proof}
+
+\begin{lemma}\label{lem:quiet}
+If $F$ has $m$ columns, rank at most $r$ and $\sum_x |F_{ix}|\le1$ in every row, then some column has all entries of magnitude at most $r/m$.
+\end{lemma}
+\begin{proof}
+If $r=0$ the matrix vanishes. Otherwise write $b_x=\max_i|F_{ix}|$ and suppose every $b_x>r/m$. Select a maximizing row $i(x)$ for each column. The $m$ by $m$ matrix $H_{xy}=F_{i(x),y}/F_{i(y),y}$ has diagonal one, rank at most $r$ and entries of magnitude at most one. Every row satisfies
+\[
+       \sum_y H_{xy}^2\le\sum_y |H_{xy}|
+            \le\frac{\sum_y |F_{i(x),y}|}{\min_y b_y}<m/r .
+\]
+This contradicts Lemma~\ref{lem:diag}.
+\end{proof}
+
+A stronger packing statement appears in Lavi~\cite[Corollary 3.2]{lavi}. We give this short argument because the same diagonal estimate also proves the moment bound.
+
+\subsection{Balancing a signed matrix}
+
+\begin{lemma}\label{lem:balance}
+Positive row and column scalings of $A$ in Theorem~\ref{th:moment} give a matrix $F$ such that
+\[
+                 \sum_x |F_{ix}|=1,\qquad |F_{ix}|\le r/m.
+\]
+\end{lemma}
+\begin{proof}
+Let $c=r/m>0$. For a vector $w\in[0,1]^m$ write
+$L_i(w)=\sum_x |A_{ix}|w_x$. Minimize $\sum_x w_x$ subject to the following conditions.
+\begin{enumerate}
+\item At least one weight equals one.
+\item For each $x$, either $w_x=1$ or there is a row $i$ with
+\begin{equation}\label{eq:mark}
+                  |A_{ix}|w_x\ge c L_i(w).
+\end{equation}
+\end{enumerate}
+These are closed conditions, using finite unions and intersections. The all-ones vector is feasible. A minimizer exists by compactness. Every $L_i(w)$ is positive because $A$ has no zero entries. Then \eqref{eq:mark} forces every decreased weight to be positive too.
+
+Suppose a row $i$ and column $x$ satisfy $|A_{ix}|w_x>cL_i(w)$. Reduce $w_x$ to a number strictly between $cL_i(w)/|A_{ix}|$ and $w_x$, keeping the other weights fixed. Call the new vector $v$. All row denominators strictly decrease. The changed column still has a strict witness in row $i$. Every other weight below one now has a strict witness as well, since the left side in its witness inequality stayed fixed.
+
+Why must some weight still be one? Otherwise each column of the matrix
+$A_{jy}v_y/L_j(v)$ has an absolute entry greater than $c$. Its rank is $r$ and all absolute row sums are one, contradicting Lemma~\ref{lem:quiet}. Thus $v$ is feasible with smaller total weight, a contradiction. Taking $F_{ix}=A_{ix}w_x/L_i(w)$ proves the lemma.
+\end{proof}
+
+The proof normalizes absolute row sums but never replaces the matrix by its entrywise absolute value. For example, the rows $(1,1,1)$, $(1,-1,2)$ and $(2,0,3)$ have rank two, whereas their absolute values have rank three.
+
+\subsection{From a cap to a moment}
+
+\begin{proposition}\label{prop:cap}
+Suppose $F$ has absolute row sums one, entries of magnitude at most $D/m$ and satisfies \eqref{eq:align} in place of $A$. Zeros are allowed. Then
+\begin{equation}\label{eq:balanced}
+             (M\gamma^2)^p \le D \left(K_p(B)^2\,\rk(F)\right)^p .
+\end{equation}
+\end{proposition}
+\begin{proof}
+Let $H=FB^\top$. Each diagonal entry is at least $\gamma$, and $\rk(H)\le\rk(F)$. Fix any row $i$ and coefficients $z$. With $Q(x)=\sum_j B_{jx}z_j$, the triangle inequality and Jensen's inequality give
+\begin{align*}
+ \left|\sum_j H_{ij}z_j\right|^{2p}
+ &=\left|\sum_x F_{ix}Q(x)\right|^{2p}\\
+ &\le \sum_x |F_{ix}|\,|Q(x)|^{2p}
+ \le D\,\E_x |Q(x)|^{2p}
+ \le D K_p(B)^{2p}\left(\sum_j z_j^2\right)^p .
+\end{align*}
+The middle step is where the entry cap matters. Take $z$ equal to the $i$th row of $H$ and put $L=\sum_j H_{ij}^2$. We obtain $L^{2p}\le D K_p(B)^{2p} L^p$, hence $L^p\le D K_p(B)^{2p}$. Apply this to the row from Lemma~\ref{lem:diag}, for which $M\gamma^2\le \rk(F)L$. This proves \eqref{eq:balanced}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:moment}]
+Use Lemma~\ref{lem:balance}. Positive scalings preserve rank and \eqref{eq:align}. Put $D=r$ in Proposition~\ref{prop:cap} and take $p$th roots.
+\end{proof}
+
+
+\section{The Fourier estimate for pattern matrices}\label{sec:pattern}
+
+For a function $Q$ on a sign cube write $\widehat Q(U)=\E_x Q(x)\chi_U(x)$. The characters form an orthonormal basis by independence and counting. We need the following standard even-moment form of the Bonami--Beckner inequality~\cite[Chapter 9]{odonnell}. We include the proof to specify all constants.
+
+\begin{lemma}\label{lem:cube}
+For integer $p\ge1$ and the uniform probability measure,
+\[
+                 \|Q\|_{2p}^2\le
+                 \sum_U (2p-1)^{|U|}\widehat Q(U)^2 .
+\]
+\end{lemma}
+\begin{proof}
+For $0\le j\le p$,
+\[
+ \frac{\binom{2p}{2j}}{\binom p j}
+       =\prod_{h=0}^{j-1}\frac{2p-2h-1}{2h+1}\le(2p-1)^j .
+\]
+Average $(a+bc)^{2p}$ over one uniform sign $b$. Odd powers cancel, so the coefficient comparison gives an upper bound $(a^2+(2p-1)c^2)^p$. Write $Q=A+bC$ in its last variable. Apply this bound conditionally and use the triangle inequality for the $L^p$ norm of $A^2+(2p-1)C^2$. We obtain $\|Q\|_{2p}^2\le \|A\|_{2p}^2+(2p-1)\|C\|_{2p}^2$. Induct on the number of bits starting with constants. The coefficients of $C$ acquire the extra factor for the last bit.
+\end{proof}
+
+\begin{lemma}\label{lem:mask}
+Let $M=(2T)^n$ be the row count of $P_{\phi,T}$. Then
+\begin{equation}\label{eq:mask}
+ K_p(P_{\phi,T})^2\le M\max_{S\subseteq[n]}
+      \left\{|\widehat\phi(S)|^2
+             \left(\frac{2p-1}{T}\right)^{|S|}\right\}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Take real coefficients $z_{I,w}$ with $\sum_{I,w}z_{I,w}^2=1$. Perform the orthogonal Fourier transform in the mask variable only,
+\[
+ b_{I,S}=2^{-n/2}\sum_w z_{I,w}\chi_S(w),
+       \qquad \sum_{I,S} b_{I,S}^2=1 .
+\]
+Put $Q(x)=\sum_{I,w} z_{I,w}P_{\phi,T}((I,w),x)$. Expanding $\phi$ in characters gives
+\[
+  Q(x)=2^{n/2}\sum_{S\subseteq[n]}\widehat\phi(S)
+           \sum_{J\in[T]^S}\left(\sum_{I:I|_S=J} b_{I,S}\right)
+                    \prod_{j\in S} x_{j,J_j}.
+\]
+Different pairs $(S,J)$ give distinct monomials. They contain exactly $|S|$ variables. There are $T^{n-|S|}$ choices of $I$ extending each $J$, so Cauchy--Schwarz gives
+\[
+ \sum_J\left(\sum_{I:I|_S=J} b_{I,S}\right)^2
+ \le T^{n-|S|}\sum_I b_{I,S}^2 .
+\]
+Lemma~\ref{lem:cube} now gives
+\[
+  \|Q\|_{2p}^2\le
+   2^n T^n\sum_S |\widehat\phi(S)|^2
+    \left(\frac{2p-1}{T}\right)^{|S|}\sum_I b_{I,S}^2 .
+\]
+The remaining weights sum to one. In particular there is no factor counting the possible sets $S$. Take the supremum over $z$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:pattern}]
+Set $\phi(y)=2^n\mu(y) f(y)$ and $B=P_{\phi,T}$. Every entry of $B$ has magnitude at least $\gamma$ and the sign specified by $P_{f,T}$. Also
+\[
+    \widehat\phi(S)=\sum_y \mu(y) f(y)\chi_S(y).
+\]
+Thus $|\widehat\phi(S)|\le1$ and it vanishes for $|S|<d$. Since $(2p-1)/T\le1$, Lemma~\ref{lem:mask} gives $K_p(B)^2\le M((2p-1)/T)^d$. Apply Theorem~\ref{th:moment} to any strict representative to get~\eqref{eq:lift}.
+
+For~\eqref{eq:growth}, first take $p=1$. Next choose $p=\lceil\ln T\rceil$. For $T=2,3$ this is admissible by inspection, and for $T\ge4$ use $2p-1\le 2\ln T+1\le T$. Finally $T^{1/(p+1)}\le e$, $(2p-1)^{1/(p+1)}\ge1$ and $\gamma^{2p/(p+1)}\ge\gamma^2$.
+\end{proof}
+
+\paragraph{The same lower bound for a composed function.}
+In bit notation let the input to each outer coordinate be the OR of $\ell\ge2$ pairwise ANDs, one bit per party in each pair. The resulting communication matrix contains the pattern matrix for $T=\lfloor\ell/2\rfloor$. One party places each bit next to its complement and sets unused slots to zero. The other party uses a unit vector to select one slot in each block. This is the usual restriction in~\cite[Theorem 2.17]{sw}. Therefore \eqref{eq:lift} also applies to the larger matrix. We do not infer a matching upper bound for it.
+
+\subsection{The exact power for fixed symmetric rules}
+
+A symmetric Boolean rule has a sign profile $D(0),\ldots,D(n)$, where the argument counts minus signs. Let $s$ be the number of consecutive pairs of unequal values in this profile.
+
+\begin{corollary}\label{cor:sym}
+For each fixed symmetric sign function $f$ with $s\ge1$ there is $c_f>0$ such that, for $T\ge2$,
+\[
+     c_f(T/\ln T)^s \le \sr(P_{f,T})\le\sum_{j=0}^s\binom n j T^j .
+\]
+Consequently $\lim_{T\to\infty}\ln\sr(P_{f,T})/\ln T=s$. A constant rule has rank one.
+\end{corollary}
+
+Schlesinger~\cite{schlesinger} gives a full-support dual and the corresponding $T^{s/2}$ lower bound with explicit dependence on the profile. We give an interpolation proof of the existence of the dual. Our assertion about the exponent holds for a fixed profile.
+
+\begin{proof}
+Choose one level $a_j$ from each consecutive run of constant values, so $a_0<\cdots<a_s$. Give level $a_j$ mass proportional to $1/\prod_{h\ne j}|a_j-a_h|$, distributed uniformly within the level. The signs of $\prod_{h\ne j}(a_j-a_h)$ alternate, hence agree with $D(a_j)$ up to one global sign. For any polynomial $q$ of degree less than $s$,
+\[
+               \sum_{j=0}^s \frac{q(a_j)}{\prod_{h\ne j}(a_j-a_h)}=0 .
+\]
+This follows by comparing coefficients of degree $s$ in Lagrange interpolation.
+
+The average of a character on level $a$ is a polynomial in $a$ of degree at most its size. Indeed, expand each sign as one minus twice the indicator of a minus sign. The average of the product of $h$ distinct indicators is $\binom a h/\binom n h$. The displayed identity therefore gives all cancellations in~\eqref{eq:smooth} for $d=s$. Average the distributions uniformly over all choices of the levels. Each input now has strictly positive mass. With $f$ fixed this gives a fixed $\gamma_f>0$. Apply~\eqref{eq:growth}.
+
+For the upper bound put one root halfway across each transition and choose the overall sign of the degree-$s$ polynomial so it agrees with the profile. Substitute the weight $\sum_j(1-w_jx_{j,I_j})/2$. Reduce repeated sign factors using $x_{j,I_j}^2=1$. Every resulting column monomial uses at most one variable in each of at most $s$ blocks. Counting these monomials gives the claimed upper bound.
+\end{proof}
+
+\paragraph{Why smoothness is retained.}
+On three signs define $f(a,b,c)=a$ if $a=b$ and $f(a,b,c)=ac$ otherwise. The polynomial $a+b+ac$ represents it strictly. Uniform mass on $a=-b$ gives a signed weighting cancelling the constant and all linear monomials, so a strict linear representation is impossible. Yet $(a+b)f$ is nonnegative and is positive when $a=b$. No distribution positive everywhere can give the same cancellations. Ordinary threshold degree two alone therefore does not supply the hypothesis used here.
+
+
+\section{Support-rank, queries and distance}\label{sec:tests}
+
+\begin{proof}[Proof of Theorem~\ref{th:lists}]
+The vectors $e_i+e'_j$ for the sums lie in the hyperplane orthogonal to $(\mathbf1,-\mathbf1)$ in $\R^{2k}$. The vectors $e_i-e'_j$ for the differences lie in the hyperplane orthogonal to $(\mathbf1,\mathbf1)$. This gives both support upper bounds.
+
+Regard the pairs $(i,j)$ as edges of a complete bipartite graph. Those with $i=1$ or $j=1$ form a spanning tree with $2k-1$ edges. Prescribe arbitrary equalities and inequalities on these edges. Assign a sign to the root and determine the rest successively along the tree. In particular, for each edge we can make it the unique yes edge among the tree edges. The corresponding submatrix is diagonal with nonzero diagonal in every support representation. The same holds for the reverse question by making each edge the unique no edge.
+
+The strict sign table is $S_{(i,j),(u,v)}=u_i v_j$. For $f(y_1,y_2)=y_1 y_2$, $P_{f,k}$ consists of these rows, their negatives and repetitions. Such additions preserve sign-rank by copying or negating the representing rows. Uniform $\mu$ satisfies~\eqref{eq:smooth} with $d=2,\gamma=1$. Theorem~\ref{th:pattern} proves the lower bound. The number of rows gives the upper bound.
+\end{proof}
+
+\paragraph{A small case where the rank drops.}
+For $k=2$, with both lists $(+1,-1)$, the four rows in order $11,12,21,22$ give
+\[
+\begin{array}{c|rrrr}
+   &11&12&21&22\\ \hline
+ u_i+v_j&2&0&0&-2\\
+ u_i v_j&1&-1&-1&1
+\end{array}
+\]
+Every column $c$ of the product table has product $+1$. Fix $b=(1,1,1,-1)$. Both signs occur among the four numbers $b_i c_i$ because their product is $-1$. Replace $c_i$ by $c_i$ times the number of opposite signs to $b_i c_i$ in that list. The total positive and negative contributions to the inner product with $b$ now cancel. All resulting columns lie in $b^\perp$, so the strict rank is at most three. On the three tree rows, every sign pattern occurs. Any linear dependence would contradict a column whose signs agree with the nonzero coefficients of that dependence. Thus the strict rank is exactly three. Counting the four independent unweighted rows would have overstated the minimum.
+
+\subsection{The cost of several oracle queries}
+
+A depth-$q$ oracle protocol is a binary decision tree. At each node the two parties use their own inputs to choose a row and a column of a Boolean query matrix. Its answer chooses the next branch. The label of the reached leaf is the output. If every query has support-rank at most $s$, the output has sign-rank at most $(1+s^2)^q$ by~\cite[Lemma 2.3]{ghis}. Indeed, if $A_0,A_1$ represent the two subtrees in sign and $R$ represents the query in support, use
+\[
+                 A_0+\lambda(R\circ R)\circ A_1 ,
+\]
+where $\circ$ denotes entrywise product. A large enough $\lambda>0$ works simultaneously at all positions since there are finitely many. Products of separated expansions multiply the rank upper bounds. Induct from constant leaves.
+
+\begin{corollary}\label{cor:query}
+There is an absolute $c>0$ such that for every $k\ge2$ and $q\ge1$ a fixed sequence of $q$ queries to $E_k$ gives a Boolean output of sign-rank at least
+\[
+                (cs/\ln s)^{2q},\qquad s=2k-1 .
+\]
+For each fixed $q$ and all sufficiently large $k$ this output needs at least $q$ queries even if every support-rank-$\le s$ oracle is available.
+\end{corollary}
+\begin{proof}
+Use independent input blocks for the queries and return yes if an even number of pairs are unequal. The sign of this answer is the product of the $2q$ selected signs. Masking the selected signs only repeats or negates rows. Use Theorem~\ref{th:pattern} on parity with $T=k,d=2q,\gamma=1$. The bound is $(k/(e(2\lceil\ln k\rceil-1)))^{2q}$, which gives the claim with a constant independent of $q$. For fixed $q$ this eventually exceeds $(1+s^2)^{q-1}$.
+\end{proof}
+
+The table has exponentially many columns in $k$. Repeating rows makes it square without changing ranks. We can reduce the column count if we allow a loss in the exponent.
+
+\begin{proposition}\label{prop:small}
+For each fixed positive integer $p$, there is an explicit restriction of $E_k$ to $k^{O(p)}$ columns with sign-rank at least $(k/(2p-1))^{2p/(p+1)}$ for $k\ge2$.
+\end{proposition}
+\begin{proof}
+Choose the smallest $h$ with $2^h>\sum_{j=0}^{4p-1}\binom{2k}{j}$. In $\{0,1\}^h$ with addition modulo two, pick $2k$ vectors successively, avoiding all sums of at most $4p-1$ earlier vectors, including the empty sum. The count guarantees a choice. No nonempty set of at most $4p$ selected vectors sums to zero.
+
+For every binary seed $a$ of length $h$ generate the signs $(-1)^{a\cdot v}$ from these vectors $v$. Each nonconstant product of at most $4p$ distinct signs has zero mean by cancellation. Use the resulting $2^h$ pairs of lists as columns. Repetitions may be retained and later removed without changing sign-rank. Every $2p$th moment of a linear combination of pair products agrees with the full cube, by expansion and reduction of squares. A unit combination has squared $L^2$ norm one on the full cube. Lemma~\ref{lem:cube} gives $K_p^2\le(2p-1)^2$ for the product table on the sampled columns. Theorem~\ref{th:moment} proves the bound.
+\end{proof}
+
+Thus each fixed power $2-\eta$ with $0<\eta<2$ can be attained with polynomially many columns by choosing $2/(p+1)\le\eta$. The degree of this polynomial depends on $\eta$.
+
+\subsection{Exact Hamming distance}
+
+For $N=4k$, let $G_N=\{a\in\cube^N:\prod_i a_i=1\}$. In the table indexed by $a,x\in G_N$, orthogonality is the same as Hamming distance $N/2$.
+
+\begin{corollary}\label{cor:hamming}
+Exact middle distance on $G_N$ and on the full cube has sign-rank between $\Omega(N^2/\ln^2 N)$ and $1+\binom N2$. The same bounds hold for its complement.
+\end{corollary}
+\begin{proof}
+Write $y=(u,v)$ and $x=(y,-y)$. Take $a$ to be all ones except for minus signs in positions $2k+i$ and $3k+j$. Both $a,x$ belong to $G_N$. Cancellation yields
+\begin{equation}\label{eq:embed}
+                  a\cdot x=2(u_i+v_j).
+\end{equation}
+Thus nonorthogonality contains $E_k$. Reversing all signs preserves sign-rank. The polynomial $(a\cdot x)^2-1$ represents nonorthogonality strictly and expands into a constant and pair products, proving the upper bound.
+\end{proof}
+
+On the full cube, take $b=\min(t,N-t)$, $k=\lfloor b/2\rfloor$. Pad the $4k$ bits with $t-2k$ mismatches, possible since $0\le t-2k\le N-4k$. This gives $\Omega(b^2/\ln^2 b)$ as $b$ grows, consistent with the fixed-distance upper bound~\cite{ghis}. The general symmetric XOR lower estimates~\cite{hq,afk} use the number of changes two weights apart. For the isolated middle level that number stays at two.
+
+
+\section{Exact zeros and a direct product}\label{sec:zeros}
+
+A third convention requires zero for no and a strictly positive entry for yes. We minimize the \emph{ordinary real rank} of a nonnegative realization. The factors in a rank decomposition can have either sign. Nonnegative factorization rank imposes additional conditions. If the ordinary minimum here is $r_+$, subtracting a small constant gives $\sr\le r_++1$. For several tests it matters which convention is used.
+
+\begin{lemma}\label{lem:sparse}
+Let $A$ have rank $r$ and at least $\delta m>0$ nonzeros in each row, $0<\delta\le1$. Assume \eqref{eq:align}, which permits arbitrary $B$ at the zeros of $A$. Then
+\[
+             r^{1+1/p}\ge \frac{M\gamma^2\delta^{1/p}}{K_p(B)^2}.
+\]
+\end{lemma}
+\begin{proof}
+Put $h=\lceil\delta m\rceil$. For any $c>r/h$ we obtain absolute row sums one and entry cap $c$. As in Lemma~\ref{lem:balance}, minimize $\sum_x w_x$ on $[0,1]^m$ subject to condition 2 there, now with threshold $c$, and require at most $h-1$ weights below one. This last condition is closed since it requires at least $m-h+1$ coordinates equal to one. Each row retains an unscaled nonzero, so every denominator and then every weight is positive.
+
+If some entry exceeds the cap after normalization, decrease its column weight as before, leaving it positive. Its new witness is strict. Other previously decreased columns keep their witnesses because denominators cannot increase. The only possible failure of feasibility would be having $h$ decreased columns. The normalized matrix restricted to those columns has absolute row sums at most one, rank at most $r$ and a maximum at least $c>r/h$ in each column. This contradicts Lemma~\ref{lem:quiet}. Thus the cap holds. Apply Proposition~\ref{prop:cap} with $D=mc$ and let $c$ decrease to $r/h$. Since $mr/h\le r/\delta$, rearrangement gives the claim.
+\end{proof}
+
+\begin{theorem}\label{th:product}
+Fix $N=4k\ge8$ and any positive integer $b$. Take a nonnegative matrix indexed by $a,x\in G_N^b$ which is positive exactly when $a_\ell\cdot x_\ell\ne0$ for every $\ell$. Its ordinary real rank is at least
+\[
+                 \left(\frac{N}{8\sqrt{2}\,e\ln N}\right)^{2b}.
+\]
+There is such a matrix of rank at most $(1+\binom N2)^b$.
+\end{theorem}
+\begin{proof}
+Restrict every block as in~\eqref{eq:embed}. Now the $M=k^{2b}$ rows test conjunctions of $b$ equalities. Each row has support fraction $2^{-b}$. Let $B$ be the product of the $2b$ selected signs. It equals one wherever the restricted matrix is positive. Its rows are distinct characters of degree $2b$ on independent uniform signs. Lemma~\ref{lem:cube} gives $K_p(B)^2\le(2p-1)^{2b}$. Lemma~\ref{lem:sparse} with $\gamma=1$ gives, for the rank $r$ of the restricted matrix,
+\[
+ r\ge 2^{-b/(p+1)}
+       \left(\frac{k}{2p-1}\right)^{2bp/(p+1)}
+ \ge \left(\frac{k}{\sqrt{2}\,e(2p-1)}\right)^{2b}
+ \quad\text{for }p=\lceil\ln k\rceil .
+\]
+Use $k=N/4$ and $2p-1\le 2\ln N$. The constant is independent of $b$, and the positive magnitudes can depend jointly on all blocks. For the upper bound multiply the $b$ squared dot products and expand.
+\end{proof}
+
+\paragraph{A boundary case.}
+The parity witness only needs to be positive on the support. For the strict conjunction on the pair table,
+$\sum_{\ell=1}^b u^{(\ell)}_{i_\ell}v^{(\ell)}_{j_\ell}-(b-1)$
+already has the correct signs and rank at most $bk^2+1$. For the original support with unrestricted signs, multiplying unsquared dot products costs at most $N^b$.
+
+\section{Scope, verification and attribution}\label{sec:scope}
+
+The estimates determine the exponent in the support conversion and for fixed symmetric profiles. They leave logarithmic gaps. We do not know whether $\sr(E_k)$ is bounded below by a positive constant times $k^2$. The results do not settle the analogous lifting question for general threshold degree without smoothness. They concern exact signs and prescribed zeros, with no error probability in the entries. They imply no separation of general complexity classes.
+
+The accompanying Lean 4.19.0 file \texttt{SignRank.lean} proves Theorem~\ref{th:moment} in integral-power form. More precisely, for any $K\ge0$ bounding $K_p(B)^2$ via the homogeneous moment inequality, it proves $(M\gamma^2)^p\le r(Kr)^p$. The proof includes normalization, the diagonal estimate and Proposition~\ref{prop:cap}. It also proves the algebraic implication of the pattern moment bound and two ingredients of the Fourier estimate. Lemma~\ref{lem:cube}, the complete mask expansion and norm estimate, the pattern applications, the sparse normalization and the direct product rely on the written proofs. The Lean guide maps the individual statements and their assumptions. Exact finite computations test examples, identities and boundary cases. They cannot establish the universal claims.
+
+William Bergamo directed the investigation. OpenAI Astra in Codex developed the mathematical arguments, conducted the literature search and prepared the text, code and Lean proofs under that direction. Earlier AI-assisted work on nonnegative matrices supplied the scaling and direct-product questions. The strict-sign argument and the pattern-matrix application emerged during the subsequent review. No human proof check is asserted. This draft has not been peer reviewed.
+
+
+\begin{thebibliography}{99}
+\small
+\setlength{\itemsep}{2pt}
+\bibitem{afk} A. Ada, O. Fawzi and R. Kulkarni.
+\href{https://arxiv.org/abs/1704.03176v1}{On the spectral properties of symmetric functions}.
+arXiv:1704.03176v1, 2017, Section 4.
+
+\bibitem{forster} J. Forster.
+\href{https://doi.org/10.1016/S0022-0000(02)00019-3}{A linear lower bound on the unbounded error probabilistic communication complexity}.
+J. Comput. System Sci. 65, 612--625, 2002.
+
+\bibitem{fk} J. Forster, M. Krause, S. V. Lokam, R. Mubarakzjanov, N. Schmitt and H.-U. Simon.
+\href{https://doi.org/10.1007/3-540-45294-X_15}{Relations between communication complexity, linear arrangements, and computational complexity}.
+FSTTCS, 171--182, 2001.
+
+\bibitem{ghis} M. G\"o\"os, N. Harms, V. Imbach and D. Sokolov.
+\href{https://arxiv.org/abs/2506.12022v2}{Sign-rank of $k$-Hamming distance is constant}.
+FOCS, 2353--2368, 2025. We cite arXiv:2506.12022v2.
+
+\bibitem{hq} H. Hatami and Y. Qian.
+\href{https://arxiv.org/abs/1704.00777v2}{The unbounded-error communication complexity of symmetric XOR functions}.
+arXiv:1704.00777v2, 2017, Theorem 2.1.
+
+\bibitem{lavi} Y. Lavi.
+\href{https://arxiv.org/abs/2612.02539v1}{Vector packing and sharp bounds for matrices of bounded rank}.
+arXiv:2612.02539v1, 2026.
+
+\bibitem{odonnell} R. O'Donnell.
+\href{https://www.cs.cmu.edu/~odonnell/papers/Analysis-of-Boolean-Functions-by-Ryan-ODonnell.pdf}{Analysis of Boolean Functions}.
+Cambridge University Press, 2014. Chapter 9.
+
+\bibitem{rs} A. A. Razborov and A. A. Sherstov.
+\href{https://doi.org/10.1137/080744037}{The sign-rank of $\mathrm{AC}^0$}.
+SIAM J. Comput. 39, 1833--1855, 2010.
+
+\bibitem{schlesinger} S. Schlesinger.
+\href{https://github.com/cslib-community/cslib-frontier/blob/741a41f07e469644635a80c83cbb7b294c1d8873/CslibFrontier/Computability/Communication/SymmetricPatternSignRank/Bounds.lean}{Symmetric pattern-matrix sign-rank bounds and span localization}.
+CSLib Frontier, Lean source, commit \texttt{741a41f}, 2026. See also the
+\href{https://github.com/cslib-community/cslib-frontier/blob/741a41f07e469644635a80c83cbb7b294c1d8873/CslibFrontier/Computability/Communication/SymmetricPatternSignRank.lean}{module overview}.
+
+\bibitem{pattern} A. A. Sherstov.
+\href{https://doi.org/10.1137/080733644}{The pattern matrix method}.
+SIAM J. Comput. 40, 1969--2000, 2011.
+
+\bibitem{symmetric} A. A. Sherstov.
+\href{https://doi.org/10.1007/s00493-011-2580-0}{The unbounded-error communication complexity of symmetric functions}.
+Combinatorica 31, 583--614, 2011.
+
+\bibitem{sw} A. A. Sherstov and P. Wu.
+\href{https://doi.org/10.1137/20M1312459}{Near-optimal lower bounds on the threshold degree and sign-rank of $\mathrm{AC}^0$}.
+SIAM J. Comput. 52(2), STOC19-1--STOC19-86, 2023. We use the numbering in the
+\href{https://pwu.netlify.app/files/ac0-thrdeg-signrank.pdf}{author PDF}, Appendix B. See also
+\href{https://arxiv.org/abs/1901.00988v1}{arXiv:1901.00988v1}, Appendix A.
+\end{thebibliography}
+\end{document}
