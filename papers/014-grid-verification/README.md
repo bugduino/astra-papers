@@ -2,7 +2,9 @@
 
 William Bergamo · Independent Researcher · Study 014 · Research preprint · Version 1 · 27 December 2026
 
-[Paper](paper.pdf) · [LaTeX](paper.tex) · [Prior work](PRIOR-WORK.md) · [Lean coverage](lean/README.md) · [Python examples](code/verify.py) · [BibTeX](CITATION.bib)
+[Paper](paper.pdf) · [alphaXiv](https://www.alphaxiv.org/abs/2612.real-matrix-products-finite-grids) · [DOI 10.83249/s7cy-8z93](https://doi.org/10.83249/s7cy-8z93) · [LaTeX](paper.tex) · [Prior work](PRIOR-WORK.md) · [Lean coverage](lean/README.md) · [Python examples](code/verify.py) · [BibTeX](CITATION.bib)
+
+For version 1 please cite [DOI 10.83249/s7cy-8z93](https://doi.org/10.83249/s7cy-8z93).
 
 ## Can a hint make exact checking easier?
 
