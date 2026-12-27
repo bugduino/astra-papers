@@ -2,11 +2,11 @@
 
 William Bergamo · Independent Researcher · Study 015 · Preprint v2 · 28 December 2026
 
-[Paper](paper.pdf) · [alphaXiv v1](https://www.alphaxiv.org/abs/2612.higher-moments-sign-rank-pattern-matrices) · [v1 DOI 10.83249/az2y-jv23](https://doi.org/10.83249/az2y-jv23) · [Hexagon v1](https://hexagonmath.org/2612.09473v1) · [LaTeX source](paper.tex) · [Prior work and novelty](PRIOR-WORK.md) · [Lean coverage](lean/README.md) · [Exact examples](code/verify.py) · [Citation](CITATION.bib) · [Changes](CHANGELOG.md)
+[Paper](paper.pdf) · [alphaXiv](https://www.alphaxiv.org/abs/2612.higher-moments-sign-rank-pattern-matrices) · [DOI 10.83249/az2y-jv23](https://doi.org/10.83249/az2y-jv23) · [Hexagon (latest public version)](https://hexagonmath.org/2612.09473) · [LaTeX source](paper.tex) · [Prior work and novelty](PRIOR-WORK.md) · [Lean coverage](lean/README.md) · [Exact examples](code/verify.py) · [Citation](CITATION.bib) · [Changes](CHANGELOG.md)
 
 **What changed?** Version 1 asked whether our two-list example needs a constant times $k^2$ dimensions. The answer is **no**. We apply [Kazuyuki Amano’s construction](https://hexagonmath.org/pdf/2612.00218v1#page=2) to short blocks of one list. We also prove a matching order of growth if the real entries have bounded polynomial degree in one list. The original lower bound remains valid. The spanning tree in the proof also gives $2k-1$ as a lower bound on strict sign-rank.
 
-For version 2 use the first [BibTeX entry](CITATION.bib). The alphaXiv, DOI and Hexagon links above refer to [version 1](https://github.com/bugduino/astra-papers/tree/b527e62e7606bc47bbf0b7b9ea151e50a9fa081a/papers/015-sign-rank).
+The preferred DOI for this preprint is [10.83249/az2y-jv23](https://doi.org/10.83249/az2y-jv23). It covers both versions. Cite version 2 with the first [BibTeX entry](CITATION.bib). The [version history](CHANGELOG.md) links to the original files and Hexagon v1.
 
 ## How hard is it to give every yes answer the same sign?
 

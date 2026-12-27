@@ -149,7 +149,8 @@ references:
         given-names: William
     year: 2026
     month: 12
-    url: "https://github.com/bugduino/astra-papers/tree/main/papers/015-sign-rank"
+    doi: "10.83249/az2y-jv23"
+    url: "https://www.alphaxiv.org/abs/2612.higher-moments-sign-rank-pattern-matrices"
     notes: "Astra Papers, study 015. Research preprint, version 2 dated 28 December 2026. Partial Lean verification. No peer review."
     filename: "papers/015-sign-rank/paper.pdf"
   - type: unpublished
