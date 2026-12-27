@@ -24,6 +24,8 @@ Each paper builds on earlier results. I describe what I believe is new in the li
 | 013 · 27 December 2026 (v2) | [Matrix multiplication from partial agreement over finite fields](papers/013-matrix-agreement/README.md) | [PDF](papers/013-matrix-agreement/paper.pdf) · [alphaXiv v1](https://www.alphaxiv.org/abs/2612.matrix-multiplication-partial-agreement) · [v1 DOI 10.83249/prgh-zt92](https://doi.org/10.83249/prgh-zt92) · [Hexagon v1](https://hexagonmath.org/2612.08710v1) · [LaTeX](papers/013-matrix-agreement/paper.tex) · [Full Lean proofs of numbered results](papers/013-matrix-agreement/lean/README.md) · [Python](papers/013-matrix-agreement/code/verify.py) · [BibTeX](papers/013-matrix-agreement/CITATION.bib) |
 | 014 · 27 December 2026 | [Verifying real matrix products on finite grids](papers/014-grid-verification/README.md) | [PDF](papers/014-grid-verification/paper.pdf) · [alphaXiv](https://www.alphaxiv.org/abs/2612.real-matrix-products-finite-grids) · [DOI 10.83249/s7cy-8z93](https://doi.org/10.83249/s7cy-8z93) · [Hexagon v1](https://hexagonmath.org/2612.09218v1) · [LaTeX](papers/014-grid-verification/paper.tex) · [Partial Lean verification](papers/014-grid-verification/lean/README.md) · [Python](papers/014-grid-verification/code/verify.py) · [BibTeX](papers/014-grid-verification/CITATION.bib) |
 | 015 · 28 December 2026 (v2) | [Higher moments and the sign-rank of pattern matrices](papers/015-sign-rank/README.md) | [PDF](papers/015-sign-rank/paper.pdf) · [alphaXiv](https://www.alphaxiv.org/abs/2612.higher-moments-sign-rank-pattern-matrices) · [DOI 10.83249/az2y-jv23](https://doi.org/10.83249/az2y-jv23) · [Hexagon (latest public version)](https://hexagonmath.org/2612.09473) · [LaTeX](papers/015-sign-rank/paper.tex) · [Partial Lean verification](papers/015-sign-rank/lean/README.md) · [Python](papers/015-sign-rank/code/verify.py) · [Changes](papers/015-sign-rank/CHANGELOG.md) · [BibTeX](papers/015-sign-rank/CITATION.bib) |
+| 016 · 28 December 2026 | [A sharp uniform bound for trilinear slice rank over finite fields](papers/016-trilinear-rank/README.md) | [PDF](papers/016-trilinear-rank/paper.pdf) · [LaTeX](papers/016-trilinear-rank/paper.tex) · [Partial Lean verification](papers/016-trilinear-rank/lean/README.md) · [Python](papers/016-trilinear-rank/code/check.py) · [BibTeX](papers/016-trilinear-rank/CITATION.bib) |
+| 017 · 28 December 2026 | [Two gate counts for weighted SAT at bounded treewidth](papers/017-weighted-sat-treewidth/README.md) | [PDF](papers/017-weighted-sat-treewidth/paper.pdf) · [LaTeX](papers/017-weighted-sat-treewidth/paper.tex) · [Partial Lean verification](papers/017-weighted-sat-treewidth/lean/README.md) · [Python](papers/017-weighted-sat-treewidth/code/check.py) · [BibTeX](papers/017-weighted-sat-treewidth/CITATION.bib) |
 
 **How much information can 64 devices store?** Suppose each device holds one bit. If it loses that bit, it must recover it by reading seven particular neighbors. On the folded 7-cube, researchers already knew how to store 36 independent bits this way. The first paper shows that 36 is the maximum, even with arbitrary recovery rules. The same proof gives a formula for the entire family of odd folded cubes.
 
@@ -49,7 +51,9 @@ Suppose two solutions have weights 8 and 8. Now change the second weight to 1. T
 
 **[012 · Two gate counts for weighted SAT](papers/012-weighted-sat/README.md)** asks what happens if additions are free. The circuit still needs many multiplications and divisions. Counting additions with the other operations free gives the same global lower bound, at every power below $13/9$. The second theorem bounds the chance of success on one random input, with separate conditions on the two counts.
 
-These six papers are research preprints. Studies 005, 006 and 012 have partial Lean verification. Study 008 includes Lean proofs of both main bounds and the minimum-gate corollary. Study 009 includes Lean proofs of all its numbered results. Study 010 includes Lean proofs of the finite-price and all-price bounds, the uniform constructions and their polynomial running time in a binary stack model. The complexity equivalences leave P versus NP open. I combined the earlier 005 and 007 drafts into Study 005. The [version history](papers/007-common-numerator/README.md) maps the old statements to the merged paper.
+**[017 · Two gate counts for weighted SAT at bounded treewidth](papers/017-weighted-sat-treewidth/README.md)** studies the same sum as 012. If the internal wiring has bounded treewidth, additions alone and products and quotients together must each number at least $2^{\Omega(N/\log N)}$. An exact formula matches this exponential order.
+
+These seven papers are research preprints. Studies 005, 006, 012 and 017 have partial Lean verification. Study 008 includes Lean proofs of both main bounds and the minimum-gate corollary. Study 009 includes Lean proofs of all its numbered results. Study 010 includes Lean proofs of the finite-price and all-price bounds, the uniform constructions and their polynomial running time in a binary stack model. The complexity equivalences leave P versus NP open. I combined the earlier 005 and 007 drafts into Study 005. The [version history](papers/007-common-numerator/README.md) maps the old statements to the merged paper.
 
 ## Code tensors and arithmetic circuits
 
@@ -63,11 +67,17 @@ These six papers are research preprints. Studies 005, 006 and 012 have partial L
 
 **[014 · Verifying real matrix products on finite grids](papers/014-grid-verification/README.md)** asks how much a verifier can save when someone offers extra real numbers as hints. Each input entry has a fixed list of possible values. The proposed answer can be any real matrix. I show how the number of choices per entry determines when exact checking already costs the matrix multiplication exponent, even with those hints.
 
+## Sign-rank
+
 **[015 · Higher moments and sign-rank](papers/015-sign-rank/README.md)** shows how requiring strict signs can almost square the rank. For two lists of signs, version 2 uses Amano’s construction to save a logarithmic factor and proves the resulting order is exact for fixed degree in one list. A logarithmic gap remains for unrestricted realizations. The paper also sharpens the sign-rank lower bound for pattern matrices.
+
+## Trilinear forms over finite fields
+
+**[016 · A sharp uniform bound for trilinear slice rank over finite fields](papers/016-trilinear-rank/README.md)** extends wswaq’s binary proof to all finite fields and allows unequal prices for the three kinds of slices. The best constant across fields is $1/\log_2(4/3)$, about 2.40942. The paper describes exactly when equality holds in the weighted moment bound.
 
 ## What's been checked
 
-Studies 001–004, 008–010 and 013 have **full Lean proofs of their main results**. Studies 005, 006, 011, 012, 014 and 015 have **partial Lean verification** of the steps listed below. Each proof guide gives the precise statements and assumptions. The Python checks test finite examples.
+Studies 001–004, 008–010 and 013 have **full Lean proofs of their main results**. Studies 005, 006, 011, 012, 014, 015, 016 and 017 have **partial Lean verification** of the steps listed below. Each proof guide gives the precise statements and assumptions. The Python checks test finite examples.
 
 | Study | Evidence included here |
 | --- | --- |
@@ -84,7 +94,9 @@ Studies 001–004, 008–010 and 013 have **full Lean proofs of their main resul
 | [012 · Weighted SAT](papers/012-weighted-sat/README.md) | [Partial Lean verification](papers/012-weighted-sat/lean/README.md) covers 21 statements including a probability bound for adaptive trials. The circuit reduction, the sampler and both main theorems have written proofs. |
 | [013 · Matrix multiplication](papers/013-matrix-agreement/README.md) | [Full Lean proofs](papers/013-matrix-agreement/lean/README.md) of both theorems, all three lemmas and all four corollaries. The separate [extension-field application](papers/013-matrix-agreement/lean/STATEMENTS.md#products-over-extensions) takes Pieltant and Randriam’s multiplication bound as an external input only for $e>18$ and $q<2e-1$. Lean checks the deductions from it. |
 | [014 · Real matrix verification](papers/014-grid-verification/README.md) | [Partial Lean verification](papers/014-grid-verification/lean/README.md) covers 25 statements including the polarization identity, kernel calculation and counting inequalities. The geometric argument, recovery of the full product and main theorem have written proofs. |
-| [015 · Sign-rank](papers/015-sign-rank/README.md) | [Partial Lean verification](papers/015-sign-rank/lean/README.md) includes the general strict-sign moment inequality and the balancing argument. The Fourier estimate, block construction, degree bound and applications have written proofs. Python tests include exact signs and linearity in one list.
+| [015 · Sign-rank](papers/015-sign-rank/README.md) | [Partial Lean verification](papers/015-sign-rank/lean/README.md) includes the general strict-sign moment inequality and the balancing argument. The Fourier estimate, block construction, degree bound and applications have written proofs. Python tests include exact signs and linearity in one list. |
+| [016 · Trilinear slice rank](papers/016-trilinear-rank/README.md) | [Partial Lean verification](papers/016-trilinear-rank/lean/README.md) covers the balanced ordinary decomposition, the sum-of-prices bound and parts of the moment argument. The sharp uniform constant and equality theorem have written proofs. |
+| [017 · Weighted SAT at bounded treewidth](papers/017-weighted-sat-treewidth/README.md) | [Partial Lean verification](papers/017-weighted-sat-treewidth/lean/README.md) covers the survival inequality under the abstract rank assumptions. The circuit reduction, width argument and exact formula have written proofs. |
 
 ## My role
 

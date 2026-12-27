@@ -1,0 +1,2 @@
+259 histories, 4 dependencies, 2048 subsets per history passed
+12 exact weighted clause sums passed

@@ -163,3 +163,23 @@ references:
     doi: "10.83249/az2y-jv23"
     url: "https://www.alphaxiv.org/abs/2612.higher-moments-sign-rank-pattern-matrices"
     notes: "Astra Papers, study 015. Research preprint, version 1 dated 27 December 2026. Partial Lean verification. No peer review."
+  - type: unpublished
+    title: "A sharp uniform bound for trilinear slice rank over finite fields"
+    authors:
+      - family-names: Bergamo
+        given-names: William
+    year: 2026
+    month: 12
+    url: "https://github.com/bugduino/astra-papers/tree/main/papers/016-trilinear-rank"
+    notes: "Astra Papers, study 016. Research preprint, version 1 dated 28 December 2026. Partial Lean verification. No peer review."
+    filename: "papers/016-trilinear-rank/paper.pdf"
+  - type: unpublished
+    title: "Two gate counts for weighted SAT at bounded treewidth"
+    authors:
+      - family-names: Bergamo
+        given-names: William
+    year: 2026
+    month: 12
+    url: "https://github.com/bugduino/astra-papers/tree/main/papers/017-weighted-sat-treewidth"
+    notes: "Astra Papers, study 017. Research preprint, version 1 dated 28 December 2026. Partial Lean verification. No peer review."
+    filename: "papers/017-weighted-sat-treewidth/paper.pdf"

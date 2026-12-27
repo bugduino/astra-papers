@@ -34,6 +34,10 @@ for all sufficiently large $L$. The factor may grow arbitrarily with the input l
 
 **The ties also carry a yes or no answer.** One extra switch lets us encode a formula so that there are enough winners even on a no instance. A single evaluation of the transformed circuit using just the input values −2, 0, 1 and 2 then tells us whether the original formula was satisfiable. [Section 5](paper.pdf#page=7) explains the uniform consequence and why P versus NP remains open.
 
+## Related work on circuit width
+
+[Study 017](../017-weighted-sat-treewidth/README.md) studies the same flagged SAT sum with small separators in the circuit. It needs accuracy on every positive input. Its argument uses inputs beyond the single-share promise studied here.
+
 ## Verification
 
 The [Lean proofs](lean/README.md) cover the numbered theorems, proposition, corollary and lemmas. They include existence of the promised inputs and a [second statement](code/CheckStatements.lean) using the maximum product divided by the sum. The asymptotic example after Corollary 4.4 and the complexity interpretation in Section 5 are written arguments. The [literature notes](PRIOR-WORK.md) explain the overlap with earlier work and what I believe is new.

@@ -30,6 +30,10 @@ For this same family, uniform polynomial-size factor-two approximation is equiva
 
 The expander parameters in Section 2 are asymptotic. Their fixed search spaces are far too large for a practical implementation.
 
+## Related work on circuit width
+
+[Study 017](../017-weighted-sat-treewidth/README.md) uses sparse constraints in an encoded SAT sum. Section 7 explains what the signed formula argument here already implies for that sum. The new separator proof allows shared gates of bounded treewidth.
+
 ## What is verified
 
 Lean proves the finite survival and depth inequalities in Section 3, under explicit separation and support hypotheses. The CNF construction, the reduction from the circuit models, formula balancing, the width and degree bounds, and the complexity equivalence rely on written arguments.

@@ -1,0 +1,300 @@
+\documentclass[11pt,a4paper]{article}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools}
+\usepackage[hmargin=27mm,vmargin=25mm,headheight=15pt,headsep=7mm]{geometry}
+\usepackage{microtype,booktabs,xcolor,fancyhdr}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{153D47}
+\definecolor{link}{HTML}{006660}
+\hypersetup{colorlinks=true,urlcolor=link,linkcolor=link,citecolor=link,
+ pdftitle={Two gate counts for weighted SAT at bounded treewidth},pdfauthor={William Bergamo},
+ pdfsubject={Astra Papers 017. Research preprint. Partial Lean verification. No peer review.}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Weighted SAT at bounded treewidth}
+\fancyhead[R]{\small\color{ink}William Bergamo}
+\fancyfoot[L]{\small\color{ink}Astra Papers \enspace / \enspace 017\enspace / \enspace Preprint v1}
+\fancyfoot[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.25pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\F}{\mathbb F}
+\newcommand{\sr}{\operatorname{sr}}
+\newcommand{\ar}{\operatorname{ar}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks[1]
+\fancypagestyle{opening}{\fancyhead{}\renewcommand{\headrulewidth}{0pt}}
+\begin{document}
+\thispagestyle{opening}
+\begin{center}
+  {\small\sffamily\color{link} ASTRA PAPERS \quad / \quad 017 \quad / \quad PREPRINT\par}
+  \vspace{4mm}
+  {\LARGE\bfseries\color{ink}Two gate counts for weighted SAT\\[1mm] at bounded treewidth\par}
+  \vspace{4mm}
+  {\large William Bergamo\par}
+  {\small\itshape Independent Researcher\par}
+  \vspace{2mm}
+  {\small 28 December 2026 \quad / \quad Version 1\par}
+\end{center}
+\begin{abstract}
+We study positive circuits that approximate the weighted sum of encoded 3-CNF formulas and their satisfying assignments on every positive input. The factor may be any finite number for the circuit and length. Let $b$ bound the bag size of a tree decomposition of the graph of internal gates, with input and constant leaves omitted. At every sufficiently large encoded length $N$ we prove
+\[
+ b\log_2(1+M/b)=\Omega(N/\log N)
+\]
+for the number of additions and, separately, for the combined number of multiplications and divisions. The other count is unrestricted subject to the same graph width. The proof follows linear dependencies among tied gates as successive changes in prices delete equations. A balanced separator pays for the dependencies joining its two sides. An exact positive formula of size $2^{O(N/\log N)}$ matches the exponential order at bounded width.
+\end{abstract}
+
+\section{How far can a shared calculation reach?}
+
+Suppose a circuit may reuse every computed value. If we charge only for additions, can it compensate by doing many more products and divisions? What if we reverse the prices? For the weighted SAT family in \cite{twelve}, both counts satisfy polynomial lower bounds without any wiring restriction. We show that both grow exponentially in $N/\log N$ if the circuit can be separated recursively through a bounded number of gates.
+
+Here is the distinction between size and sharing. One may first form a value $a$ and then alternate $y_i=y_{i-1}+a$ with $y_i=y_{i-1}a$. For the part following the computation of $a$, bags $\{a,y_{i-1},y_i\}$ suffice for the chain. Expanding it to a formula would copy the computation of $a$ many times. Our bound charges each gate once. Repeated reads of input weights are completely free in the graph.
+
+\paragraph{The family.}
+Throughout, $\log$ denotes base two and $\ln$ the natural logarithm. Write $N=5P+1$ and $\nu(j)=\lceil\log(j+1)\rceil$. A word is either $0^N$ or $(f,u,1)$, where $f$ has $P$ bits and $u$ has $4P$ assignment bits. The final bit distinguishes valid records from the extra zero word. Use precisely the convention of \cite{eight,ten,twelve}.
+\begin{itemize}
+\item The first two unsigned big-endian integers of $\nu(P)$ bits in $f$ give a skip length $s$ and a clause count $k$. After the header skip $s$ bits and read $k$ consecutive clauses. Require a complete header and a fitting interval.
+\item A clause has three labelled occurrences, each with a sign bit followed by a big-endian $\nu(4P)$-bit address between $1$ and $4P$. The addressed bit must differ from the sign for the literal to be true. Addresses may repeat. Each clause must have at least one true literal.
+\item The skipped and trailing formula bits and unused assignment bits are free.
+\end{itemize}
+For the resulting set $\mathcal W_N$ define
+\[
+ Z_N(z)=\sum_{w\in\mathcal W_N}\prod_{i:w_i=1}z_i,\qquad
+ h(p)=\max_{w\in\mathcal W_N} w\cdot p .
+\]
+The formulas themselves range over the sum. A single formula can be selected by prices.
+
+\paragraph{The graph.}
+Take a finite acyclic circuit with input variables, arbitrary positive real constants, binary $+,\times,/$ and one output. Repeated operands and arbitrary fan-out are allowed. Its internal graph has one vertex per operation, with an undirected edge for each direct use of an internal result. Omit all leaves. A tree decomposition assigns bags of vertices to a finite tree. The bags containing each vertex must form a nonempty connected subtree, and some bag must contain both ends of each edge. Minimum maximum bag size is treewidth plus one for a nonempty graph.
+
+\begin{theorem}\label{th:main}
+For every sufficiently large $N=5P+1$, suppose the internal graph has a decomposition with bag size at most $b\ge1$ and for some $1\le K<\infty$ the circuit satisfies
+\[
+    Z_N(z)/K\le C(z)\le K Z_N(z)\qquad(z\in\R_{>0}^{N}).
+\]
+There is an absolute $c>0$ such that
+\begin{equation}\label{eq:main}
+  b\log(1+M/b)\ \ge\ cN/\log N
+\end{equation}
+both for $M$ the number of additions and for $M$ the number of products and quotients combined. The circuit and $K$ may depend on $N$. Either inequality allows arbitrarily many operations of the other kind within the same width bound.
+\end{theorem}
+
+Thus $M\ge b(2^{cN/(b\log N)}-1)$. A polynomial bound on either count forces $b=\Omega(N/\log^2 N)$, with the implied constant depending on the polynomial. These claims concern all positive inputs. A test on a distribution of finite prices is a different hypothesis.
+
+\begin{theorem}\label{th:upper}
+There is a binary formula using only positive constants, addition and multiplication that computes $Z_N$ exactly with $2^{O(N/\log N)}$ gates. Thus for every fixed bag bound at least two the minimum of each separate count has order $2^{\Theta(N/\log N)}$.
+\end{theorem}
+
+\paragraph{Route through the lower bound.}
+Choose prices that leave many assignments tied. Their designated bits form a binary linear code with large distance. Each further price probes one bit. We represent the surviving code exactly by dependencies among the gate equations still tied. On each side of a separator a nonzero space of dependencies has a constant chance to lose dimension. The two sides lose dimensions in parallel. Once both sides have disappeared, only the separator can keep their parent alive. A single potential counts how many probes the whole tree can survive. Finally we choose which equations to mark so that only one type of operation is charged.
+
+\section{From prices to a code}
+\subsection{Ties are equations}
+Evaluate at $z_i=2^{tp_i}$, take $\log$ and divide by $t$. As $t\to\infty$, constants become zero, products become sums, quotients become differences and additions become maxima. Indeed the log of a sum lies within one of the larger logarithm. Applying this along the fixed finite circuit gives a graph with exactly the same internal vertices. Its output is $h(p)$, since the log of $Z_N$ lies between $t h(p)$ and $t h(p)+N$ and the error $\log K/t$ tends to zero.
+
+A list of price vectors now specifies priorities in lexicographic order. Use the same linear rules on tuples and take lexicographic maxima. At each maximum retain all attaining arms, deleting an arm permanently once it loses. A \emph{resolution} chooses one retained arm per maximum, consistently at every use of that gate. It gives each gate a linear form with integral coefficients, called its slope vector. Every resolution agrees on the price tuples. To realize a finite list $p_0,\dots,p_t$ on the ordinary graph use $\sum_{\ell=0}^t\epsilon^\ell p_\ell$ for sufficiently small $\epsilon>0$. There are finitely many possible slopes, so the first nonzero difference decides every strict comparison simultaneously.
+
+\paragraph{A small example.}
+Take $\max(0,p_1+p_2)$ at $p_1=p_2=0$. With $y=p_1+p_2$ and output $z$, the live equations are $y-p_1-p_2=0$, $z=0$, $z-y=0$. Adding the three modulo two eliminates both internal variables and leaves the vector $(1,1)$ on the inputs. The first negative probe $(-1,0)$ deletes $z-y=0$. No nonzero dependency remains. This is how a change of prices can remove a possible difference of winning words without any gate changing its operation.
+
+\subsection{Many winning words far apart}
+\begin{lemma}\label{lem:code}
+For each sufficiently large encoded length there are $m=\Theta(N/\log N)$ designated assignment positions and an initial price list with the following properties.
+\begin{enumerate}
+\item The projections of maximizing words are exactly a binary linear code $C_0$ of dimension $d\ge m/2$ and distance at least $\delta m$, where $\delta=1/4096$.
+\item Whenever two integral slopes agree on every price in the list, their difference on the designated positions, reduced modulo two, belongs to $C_0$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Take $m$ even. In each column of a binary check matrix with $u=m/2$ rows, make four independent uniform row choices with replacement, toggling the entry at each hit. A set of $j$ columns summing to zero must send its $4j$ hits into at most $2j$ rows. For $1\le j\le\delta m$, the probability that any such set exists at size $j$ is at most
+\[
+ \binom mj\binom u{2j}(2j/u)^{4j}
+ \le (16e^3j/m)^j .
+\]
+This follows by using $\binom nk\le(en/k)^k$ twice. Summing is bounded by the geometric series starting at $16e^3/4096<1/2$, hence by a number less than one. Fix a successful matrix. Its kernel has dimension at least $m-u$ and the required distance. There are at most $4m$ incidences.
+
+Encode its row parities by chains of XORs. For inputs $a,b$ give each XOR an output $c$ and carry $t$ with $c=a\oplus b$ and $t=a b$. Each of these two truth tables is enforced by forbidding the four incorrect triples with one clause each. Require the last parity to be zero. Ignore empty rows and set singleton bits to zero directly. Repeat a literal to pad short clauses. The number of assignment slots and clauses is $O(m)$, and each literal needs $O(\log N)$ bits. Taking $m$ to be an even integer just below a sufficiently small constant times $N/\log N$ makes the header, clauses, assignments and padding fit at every large length. Each codeword has a satisfying extension.
+
+First favor the flag $1$, then pin the formula and padding and set unused assignment positions to zero. A unit price with the appropriate sign pins a bit whenever the requested pattern is feasible. Finally append as separate prices the coefficient vectors of the integer equations
+\[
+       a+b-c-2t=0
+\]
+and the individual zero conditions. These priorities leave all selected words tied. Yet any integral difference annihilating the list must obey these equations. Reducing modulo two eliminates the carries and propagates the parity constraints, proving the second property. Merely requiring actual winning assignments to pass the parity test would not give this last assertion.
+\end{proof}
+
+After initialization, a probe of position $i$ appends $-e_i$ on that designated bit. Zero is always attainable. After any history $\sigma$ the surviving projections are therefore precisely the subcode $C_\sigma$ of $C_0$ zero at every probed position. In particular $\dim C_\sigma\ge d-|\sigma|$, even when positions repeat.
+
+\section{A fixed space of dependencies}
+Introduce one variable per internal gate in the limiting graph. At initialization write one equation per linear rule and one per attaining arm of a maximum. An arm equates its output to its operand. Let $I$ be the row set. After history $\sigma$ let $I_\sigma$ be the surviving rows. All linear rules remain. The output must be internal at these lengths, since $h$ has at least two distinct exposed words.
+
+Reduce the initial integer equations modulo two. Write $A$ for their columns on internal variables and $X$ for their $m$ designated price columns. Other price columns are kept during evaluation and omitted from $X$. Put
+\[
+ V=\{\lambda\in\F_2^I:\lambda^{\mathsf T}A=0\},\qquad
+ f(\lambda)=\lambda^{\mathsf T}X,\qquad
+ V[J]=\{\lambda\in V:\operatorname{supp}\lambda\subseteq J\}.
+\]
+Thus $V$ and $f$ are fixed before the first probe. Only the allowed support changes.
+
+\begin{lemma}\label{lem:image}
+At every history $\sigma$, including the empty history after initialization,
+\[
+                     f(V[I_\sigma])=C_\sigma .
+\]
+\end{lemma}
+\begin{proof}
+Choose one resolution of the live graph. Substitute its integral slopes into every surviving equation. A linear rule has zero residual. Any arm residual is a difference of two integral slopes that agree on all priorities so far. Its designated reduction belongs to $C_\sigma$ by Lemma~\ref{lem:code} and the probes. Reduce the residual matrix modulo two. For $\lambda\in V[I_\sigma]$ the contributions of internal slopes cancel, leaving $f(\lambda)$. This proves containment. No integer lift of a binary dependence is required.
+
+Conversely, fix a surviving word $w$. Append the refinement with entries $2w_i-1$ on \emph{all} word positions. Among binary words it uniquely exposes $w$, since the score difference is Hamming distance. Use a sufficiently small real perturbation of the priority list, followed by a generic perturbation avoiding every equality between distinct possible graph slopes. This is possible in the open region with unique winner $w$. On a smaller open region a resolution using only retained arms computes $w\cdot p$, so its terminal slope is $w$. Identical slopes can be resolved either way, with one choice per shared gate.
+
+Before reduction, eliminate internal variables from the terminal equation in reverse topological order using the chosen rows. This expresses the terminal variable minus $w\cdot p$ as an integral combination of surviving equations. Repeated uses simply add coefficients. Subtract the corresponding identity for a surviving word of zero projection. The terminal variable cancels. Reduction now gives a vector in $V[I_\sigma]$ whose image is the prescribed projection of $w$.
+\end{proof}
+
+
+\section{Why two sides lose rank in parallel}\label{sec:potential}
+Fix a binary tree partitioning $I$. Each internal set $J$ is the disjoint union of its children $B,D$. For a given history define the space and rank
+\[
+ U_J=f(V[J\cap I_\sigma]),\qquad r_J=\dim U_J .
+\]
+They can only decrease as rows disappear. The local price for splitting $J$ is
+\begin{equation}\label{eq:cut}
+ \ell_J=\dim V[J]-\dim V[B]-\dim V[D]
+       =\rk A_B+\rk A_D-\rk A_J ,
+\end{equation}
+where subscripts select rows. The last equality is rank-nullity. Equivalently $\ell_J$ is the dimension of intersection of the two row spans. This is the familiar cut dimension for the shortened code $V[J]$ \cite{kash}. The following property is needed at \emph{every} history.
+
+\begin{lemma}
+$U_B+U_D\subseteq U_J$ and $r_J\le r_B+r_D+\ell_J$.
+\end{lemma}
+\begin{proof}
+Before applying $f$, map $V[J\cap I_\sigma]$ to $V[J]/(V[B]\oplus V[D])$ by inclusion and quotient. Its kernel is precisely the sum of the two live child spaces before applying $f$. Indeed supports are disjoint, so deleted entries in one child cannot cancel entries in the other. The quotient has dimension $\ell_J$, and applying $f$ cannot increase the dimension remaining modulo the child images. The inclusion follows directly.
+\end{proof}
+
+A node is live when $r_J>0$. If it is live, choose any nonzero word in $U_J$. A uniform next probe hits its support with probability at least $\delta$. By Lemma~\ref{lem:image}, every next image vanishes on the probed bit, so a hit strictly drops $r_J$. Crucially, this is one common experiment for all nodes. No independence across nodes is assumed.
+
+\begin{lemma}[Survival bound]\label{lem:life}
+Suppose every internal charge is at most $w$, every leaf rank is at most $2w$ and the tree has height at most $D$ edges. If the root stays live before each of $H$ probes on every history, then
+\begin{equation}\label{eq:life}
+ 1\le (1-\delta/2)^H\,2^{2w+(w+1)D}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Set a node's potential $Q_J$ to zero if dead. At a live node with no live child use $2^{r_J}$, including at a live leaf. With a live child use $2^w(Q_B+Q_D)$. By induction on height, a live potential is at least two and at height at most $e$ is at most $2^{2w+(w+1)e}$. In the childless case at an internal node the preceding lemma gives $r_J\le w$.
+
+Write primes for the next values. At every live node we claim
+\[
+     \E\max(1,Q'_J)\le (1-\delta/2)Q_J .
+\]
+With no live child, none can reappear, and $\max(1,Q'_J)=2^{r'_J}$. This never increases and at least halves on a strict drop. With live children, pointwise
+\[
+   \max(1,Q'_J)\le 2^w
+        \sum_{\text{currently live children }K}\max(1,Q'_K).
+\]
+If one survives, this follows from the definition. If all die, the left side is at most $2^w$ by the local charge, and the sum has at least one summand. Take expectations and apply induction to the currently live children. This proves the claim without a loss at each level.
+
+At each step choose a probe doing at least as well as this average for the root. Before the last step the root stays live by hypothesis, and after the last its potential with floor one is at least one. Iteration gives \eqref{eq:life}. The case $H=0$ is immediate.
+\end{proof}
+
+\section{Paying only for marked equations}
+Call a set of rows $J_*$ sufficient if $f(V[I\setminus J_*])=0$. Then
+\begin{equation}\label{eq:marks}
+    \dim f(V[J])\le |J\cap J_*|
+\end{equation}
+for any $J$, since the kernel of projection onto the marked coordinates in $V[J]$ lies in the kernel of $f$. There are two ways to mark the original graph.
+
+\paragraph{Charge additions.}
+At each initially tied addition mark one of the two arm equations. The remaining system has one equation per gate with unit diagonal in topological order. Its internal rows are independent, so the marks suffice. This uses at most the number of additions.
+
+\paragraph{Charge products and quotients.}
+Mark exactly their defining equations. The unmarked rows equate two internal variables or tie one to a raw price or the constant zero. Join equated internal variables and call any raw price or zero attached to a component an anchor. All anchors on that component have identical initial price tuples. Their slope differences on the designated bits lie in $C_0$ by Lemma~\ref{lem:code}. Each has difference weight at most two because each anchor is a single price or zero. The code distance exceeds two for large $N$, so all these projections agree.
+
+Assign the common projected vector to every internal variable in that component, using zero if there is no anchor. This solves the unmarked system simultaneously on all designated columns over $\F_2$. Hence any combination annihilating the internal columns of those rows also annihilates their designated columns. The marks suffice. This step uses the specified raw leaves. Arbitrary precomputed linear functions would not have the weight-two guarantee.
+
+\subsection{Splitting by the number of marks}
+Consider the bipartite graph of equations and internal variables, joined for each nonzero internal coefficient in $A$. Replace a gate in every bag by its variable and its one or two rows. All incidences are covered by the original bags for direct uses or the gate's own bags. Each new vertex has connected bags. We may therefore take $w=3b$ as a bag bound (taking $b$ integral, or rounding it down). This conversion neither flattens gates nor adds raw inputs.
+
+At a node with row set $J$, restrict the decomposition to its rows and the internal variables. If there are $s\le2w$ marks, stop. The leaf rank is bounded by \eqref{eq:marks}. Otherwise assign each marked row to one bag containing it. Choose a bag for which each branch after removing the bag carries at most $s/2$ assignments. To find one, move into any heavier branch. No edge can be traversed back. Every remaining graph component has at most $s/2$ marks, because the bags of each remaining vertex occupy a single branch and neighbors occupy the same branch.
+
+Group the components and the individual removed rows into two sets with between $s/3$ and $2s/3$ marks each. Use a single part if large enough, or accumulate smaller parts up to the first crossing of $s/3$. Assign zero-weight parts whole to either side. The two row sets give a split with $\ell_J\le w$. Indeed, before reinserting removed rows, the row spans can meet only on the removed variables. Each reinserted row increases the intersection dimension by at most one. The total is bounded by the size of the chosen bag. Charging the intersection \emph{within} $J$ avoids repeatedly paying for separators outside it.
+
+
+\begin{proof}[Proof of Theorem~\ref{th:main}]
+There are at most $M$ marks in either application. The tree height is at most
+\[
+  D=\left\lceil\log_{3/2}\max(1,M/(2w))\right\rceil .
+\]
+At the root Lemma~\ref{lem:image} gives rank at least $d-|\sigma|$, so take $H=d$ in Lemma~\ref{lem:life}. Taking logs gives
+\[
+ d\log\!\left(\frac1{1-\delta/2}\right)
+   \le 2w+(w+1)D=O\bigl(b[1+\log(1+M/b)]\bigr).
+\]
+If $M\ge b$ the logarithm absorbs the one. Otherwise $d\le M$ by \eqref{eq:marks} at the root and $M\le b\log(1+M/b)$ by concavity on $[0,1]$ of $x\mapsto\log(1+x)$. Since $d\ge m/2$, the result follows.
+\end{proof}
+
+\section{An exact formula by the median address}\label{sec:upper}
+We prove Theorem~\ref{th:upper}. The challenge is to sum over all addresses using a formula with no reuse. A naive enumeration of all assignment bits is too large. A header with $k$ clauses, however, has only $3k=O(N/\log N)$ literal occurrences. These occurrences are the objects we split.
+
+Enumerate the polynomially many legal header pairs. For each, include its header monomial, the flag weight and a factor $1+z_i$ for each free body bit. Choose, independently for each clause, one of the seven nonzero triples giving the \emph{truth values} of its occurrences. Each satisfying word fixes one such triple per clause. Choosing a witness literal instead would count a word more than once.
+
+For an occurrence $a$ with prescribed truth $v_a$, let $P_a(j,t)$ be the monomial of its address and sign when its address is $j$ and the bit there is $t$. Include the weights for the one bits in the address, and the sign weight exactly if $t\oplus v_a=1$. Denote the weight of assignment bit $j$ by $x_j$.
+
+For an interval $I$ of assignment positions and a set $S$ of labelled occurrences, let $F(I,S)$ be the sum over bit assignments on $I$ and maps $S\to I$, with their assignment and occurrence weights. We need $I=[4P]$ and all $3k$ occurrences. For $S=\varnothing$ use $\prod_{i\in I}(1+x_i)$. A nonempty $S$ and empty $I$ is infeasible. Omit infeasible branches rather than introducing a zero constant.
+
+For $s=|S|>0$, put $h=\lceil s/2\rceil$. Sum over $j\in I$, its bit $t\in\{0,1\}$, and all labelled partitions $S=L\sqcup B\sqcup R$ satisfying
+\[
+       |L|<h\le |L|+|B|.
+\]
+For each choice include
+\[
+    F(I_{<j},L)\ x_j^t
+      \left(\prod_{a\in B}P_a(j,t)\right) F(I_{>j},R).
+\]
+The rule chooses the address at position $h$ in sorted order, with all equal occurrences grouped at that address. For example, on addresses $2,2,5,7$ the pivot is $2$. Both occurrences at $2$ use the same bit and its assignment weight occurs once. The sorted rule uniquely reconstructs the split from any term, including repeats. Induction therefore counts every labelled assignment exactly once. Summing the header contributions and adding one for the zero word gives $Z_N$.
+
+Both child sets have size at most $\lfloor s/2\rfloor$. With no sharing there are at most $8P\,3^s$ choices, each with polynomial overhead and two recursive calls. For worst-case size over at most $s$ labels, counting even the leaves, we get
+\[
+ T(0)\le N^{O(1)},\qquad T(s)\le N^{O(1)}3^s(1+2T(\lfloor s/2\rfloor)).
+\]
+Taking logs and summing the halved sizes gives $O(s+\log(s+2)\log N)$. The $7^k$ truth choices, polynomially many headers and final additions keep this at $O(N/\log N)$ in the logarithm. Binary products and sums suffice. The graph of a formula has bags of size at most two, using each vertex together with its parent. This proves Theorem~\ref{th:upper}.
+
+\section{Relation to earlier bounds}
+\paragraph{The distinction from formulas.}
+For this encoding Study 010 \cite[Theorem 1.1]{ten} already gives exponential total formula size at a global finite factor. Indeed one can choose its test parameter $B\ge N$ large enough that $K\le2^{2^B}$. A globally accurate formula succeeds with probability one on that test, contradicting the stated success bound at small leaf count. Even the separate formula bounds have a short route from the signed formula argument of Study 006 \cite{six}. To see the cost issue, in a formula with $A$ maxima compress each maximal linear region to a signed sum of its incoming maximum outputs and one linear form on raw prices. There are $O(A+1)$ terms in total because each wire has a single parent. Expanding each raw form on a binary tree costs at most another factor $O(N)$. With $Q$ linear operations instead, collapse maximal regions of maxima, retaining at most $N+1$ raw choices per region and each incoming linear output. Binary expansion now costs $O((N+1)(Q+1))$. To apply the signed formula bound, pin the sparse constraint family of \cite{six} on $n$ bits by a 3-CNF encoding of length $O(n\log n)$, giving auxiliary inputs zero price. Each bounded-width clause can be split into a constant number of clauses with fresh variables so that its satisfying assignments are exactly the projections. Restricting the limiting graph to refinements of the pinning priorities simply replaces strict choices by their winning arms. On the refinements the graph computes the required support function. Thus either count in a formula already pays an exponential in $n=\Theta(N/\log N)$. We therefore focus the lower-bound claim on circuits with sharing. The proof here is independent of these formula deductions.
+
+Study 008 \cite{eight} treats comparisons and allows more general linear operations for part of its analysis. Study 012 \cite{twelve} gives a lower bound of order $N^{13/9-\varepsilon}$ for each count without any restriction on width, as well as a different finite-input test. Neither is superseded across all parameters by \eqref{eq:main}. Our exact upper bound matches the exponential order for fixed bag size. It does not settle the tradeoff for growing bags or separate P from NP.
+
+\paragraph{What a separator must control.}
+The balancing theorem of Jansen and Sarma \cite[Theorem 3.1]{js} concerns multiplicatively disjoint circuits. Here two factors may share an arbitrary computation and division is allowed. Boolean separator simulations such as \cite{gj} exploit the small range of a Boolean wire. The real scores here have no such range. Positive scalar tropical circuits \cite{hs} also differ since division gives signed differences of intermediate values. The branch-width in \cite{moh} concerns the target matroid, whereas our decomposition is chosen on the computing circuit.
+
+Kashyap \cite{kash,kash2} relates cut dimensions and graph realizations of codes. Here the code lives on the price columns and is an image of dependencies on equations. A price may be read on both sides of every separator at no cost. The proof tracks a sequence of shortened dependency spaces under the same probes. The mark argument then bounds only one operation count at a time.
+
+\paragraph{The upper bound.}
+Splitting by the order of assigned columns also appears in algorithms for rectangular permanents \cite[Theorem 2.8 and Claim 2.9]{vw}. In our setting repeated addresses share a truth bit and pay a single assignment weight. We count the full expansion as a formula. General weighted partition algorithms such as \cite{bhk} can also use cancellation, which is unavailable here.
+
+\paragraph{Verification and contributions.}
+Lean verifies the abstract potential and survival inequality of Section~\ref{sec:potential}, including its dependence on the height, under explicit rank hypotheses. The SAT construction, image and separator arguments, mark choices, circuit consequences and exact formula have written proofs. Finite tests supplement them. This is a research preprint without peer review. William Bergamo set the direction, wrote and refined the prompts, redirected the investigations and requested independent attempts to improve the bounds. OpenAI Astra generated much of the mathematics, text, code and formal proofs, including the formula construction during that review.
+
+\begin{thebibliography}{99}\small\raggedright
+\bibitem{six} W. Bergamo. \href{https://github.com/bugduino/astra-papers/tree/main/papers/006-depth-and-degree}{Depth and degree at any finite factor}. Astra Papers 006, 2026.
+\bibitem{eight} W. Bergamo. \href{https://github.com/bugduino/astra-papers/tree/main/papers/008-additions-and-comparisons}{Counting additions and comparisons at any finite factor}. Astra Papers 008, 2026.
+\bibitem{ten} W. Bergamo. \href{https://doi.org/10.83249/ydkp-j919}{Counting additions at random finite prices}. Astra Papers 010, 2026.
+\bibitem{twelve} W. Bergamo. \href{https://doi.org/10.83249/mh6j-4525}{Two gate counts for weighted SAT. Global approximation and one random input}. Astra Papers 012, 2026.
+\bibitem{bhk} A. Bj\"orklund, T. Husfeldt and M. Koivisto. \href{https://www.cs.helsinki.fi/u/mkhkoivi/publications/sicomp-2009.pdf}{Set partitioning via inclusion--exclusion}. SIAM Journal on Computing 39 (2009), 546--563.
+\bibitem{gj} A. G\'al and J.-T. Jang. \href{https://www.cs.utexas.edu/~panni/spira.pdf}{A generalization of Spira's theorem and circuits with small segregators or separators}.
+\bibitem{hs} C. Hertrich and M. Stargalla. Tropical circuits with scalar multiplication gates. \href{https://arxiv.org/abs/2607.11540}{arXiv:2607.11540}, 2026.
+\bibitem{js} M. Jansen and J. Sarma M.N. Balancing bounded treewidth circuits. \href{https://arxiv.org/abs/0910.1427}{arXiv:0910.1427}, 2009.
+\bibitem{kash} N. Kashyap. On minimal tree realizations of linear codes. \href{https://arxiv.org/abs/0711.1383}{arXiv:0711.1383}, 2007.
+\bibitem{kash2} N. Kashyap. Constraint complexity of realizations of linear codes on arbitrary graphs. \href{https://arxiv.org/abs/0805.2199}{arXiv:0805.2199}, 2008.
+\bibitem{moh} S. Mohamed. \href{https://ruwad.io/papers/matroids-branch-width.pdf}{Tropical circuits for matroids. Branch-width decides, but the exponent is quadratic}. Preprint, 2026.
+\bibitem{vw} V. Vassilevska Williams and R. Williams. \href{https://theory.stanford.edu/~virgi/stoc09-full.pdf}{Finding, minimizing, and counting weighted subgraphs}. Full version of the STOC 2009 paper.
+\end{thebibliography}
+\end{document}

@@ -50,6 +50,10 @@ The ratio $P_{m,b}^{2^r}/Q_F$ approximates $Z_F$ with absolute base-two log erro
 
 [Study 006](../006-depth-and-degree/README.md) gives lower bounds on the depth and degree required for a separate explicit family. The large degrees allowed in this paper are consistent with those bounds.
 
+## Related work on circuit width
+
+For a nonuniform lower bound, [Study 017](../017-weighted-sat-treewidth/README.md) looks at the wiring of positive circuits for encoded SAT. It bounds two gate counts separately when the internal graph has small separators. The uniform conversions above address a different question.
+
 ## What is verified
 
 The [Lean guide](lean/README.md) maps the 12 checked declarations to the paper. These cover the scale and shift bounds, a conditional total variation inequality, local comparison penalties, AND errors, degree slack and a conditional prime-divisor lemma. The main conversion, uniform error estimates, application to coprimality, complexity implications and geometric conclusion rely on written arguments.

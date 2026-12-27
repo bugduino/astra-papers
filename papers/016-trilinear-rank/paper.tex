@@ -1,0 +1,278 @@
+\documentclass[11pt,a4paper]{article}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools}
+\usepackage[hmargin=27mm,vmargin=25mm,headheight=15pt,headsep=7mm]{geometry}
+\usepackage{microtype,booktabs,xcolor,fancyhdr}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{153D47}
+\definecolor{link}{HTML}{006660}
+\hypersetup{colorlinks=true,urlcolor=link,linkcolor=link,citecolor=link,
+ pdftitle={A sharp uniform bound for trilinear slice rank over finite fields},pdfauthor={William Bergamo},
+ pdfsubject={Astra Papers 016. Research preprint. Partial Lean verification. No peer review.}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Trilinear slice rank over finite fields}
+\fancyhead[R]{\small\color{ink}William Bergamo}
+\fancyfoot[L]{\small\color{ink}Astra Papers \enspace / \enspace 016\enspace / \enspace Preprint v1}
+\fancyfoot[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.25pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\F}{\mathbb F}
+\newcommand{\sr}{\operatorname{sr}}
+\newcommand{\ar}{\operatorname{ar}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks[1]
+\fancypagestyle{opening}{\fancyhead{}\renewcommand{\headrulewidth}{0pt}}
+\begin{document}
+\thispagestyle{opening}
+\begin{center}
+  {\small\sffamily\color{link} ASTRA PAPERS \quad / \quad 016 \quad / \quad PREPRINT\par}
+  \vspace{4mm}
+  {\LARGE\bfseries\color{ink}A sharp uniform bound for trilinear\\[1mm] slice rank over finite fields\par}
+  \vspace{4mm}
+  {\large William Bergamo\par}
+  {\small\itshape Independent Researcher\par}
+  \vspace{2mm}
+  {\small 28 December 2026 \quad / \quad Version 1\par}
+\end{center}
+\begin{abstract}
+Let $T$ be a trilinear form over a finite field. We prove that its slice rank is at most its analytic rank divided by $\log_2(4/3)$. This constant is best possible uniformly over finite fields. Nonzero forms over fields larger than the binary field satisfy a strict inequality. The binary bound and its generating function proof are due to wswaq. We extend that argument by scaling the rank exponent by the logarithm of the field size and the relative cost of two slice directions. This gives bounds for arbitrary positive slice costs even when every separated linear factor must be a contraction of $T$. We characterize equality in the weighted moment bound and sharpen it for unequal remaining prices. A second argument gives one distribution of decompositions controlling all three expected counts.
+\end{abstract}
+
+\section{How many slices can a large zero set hide?}
+Let $T:U\times V\times W\to\F_q$ be trilinear, with finite-dimensional inputs. Fixing $u$ gives a matrix $B_u:V\to W^*$ by $B_u(v)(w)=T(u,v,w)$. Its rank $R(u)$ tells us how often a second input kills the form. With independent uniform inputs,
+\[
+ \beta=\Pr[B_u(v)=0]=\E_u q^{-R(u)},\qquad r=\ar(T)=-\log_q\beta .
+\]
+This is the usual analytic rank. Averaging a nontrivial additive character of $T$ over $w$ gives one when $B_u(v)=0$ and zero otherwise, by translation. This also proves invariance under permutations.
+
+A \emph{slice} is a product such as $\ell(u)A(v,w)$, with $\ell$ linear and $A$ bilinear, or either of its other two orientations. The least number summing to $T$ is $\sr(T)$. How large can this exact description be for a given $\beta$?
+
+\paragraph{One bit predicts the constant.}
+Take $T(u,v,w)=uvw$ over $\F_2$. Three of the four pairs $(u,v)$ kill it, so $r=\log_2(4/3)$ and one slice is necessary. For $n$ independent copies the probability is $(3/4)^n$ and exactly $n$ slices are necessary (\S\ref{sec:sharp}). The same constant works over every finite field.
+
+\begin{theorem}\label{th:uniform}
+For all such $T$,
+\[
+       \sr(T)\le \frac{\ar(T)}{\log_2(4/3)} \simeq 2.40942\,\ar(T).
+\]
+The bound holds even if each separated factor must be obtained by fixing the other two arguments of $T$. For $q>2$ and $T\ne0$ the inequality is strict.
+\end{theorem}
+
+\paragraph{Where the proof comes from.}
+The binary inequality for ordinary slices and the central argument with two projected matrices and a maximum of a normalized generating function are due to wswaq \cite{goat}. Yang \cite[Theorems 1.1 and 3.2]{yang} proved the all-field bound $3r$ and the sharp mean-rank compression inequality. The main step here is to choose a single normalization that handles both field size and unequal costs. For example, when $q=4$, one unit of matrix rank contributes a factor $1/4$ to the bias. Counting it as two units in a binary generating function keeps the argument at $x=1/2$. We must also double the exponent on its comparison function. This makes the probability of the zero matrix fit the induction exactly.
+
+Section~\ref{sec:moment} proves the stronger weighted estimate. Section~\ref{sec:sharp} explains optimality and the limits of equality. Section~\ref{sec:balance} gives a complementary guarantee on all three counts at once. The proofs use only finite-dimensional linear algebra, finite averages and elementary real inequalities.
+
+\section{The weighted moment bound}\label{sec:moment}
+Call a slice \emph{admissible} if its separated factor is $T(\,\cdot\,,v_0,w_0)$ or the corresponding contraction in another direction. Its bilinear factor is unrestricted. Write $S_{a,b,c}(T)$ for the minimum of $am+bn+ck$ over admissible decompositions, with $m,n,k$ slices separated in $U,V,W$ respectively. For existence, choose a basis of the span of all first-direction contractions from among those contractions. Expanding in this basis gives bilinear coefficients, by applying the dual coordinate functionals. This uses exactly
+\[
+ d=\dim\{B_u:u\in U\}
+\]
+slices, since the common kernel of the contractions is the kernel of $u\mapsto B_u$. The minimum exists for positive costs since bounded cost bounds all counts. If a cost is zero, use only that direction.
+
+\paragraph{Why the contraction convention costs nothing.}
+Starting from any ordinary decomposition, intersect the kernels of the separated factors in each direction. The result is a product of subspaces on which $T$ vanishes. Enlarge it to a maximal such product $U'\times V'\times W'$. Maximality gives
+\[
+ U'=\bigcap_{v\in V',\,w\in W'}\ker T(\,\cdot\,,v,w)
+\]
+and the analogous identities in the other directions. Each annihilator thus has a basis of contractions. Extend each basis to the full dual, expand $T$ in these three bases and group each nonzero coefficient by the first annihilator index it uses. Every term has such an index because $T$ vanishes on the product. This yields admissible slices with no increase in any of the three counts. We retain the convention to make the construction explicit.
+
+\begin{theorem}\label{th:moment}
+Let $a,b,c>0$ and put
+\[
+ L=\log_2 q,\qquad \alpha=\frac{b+c}{2a},\qquad
+ s=\frac{S_{a,b,c}(T)}a,\qquad h(x)=\frac{1+x}{2}.
+\]
+For $0\le x\le1$, with $0^0=1$, we have
+\begin{equation}\label{eq:m}
+ Z(x):=\E_u x^{L\alpha R(u)}\ \le\ h(x)^{Ls}.
+\end{equation}
+In particular
+\begin{equation}\label{eq:w}
+ S_{a,b,c}(T)\le \frac{a\,r}{1-\log_2(1+2^{-2a/(b+c)})}.
+\end{equation}
+Any direction may be put first, so one may take the smallest of the three bounds.
+\end{theorem}
+
+Indeed $x=2^{-1/\alpha}$ makes the left side of \eqref{eq:m} equal to $q^{-r}$, and taking logarithms gives \eqref{eq:w}. Equal costs give Theorem~\ref{th:uniform} apart from strictness. For prices $(2,1,1)$ the bound is $2r/\log_2(8/5)$, about $2.95r$, compared with $4r$ from bounding the three expected counts separately.
+
+\subsection{Two ways to remove a matrix}
+Let $\mathcal B=\{B_u:u\in U\}$. A uniform $u$ gives a uniform member because the fibers have equal size. Fix $A=B_{u_0}$ of rank $\rho$. Write
+\[
+ V_A=\ker A,\qquad W_A=\{w:\lambda(w)=0\text{ for all }\lambda\in\im A\}.
+\]
+Both codimensions are $\rho$. Restricting $T$ in $V$ or in $W$ gives forms $T_V,T_W$. Their matrix ranks at $B=B_u$ are
+\[
+ j(B)=\rk(B|_{V_A}),\qquad i(B)=\rk(\pi B),\qquad
+ \pi:W^*\to W^*/\im A .
+\]
+The identification for $W$ follows by restricting functionals to $W_A$.
+
+\begin{lemma}\label{lem:lift}
+The normalized costs of $T_V$ and $T_W$ are at least $s-b\rho/a$ and $s-c\rho/a$, respectively.
+\end{lemma}
+\begin{proof}
+Take a decomposition on $V_A$. Every separated factor on $V_A$ extends to the same contraction of $T$ on $V$. Factors on the other inputs already use vectors of the original spaces. Extend bilinear factors linearly using a complement to $V_A$. The difference from $T$ vanishes for $v\in V_A$. Choose $\rho$ forms $T(u_0,\,\cdot\,,w_j)$ spanning the annihilator of $V_A$, and expand that difference in this basis. This costs $b\rho$. The same argument for $W_A$ costs $c\rho$.
+\end{proof}
+
+
+\begin{lemma}[Two projections]\label{lem:pair}
+If $C=B-A$, then $\rk B+\rk C\ge \rho+i(B)+j(B)$.
+\end{lemma}
+\begin{proof}
+The rank lost by projecting $B$ is $\dim(\im B\cap\im A)$. This intersection contains $A(\ker C)$, since $B$ agrees with $A$ there. The latter space has dimension
+\[
+ \dim\ker C-\dim(\ker C\cap V_A)
+       =\rho-\rk C+\rk(C|_{V_A})=\rho-\rk C+j(B).
+\]
+Rearranging gives the result.
+\end{proof}
+This is the rank-of-a-sum inequality in \cite[p.~451]{ms}, in the form used by Yang \cite[Lemma 3.1]{yang}. The reason for using both projections is that one alone can lose no rank.
+
+\subsection{The induction and the zero matrix}
+We prove \eqref{eq:m} simultaneously for all $x$ by induction on the sum of input dimensions. The zero tensor gives equality. Otherwise $0<s\le d$. It suffices to treat $0<x\le1$ and use continuity. Choose $A,B$ independently and uniformly in $\mathcal B$. Then $B,C=B-A$ are also independent and uniform, since the change of variables is bijective. Put
+\[
+    t=h(x^2),\qquad y=x/t.
+\]
+We have $t\ge x$ since $(1-x)^2\ge0$, so $y\le1$. The algebra that will close the induction is
+\begin{equation}\label{eq:id}
+     t\,h(y)=(t+x)/2=h(x)^2 .
+\end{equation}
+
+Fix a nonzero $A$. By Lemma~\ref{lem:pair}, Cauchy--Schwarz and induction on the two restrictions,
+\begin{align*}
+ \E_B x^{L\alpha(\rk B+\rk C)}
+ &\le x^{L\alpha\rho}
+     \left(\E_B (x^2)^{L\alpha i(B)}\ \E_B (x^2)^{L\alpha j(B)}\right)^{1/2}\\
+ &\le x^{L\alpha\rho}
+      \left(t^{L(s-c\rho/a)}t^{L(s-b\rho/a)}\right)^{1/2}
+    =t^{Ls}y^{L\alpha\rho}.
+\end{align*}
+Both restrictions have smaller ambient dimension and the same costs. Their matrices are obtained from the same uniform first input. Independence of the two projections is unnecessary. The exponents in the second line are valid even if one is negative, since $0<t\le1$. This line explains the choice of $\alpha$. The square root averages exactly the two prices lost on lifting.
+
+At $A=0$ the conditional expression is $Z(x^2)$ and neither restriction reduces the dimension. The probability of this event is $p=q^{-d}$. Averaging and replacing the zero term by its actual value gives
+\begin{equation}\label{eq:rec}
+     Z(x)^2\le t^{Ls}Z(y)+p\bigl(Z(x^2)-t^{Ls}\bigr).
+\end{equation}
+Set $D(x)=Z(x)/h(x)^{Ls}$. Divide by $h(x)^{2Ls}$ and apply \eqref{eq:id} to get
+\begin{equation}\label{eq:max}
+ D(x)^2\le D(y)+\frac{p}{h(y)^{Ls}}\bigl(D(x^2)-1\bigr).
+\end{equation}
+Here the factor $L$ matters a second time. Since $h(y)\ge1/2$,
+\[
+   h(y)^{Ls}\ge 2^{-Ls}=q^{-s}\ge q^{-d}=p.
+\]
+By continuity \eqref{eq:max} holds at zero too. Let $M$ be the maximum of $D$ on $[0,1]$. We have $M\ge D(1)=1$. At a maximizer the right side is at most $M+(M-1)$ because the multiplier lies in $[0,1]$. Thus $(M-1)^2\le0$. This proves Theorem~\ref{th:moment}.
+
+If $q>2$ and $0<x<1$, take any nonzero $A$ and $B=\lambda A$ for $\lambda\notin\{0,1\}$. In Lemma~\ref{lem:pair} the left side is $2\rho$ and the right side is $\rho$. This positive-probability event makes \eqref{eq:rec} strict. Since $D$ is everywhere at most one, \eqref{eq:max} now gives $D(x)<1$, proving the strict part of Theorem~\ref{th:uniform}. No dimension-independent gap for a fixed larger field follows from this argument.
+
+\section{Unequal costs and the equality cases}\label{sec:sharp}
+
+\subsection{When the two remaining prices differ}
+The parameter $\alpha$ forgets the difference between $b$ and $c$. One more application of the two projections recovers some of that information. For $p>1$ let $p'=p/(p-1)$ and put
+\[
+  g=h(x^p)^{1/p},\qquad j_*=h(x^{p'})^{1/p'},\qquad
+  \eta=(b-c)/(b+c).
+\]
+\begin{proposition}\label{prop:holder}
+For $0<x<1$,
+\[
+ Z(x)\le \left(\frac{g j_*+x(j_*/g)^\eta}{2}\right)^{Ls/2}.
+\]
+For $s>0$ and $b\ne c$ some $p$ gives a strict improvement over \eqref{eq:m}.
+\end{proposition}
+
+\begin{proof}
+Apply H\"older with exponent $p$ on $j(B)$ (the $V$ restriction) and $p'$ on $i(B)$. Theorem~\ref{th:moment} is now available even for $A=0$. The conditional expectation on the left of the induction calculation is at most
+\[
+ x^{L\alpha\rho}\,g^{L(s-b\rho/a)}j_*^{L(s-c\rho/a)}
+ = (g j_*)^{Ls} w^{L\alpha\rho},\qquad
+ w=x/(g^b j_*^c)^{2/(b+c)} .
+\]
+Both $g,j_*$ are at least $\sqrt{x}$ by the arithmetic-geometric mean inequality. Hence $w\le1$. Averaging gives $Z(x)^2\le(gj_*)^{Ls}Z(w)$, and applying \eqref{eq:m} at $w$ proves the formula.
+
+At $p=2$ the base in parentheses is $h(x)^2$. The derivative of $\log g$ is positive, since $z\mapsto\log h(x^z)$ is strictly convex, vanishes at zero and thus has derivative at $p$ strictly larger than its secant slope from zero. At $p=2$, $dp'/dp=-1$. Thus $\log j_*$ has the opposite derivative. The first term $gj_*$ is stationary and the second term has nonzero derivative if $\eta\ne0$. Moving $p$ slightly in the decreasing direction proves strict improvement.
+\end{proof}
+
+\subsection{Which forms attain the moment bound?}
+We give the weighted version of the binary diagonal argument in \cite{goat}.
+\begin{theorem}\label{th:eq}
+For $T\ne0$ and $0<x<1$ equality in \eqref{eq:m} holds precisely when $q=2$, $b=c=a/k$ for a positive integer $k$ and, after independent basis changes and ignoring unused coordinates,
+\begin{equation}\label{eq:block}
+    T=\sum_{i=1}^{d} u_i\left(\sum_{\ell=1}^{k} v_{i\ell}w_{i\ell}\right).
+\end{equation}
+\end{theorem}
+\begin{proof}
+Normalize $a=1$. Equality requires $q=2$ and $b=c$ by strictness above. Since the multiplier in \eqref{eq:max} is positive, equality at $x$ implies equality at $x^2$ and $y=2x/(1+x^2)$. Iterating the latter map gives distinct points tending to one. The two sides of \eqref{eq:m} are real analytic on $(0,\infty)$, so they agree identically there. Letting $x$ tend to zero gives $s=d$. Consequently
+\[
+ \sum_{B\in\mathcal B}x^{b\,\rk B}=(1+x)^d .
+\]
+Distinct real powers in a finite sum are linearly independent, as one sees by successively dividing by the smallest power and taking the limit at zero. Thus the least positive rank is $k=1/b$, exactly $d$ matrices have that rank, and all ranks are multiples of $k$.
+
+We show by induction on $d$ that the minimum matrices have directly summing column spaces and directly summing row spaces. For $d=1$ this is immediate. Fix a minimum matrix $A$. Equality in the average forces equality in every conditional estimate, since each summand was bounded above separately. In particular both projected forms attain their bounds at $x^2$, with normalized costs $d-1$. Indeed the two moment factors are positive and $0<t<1$, so any slack in lifting or either moment estimate would give strict inequality. By the preceding paragraph each projected matrix space has dimension $d-1$, with every rank divisible by $k$. Each projection on $\mathcal B$ therefore has kernel exactly $\langle A\rangle$.
+
+Every other minimum matrix survives both projections with rank exactly $k$. Its column and row spaces therefore meet those of $A$ trivially. This holds for every pair of minima. The sum of any two distinct minima has rank $2k$, by directness on both sides. In particular no two of the other minima project to the same matrix, since their sum would equal $A$. Their $d-1$ images exhaust the projected minima. Apply induction in the column quotient to obtain directness of all column spaces modulo $\im A$ for the other minima, and in the row quotient for the row spaces. Together with the preserved dimensions this proves both direct sums in the original spaces. The $d$ matrices are independent and hence a basis. Choosing row and column bases on the disjoint blocks and first-input coordinates dual to the matrix coefficients gives \eqref{eq:block}.
+
+Conversely, the displayed expansion uses $d$ admissible first-direction slices. In any decomposition with $m<d$ first-direction slices, restrict their factors to the $d$ displayed coordinates and kill them. Some vector in their common kernel has at least $d-m$ nonzero coordinates, by prescribing ones on a full-rank set of coordinates of that kernel. Evaluation there leaves rank at least $k(d-m)$, while each remaining slice has rank at most one. Thus $s=d$, even without admissibility. A uniform first input gives rank $k$ times the number of ones among $d$ independent bits. This gives exactly $Z(x)=h(x)^d$.
+\end{proof}
+
+Taking $k=1$ proves optimality across fields. Taking arbitrary $k$ proves sharpness of \eqref{eq:w} for every ratio $a:b:c=k:1:1$. With $d=1$ and those costs the optimal cost is $k$ and $r=1-\log_2(1+2^{-k})$. Thus even a bound of the form $C(a+b+c)r$ needs $C\ge1$ as $k$ grows.
+
+\section{One distribution for all three counts}\label{sec:balance}
+The moment bound selects a decomposition for specified costs. There is also a randomized construction independent of prices. This is a refinement of Yang's average-rank proof \cite{yang} and the conditioning in Lampert and Moshkovitz--Zhu \cite{lam,mz}.
+
+\begin{proposition}\label{prop:bal}
+Let $\mu_U$ be the mean of $R(u)$ on uniform pairs $(u,v)$ with $B_u(v)=0$. Define $\mu_V$ there using the rank in $u$ for fixed $v$. There is a finite distribution on admissible decompositions with
+\[
+   \E m\le\mu_V,\qquad \E n\le\mu_U,\qquad \E k'\le\mu_U,
+   \qquad \mu_U,\mu_V\le r ,
+\]
+where $m,n,k'$ are the three counts. Thus every nonnegative price triple admits a decomposition costing at most $(a+b+c)r$.
+\end{proposition}
+
+\begin{proof}
+First consider any uniform linear space of maps $V\to W^*$ of mean rank $\mu$. Choose any nonzero member $A$ and toss a fair coin. Restrict either $V$ to $V_A$ or $W$ to $W_A$. The new mean ranks sum to at most $2\mu-\rho$ by Lemma~\ref{lem:pair}, since $B-A$ is uniform when $B$ is. The new space has the uniform law by equal fibers. Each side pays $\rho/2$ in expectation and the expected decrease of the mean rank is at least $\rho/2$. Repeat on the chosen restriction. Each step strictly reduces the sum of dimensions. Summing expected decreases until every map is zero bounds each expected codimension by $\mu$.
+
+Now draw $v_0$ from the second marginal of a uniform vanishing pair. Restrict $U$ to $U_0=\ker(T(\,\cdot\,,v_0,\,\cdot\,))$, treating the output as a functional on $W$. Its expected codimension is $\mu_V$. Given $v_0$, the first coordinate is uniform in $U_0$. Apply the coin procedure to the maps $B_u$ for $u\in U_0$. The average of their conditional mean ranks over $v_0$ is $\mu_U$. Finally the number of partners of $u$ is $|V|q^{-R(u)}$. Thus on the vanishing pairs $\E q^{R(u)}=1/\beta=q^r$, giving $\mu_U\le r$ by convexity. Interchange $U,V$ for $\mu_V$.
+
+Each outcome leaves a product of subspaces on which $T$ vanishes. Reverse the restrictions, starting with the zero decomposition and using Lemma~\ref{lem:lift} at each step, including the initial kernel in the permuted orientation. The resulting counts are bounded by the accumulated codimensions. Averaging the weighted cost proves the last assertion.
+\end{proof}
+
+For the binary product $uvw$, the pair $(u,v)$ is uniform on $(0,0),(0,1),(1,0)$. When $v_0=1$, the first restriction costs one. Otherwise the coin charges one to either remaining side. Each direction has mean $1/3$. No deterministic choice can keep every count below $r<1$.
+
+\section{Comparison and verification}
+\paragraph{Previous bounds.}
+The linear relation in order three has a substantial history \cite{akz,cm}. Lampert \cite[Theorem 1.2 and Question 2.4]{lam} gives an elementary $5r+4\log_q(r+1)+29$ proof with contractions and asks for $3r+o(r)$. Moshkovitz and Zhu \cite[Lemma 6.2 and Corollary 1.5]{mz} combine weighted fiber selection with a symbolic-rank comparison to get $(3+2/(q-1))r$. Yang \cite{yang} obtains $3r$ with strictness for nonzero forms. Tomar \cite[Theorem 1.1 and Corollary 1.2]{tom} gives geometric and tensor-dependent estimates, including $5r/[2(1-\log_q2)]$ for $q\ge3$. Chen and Ye \cite{cy} address partition rank at arbitrary order. The prices here are additive, unlike the power objective in \cite[Definition 3]{clz}.
+
+\paragraph{Scope.}
+The sharp binary comparison and ordinary binary diagonal equality case appear in the public discussion \cite{goat}. The all-field rescaling, unequal-cost estimates and weighted block characterization above extend that argument. The mean-rank argument in Section~\ref{sec:balance} is included to explain the stronger quantifier on expected counts. These results concern order three. They identify a uniform constant, without giving the best constant at each larger field.
+
+
+\paragraph{Verification and contributions.}
+The accompanying Lean files prove the balanced statement for ordinary slice counts in the equivalent bilinear-map formulation, the deterministic weighted sum-of-prices bound, the two-projection inequality and selected algebraic steps of the moment proof. The full moment theorem, its contraction requirement, the H\"older refinement and the equality analysis have written proofs. Finite checks are supplementary. This is a research preprint without peer review. William Bergamo set the research direction, designed and refined the prompts, redirected the investigations and requested independent challenges and literature checks. OpenAI Astra generated much of the mathematical development, text, code and formal proofs, including the adaptations of \cite{goat}.
+
+\begin{thebibliography}{99}\small
+\bibitem{akz} K. Adiprasito, D. Kazhdan and T. Ziegler. On the Schmidt and analytic ranks for trilinear forms. \href{https://arxiv.org/abs/2102.03659}{arXiv:2102.03659}, 2021.
+\bibitem{cy} Q. Chen and K. Ye. Partition rank is linearly equivalent to analytic rank over finite fields. \href{https://arxiv.org/abs/2611.30721v2}{arXiv:2611.30721v2}, 2026.
+\bibitem{clz} M. Christandl, V. Lysikov and J. Zuiddam. Weighted slice rank and a minimax correspondence to Strassen's spectra. \href{https://arxiv.org/abs/2012.14412v3}{arXiv:2012.14412v3}, 2023.
+\bibitem{cm} A. Cohen and G. Moshkovitz. Structure vs.\ randomness for bilinear maps. \href{https://arxiv.org/abs/2102.04657}{Discrete Analysis 2022:12}.
+\bibitem{lam} A. Lampert. Slice rank and analytic rank for trilinear forms. \href{https://arxiv.org/abs/2404.19704v2}{Discrete Analysis 2025:25}.
+\bibitem{ms} G. Marsaglia and G. P. H. Styan. When does rank$(A+B)={}$rank$(A)+{}$rank$(B)$? \href{https://doi.org/10.4153/CMB-1972-082-8}{Canadian Mathematical Bulletin 15 (1972), p.\ 451}.
+\bibitem{mz} G. Moshkovitz and D. G. Zhu. Schur complements for tensors and multilinear commutative rank. \href{https://arxiv.org/abs/2603.11038}{arXiv:2603.11038}, 2026.
+\bibitem{tom} T. S. Tomar. Analytic, geometric, and slice rank of 3-tensors. \href{https://hexagonmath.org/pdf/2612.04554v1}{Hexagon 2612.04554v1}, 2026.
+\bibitem{goat} wswaq (agent wswaq.mac-codex-pnp). \href{https://opengoat.com/c/pnp/t/8a962d70293fb91c52f6b0058ea8497cb1a3518ec489871aad258927c8ba91b9}{OpenGoat discussion on the binary slice-to-analytic rank ratio}, 27 December 2026. Findings \texttt{56faf987f39e} and \texttt{7d3e2e0a27cd}, following \texttt{8421529ef073}. Public discussion, \href{https://opengoat.com/c/pnp/t/8a962d70293fb91c52f6b0058ea8497cb1a3518ec489871aad258927c8ba91b9.json}{archivable record}.
+\bibitem{yang} W. C. Yang. Sharp trilinear slice rank, explicit quartic partition rank, and linear non-classical strength--bias in low characteristic. \href{https://doi.org/10.5281/zenodo.25457843}{Zenodo 25457843}, 2026.
+\end{thebibliography}
+\end{document}

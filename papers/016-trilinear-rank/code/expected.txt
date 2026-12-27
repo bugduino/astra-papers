@@ -1,0 +1,3 @@
+F_2: 256 tensors, 6 price triples, 135 nonzero unweighted equalities
+F_3: 6561 tensors, 6 price triples, 0 nonzero unweighted equalities
+42 binary block profiles passed

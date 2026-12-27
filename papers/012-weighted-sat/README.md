@@ -19,6 +19,10 @@ A circuit may reuse a result, multiply by arbitrary positive constants or divide
 
 The sampler writes log weights in polynomial time. The weights themselves can require vastly more bits. These fixed powers leave larger polynomial sizes open. The result gives no separation of P and NP.
 
+## Related work on circuit width
+
+[Study 017](../017-weighted-sat-treewidth/README.md) keeps exactly this encoding and the global accuracy condition. If the graph of internal gates has bounded treewidth, each count must be exponential in $N/\log N$. An exact formula matches that order. The unrestricted bounds and single-input test here need no such width hypothesis.
+
 ## Reading the argument
 
 For the three words 00, 10 and 01, the sum is $1+x+y$. If $x=2^{7t}$ and $y=2^{3t}$ then the log sum divided by $t$ approaches 7, the score of word 10. Large prices let us read choices from approximate values.

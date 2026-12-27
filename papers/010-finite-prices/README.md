@@ -41,6 +41,10 @@ Compared with [008](../008-additions-and-comparisons/README.md), I save a factor
 
 The [statement guide](lean/STATEMENTS.md) gives the precise quantifiers, the construction changes and the checks on the SAT encoding. The sampler is uniform across lengths. Its fixed tables are enormous. Lean verifies the integer generators, the probability bounds and the resource estimates. The [running-time proofs](runtime/README.md) cover all three samplers, the three membership tests and the SAT reduction. I use a binary stack model that charges for arithmetic, scans and writing the complete output. I don't have a practical implementation of the full sampler. The result leaves P versus NP open.
 
+## Related work on circuit width
+
+[Study 017](../017-weighted-sat-treewidth/README.md) extends the global formula comparison for encoded SAT to circuits with sharing and small separators. It counts additions separately from products and quotients. The finite random tests in this paper address a different accuracy requirement.
+
 ## Reproducing the results
 
 From this directory run `make check` with Python 3.9 or later for small exact cases and `make pdf` with pdfLaTeX to rebuild the paper. Use `make deps` and `make runtime` with the [pinned Lean toolchain](lean/README.md) and Study 008 in its original location. This runs `make proof` for the main results and then checks the binary running-time proofs. The examples exercise individual steps at small sizes. They cannot establish asymptotic lower bounds.

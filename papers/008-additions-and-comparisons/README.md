@@ -49,6 +49,10 @@ The proof arranges the table checks so that either one price settles many compar
 
 [Study 006](../006-depth-and-degree/README.md) gives an $\Omega(N\log N)$ addition bound on a different family, along with depth and degree results. Here I wanted a larger exponent while allowing arbitrary depth and division. The [literature notes](PRIOR-WORK.md) explain the distinction from existing exponential examples.
 
+## Related work on circuit width
+
+[Study 017](../017-weighted-sat-treewidth/README.md) returns to the flagged SAT family. Under bounded internal treewidth it gives exponential lower bounds in $N/\log N$ for additions and separately for products and quotients together. Its parity argument uses integer slopes. The comparison model here permits more general operations.
+
 ## Verification
 
 The [Lean development](lean/README.md) includes a [direct restatement](code/CheckStatements.lean) of the main theorems and Corollary 8.1. It proves both circuit bounds, the verifier's scan bound and the reduction from three-literal SAT. It includes the proof that the formula construction fits its bit budget. The paper explains how the scan model translates to ordinary polynomial time and uses the standard NP-completeness of three-literal SAT. The thresholds are very large. The small [Python checks](code/verify.py) illustrate parts of the construction and test the encoding. They also check the price identity on all 274 nonempty families of binary strings of lengths zero through three.
