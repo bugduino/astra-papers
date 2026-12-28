@@ -1,0 +1,12 @@
+Counterexamples to shortcuts: a new binary point after projection, and t=5, surplus 1 fails for all tested auxiliary ranks q=2,...,6.
+Cover recursion: 78 exact binary covers, 1 <= d <= w <= 12
+F4^4 d=1 t=5 w=2: 85 spaces, 15 minimal success masks, 3003 intersections, minimum 3/16
+F4^4 d=1 t=6 w=2: 85 spaces, 15 minimal success masks, 5005 intersections, minimum 3/32
+F4^4 d=2 t=2 w=2: 357 spaces, 91 minimal success masks, 4095 intersections, minimum 9/64
+F4^4 d=2 t=3 w=3: 357 spaces, 91 minimal success masks, 121485 intersections, minimum 273/1024
+F4^4 d=2 t=4 w=3: 357 spaces, 91 minimal success masks, 2672670 intersections, minimum 273/2048
+F4^4 d=3 t=2 w=3: 85 spaces, 15 minimal success masks, 105 intersections, minimum 21/128
+F4^3 d=2 t=3 w=3: 21 spaces, 7 minimal success masks, 35 intersections, minimum 21/64
+Q stage: 48576 good of 53760 pairs × maps, 7824 need row completion, 16896 unequal deficiencies, 6792 distinct (H,pair)
+J stage: 165648 good kernel representatives; G stage: 15487488 good of 42405888, min 48/256; checked one final dummy quotient per good J
+Dummy quotient: 448 successful kernel × space cases verified independently

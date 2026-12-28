@@ -1,0 +1,5 @@
+Deletion: W=<1>, m=2, ell=2, s=1. Keeping second coordinate alone has rank zero for all seeds.
+Insufficient order: ell=4, m=d=s=5, b=1, gamma=1. Sum of deficits 26 > degree budget 20.
+Nonuniform seed: m=2, d=s=b=1, ell=3, W=<X>, alpha=0. Deficit 1 > uniform RHS 1/8.
+Integer parameter checks {'single block': 15717, 'many blocks': 118650}
+Exhaustive search {'binary ranks': 3173484, 'formal determinants': 21646, 'nonprimitive gamma': 42892, 'partial last block': 34568, 'positive deficit tuples': 526808, 'positive equality tuples': 280, 's exceeds order': 99399, 'strictly amplified': 2220, 'tuples': 571590, 'valuation > 1': 15262, 'valuation checks': 297890}

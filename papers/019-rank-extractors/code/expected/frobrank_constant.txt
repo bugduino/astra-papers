@@ -1,0 +1,5 @@
+Checked Gaussian formulas for 0 <= d <= 128. Combined lower bound 11169/40960
+Uniform square dimension 1 cases 2 success 1/2 lower bound 1/2
+Uniform square dimension 2 cases 16 success 3/8 lower bound 3/8
+Uniform square dimension 3 cases 512 success 21/64 lower bound 21/64
+Uniform square dimension 4 cases 65536 success 315/1024 lower bound 157/512

@@ -1,0 +1,3 @@
+65 subsets of 64 F4 triples, all 64 binary 2x3 maps, every degree checked up to stabilisation.
+18 tests with nonempty failure and success sets require changing the product of minors across successful points.
+Minimum pointwise successes 24/64, largest expected potential ratio 149/302.

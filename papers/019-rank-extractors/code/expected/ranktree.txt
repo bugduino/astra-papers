@@ -1,0 +1,15 @@
+Exposing the other parent's whole array produces increasing conditional ranks (0, 2) instead of prefix-only predictions (Fraction(21, 16), Fraction(21, 16))
+Local arrays 65536 strict group excesses 32052 of 131072 conditional prefixes 257
+Mean sum(tau-rho) = mean drift 90047/65536 mean local absolute error 109753/65536
+Two levels, group sizes (2, 2) arrays 65536 duplicate root masks 65536 strict reference gaps 18252
+E[err1, local2, err2] ['26659/16384', '27535/16384', '20243/8192'] E[rounding deficit] 28931/16384
+E[rank loss stage 1, stage 2] 105/128 15293/16384
+Two levels, group sizes (2, 1) arrays 65536 duplicate root masks 65536 strict reference gaps 18252
+E[err1, local2, err2] ['62979/16384', '0', '58995/32768'] E[rounding deficit] 39311/32768
+E[rank loss stage 1, stage 2] 105/128 15293/16384
+Two levels, group sizes (1, 2) arrays 65536 duplicate root masks 65536 strict reference gaps 18252
+E[err1, local2, err2] ['0', '27535/16384', '27535/16384'] E[rounding deficit] 10585/8192
+E[rank loss stage 1, stage 2] 105/128 15293/16384
+Two levels, group sizes (1, 1) arrays 65536 duplicate root masks 65536 strict reference gaps 18252
+E[err1, local2, err2] ['0', '0', '0'] E[rounding deficit] 0
+E[rank loss stage 1, stage 2] 105/128 15293/16384

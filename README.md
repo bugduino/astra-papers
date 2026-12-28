@@ -27,6 +27,7 @@ Each paper builds on earlier results. I describe what I believe is new in the li
 | 016 · 28 December 2026 | [A sharp uniform bound for trilinear slice rank over finite fields](papers/016-trilinear-rank/README.md) | [PDF](papers/016-trilinear-rank/paper.pdf) · [alphaXiv](https://www.alphaxiv.org/abs/2612.trilinear-slice-rank-finite-fields) · [DOI 10.83249/ckwg-kv44](https://doi.org/10.83249/ckwg-kv44) · [Hexagon v1](https://hexagonmath.org/2612.09766v1) · [LaTeX](papers/016-trilinear-rank/paper.tex) · [Partial Lean verification](papers/016-trilinear-rank/lean/README.md) · [Python](papers/016-trilinear-rank/code/check.py) · [BibTeX](papers/016-trilinear-rank/CITATION.bib) |
 | 017 · 28 December 2026 | [Two gate counts for weighted SAT at bounded treewidth](papers/017-weighted-sat-treewidth/README.md) | [PDF](papers/017-weighted-sat-treewidth/paper.pdf) · [alphaXiv](https://www.alphaxiv.org/abs/2612.weighted-sat-gate-counts-treewidth) · [DOI 10.83249/yzyv-s774](https://doi.org/10.83249/yzyv-s774) · [Hexagon v1](https://hexagonmath.org/2612.09767v1) · [LaTeX](papers/017-weighted-sat-treewidth/paper.tex) · [Partial Lean verification](papers/017-weighted-sat-treewidth/lean/README.md) · [Python](papers/017-weighted-sat-treewidth/code/check.py) · [BibTeX](papers/017-weighted-sat-treewidth/CITATION.bib) |
 | 018 · 28 December 2026 | [The leading constant in the robustness of Chow parameters](papers/018-chow-parameters/README.md) | [PDF](papers/018-chow-parameters/paper.pdf) · [LaTeX](papers/018-chow-parameters/paper.tex) · [Partial Lean verification](papers/018-chow-parameters/lean/README.md) · [Python](papers/018-chow-parameters/code/README.md) · [BibTeX](papers/018-chow-parameters/CITATION.bib) |
+| 019 · 28 December 2026 | [Lossless rank extractors over fixed finite fields](papers/019-rank-extractors/README.md) | [PDF](papers/019-rank-extractors/paper.pdf) · [LaTeX](papers/019-rank-extractors/paper.tex) · [Partial Lean verification](papers/019-rank-extractors/lean/README.md) · [Python](papers/019-rank-extractors/code/README.md) · [BibTeX](papers/019-rank-extractors/CITATION.bib) |
 
 **How much information can 64 devices store?** Suppose each device holds one bit. If it loses that bit, it must recover it by reading seven particular neighbors. On the folded 7-cube, researchers already knew how to store 36 independent bits this way. The first paper shows that 36 is the maximum, even with arbitrary recovery rules. The same proof gives a formula for the entire family of odd folded cubes.
 
@@ -80,9 +81,13 @@ These seven papers are research preprints. Studies 005, 006, 012 and 017 have pa
 
 **[018 · The leading constant in the robustness of Chow parameters](papers/018-chow-parameters/README.md)** pins down the leading constant in the precision needed to identify a threshold from its average and its correlations with each voter. Bart Cortooms established the order of growth. The leading constant is ½, both for measurement precision and for the corresponding bound on integer weights.
 
+## Preserving rank over small fields
+
+**[019 · Lossless rank extractors over fixed finite fields](papers/019-rank-extractors/README.md)** gives an explicit answer to the success-fraction question of Guo, Raj, Shangguan and Zhang with polynomial list size and generation time. For each subspace, many maps preserve all its dimensions using exactly as many output coordinates as its rank.
+
 ## What's been checked
 
-Studies 001–004, 008–010 and 013 have **full Lean proofs of their main results**. Studies 005, 006, 011, 012, 014, 015, 016, 017 and 018 have **partial Lean verification** of the steps listed below. Each proof guide gives the precise statements and assumptions. The Python checks test finite examples.
+Studies 001–004, 008–010 and 013 have **full Lean proofs of their main results**. Studies 005, 006, 011, 012, 014, 015, 016, 017, 018 and 019 have **partial Lean verification** of the steps listed below. Each proof guide gives the precise statements and assumptions. The Python checks test finite examples.
 
 | Study | Evidence included here |
 | --- | --- |
@@ -103,6 +108,7 @@ Studies 001–004, 008–010 and 013 have **full Lean proofs of their main resul
 | [016 · Trilinear slice rank](papers/016-trilinear-rank/README.md) | [Partial Lean verification](papers/016-trilinear-rank/lean/README.md) covers the balanced ordinary decomposition, the sum-of-prices bound and parts of the moment argument. The sharp uniform constant and equality theorem have written proofs. |
 | [017 · Weighted SAT at bounded treewidth](papers/017-weighted-sat-treewidth/README.md) | [Partial Lean verification](papers/017-weighted-sat-treewidth/lean/README.md) covers the survival inequality under the abstract rank assumptions. The circuit reduction, width argument and exact formula have written proofs. |
 | [018 · Chow parameters](papers/018-chow-parameters/README.md) | [Partial Lean verification](papers/018-chow-parameters/lean/README.md) covers the centered subset calculation, a sign identity and block elimination. The main theorems, including the entropy and lattice estimates, have written proofs. |
+| [019 · Rank extractors](papers/019-rank-extractors/README.md) | [Partial Lean verification](papers/019-rank-extractors/lean/README.md) covers the rank correction, delayed observations and survival recurrence under local hypotheses. The list construction, success probability and running time have written proofs. |
 
 ## My role
 
@@ -114,6 +120,6 @@ I used OpenAI Astra (`gpt-6.3-astra`) in Codex to develop the arguments, search 
 
 These drafts haven't been peer reviewed. If you spot a mistake or know of related work, please [open an issue](https://github.com/bugduino/astra-papers/issues).
 
-The literature notes for [001](papers/001-folded-cubes/PRIOR-WORK.md), [002](papers/002-hazard-free-circuits/PRIOR-WORK.md), [003](papers/003-linear-extensions/PRIOR-WORK.md), [004](papers/004-witness-isolation/PRIOR-WORK.md), [005](papers/005-weighted-counts/PRIOR-WORK.md), [006](papers/006-depth-and-degree/PRIOR-WORK.md), [008](papers/008-additions-and-comparisons/PRIOR-WORK.md), [009](papers/009-one-share/PRIOR-WORK.md), [010](papers/010-finite-prices/PRIOR-WORK.md), [011](papers/011-code-tensors/PRIOR-WORK.md), [012](papers/012-weighted-sat/PRIOR-WORK.md), [013](papers/013-matrix-agreement/PRIOR-WORK.md), [014](papers/014-grid-verification/PRIOR-WORK.md), [015](papers/015-sign-rank/PRIOR-WORK.md), [016](papers/016-trilinear-rank/PRIOR-WORK.md), [017](papers/017-weighted-sat-treewidth/PRIOR-WORK.md) and [018](papers/018-chow-parameters/PRIOR-WORK.md) explain what I believe each paper adds to the existing results.
+The literature notes for [001](papers/001-folded-cubes/PRIOR-WORK.md), [002](papers/002-hazard-free-circuits/PRIOR-WORK.md), [003](papers/003-linear-extensions/PRIOR-WORK.md), [004](papers/004-witness-isolation/PRIOR-WORK.md), [005](papers/005-weighted-counts/PRIOR-WORK.md), [006](papers/006-depth-and-degree/PRIOR-WORK.md), [008](papers/008-additions-and-comparisons/PRIOR-WORK.md), [009](papers/009-one-share/PRIOR-WORK.md), [010](papers/010-finite-prices/PRIOR-WORK.md), [011](papers/011-code-tensors/PRIOR-WORK.md), [012](papers/012-weighted-sat/PRIOR-WORK.md), [013](papers/013-matrix-agreement/PRIOR-WORK.md), [014](papers/014-grid-verification/PRIOR-WORK.md), [015](papers/015-sign-rank/PRIOR-WORK.md), [016](papers/016-trilinear-rank/PRIOR-WORK.md), [017](papers/017-weighted-sat-treewidth/PRIOR-WORK.md), [018](papers/018-chow-parameters/PRIOR-WORK.md) and [019](papers/019-rank-extractors/PRIOR-WORK.md) explain what I believe each paper adds to the existing results.
 
 Please cite the individual study using its BibTeX entry. The repository also includes [citation metadata](CITATION.cff).

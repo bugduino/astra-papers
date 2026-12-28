@@ -1,0 +1,4 @@
+All binary ambient spaces through five dimensions {'all H,B pairs': 51754, 'successful': 21694, 'nonzero H intersection with dual': 24960, 'successful with such intersection': 10458}
+First uncovered inner basis as bit vectors [1, 4, 120]
+Reduced example with ell = 4 {'full-rank inner B, multiplicities counted': 48, 'inner spaces': 97155, 'inner uncovered': 3675, 'composed maps': 768, 'map and outer space pairs': 2048256, 'composed rank spot checks': 57562, 'outer spaces': 2667, 'successful pairs': 514048, 'minimum successful raw seeds': 7, 'minimum successes': 76}
+Reduced example with ell = 6 {'full-rank inner B, multiplicities counted': 1110, 'inner spaces': 97155, 'composed maps': 17760, 'map and outer space pairs': 47365920, 'composed rank spot checks': 57562, 'outer spaces': 2667, 'successful pairs': 10766336, 'minimum successful raw seeds': 7, 'minimum successes': 2301}

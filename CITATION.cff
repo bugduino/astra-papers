@@ -195,3 +195,13 @@ references:
     url: "https://github.com/bugduino/astra-papers/tree/main/papers/018-chow-parameters"
     notes: "Astra Papers, study 018. Research preprint, version 1 dated 28 December 2026. Partial Lean verification. No peer review."
     filename: "papers/018-chow-parameters/paper.pdf"
+  - type: unpublished
+    title: "Lossless rank extractors over fixed finite fields"
+    authors:
+      - family-names: Bergamo
+        given-names: William
+    year: 2026
+    month: 12
+    url: "https://github.com/bugduino/astra-papers/tree/main/papers/019-rank-extractors"
+    notes: "Astra Papers, study 019. Research preprint, version 1 dated 28 December 2026. Partial Lean verification. No peer review."
+    filename: "papers/019-rank-extractors/paper.pdf"

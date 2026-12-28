@@ -1,0 +1,9 @@
+GF(4), k=4 d=2, chart [I;X]. All 256 binary matrices, 256 points.
+Distinct cuts 36 successful matrices per point [(96, 16), (144, 144), (180, 96)]
+Distinct intersections 1416
+Caution: common zeros over GF(4) but none on the binary affine chart.
+Binary row masks ((5, 4), (10, 8), (15, 12), (13, 11)) points [(2, 0, 0, 2), (3, 0, 0, 3)]
+Hilbert inequalities 21240 max exact weighted ratio 295/448
+15/16 < 2^(-1/16) confirmed by integer arithmetic.
+Same 4 matrices, all 35 GF(2) planes. Success histogram [(1, 12), (2, 18), (3, 4), (4, 1)]
+None succeeds on either conjugate GF(4) plane with X=alpha I.

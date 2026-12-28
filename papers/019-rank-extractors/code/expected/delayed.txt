@@ -1,0 +1,6 @@
+Constant checks passed.
+All updates (total, decreases, tight bounds) (4368, 999, 1051)
+Square updates (total, decreases, tight bounds) (4096, 954, 867)
+Two-stage histories (total, nonzero, multi-piece, recovery, tight positive) (2048, 536, 12, 360, 524)
+Random stages (total, nonzero, multi-piece, recovery, tight positive, new directions) (21600, 10186, 1377, 13721, 8086, 4158)
+Adversarial tape survival fractions 3/4 17/24 95/136 53/76 591/848 3295/4728 91853/131800

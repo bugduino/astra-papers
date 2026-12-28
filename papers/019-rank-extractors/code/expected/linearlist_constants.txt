@@ -1,0 +1,4 @@
+Local Bernoulli and deletion estimates passed through d=512.
+Both revised folded transitions passed on 218906 parameter pairs.
+Tree rounding, widths and recursive losses passed.
+Rank envelope, delivery widths, lag exponent, filtration and failure allocations passed.

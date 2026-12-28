@@ -1,0 +1,11 @@
+GF(2^10) folded binary matrices on GF(2^20), d=3, K0=4, c = 128
+three_components profile (1, 1, 1) failures [3, 5, 7] flagged [3, 5, 6, 7, 10, 12, 14, 20, 28]
+one_component profile (3,) failures [0, 3, 308, 311] flagged [0, 3, 308, 311]
+two_components profile (2, 1) failures [0, 3, 5] flagged [0, 2, 3, 5, 6, 10, 20]
+coupled_extension profile (1, 1, 1) failures [3, 5, 7] flagged [3, 5, 6, 7, 10, 12, 14, 20, 28]
+coupled_survival profile (1, 1, 1) failures [7] flagged [3, 5, 6, 7, 10, 12, 14, 20, 28]
+random_padded_36 profile (3,) failures [] flagged [0]
+random_padded_37 profile (3,) failures [] flagged [0]
+random_padded_39 profile (3,) failures [] flagged [0]
+random_padded_40 profile (3,) failures [] flagged [0]
+All 9216 map-space pairs and 27648 individual split-coordinate identities passed.

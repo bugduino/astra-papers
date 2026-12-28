@@ -1,0 +1,1999 @@
+\documentclass[11pt,a4paper]{article}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools}
+\usepackage[hmargin=27mm,vmargin=25mm,headheight=15pt,headsep=7mm]{geometry}
+\usepackage{microtype,booktabs,xcolor,fancyhdr}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{153D47}
+\definecolor{link}{HTML}{006660}
+\hypersetup{colorlinks=true,urlcolor=link,linkcolor=link,citecolor=link,
+ pdftitle={Lossless rank extractors over fixed finite fields},pdfauthor={William Bergamo},
+ pdfsubject={Astra Papers 019. Research preprint. Partial Lean verification. No peer review.}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Lossless rank extractors}
+\fancyhead[R]{\small\color{ink}William Bergamo}
+\fancyfoot[L]{\small\color{ink}Astra Papers \enspace / \enspace 019\enspace / \enspace Preprint v1}
+\fancyfoot[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.25pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\F}{\mathbb F}
+\newcommand{\sr}{\operatorname{sr}}
+\newcommand{\ar}{\operatorname{ar}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks[1]
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\loss}{\operatorname{loss}}
+\newcommand{\spanlin}{\operatorname{span}}
+\newcommand{\1}{\mathbf 1}
+\raggedbottom
+\fancypagestyle{opening}{\fancyhead{}\renewcommand{\headrulewidth}{0pt}}
+\begin{document}
+\thispagestyle{opening}
+\begin{center}
+  {\small\sffamily\color{link} ASTRA PAPERS \quad / \quad 019 \quad / \quad PREPRINT\par}
+  \vspace{4mm}
+  {\LARGE\bfseries\color{ink}Lossless rank extractors over\\[1mm] fixed finite fields\par}
+  \vspace{4mm}
+  {\large William Bergamo\par}
+  {\small\itshape Independent Researcher\par}
+  \vspace{2mm}
+  {\small 28 December 2026 \quad / \quad Version 1\par}
+\end{center}
+\begin{abstract}
+We construct a short list of linear maps from $m$ coordinates
+to $d$ coordinates over any fixed finite field. For every fixed
+$\gamma>0$ the construction takes deterministic polynomial time
+in $m$, including when $d$ grows with $m$. For each $d$-dimensional
+subspace a fraction at least $c_\gamma d^{-\gamma}$ of the maps
+preserves the full dimension. This gives the success fraction
+asked for in Question~5 of Guo, Raj, Shangguan and Zhang, with
+polynomial list size and construction time. The list can have
+length linear in $m$ times a polynomial in $\min(d,m-d)+1$.
+It works over every extension of the field. The binary construction
+works also in characteristic zero and admits a simultaneous version
+with the minimum possible number of rows for any fixed number of
+spaces. The key step corrects a matrix on both sides and reuses
+random bits for observations made at different times.
+\end{abstract}
+
+\section{How often can a short list preserve rank?}
+Take the three maps that drop one coordinate of a binary triple.
+Every plane in three-dimensional space survives at least one of
+them. The plane $x_3=0$ survives only the map dropping the third
+coordinate. The plane $x_1+x_2+x_3=0$ survives all three, since
+any two bits determine the third. The list is fixed before we
+know which plane will be tested.
+
+In $m$ dimensions the same recipe gives $\binom md$ maps to $d$
+coordinates. A basis matrix of any $d$-space has a nonzero minor
+of order $d$, so some map works. For a coordinate space only one
+works. Taking all linear maps instead gives a good fraction,
+at least $1/4$ over the binary field, at the price of an even
+larger list. Can we keep a substantial fraction without enumerating
+an exponential number of choices?
+
+\paragraph{The question.}
+Guo, Raj, Shangguan and Zhang~\cite[Definition~1.1 and Section~7,
+item~5, p.~37]{GRSZ} ask for explicit weak lossless rank extractors
+over a constant field with success fraction at least $2^{-o(d)}$.
+Their parameters $(k,r)$ are our $(m,d)$. If $n$ counts the
+listed maps and $L$ bounds the number that fail on any given
+space, their fraction is $1-L/n$. We bound that fraction from
+below by $c_\gamma d^{-\gamma}$ for every fixed $\gamma>0$,
+with the list allowed to depend on $\gamma$. This answers
+the fraction question since $\log d=o(d)$. Their definition
+allows time polynomial in the output length and the question
+does not specify a size cap. We require both list length and
+construction time to be polynomial in $m$. We work with
+the weak condition, which counts failed indices. A strong
+extractor would control the sum of all dimension losses.
+We do not prove a constant success fraction at exact width.
+
+\paragraph{Comparison.}
+Goyal and Guruswami~\cite[Theorems~16 and~20]{GG} give small-field
+dispersers of length $O(md^2)$ and $O(md^3)$ with a rank-dependent
+preprocessing cost. Dispersal guarantees at least one successful
+index. We allow a larger polynomial in $d$ in exchange for many
+successful indices and joint polynomial time. We use their two
+rounds of folded evaluation in the length refinement.
+
+Indeed their method already yields a constant success fraction
+on base-field spaces if we allow preprocessing depending
+arbitrarily on $d$ and the field order $q$. The proof of
+Corollary~15 of~\cite{GG} bounds mean outer loss by $2/3$,
+so at least a third of the outer indices succeed. For the bounded
+exceptional lengths at fixed field and rank use the identity as
+the outer map. On the
+remaining $s$ coordinates, with $s$ bounded in terms of $q,d$,
+a uniform matrix succeeds with probability at least $1/4$ on
+a fixed $d$-space. A Chernoff bound and union bound over
+$\le q^{sd}$ bases give a list of $O_q(sd)$ matrices with
+success fraction at least $1/8$ everywhere. Exhaustive search
+finds one in time depending only on $q,d$. The fractions
+multiply for the composed list. Our polynomial time bound
+includes this part of the task even for growing $d$.
+
+
+Guo et al.~\cite[Theorem~5.1 and Section~7, item~5]{GRSZ} describe a reduction whose
+reported fraction in this regime is $2^{-O(d\log\log d)}$.
+Cohen, Doron and Goldgraber~\cite[Corollaries~4.8 and~4.9]{CDG}
+give strong designs and condensers with a different dependence
+on field size. Their exact-rank guarantee requires a field
+growing with the rank. See also Forbes and Guruswami~\cite{FG}
+on expansion and condensation, and Chen, Cheraghchi and
+Shagrithaya~\cite{CCS} for the related problem on coordinate
+subspaces. All costs in this paper are asymptotic. The constants
+in our construction are too large for practical enumeration.
+
+\paragraph{Why two sides?}
+Imagine a map whose restriction to the unknown space has a
+one-dimensional kernel and misses one output direction.
+A rank-one addition $ba^\top$ repairs the map if $a$ detects
+the kernel and $b$ points outside the old image. If the second
+test fails, detecting the kernel alone need not help. For example
+adding $e_1 e_2^\top$ to $\operatorname{diag}(1,0)$ leaves rank
+one, whereas adding $e_2 e_2^\top$ gives rank two. The proof uses
+a higher-dimensional version of these two tests.
+
+First we build constant-size families that allow a small relative
+loss when input and output lengths are comparable. A tree reduces
+the ambient length. To eliminate the last losses we repeatedly
+correct a matrix, observing its kernel and the annihilator of its
+image through shorter maps. Hidden directions can return after
+later corrections. We therefore send additional rows of older
+observations at increasing delays. Each delay uses a window of
+a shared random string. We bound failure by conditioning only on
+information fixed before the window, which keeps the string short
+enough to enumerate.
+
+Theorems~\ref{thm:exact} and~\ref{thm:fraction} give the main
+construction. Theorem~\ref{thm:linear} sharpens the length,
+and Corollary~\ref{cor:distinct} removes repetitions.
+Theorem~\ref{thm:joint} gives the simultaneous binary result.
+\section{Results}
+Write $\log$ for $\log_2$. A list below is an indexed
+multiset, with repetitions counted. If $W\le L^m$ and
+$P$ is a matrix on $m$ coordinates, write
+\[
+  \loss(P,W)=\dim W-\dim P(W)=\dim(W\cap\ker P).
+\]
+Our algorithms use the dimensions and accuracy parameters
+alone. A binary matrix acts by the given zeros and ones
+in the field $L$. The same list must work over every field
+of characteristic two, even transcendental extensions, and
+over every field of characteristic zero.
+
+\begin{theorem}[Fixed number of matrices]\label{thm:constant}
+Let $1\le r\le m\le C_0 r$ and $0<\eta<1/2$ with
+$r\ge1/\eta$. There is a deterministic construction of a
+list of binary $r$ by $m$ matrices such that for every such
+$L$ and every subspace $W\le L^m$ of dimension $d\le r$,
+\[
+                     \EE_P\,\loss(P,W)\le\eta d .
+\]
+The length is at most $2^{(C_0/\eta)^{O(1)}}$.
+The construction is polynomial in $m$ at fixed $C_0,\eta$.
+\end{theorem}
+
+By taking $\eta$ sufficiently small we may keep at least
+a prescribed fraction of the rank with an arbitrarily high
+constant probability, for sufficiently large $r$.
+Completing row spaces to dimension $r$ over $\F_2$ before
+lifting to characteristic zero gives kernels of codimension
+exactly $r$. Their intersections have total dimension at
+most $\eta d$ times the list length, a form of strong
+subspace design with a bound depending on the test dimension.
+
+\begin{theorem}[More output rows]\label{thm:wide}
+For integers $1\le d\le m$, $b\ge1$, put $C=2^{130}$.
+There is a list of binary $Cd$ by $m$ matrices such that
+for every $L$ as above and every $W\le L^m$ of dimension
+at most $d$, some $P$ has
+\[
+                         \loss(P,W)\le d\,2^{-b}.
+\]
+The number of bits for a list index is $O(\log(2m/d)+b)$.
+The total bit time and space to write the list are at most
+$\operatorname{poly}(m)\,2^{O(b)}$.
+\end{theorem}
+
+Thus even exponentially small errors in a precision
+parameter $b$ require only linearly many additional bits.
+The large fixed constant $C$ simplifies the bookkeeping.
+
+\begin{theorem}[Exactly the target number of rows]\label{thm:exact}
+For integers $1\le d\le m$ and $b\ge1$ there is a uniform
+deterministic construction of a list of binary $d$ by $m$
+matrices with
+\[
+  \forall L\ \ \forall W\le L^m,\quad
+      \dim W\le d\ \Longrightarrow\
+      \exists P\text{ in the list},\quad \loss(P,W)\le d\,2^{-b}.
+\]
+Here $L$ ranges over all fields of characteristic zero or two.
+The index length is $O(\log(2m/d)+b)$. Construction takes
+$\operatorname{poly}(m)\,2^{O(b)}$ bit operations including
+all preprocessing. For $b=1+\lceil\log d\rceil$ the loss
+is zero. Thus in deterministic polynomial time in $m$ one
+can write a list containing an injection on every $d$-space.
+For $d=0$ use one empty map.
+\end{theorem}
+
+\begin{theorem}[Fraction of good indices]\label{thm:fraction}
+For every fixed $\gamma>0$ and $1\le d\le m$, a list of binary
+$d$ by $m$ matrices can be constructed
+in polynomial time with at least a $c_\gamma d^{-\gamma}$
+fraction of its indices injective on each fixed $d$-space
+over every field of characteristic zero or two,
+where $c_\gamma>0$ depends only on $\gamma$.
+\end{theorem}
+
+
+At zero loss this is the lossless rank disperser property.
+A different index may be needed for each space. Fix any finite
+field of order $p^u$. The construction for its prime field
+works unchanged since our guarantee holds over all extensions.
+In particular logarithmically many index bits suffice for
+exact injectivity by taking $b=1+\lceil\log d\rceil$ in
+Theorem~\ref{thm:exact}. The many-indices version uses a
+different choice of lists.
+
+\paragraph{Dependencies.}
+We invoke the monotone expansion theorem of Bourgain
+and Yehudayoff~\cite{BY}. We give the remaining reduction,
+including a search that does not require the numerical
+constants in that theorem. Section~\ref{sec:charzero}
+transfers the results from characteristic two to
+characteristic zero. The same construction with
+coefficients in $\F_p$ and $p$-th powers works over all
+fields of any one fixed prime characteristic $p$.
+The last improvement in list size also uses the effective
+Nullstellensatz of Koll\'ar~\cite{Kollar} for a bounded
+search on small inputs.
+
+\section{Maps whose images together span a large space}
+\label{sec:graph}
+We will use the following property over \emph{all} fields.
+Individual maps may lose nearly all the rank at this point.
+
+\begin{lemma}\label{lem:spread}
+For $1\le q\le m$ and $0<\beta\le1/2$ one can construct
+binary $q$ by $m$ matrices $F_1,\ldots,F_N$, where
+$N=(m/(\beta q))^{O(1)}$, with
+\[
+           \dim\sum_{i=1}^N F_i(X)
+                  \ge\min\{(1-\beta)q,\dim X\}
+\]
+for every field $K$ and $X\le K^m$. Construction takes
+polynomial bit time in $m,1/\beta$ and the length of the
+rational parameters.
+\end{lemma}
+
+\subsection{The input from monotone expansion}
+Here is the form of the external result we use. By
+Bourgain and Yehudayoff~\cite{BY}, Section~1, in particular
+Theorem~1.2 and its construction, there is a fixed finite
+family of increasing rational fractional linear maps
+on the unit interval, clipped to outputs in the unit
+interval, such that for every measurable subset of
+measure at most $1/2$, the union of its images has
+measure at least $1+c$ times its measure, for some
+absolute $c>0$. The maps can be taken with denominators
+positive and derivatives between $1/2$ and $2$ on the
+unit interval. This uses the matrices sufficiently close
+to the identity in that construction, together with the
+two translations and identity.
+
+Divide the interval into $m$ equal cells. Draw an edge
+from cell $i$ to cell $j$ if the clipped image of cell $i$
+under a given map intersects cell $j$ in positive length.
+Each input has at most three such neighbors and the inverse
+Lipschitz bound gives at most three at each output. Endpoint
+choices have measure zero. The union graph expands sets of
+at most $m/2$ cells by the same factor. For each map order
+the edges at each endpoint by the opposite endpoint. Color
+each edge by its two local ordinal numbers. This partitions
+the graph for that map into at most nine partial matchings.
+By monotonicity each matching is a strictly increasing
+partial injection. The conversion of monotone graphs
+into maps on vector spaces uses leading positions, as in
+the discussion of dimension expanders in~\cite{BY,FG}.
+
+\subsection{Finding adequate maps without the expansion constants}
+At stage $t=1,2,\ldots$ try all integer two by two
+matrices with entries bounded in magnitude by $t$,
+positive determinant, positive denominator and derivative
+in $[1/2,2]$ on the whole interval. The last two tests
+need only the endpoints. Discretize and color as above.
+Let $D$ be the total number of matchings and $M$ their
+sum as adjacency matrices. Identity is present.
+Define a real symmetric stochastic matrix $P$ by setting
+\[
+  P_{ij}=\frac{M_{ij}+M_{ji}}{4D}\quad(i\ne j),
+ \qquad P_{ii}=1-\sum_{j\ne i}P_{ij}.
+\]
+Write $J_m=\1\1^\top/m$ for averaging. Stop when
+\begin{equation}\label{eq:gap}
+       I-P\succeq\gamma(I-J_m),\qquad \gamma=\frac1{tD^2}.
+\end{equation}
+This is an exact rational positive semidefiniteness test.
+One may take Schur complements at positive diagonal entries,
+rejecting a negative diagonal or a zero diagonal with a
+nonzero entry in its row. Intermediate entries are ratios
+of minors and have polynomial bit lengths by the usual
+determinant bound.
+
+
+For all sufficiently large fixed $t$, clearing denominators
+shows that our list includes the given family. If
+$0<|A|\le m/2$ at least $c|A|$ neighbors are outside $A$.
+Consequently
+\[
+            \sum_{i\in A,\,j\notin A}P_{ij}
+                   \ge h_0|A|,\qquad h_0=c/(4D).
+\]
+For a nonnegative vector $z$ supported on at most half the
+vertices, integrating over the upper level sets of $z_i^2$
+and using Cauchy--Schwarz gives
+\[
+ h_0\|z\|^2
+ \le\tfrac12\sum_{i,j}P_{ij}|z_i^2-z_j^2|
+ \le\big(2\|z\|^2 z^\top(I-P)z\big)^{1/2}.
+\]
+For $x$ perpendicular to $\1$ subtract a median of its
+coordinates and take positive and negative parts separately.
+Each is supported on at most half the vertices. Their
+energies sum to at most the energy of $x$ by the edgewise
+inequality for squared differences, and their squared norms
+sum to at least $\|x\|^2$. The gap is therefore at least
+$h_0^2/2=c^2/(32D^2)$. Every sufficiently large fixed
+$t\ge32/c^2$ passes, independently of $m$. In particular
+the stopping time and the resulting $D$ are bounded by
+absolute constants. Each stage costs polynomial time in
+$m$ for bounded $t$.
+
+\subsection{Growth over every field}
+\begin{proof}[Proof of Lemma~\ref{lem:spread}]
+Use as alphabet the matchings just found, their reverses
+and identity. Let $\Gamma(A)$ be the set reached by one
+letter from $A$. For $|A|\le m/2$, apply \eqref{eq:gap}
+to the indicator of $A$ to see that the total mass sent
+outside is at least $\gamma|A|/2$. Each vertex receives
+at most one unit of mass and identity retains $A$.
+Hence $|\Gamma(A)|\ge b_0|A|$ with $b_0=1+\gamma/2$.
+For larger sets the complement of the neighborhood has
+all its neighbors outside $A$ by symmetry. It has size
+at most $(m-|A|)/b_0$ by the small-set inequality.
+
+Put $H=\lceil m/q\rceil$. Use the least nonnegative
+integers $s_1,s_2$ with
+\[
+          b_0^{s_1}\ge H,\qquad b_0^{s_2}\ge m/(\beta q).
+\]
+After $s_1+s_2$ steps the set of images of $A$ either
+has size at least $H|A|$ or omits at most $\beta q$
+positions, according as the set at $s_1$ is at most
+half the vertices or exceeds half. Form all words of
+this length and follow each by each of the $H$ consecutive
+block projections to $q$ positions, padding the last one.
+These are partial injections. Take their matrices, sending
+a coordinate outside the domain to zero. Their number is
+at most $H(2D+1)^{s_1+s_2}=(m/(\beta q))^{O(1)}$.
+
+Use for $A$ the distinct first nonzero positions of vectors
+of $X$. There are $\dim X$ of them by elimination.
+A defined image of a leading position remains the leading
+position of the corresponding vector after the word,
+since the partial injection is strictly increasing.
+It remains leading after projection to the block containing
+it. In the first case some block contains at least $\dim X$
+reached positions by averaging. In the second the first
+full block alone contains at least $(1-\beta)q$.
+Within the chosen block different such positions give
+independent image vectors. This proves the claimed bound.
+\end{proof}
+
+
+\section{Rank from differentiation}
+\label{sec:derivative}
+Fix a field $L$ of characteristic two and a basis matrix
+$U\in L^{m\times d}$ of $W$. Write $z=(z_1,\ldots,z_N)$
+for indeterminates. Put $K=L(z)$, and take the matrices
+from Lemma~\ref{lem:spread}. Define
+\[
+  G(z)=\sum_{i=1}^N z_i F_i,\qquad
+  S_j(z)=\begin{bmatrix}
+             G(z)U\\
+             G(z^{[2]})U\\
+             \vdots\\
+             G(z^{[2^{j-1}]})U
+          \end{bmatrix},\qquad
+          e_j=d-\rank_K S_j(z),\quad e_0=d.
+\]
+Brackets denote coordinatewise powers. The basis matrix
+$U$ is the same in every block, with no powers applied
+to its coefficients.
+
+\begin{lemma}\label{lem:derive}
+For every $j\ge1$ we have
+\[
+              e_{j-1}-e_j\ge\min\{(1-\beta)q,e_j\}.
+\]
+\end{lemma}
+\begin{proof}
+For $x\in\ker_K S_j$ differentiate $S_jx=0$ with respect
+to $z_i$ over $L$, using the quotient rule on $K$.
+Every block below the first has zero derivative.
+Consequently
+\[
+           S_j\,\partial_i x=-(F_iUx,0,\ldots,0)^\top ,
+\]
+where the right side is a column of blocks. Thus the
+subspace of $\im S_j$ supported on the first block
+contains the sum of the $F_i(X)$ there for
+$X=U\ker_K S_j$. Since $\dim_K X=e_j$,
+Lemma~\ref{lem:spread} applies even though $X$ depends
+on $z$. Projection onto the remaining blocks gives a
+space of dimension $d-e_{j-1}$, since substitution
+$z\mapsto z^{[2]}$ fixing $L$ is injective on the
+polynomial ring and preserves which minors vanish.
+Subtract this dimension from $d-e_j$.
+\end{proof}
+
+Differentiating a vector in the kernel is essential.
+Differentiating only the entries of the matrix need
+not give columns in its image. We never need to extend
+the derivations to a field containing square roots of
+the indeterminates.
+
+
+\subsection{Specializing to a binary list}
+Take $E=\F_{2^\ell}$ embedded in an algebraic closure of
+$L$. Use a fixed binary basis of $E$. For each $y\in E^N$
+write $G(y)$ in this basis to get a binary $\ell q$ by
+$m$ matrix $P_y$. Choose $y$ uniformly. For $1\le j\le\ell$,
+\begin{equation}\label{eq:eval}
+       \EE_y\,\loss(P_y,W)
+       \le e_j+\frac{\min\{q(2^j-1),\,d\,2^{j-1}\}}{2^\ell}.
+\end{equation}
+Indeed, $S_j(y)$ is obtained by taking linear combinations
+of the rows of $P_y U$ over the algebraic closure. In each
+block the coefficients are the corresponding powers of
+the basis elements. Thus its rank is at most
+$\rank_L(P_y U)$.
+
+Take a nonzero minor of $S_j$ of order $d-e_j$,
+using $1$ in rank zero. Its total degree is at most
+$q(2^j-1)$ by summing the row degrees and at most
+$d\,2^{j-1}$ by the maximum row degree. Its multiplicity
+at each $y$ bounds the drop in rank from the generic
+value. To see this, take invertible constant column
+operations on the minor to put a basis of its specialized
+nullspace last in the new coordinates. Every entry of
+each corresponding column vanishes at $y$, so the lowest
+total degree in the translated determinant is at least the
+nullity of the minor there.
+
+For completeness, the mean multiplicity of a nonzero
+polynomial of total degree $D_0$ on $E^N$ is at most
+$D_0/|E|$ even for coefficients outside $E$.
+Induct from the univariate root bound. If the last variable
+has degree $s$ with leading coefficient $f$ in the other
+variables, fix the other coordinates at $v$ and choose a
+monomial of lowest degree $t$ in $f(v+X)$ with nonzero
+coefficient. The corresponding coefficient in the full
+translation in those variables is a polynomial of degree
+$s$ in the last variable. Each joint multiplicity at
+$(v,w)$ is at most $t$ plus its multiplicity at $w$.
+Average first over $w$ and use the induction bound
+$\EE_v t\le(D_0-s)/|E|$. This proves \eqref{eq:eval}.
+
+
+\subsection{Quantitative choices}
+\begin{proof}[Proof of Theorem~\ref{thm:constant} in characteristic two]
+Let $\epsilon=\eta/8$, $\ell=\lceil1/\epsilon\rceil$.
+First assume $r\ge\ell/\epsilon$. Take
+$q=\lfloor r/\ell\rfloor$ and $\beta=\epsilon$.
+Use the matrices $P_y$ above, padding the $\ell q$
+rows with zeros to $r$. We have
+\[
+         (1-\epsilon)r\le\ell q\le r,\qquad
+         m/(\beta q)\le 2C_0\ell/\epsilon .
+\]
+
+First take $d=r$. If $e_\ell\ge (1-\epsilon)q$, every
+step in Lemma~\ref{lem:derive} gains at least
+$(1-\epsilon)q$, giving
+$e_\ell\le r-\ell(1-\epsilon)q\le2\epsilon r$.
+Otherwise $e_\ell\le q\le\epsilon r$ directly.
+By \eqref{eq:eval} with $j=\ell$ the mean loss is at
+most $3\epsilon r$. For any $d\ge r/2$, extend $W$ to an
+$r$-space over $L$. Its loss can only increase, so the
+original mean loss is at most $6\epsilon d$.
+
+For $d<r/2$, put $j=\lfloor3\ell/4\rfloor$. The number of
+steps through $j$ ending with $e_i\ge(1-\epsilon)q$ is at
+most
+\[
+              \frac{d}{(1-\epsilon)q}
+               \le\frac{\ell}{2(1-\epsilon)^2}
+               \le\frac{128\ell}{225}.
+\]
+At each remaining step the deficiency at least halves.
+Thus \eqref{eq:eval} gives
+\[
+  \EE_y\,\loss(P_y,W)
+   \le d\left(2^{1-(3/4-128/225)\ell}
+                             +2^{-1-\ell/4}\right)
+   \le \frac{8d}{\ell}\le\eta d .
+\]
+For the middle inequality each exponential multiplied by
+$\ell$ decreases for $\ell\ge16$, and substitution at 16
+suffices.
+
+For $r<\ell/\epsilon$ use all binary $r$ by $m$ matrices.
+Suppose the rows already sampled span a space of codimension
+$k$ on the $d$ columns of $U$. Its preimage under
+$v\mapsto vU$ has codimension $k$ over $L$. By choosing
+free coordinates there are at most $2^{m-k}$ binary
+points in that preimage. Thus for $k>0$ the next row fails
+to increase rank with probability at most $2^{-k}$.
+The conditional expectation of $2^{k_{\rm new}}-1$ is at
+most $(2^k-1)/2$, also true at zero. The resulting mean
+deficiency for $d>0$ is at most
+\[
+       (2^d-1)2^{-r}\le2^{d-r}\le d/r\le\eta d ,
+\]
+where $2^{r-d}\ge1+(r-d)\ge r/d$. Dimension zero is trivial.
+
+In the first case the list length is $2^{\ell N}$ and
+in the second it is $2^{rm}$. Both obey the asserted bound.
+The first list can be written by taking all $\ell$-tuples
+of binary linear combinations of the $F_i$, one per
+basis position of $E$. Hence no field arithmetic beyond
+binary operations is required by the constructor. The
+auxiliary fields, the subspace $W$ and the minors occur
+only in the proof.
+\end{proof}
+
+\begin{corollary}\label{cor:half}
+For every power of two $m\ge2^{20}$, there is a uniform
+list of a bounded number of full row rank binary matrices
+with $m/2$ rows and $m$ columns, constructible in polynomial
+time, with
+\[
+                \EE_P\,\loss(P,W)\le2^{-128}\dim W
+                     \qquad(\dim W\le m/4).
+\]
+\end{corollary}
+\begin{proof}
+Use $\ell=2048$, $q=m/(2\ell)$, $\beta=1/10$ and
+$j=3\ell/4$. The number of steps ending with
+$e_i\ge(1-\beta)q$ is at most $5\ell/9$. The other steps
+at least halve the deficiency. The mean loss divided by
+the positive input rank is at most
+$2^{-(3/4-5/9)\ell}+2^{-1-\ell/4}<2^{-128}$ by
+\eqref{eq:eval}. Complete the row space of every output
+to dimension $m/2$ by inserting standard basis vectors
+in a fixed order and retaining a basis. This cannot increase
+the loss.
+\end{proof}
+
+
+\section{Reducing the length while keeping a small space}
+\label{sec:tree}
+In this and the next section the lists are binary and are
+tested over any fixed field of characteristic two.
+The index of a list can encode the independent choices in
+its construction. A list bound counts all choices even when
+some give equal matrices. The tree used here treats the
+choices at different depths independently.
+
+\subsection{A tree with one choice per depth}
+Let $K$ be a positive power of two and $A\ge128$ an integer.
+On $m=K2^A$ coordinates we construct a list
+$\mathcal P(A,K)$ with output length $K2^{\lfloor A/2\rfloor}$,
+index length $O(A)$ and
+\begin{equation}\label{eq:tree}
+       \EE_P\,\loss(P,W)\le 2^{-2A}\dim W
+                             \qquad(\dim W\le K).
+\end{equation}
+Use a complete binary tree of depth $l=\lceil 2A/3\rceil$.
+At depth $j<l$ all nodes have length $m/2^j$. Draw one
+uniform $T$ from Corollary~\ref{cor:half} for that length.
+By fixed binary elimination choose $S$ of the same size
+so that the vertical concatenation of $T,S$ is invertible.
+Every node at that depth sends its vector $x$ to $Tx$
+at the left child and $Sx$ at the right child. Use the
+same matrices at that depth. Keep only the outputs at
+leaves with at most $l/32$ right moves, stacking their
+maps. In particular every choice of index specifies a
+linear map on the original input.
+
+\begin{proof}[Proof of the estimate]
+Assign a space to every node in the analysis, starting
+with $W$. For a node with space $U$ use
+\[
+       U_{\rm left}=T(U),\qquad U_{\rm right}=S(U\cap\ker T).
+\]
+Their dimensions add to $\dim U$ since $S$ is injective
+on $\ker T$. The sum of the assigned ranks of the retained
+leaves is a lower bound for the actual output rank.
+Indeed, for the two subtree maps $P_0,P_1$ the rank
+of $(P_0 T,P_1 S)$ stacked on $U$ is the rank of
+$P_0 T$ there plus the rank of $P_1 S$ on the kernel of
+$P_0 T$ in $U$. The latter includes the contribution from
+$U\cap\ker T$. Induct from the leaves, taking zero maps
+at the discarded leaves.
+
+All assigned dimensions are at most $K$ and all lengths
+are at least $K2^{\lfloor A/3\rfloor}$.
+Conditional on the choices at smaller depths, every
+assigned input at this depth is fixed. The expected
+dimension on a right move is at most $2^{-128}$ times
+its parent's dimension, and on a left move it never
+increases. Along a particular path with $v$ right moves
+the expected assigned dimension is therefore at most
+$2^{-128v}\dim W$. Sum over the at most $2^l$ discarded
+paths. Their total expected dimension is at most
+$2^{l-128l/32}\dim W\le 2^{-2A}\dim W$.
+This proves \eqref{eq:tree} without an independence
+assumption between siblings.
+
+The number of retained leaves satisfies
+\[
+       \sum_{v\le l/32}\binom lv
+       \le 32^{l/32}(1+1/32)^l\le2^{7l/32}.
+\]
+Each gives $m/2^l$ rows. Thus the log of the output
+length divided by $K$, meaning $\log(\mathrm{length}/K)$,
+is at most $A-25l/32\le23A/48\le\lfloor A/2\rfloor$.
+Pad with zero rows to the stated width. Each depth has a
+bounded number of choices. The tree has at most $2^{l+1}$
+nodes, so each map and the entire list take at most
+$\operatorname{poly}(K)2^{O(A)}$ bit operations to write.
+\end{proof}
+
+\subsection{Keeping the total excess bounded}
+For $A,K$ positive powers of two we next construct a list
+$\mathcal B(A,K)$ with input length $K2^A$, at most
+$2^{129}K$ output rows and $O(A)$ index bits. On each
+fixed space $W$ of dimension at most $K$, the loss
+is at most $K2^{-A}$ except on a fraction below $2^{-250}$
+of the list.
+
+If $A\le128$, use the identity. Otherwise $A\ge256$.
+Construct the first set of rows as
+\[
+                  J=B P,\qquad
+          P\in\mathcal P(A,K),\quad B\in\mathcal B(A/2,K).
+\]
+Use all pairs. Set $Y=K2^{1-A/2}$. If $Y<1$ return $J$.
+Otherwise $Y$ is a positive power of two. Put
+\[
+          i=3A/2-1,\qquad j=3A/4-1.
+\]
+Append to $J$ the rows of
+\[
+                 H=P_2P_1,\qquad
+        P_1\in\mathcal P(i,Y),\quad P_2\in\mathcal P(j,Y),
+\]
+taking all independent choices. These rows act on the
+\emph{original} input. Indeed $Y2^i=K2^A$,
+$\lfloor i/2\rfloor=j$, and $j\ge128$.
+
+\begin{proof}[Proof of the recursive bounds]
+Let $f(A)$ bound the fraction of failures uniformly in
+$K,L,W$. By \eqref{eq:tree} and Markov's inequality,
+$\loss(P,W)\le K2^{-A}$ except with probability
+at most $2^{-A}$. Conditional on $P$, the recursive
+$B$ has loss at most $K2^{-A/2}$ on $P(W)$ except
+with probability at most $f(A/2)$. In the successful
+case
+\[
+             X=W\cap\ker J,\qquad
+             \dim X\le K2^{-A}+K2^{-A/2}\le Y .
+\]
+When $Y<1$ this gives exact injectivity. Otherwise,
+conditional on this prefix, the expected loss of $H$
+on $X$ is at most
+\[
+          Y(2^{-2i}+2^{-2j})
+             =K(2^{3-7A/2}+2^{3-2A})\le K2^{4-2A}.
+\]
+Here the second tree is used on the image under the
+first, of dimension at most $Y$. The loss of the
+concatenation of $J,H$ on $W$ is \emph{exactly} the loss
+of $H$ on $X$. The loss of $J$ has already been accounted
+for in the dimension of $X$. Thus one can take
+\[
+     f(128)=0,\qquad f(A)=f(A/2)+17\cdot2^{-A}
+                                  \quad(A\ge256).
+\]
+Summation gives $f(A)<2^{-250}$.
+
+The width added at this stage is
+$Y2^{\lfloor j/2\rfloor}=K2^{-A/8}$. This gives the bound
+$K(2^{128}+\sum_{a\ge8}2^{-2^a/8})<2^{129}K$.
+There is just one recursive list. Its index length grows
+by $O(A)$ per call with $A$ halving. Hence $O(A)$ bits
+suffice, and the total work is
+$\operatorname{poly}(K)2^{O(A)}$ as claimed.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:wide} in characteristic two]
+Let $K$ be the least power of two at least $d$ and $A$
+the least power of two at least
+$\max\{1,b+1,\lceil\log(m/K)\rceil\}$. Embed the input
+by zero padding into $K2^A$ coordinates. Use $\mathcal B(A,K)$,
+padding the output to $Cd$. The width is sufficient since
+$K<2d$. Also $K2^{-A}\le d2^{-b}$. The index bound and
+the bit cost follow from $A=O(\log(2m/d)+b)$.
+In fact the success fraction for each space exceeds
+$1-2^{-250}$, counting all indices.
+\end{proof}
+
+
+\section{Removing every extra output row}
+\label{sec:critical}
+This section proves Theorems~\ref{thm:exact}
+and~\ref{thm:fraction} in characteristic two. Fix
+$1\le d\le m$ and let $N$ be the least power of two at
+least $m$. For $N=1$ use the identity. Otherwise write
+$h=\log N$.
+
+\subsection{Padding and taking a quotient}
+Extend any test space of dimension at most $d$ to a
+$d$-space $W$ in $L^m$. Set
+\[
+           E=W\oplus L^{N-d}\ \le\ L^u,\qquad
+           u=m+N-d\le 2N .
+\]
+It will suffice to compress $E$ into $N$ coordinates.
+For any proposed $N$ by $u$ binary matrix $[C\ D]$ with
+$N-d$ final columns, extend the binary image of $D$ to a
+space of dimension $N-d$ by inserting standard vectors in
+order. Find a surjective binary quotient $H$ with this
+kernel by elimination. Print $HC$, computed over $\F_2$.
+Over any extension,
+\begin{equation}\label{eq:dummy}
+  \dim HC(W)=\dim H([C\ D]E)\ge\dim [C\ D]E-(N-d).
+\end{equation}
+This holds even when the dummy columns are dependent.
+Thus the loss on the original test space is bounded by the
+loss on $E$. We design the list without knowing $E$.
+
+\subsection{Adding a correction to a matrix}
+Let $\pi$ have $u$ inputs and $N$ outputs. Consider the
+two spaces
+\[
+      X=E\cap\ker\pi,\qquad Y=\pi(E)^\perp\le L^N.
+\]
+Both have dimension $r=N-\dim\pi(E)$. Orthogonality always
+uses the ordinary bilinear pairing. We call $X,Y$ the
+right and left radicals of the pairing on $E$ and $L^N$.
+
+\begin{lemma}\label{lem:paired}
+Let $A',B'$ have $q$ outputs on the input and output side,
+respectively. Put $\pi'=\pi+(B')^\top A'$. The new common
+dimension $r'$ satisfies
+\[
+            r'\le r+q-\dim A'(X)-\dim B'(Y).
+\]
+If $A'=AP$ and $B'=BQ$, the spaces $X\cap\ker P$ and
+$Y\cap\ker Q$ are unchanged by this update.
+\end{lemma}
+\begin{proof}
+For $x\in X'$ we have $(B'y)^\top A'x=-y^\top\pi x=0$
+for all $y\in Y$. Thus $\dim A'(X')\le q-\dim B'(Y)$.
+Also $X'\cap\ker A'=X\cap\ker A'$. Apply rank-nullity
+on $X'$ and $X$. The two invariances follow by evaluating
+the correction on the specified kernels on either side.
+\end{proof}
+The rank may decrease in this lemma. No part of the proof
+assumes that the old image survives.
+
+\subsection{What a step must achieve}
+For $0\le i\le h$ put
+\[
+          R_i=N/2^i,\qquad M_i=64R_i.
+\]
+Start with $\pi_0=0$ and coordinate injections $P_0,Q_0$
+from $L^u,L^N$ into $L^{M_0}$. At time $i$ we have binary
+matrices $\pi_i,P_i,Q_i$. The two observation matrices
+$P_i,Q_i$ have $M_i$ rows each. Write $X_i,Y_i,r_i$ for
+the radicals and dimension at $\pi_i$. Aim for
+\begin{equation}\label{eq:missed}
+ r_i\le R_i,\qquad
+ \dim(X_i\cap\ker P_i),\ \dim(Y_i\cap\ker Q_i)
+                                      \le R_i/1024 .
+\end{equation}
+The initial state satisfies these bounds.
+
+At step $i<h$, given \eqref{eq:missed}, let $q$ be $r_i$
+rounded up to a multiple of $\max(1,R_i/16)$. Include zero
+as a choice. There are at most 17 possibilities, with
+$q\le R_i$ and $0\le q-r_i\le R_i/16$. For positive $q$
+take $A_i,B_i$ from a fixed-size list mapping $M_i$ inputs
+to $q$ outputs. By Theorem~\ref{thm:constant} with
+$\eta=1/64$, we may choose them so that the losses on
+$P_i(X_i)$ and $Q_i(Y_i)$ respectively are at most $R_i/64$.
+Indeed $M_i/q\le1024$ and both dimensions are at most $q$.
+If $q<64$, enumerate coordinate subsets instead, since
+$M_i$ is then bounded. Some such projection is injective
+by a nonzero minor. For $q=0$ use empty factors.
+
+Take the update
+\begin{equation}\label{eq:update}
+             \pi_{i+1}=\pi_i+(B_iQ_i)^\top A_iP_i .
+\end{equation}
+Both restricted ranks in Lemma~\ref{lem:paired} are at
+least $r_i-17R_i/1024$. Consequently
+\begin{equation}\label{eq:contraction}
+ r_{i+1}\le q-r_i+34R_i/1024
+       \le 98R_i/1024<R_i/8 .
+\end{equation}
+In particular the dimension bound for the next step
+already holds. It remains to construct observations
+satisfying the two other bounds in \eqref{eq:missed}.
+A fixed small proportional loss at each step could
+accumulate to far more than the permitted final loss.
+
+\subsection{Rows sent at later times}
+We describe the two sides together. Write $(S_i,Z_i)$ for
+$(P_i,X_i)$ or $(Q_i,Y_i)$. A map named on one side
+may differ from the map on the other. Fix $s_0=512$.
+After the update at step $k$, choose
+$T_k$ with $M_k/4=M_{k+1}/2$ rows and $M_k$ columns
+to satisfy
+\begin{equation}\label{eq:U}
+ U_k=S_k(Z_{k+1})\cap\ker T_k,\qquad
+ \dim U_k\le R_{k+1}2^{-s_0}.
+\end{equation}
+This uses Theorem~\ref{thm:constant} with $\eta=2^{-s_0}$
+on $S_k(Z_{k+1})$, since its dimension is at most
+$R_{k+1}$. Use coordinate subsets when the output length
+is below $2^{s_0}$. Include all the rows of $T_kS_k$
+in $S_{k+1}$.
+
+Additional rows based on $S_k$ will be included in later
+observations. For each
+\[
+       a\in\{1,2,4,8,\ldots\},\qquad t=k+1+a\le h,
+       \qquad z=\lfloor a/2\rfloor ,
+\]
+include the rows of $D_{k,a}S_k$ in $S_t$. Thus $z$ is
+the preceding lag, with zero used before the first one.
+The source $U_k$ in \eqref{eq:U} stays fixed. Define
+\[
+ V_{k,j}=U_k\cap\!\!\!\bigcap_{\substack{a\le j\\a\text{ a power of two}}}
+                  \ker D_{k,a},\qquad
+ Y_{k,j}^*=R_{k+1}2^{-s_0-16j}.
+\]
+An empty stack has the entire space as kernel. We ask for
+$\dim V_{k,a}\le Y_{k,a}^*$ at the indicated lags. The
+corresponding bound at zero is \eqref{eq:U}.
+
+If $y=Y_{k,z}^*<1$, use an empty stack for $D_{k,a}$.
+When the previous bound holds the source remaining at
+that time is already zero. Otherwise $y$ is a power of
+two. Put
+\[
+     A=7+s_0+16z,\qquad D_{k,a}\in\mathcal P(A,y).
+\]
+The input length $y2^A$ is $M_k$, exactly as required.
+The number of delivered rows is
+\[
+   y2^{\lfloor A/2\rfloor}
+   =R_{k+1}2^{\lfloor(7-s_0)/2\rfloor-8z}
+   \le R_{k+1}2^{-2a}=R_t2^{-a}.
+\]
+At time $t$ there is at most one $k$ for each lag on a
+given side. Thus the total additional width is at most
+$R_t$. The rows fit alongside the $M_t/2$ immediate rows.
+Pad with zeros to $M_t$. All the indicated rows are
+included without modification at their scheduled times.
+They need not be retained unchanged at subsequent times.
+
+If $V_{k,z}$ is fixed with dimension at most $y$, a uniformly
+chosen tree index fails the new bound with probability
+at most
+\begin{equation}\label{eq:event}
+    \frac{y2^{-2A}}{Y_{k,a}^*}=2^{-2A+16(a-z)}
+       \le 2^{10-2s_0}2^{-8a}\le 2^{-8a}
+\end{equation}
+by \eqref{eq:tree} and Markov's inequality. For $a=1$
+the exponent on the left is $2-2s_0$ and for $a\ge2$ it
+is $-14-2s_0-8a$. The width and probability estimates
+remain valid for all integers $s_0\ge128$.
+
+\subsection{Why old losses do not accumulate}
+Suppose every delivery through time $t$ has met its bound.
+We must control the directions in the \emph{current}
+radical that $S_t$ misses, even though the earlier radicals
+can change in every step. For $t>0$ form the nested spaces
+\[
+     F_k=Z_t\cap\bigcap_{j=k+1}^{t}\ker S_j
+                    \qquad(-1\le k\le t-1).
+\]
+Here $F_{-1}=0$ by the initial injection and
+$F_{t-1}=Z_t\cap\ker S_t$. For $x\in F_k$ and $k\ge0$,
+updates from $k+1$ through $t-1$ vanish on $x$ on this
+side of the pairing. Thus $x\in Z_{k+1}$. The rows at
+times $k+1,\ldots,t$ give
+\[
+     S_k(F_k)\subseteq V_{k,t-1-k},
+     \qquad F_k\cap\ker S_k=F_{k-1}.
+\]
+This accounts also for directions seen again and then
+lost once more. Rank-nullity gives
+\begin{equation}\label{eq:hidden}
+       \dim(Z_t\cap\ker S_t)
+            \le\sum_{k=0}^{t-1}\dim V_{k,t-1-k}.
+\end{equation}
+For $j=t-1-k$ write $w=0$ if $j=0$ and otherwise let $w$
+be the largest power of two at most $j$. Since $2w\ge j$,
+\[
+   \dim V_{k,j}\le R_t2^{j-s_0-16w}
+                         \le R_t/(2048\cdot 2^j).
+\]
+Summing yields $R_t/1024$ on each side as required.
+The argument only uses earlier steps once their local
+bounds have been achieved. It proves by induction that
+on every successful prefix all choices for the next step
+exist.
+
+
+\subsection{One string for overlapping intervals}
+A separate index for every delivery would be too costly.
+Use a uniform tape of $B$ bits per time $1,\ldots,h$.
+A delivery ending at $t=k+1+a$ uses its required bits
+in a fixed order in the interval
+\[
+                        (k+1+z,\ t].
+\]
+Different deliveries may use the very same bits. The
+number of bits for each tree is $O(A)=O(a-z)$, since
+$z\le a-z$ and $a-z\ge1$. All its individual choices
+have power-of-two list lengths, including the lists in
+Corollary~\ref{cor:half}. Take $B$ to be the maximum,
+over both sides and all nonempty deliveries, of the ceiling
+of the actual length divided by $a-z$, or zero if none.
+This is computable and bounded by an absolute constant.
+
+Fix the field and the space $E$ before drawing this tape.
+At time $i$ complete the deliveries ending there and form
+$P_i,Q_i$. On a successful history, make the first choices
+in a fixed order for $q,A_i,B_i$ and the two $T_i$ that
+meet the local bounds above. Each choice uses only $E$
+and the history through time $i$. Use arbitrary legal
+choices after failure. This policy defines a branch for
+every tape and is used only in the proof. In particular
+the polynomial-time algorithm need never test the rank
+of an unknown space.
+
+Let $G_t$ denote success through time $t$ and
+$g_t=\Pr(G_t)$, with $g_0=1$. For a delivery ending at
+$t$, put $v=k+1+z$. Conditional on a tape prefix through
+$v$ satisfying $G_v$, its input $V_{k,z}$ is fixed with
+the required dimension bound. Indeed $U_k$ was fixed at
+step $k$ and all earlier deliveries for this $k$ have
+already been received. The bits used for the current
+tree are uniform on this conditioning. Thus for its
+failure event $J$,
+\begin{equation}\label{eq:onesided}
+             \Pr(J\cap G_{t-1})\le\Pr(J\cap G_v)
+                                     \le 2^{-8a} g_v.
+\end{equation}
+Conditioning the tree on the later event $G_{t-1}$ could
+bias the bits. The first inequality avoids that issue.
+
+There are at most two deliveries per \emph{lag} at each
+$t$, one on either side. Lags one and two have the same
+duration and must both be counted. Since $v\ge t-a$ and
+$g$ is nonincreasing, the union bound gives
+\[
+ g_{t-1}-g_t\le\sum_{a=1}^t 2\cdot256^{-a}g_{t-a}.
+\]
+Inductively $g_t\ge(63/64)g_{t-1}$. Indeed if all preceding
+ratios were at least $1/2$, then
+$g_{t-a}\le 2^{a-1}g_{t-1}$, so the relative loss is at
+most $\sum_{a\ge1}2^{-7a}=1/127<1/64$. Hence there is
+a successful tape. At every time the probability calculation
+uses only earlier bounds, then \eqref{eq:hidden} gives the
+new bounds, and then the next ordinary choices are made.
+
+\subsection{Enumeration and cost}
+\begin{proof}[Proof of Theorem~\ref{thm:exact} in characteristic two]
+Stop at
+\[
+             \tau=\min\{h,\lceil\log(N/d)\rceil+b\}.
+\]
+If $\tau<h$, we have $r_\tau\le R_\tau\le d2^{-b}$ on the
+successful branch. At $\tau=h$, \eqref{eq:contraction}
+with $R_{h-1}=2$ gives $r_h=0$ by integrality. Apply
+\eqref{eq:dummy}.
+
+Here is the deterministic list algorithm. All operations
+on matrices in the algorithm use $\F_2$.
+\begin{enumerate}
+\item Compute $N,h,\tau$ and the schedules through $\tau$.
+Form the menu of each possible ordinary choice at each step,
+including all quotas and the required lists for each quota.
+Compute the index lengths of all deliveries and $B$ as above.
+\item Enumerate every tape through $\tau$ and every sequence
+of ordinary choices. Initialize $\pi_0,P_0,Q_0$ as above.
+For $i=0,\ldots,\tau-1$ compute \eqref{eq:update}. For each
+side concatenate $T_iS_i$, the prescribed $D_{k,a}S_k$
+with $k+1+a=i+1$, and zero padding, obtaining $S_{i+1}$.
+\item For each such branch write the $d$ by $m$ matrix
+obtained by applying \eqref{eq:dummy} to $\pi_\tau$.
+\end{enumerate}
+Use fixed-length codes with spare indices assigned to legal
+choices. The successful analytical policy occurs among these
+branches. Every ordinary menu has a bounded size. Hence the
+total number of bits is $O(\tau)=O(\log(2m/d)+b)$.
+For every nonempty delivery, $2^A\le M_k\le64N$, so the
+tree construction takes polynomial bit time in $m$. There
+are at most $2h^2$ deliveries. The stored observations,
+quotients and products all have $O(N)$ rows and columns.
+The fixed-size lists use only the bounded-ratio construction
+with fixed accuracies, including its polynomial-time search
+for expansion. Each branch and the common preprocessing thus
+take at most $m^{O(1)}$ bit operations and space, up to a
+constant and the time to read $b$. With all indices, even
+retaining the output takes $\operatorname{poly}(m)2^{O(b)}$
+time and space. One may truncate $b$ at $1+\lceil\log d\rceil$
+before generating the list.
+\end{proof}
+
+\subsection{Many successful indices}
+\begin{proof}[Proof of Theorem~\ref{thm:fraction} in characteristic two]
+Use Theorem~\ref{thm:wide} first with $b=1+\lceil\log d\rceil$.
+The fraction of successful indices on any fixed test space
+exceeds $1-2^{-250}$, as shown in its proof. For each
+successful index extend the image to dimension $d$ if needed.
+Use the padded construction on $Cd$ coordinates, so the
+horizon is now $h=130+\lceil\log d\rceil$. This step makes
+the fraction depend on $d$ independently of the original
+input length $m$.
+
+Fix a dyadic $\delta$ with $0<\delta\le\min(1/2,1-2^{-\gamma})$.
+Choose an integer $s_0\ge128$ so large that
+$2^{10-2s_0}/127\le\delta/2$. By \eqref{eq:event}
+and \eqref{eq:onesided}, the relative probability cost of
+all deliveries at one time is at most $\delta/2$ whenever
+earlier survival ratios are at least $1/2$.
+
+We now choose ordinary factors randomly in all sufficiently
+large steps. This requires eliminating the guess for the
+quota. Set
+\[
+             \eta_A=\delta/1024,\qquad
+             \eta_T=\delta\,2^{-s_0-3}.
+\]
+When $R=R_i\ge4$, $R/4\ge1/\eta_A$ and
+$16R\ge1/\eta_T$, perform two successive updates
+\eqref{eq:update} with respective quotas $R/2$ and $R/4$
+and the same observations $P_i,Q_i$. Draw the four factors
+independently using Theorem~\ref{thm:constant} with
+parameter $\eta_A$. For a current radical of dimension
+$r$, the dimension missed by the observation is still
+at most $R/1024$ by invariance in Lemma~\ref{lem:paired}.
+In the observed image, test a fixed subspace of dimension
+the smaller of the quota $q$ and the image dimension,
+chosen before drawing the corresponding factor. Except with
+probability at most $64\eta_A$, its loss is at most $R/64$.
+On success on both sides, the next radical dimension is
+at most
+\[
+ r+q-2\min(q,r)+2e=|r-q|+2e,\qquad
+                  e=R/1024+R/64 .
+\]
+Starting from $r_i\le R$, the first update leaves dimension
+at most $R/2+2e$. The second leaves at most
+$R/4+4e=324R/1024<R/2$. Both updates vanish on the
+corresponding observation kernels, so the filtration proof
+still applies.
+
+Next draw the two $T_i$ independently with parameter
+$\eta_T$. Conditional on all earlier choices in this step
+succeeding, each misses \eqref{eq:U} with probability at
+most $2^{s_0}\eta_T$. Draw these ordinary choices in an
+independent portion of block $i+1$, after the state at $i$
+is fixed. The total additional conditional failure
+probability is at most
+\[
+                4\cdot64\eta_A+2\cdot2^{s_0}\eta_T
+                 =\delta/2.
+\]
+Charge these failures to time $i+1$. The source $U_i$ is
+then fixed by time $i+1$, still before its first delivery
+bits. With $G_t$ now also requiring the successful ordinary
+choices charged through $t$, the earlier proof yields
+$g_t\ge(1-\delta)g_{t-1}$.
+
+Once the size conditions fail, the remaining number of
+steps and all their ordinary menus are bounded solely in
+terms of $\gamma$. Use the deterministic good-choice policy
+from the proof of Theorem~\ref{thm:exact} for these steps,
+continuing all deliveries. This includes the final step
+where \eqref{eq:contraction} gives exact rank. Enumerate
+all choices in this last segment with fixed-length padding.
+At least one terminal string matches the policy for each
+successful history, costing just a constant factor. The
+product of the wide list, all random indices and the
+terminal strings therefore gives the stated fraction since
+$(1-\delta)^h\ge2^{-\gamma h}\ge 2^{-131\gamma}d^{-\gamma}$.
+The product still has polynomial bit cost for fixed $\gamma$.
+\end{proof}
+
+
+\section{Changing the field}
+\label{sec:charzero}
+
+\begin{lemma}\label{lem:charzero}
+Let $W$ be a $d$-space over a field $L$ of characteristic
+zero. There is a $d$-space $\bar W$ in the same ambient
+dimension over a field of characteristic two such that
+for every integer matrix $P$ of compatible size,
+\[
+                 \rank(P|_W)\ge \rank(\bar P|_{\bar W}),
+\]
+where $\bar P$ reduces the entries modulo two.
+\end{lemma}
+\begin{proof}
+Use a valuation ring $R$ in $L$ dominating
+$\mathbb Z_{(2)}$, the ring of rationals with odd
+denominator. Here are the details of existence, also
+covered by the valuation ring lemma~\cite{Stacks}.
+Order local subrings containing $\mathbb Z_{(2)}$ by
+domination, meaning inclusion with the larger maximal
+ideal restricting to the smaller one. Restrict to rings
+dominating the initial one. Unions of chains are local,
+with the union of the maximal ideals as maximal ideal,
+so take a maximal such pair $(R,\mathfrak m)$ by Zorn's
+lemma.
+
+For $x\notin R$, the ideal $\mathfrak m R[x]$ must be
+the whole ring or localization at a maximal ideal above
+it would give a strictly larger dominating pair. Write
+$1=\sum_{i=0}^n a_i x^i$ with $a_i\in\mathfrak m$.
+Multiplication by $x^{-n}$ and division by the unit
+$1-a_0$ make $x^{-1}$ integral over $R$. Hence
+$B=R[x^{-1}]$ is a finite $R$-module. The ideal
+$\mathfrak m B$ is proper, since otherwise a finite
+generating column for $B$ would be fixed by a matrix
+of entries in $\mathfrak m$, whereas identity minus
+that matrix has unit determinant. By maximality
+$x^{-1}\in R$.
+
+For a nonzero-dimensional $W$ take an $m$ by $d$ basis
+matrix. Among its nonzero maximal minors choose one
+such that every other minor divided by it lies in $R$.
+This is possible because for any nonzero ratio either
+it or its inverse belongs to $R$. Normalize that row
+block to the identity by changing the basis. Every
+entry of the result belongs to $R$ by the minor formula.
+Reduce it modulo $\mathfrak m$. The identity block
+survives, the residue field has characteristic two
+and every nonzero minor of the reduced product with
+$\bar P$ lifts to a nonzero minor in characteristic
+zero. The zero space needs no normalization.
+\end{proof}
+
+Apply the lemma to the \emph{final} binary matrices
+of each construction interpreted as integer matrices.
+The single reduced space works across the entire list.
+Every mean, tail or existence guarantee above therefore
+persists. In particular it is unnecessary to interpret
+binary intermediate elimination steps as elimination
+over the reals. This completes the stated theorems.
+
+For a fixed prime $p$ one can instead work over $\F_p$,
+using $p^j$ in place of $2^j$ in the formal powers and
+the field of order $p^\ell$ for specialization. The
+derivative still vanishes on all later blocks. The two
+terms bounding the average specialization loss in
+\eqref{eq:eval} become
+$q(p^j-1)/((p-1)p^\ell)$ and $dp^{j-1-\ell}$, each at
+most the corresponding binary estimate. In the small
+case a uniform $\F_p$ row has failure probability at
+most $p^{-k}\le2^{-k}$ at codimension $k$, so the same
+estimate with $2^k-1$ applies. Use uniform base-$p$ digits
+in the shared tape. The component lists at random steps have
+lengths that are powers of $p$, so this is exact. Convert
+lengths to bits for enumeration. All index lengths change
+by at most constant factors for fixed $p$. This gives
+$\F_p$ lists working over every extension of $\F_p$.
+
+\section{Lists linear in the ambient dimension}
+\label{sec:linear}
+The polynomial-time result allows a further size improvement.
+We use two reductions by folded evaluation, as in Goyal
+and Guruswami~\cite[Theorem 20]{GG}. A point to check is
+that the input space may already be defined over a field
+larger than the field used for evaluation. We will also
+need short lists on small inputs with this same property.
+
+\begin{theorem}\label{thm:linear}
+For every fixed $\gamma>0$ there is a uniform deterministic
+algorithm running in polynomial bit time in $m$ with the
+following guarantees. For $0\le d\le m$, let
+$s=\min(d,m-d)$. The algorithm writes at most
+\[
+                       m(1+s)^{O_\gamma(1)}
+\]
+binary $d$ by $m$ matrices, for $m\ge1$. On each $d$-space
+over each field of characteristic zero or two, at least
+$c'_\gamma(1+s)^{-\gamma}$ of the indices give full rank.
+Here $c'_\gamma>0$ depends only on $\gamma$.
+\end{theorem}
+
+\subsection{Small inputs over arbitrary extensions}
+\begin{lemma}\label{lem:local}
+For $1\le d\le k$ there is a list of $O(kd\log(2d))$
+binary $d$ by $k$ matrices. For each extension of $\F_2$
+and each $d$-space over that extension, at least $1/128$
+of the indices give maps injective on that space.
+A list can be found in $2^{O((kd)^2\log(2d))}$ bit operations.
+\end{lemma}
+\begin{proof}
+A uniform binary matrix succeeds with probability
+at least $1/4$ on any fixed such space. Indeed the
+successive rows, given independence so far, fail with
+probability at most $2^{-j}$ with $j$ dimensions still
+needed, as in Theorem~\ref{thm:constant}. The product
+$\prod_{j=1}^d(1-2^{-j})$ is at least $1/4$, by separating
+the first term and summing the remaining failure bounds.
+
+First work over $K=\overline{\F}_2$. Cover the spaces by
+at most $2^k$ charts. In each, a basis matrix $U(x)$ has
+a fixed $d$ by $d$ identity block on some rows, with
+$D=d(k-d)$ free entries $x$ on the other rows. A matrix
+$P$ fails exactly on the zero set of
+$f_P(x)=\det(PU(x))$, of degree at most $d$.
+
+For a subset $Z\subseteq K^D$ write $H_Z(t)$ for the
+dimension over $K$ of the restrictions to $Z$ of polynomials
+of total degree at most $t$. Use zero for $t<0$. Put
+\[
+   \lambda=1-1/(2d),\qquad
+   \Phi(Z)=\sum_{t\ge0}\lambda^t H_Z(t).
+\]
+The potential is at most $(1-\lambda)^{-D-1}=(2d)^{D+1}$
+by counting monomials. It is at least one for nonempty $Z$.
+For $Z_P=\{x\in Z:f_P(x)=0\}$ we have
+\begin{equation}\label{eq:potcut}
+          \EE_P H_{Z_P}(t)\le H_Z(t)-\tfrac14 H_Z(t-d).
+\end{equation}
+Indeed, choose $H_Z(t-d)$ points in $Z$ on which evaluation
+at degree at most $t-d$ is surjective. They exist by taking
+a basis of point evaluations on the space of restrictions,
+since any function vanishing at every point is zero.
+For each chosen point take an interpolating polynomial
+equal to one there and zero at the other chosen points.
+Multiply each by $f_P$. The products at points where
+$f_P$ is nonzero are independent on $Z$ and all vanish on
+$Z_P$. Taking expectations proves \eqref{eq:potcut}.
+Hence $\EE_P\Phi(Z_P)\le(1-\lambda^d/4)\Phi(Z)
+\le(7/8)\Phi(Z)$.
+
+Draw $n$ independent matrices. For each chart sum the
+potentials of the common zero sets of all sublists,
+weighting the deletion of each matrix by $1/16$. The
+expected sum over all charts is at most
+\[
+             2^k(2d)^{D+1}(7/8+1/16)^n .
+\]
+This follows step by step, with a retained matrix making
+a cut and a deleted one leaving the set alone. If a
+space has at most $n/128$ successes, deleting just those
+indices gives a contribution at least $2^{-n/32}$.
+Since $15/16<2^{-1/16}$, take
+$n=64(k+(D+1)\lceil\log(2d)\rceil)$ to obtain a list
+without such a space.
+
+For the algorithm, enumerate all ordered lists of that
+length. For each chart and choice of at most $n/128$
+deletions, test whether the retained polynomials have no
+common zero. Discard zero polynomials. A nonzero constant
+certifies emptiness and an empty collection allows every
+point. Otherwise replace each remaining polynomial by its
+cube. This preserves the zero set and puts every degree
+between 3 and $3d$. By Koll\'ar's effective Nullstellensatz
+\cite[Theorem 1.5 and Corollary 1.9]{Kollar}, the zero set
+over $K$ is empty if and only if one is a polynomial
+combination of these cubes with each product of degree at
+most $(3d)^{D+2}$. The bound allows also the one-variable
+case. Solve the coefficient equations by binary elimination.
+An identity over $K$ implies one over the binary field by
+consistency of a binary linear system. Conversely each
+certificate works over every extension, including those
+with transcendental elements.
+
+There are at most $2^{nkd}$ lists and $2^{k+n}$ tests
+per list. With degree bound $B=(3d)^{D+2}$ there are at
+most $(B+1)^D$ monomials, and each system has at most
+$n(B+1)^D$ unknowns. Determinants can be expanded directly
+in this time bound. This proves the asserted bit cost,
+including the case $D=0$ where all tests are constant.
+\end{proof}
+
+
+\subsection{Field reduction with a filtration}
+\begin{lemma}\label{lem:outer}
+For $1\le d\le k$ put $\ell=\lceil\log(16dk+1)\rceil$ and
+$K_0=\lceil k/\ell\rceil$. One can construct
+$8K_0$ binary matrices of size $2d\ell$ by $k$ in polynomial
+time in $k$. On each $d$-space over each extension of
+$\F_2$, a fraction at least $7/8$ are injective.
+\end{lemma}
+\begin{proof}
+Take $F=\F_{2^\ell}$ with a fixed binary basis and generator
+$\theta$ of its multiplicative group. Pad to length $K_0\ell$
+and group the coordinates into $K_0$ elements of $F$,
+viewed as coefficients of a polynomial $f$ of degree below
+$K_0$. For each of the $8K_0$ starting points
+$a_i=\theta^{2di}$, $0\le i<8K_0$, use $a=a_i$ and output
+the binary coordinates of
+\[
+           (f(a),f(\theta a),\ldots,f(\theta^{2d-1}a)).
+\]
+These are binary linear maps. The field size is at most
+$32dk+2$, so searching for a defining polynomial and generator
+by exhaustive tests takes polynomial bit time.
+
+Pass to an algebraically closed test field $L$ containing
+$F$, extending scalars if necessary. After an invertible
+change of coordinates on every $\ell$-tuple the map is
+a direct sum of $\ell$ folded evaluations over $L$ with
+parameters $(a^{2^j},\theta^{2^j})$, $0\le j<\ell$.
+Indeed, for a binary basis $(b_i)$ of $F$ use the matrix
+$(b_i^{2^j})_{j,i}$. It converts multiplication by any
+$c\in F$ into the diagonal with entries $c^{2^j}$. It is
+invertible, since a dependence of its rows would give a
+nonzero polynomial $\sum_j c_j X^{2^j}$ of degree less
+than $2^\ell$ vanishing on the binary span of the basis.
+These changes of coordinates are linear over $L$ and do
+not raise any test coefficient to a power.
+
+In the new coordinates let $U_j$ consist of the vectors
+of the padded test space vanishing in all components before
+$j$. Project $U_j$ into component $j$ and call the resulting
+space $V_j$, of dimension $d_j$. Then
+$\sum_j d_j=d$, because the kernel of this projection on
+$U_j$ is $U_{j+1}$. It suffices to be injective on each
+$V_j$. A nonzero input has a first nonzero component and
+that component must survive. This filtration avoids paying
+the full dimension $d$ separately in each of $\ell$ tests.
+
+For $d_j>0$ take a basis of $V_j$ with distinct leading
+degrees $e_1,\ldots,e_{d_j}<K_0$. Use the first $d_j$
+evaluation rows and regard $X=a^{2^j}$ as a variable.
+Their determinant has degree at most $d_j(K_0-1)$ and is
+nonzero. Its coefficient in degree $\sum e_i$ is a product
+of leading coefficients times a Vandermonde determinant
+on the distinct elements $(\theta^{2^j})^{e_i}$, since
+$\theta^{2^j}$ has order $2^\ell-1\ge16dK_0$.
+
+If the entire block fails on $V_j$ at $a_i$, each of the
+$d+1$ consecutive windows of $d_j$ evaluations starting
+at offsets $v=0,\ldots,d$ also fails. Thus the same
+nonzero determinant vanishes at all
+$(\theta^v a_i)^{2^j}$. These points are distinct across
+all $(i,v)$ by the spacing of the starts, the order bound
+and bijectivity of Frobenius on $F$. There are at most
+$d_j(K_0-1)/(d+1)$ bad starts for this component. Summing
+over $j$ gives fewer than $K_0$ out of $8K_0$.
+This last use of overlapping evaluation windows is useful
+for the size bound below.
+\end{proof}
+
+\subsection{Combining the two size regimes}
+\begin{proof}[Proof of Theorem~\ref{thm:linear}]
+For the moment work in characteristic two with $1\le d\le m$.
+Apply Lemma~\ref{lem:outer} twice, first with $k=m$ and
+then with $k=2d\ell_1$, where $\ell_1,\ell_2$ are the two
+values of $\ell$. The final width is $2d\ell_2$, and the
+number of pairs is at most
+\[
+                 O(m/\ell_1)\,O(d\ell_1/\ell_2)
+                        = O(dm/\ell_2),
+\]
+since $\ell=O(k)$ for $1\le d\le k$. On a fixed space the
+fraction of pairs maintaining rank $d$ is at least $(7/8)^2$.
+The second test is made on the image under each successful
+first map.
+
+If $\ell_2\le d$, use Theorem~\ref{thm:fraction} on the
+remaining $2d\ell_2\le 2d^2$ inputs. Its list length is
+polynomial in $d$. Otherwise use Lemma~\ref{lem:local}
+with $k=2d\ell_2$. In this case
+\[
+ d<\ell_2\le 7+2\log d+\log\ell_1,\qquad
+                  d,\ell_2=O(1+\log\log(2m)).
+\]
+For the last implication absorb $2\log d\le d/2$ for
+$d\ge16$ and use $\ell_1=O(\log(2m))$. The search time
+$2^{(1+\log\log(2m))^{O(1)}}$ is polynomial in $m$.
+The length in this case, multiplying the three counts,
+is $O(d^3\log(2d)\,m)$. In both cases the full product
+is uniform, and the good fractions multiply. All indices
+and all intermediate matrices take polynomial space.
+
+If $m-d<d$, run the result just proved at rank $s=m-d$
+instead. For each resulting $s$ by $m$ matrix $A$, extend
+its row space to dimension $s$ over $\F_2$ and output a
+binary quotient of dimension $d$ by that space. If $A$
+is injective on $W^\perp$ for a $d$-space $W$, its row
+space has dimension $s$ and pairs with $W^\perp$ in full
+rank. Hence the row space intersects $W$ trivially and
+the quotient preserves $W$. Use the identity or the empty
+map when $s=0$. Finally transfer the list of final matrices
+to characteristic zero by Lemma~\ref{lem:charzero}.
+\end{proof}
+
+The same proof works over every fixed prime field $\F_p$,
+using $p$-th powers and field orders $p^\ell$ with
+$\ell=\lceil\log_p(16dk+1)\rceil$. In the local search use
+$\F_p$ coefficients. The probability of success of a
+uniform matrix is still at least $1/4$. The counts and
+bit costs change by factors or exponents depending only
+on the fixed prime.
+
+\begin{corollary}[Strong blocking sets]\label{cor:blocking}
+For $0\le v<m$ one can construct a set of
+$O(2^v(v+1)^{O(1)}m)$ nonzero vectors in $\F_2^m$
+whose intersection with every codimension $v$ subspace
+spans that subspace. The bit cost is polynomial in $m,2^v$.
+\end{corollary}
+\begin{proof}
+Apply the standard reduction~\cite[Section 4]{GG} with
+$d=v+1$. Take the union of the nonzero row-space vectors
+of the listed matrices. Let $H$ have codimension $v$ and
+choose a functional $z$ not in $H^\perp$. Some matrix is
+injective on $\spanlin(H^\perp,z)$. Its rows can therefore
+be combined into a vector pairing to zero with $H^\perp$
+and to one with $z$. This gives a vector in $H$ avoiding
+the specified hyperplane of $H$, as needed. Enumerating
+all binary combinations uses at most $2^{v+1}$ per matrix.
+\end{proof}
+
+
+
+\subsection{Removing repetitions}
+\begin{corollary}\label{cor:distinct}
+The list in Theorem~\ref{thm:linear} may consist of distinct
+matrices, up to changing the constants. The same holds for
+its fixed-prime version.
+\end{corollary}
+\begin{proof}
+Work over $\F_p$ and suppose $1\le d<m$. Delete matrices of
+row rank below $d$ over $\F_p$. These fail on every test
+space in characteristic $p$, so the successful fraction
+cannot decrease. Let the remaining length be $n$.
+If $p^m>4n+1$, process the indices in order. With $a\ne0$
+the first row, replace the matrix by two copies whose first
+rows are $b$ and $a-b$. Choose $b$ to avoid previously used
+first rows for both copies and to make the two rows different.
+At most $4(n-1)$ choices are excluded by earlier copies.
+The equation $2b=a$ has at most one solution, including in
+characteristic two since $a\ne0$. Testing the first $4n+2$
+vectors in lexicographic order suffices. Determinant linearity
+in that row after restriction to the test space shows that
+each old success yields at least one new success.
+
+Otherwise $m$ is bounded in terms of the fixed parameters
+because $n$ is polynomial in $m$. Use all matrices, with
+success fraction at least $1/4$ by the row argument of
+Lemma~\ref{lem:local}. Take a single map for $d=0,m$.
+The construction is deterministic. For the characteristic-zero
+assertion transfer the final binary list by Lemma~\ref{lem:charzero}.
+\end{proof}
+\section{A single choice for several spaces}
+\label{sec:simultaneous}
+The preceding guarantee for each space separately allows
+the indices succeeding on two given spaces to be disjoint.
+The method of corrections can also be run to handle a
+fixed number of spaces simultaneously. The number of
+extra rows required has a sharp threshold.
+
+\begin{theorem}\label{thm:joint}
+Fix an integer $t\ge1$ and $\gamma>0$. For $1\le d\le m$
+put
+\begin{equation}\label{eq:width}
+       w=\min\{m,\lfloor\log(t(2^d-1)+1)\rfloor\}.
+\end{equation}
+One can write a list of binary $w$ by $m$ matrices
+in deterministic polynomial bit time in $m$, with length
+at most $m(1+d)^{O_{t,\gamma}(1)}$. For each field $L$ of
+characteristic zero or two and each tuple
+$W_1,\ldots,W_t\le L^m$ of spaces of dimension at most $d$,
+a fraction at least $c_{t,\gamma} d^{-\gamma}$ of the indices
+are injective on \emph{all} the spaces in the tuple.
+The constant is positive. In particular two spaces may be
+preserved with exactly $d$ rows.
+
+Even an unrestricted list with $w-1$ rows cannot provide
+one successful index per tuple. This obstruction already
+holds over $\F_2$.
+\end{theorem}
+
+The covering number underlying the obstruction is classical,
+see Khare~\cite[Theorem~1.2]{Khare} for $w>d$. A common
+complement for two binary subspaces of equal dimension was
+already known by Tingley~\cite[Theorem~5]{Tingley},
+as discussed in Gruica and Ravagnani~\cite[Remark~3.7]{GR}.
+Here we give a single short list chosen before the tuple is
+known, with a success fraction for every tuple. The lower
+bound uses binary spaces, so it concerns a guarantee required
+to include those spaces.
+
+\begin{proof}[Proof of the obstruction]
+In $w$ dimensions one can cover all binary vectors by
+$\lceil(2^w-1)/(2^d-1)\rceil$ linear $d$-spaces.
+Here are the details. For $w=d$ take the entire space.
+For $d<w<2d$, put $v=w-d$. The $2^v+1$ lines of
+$\F_{2^v}^2$ cover all its vectors and have binary
+dimension $v$. Append the same $d-v$ coordinates to each
+line. The claimed count follows since
+$(2^w-1)/(2^d-1)=2^v+(2^v-1)/(2^d-1)$.
+
+For $w\ge2d$ take a binary $d$-space $B$ in
+$F=\F_{2^{w-d}}$ and use $B\oplus F$ as the ambient
+space. The $2^{w-d}$ graphs of $x\mapsto c x$, $c\in F$,
+cover all vectors with nonzero first coordinate.
+Cover $0\oplus F$ by induction. The count follows from
+\[
+  \frac{2^w-1}{2^d-1}=2^{w-d}+\frac{2^{w-d}-1}{2^d-1}.
+\]
+The total number is at most $t$ by \eqref{eq:width}.
+Embed this $w$-space into $m$ dimensions and repeat spaces
+as needed. A map with fewer than $w$ rows kills a nonzero
+vector there, hence fails on at least one of the spaces.
+\end{proof}
+
+\subsection{Random projections at the threshold}
+\begin{lemma}\label{lem:jointsmall}
+In characteristic two, let $q\ge1$, $k\ge q$ and let
+$a\ge0$ satisfy $t(2^q-1)<2^{q+a+1}-1$.
+On any given $t$ spaces of dimension $q$
+in $L^k$, a uniform binary $(q+a)$ by $k$ matrix is
+simultaneously injective with probability at least $2^{-t-4}$.
+\end{lemma}
+\begin{proof}
+A uniform binary rectangular matrix has the largest
+possible rank with probability at least $1/4$. For
+$k\le q+a$ that already suffices. For $k>q+a$, conditional
+on full row rank, the kernel is a uniform binary space
+of dimension $k-q-a$. Its extension to $L$ is the kernel
+over $L$. Generate this law by repeatedly quotienting by
+a uniform nonzero binary vector, using binary coordinates
+in each quotient. Invariance under the binary general
+linear group gives the asserted uniform kernel law.
+
+If all earlier projections are injective on every space,
+at dimension $b$ none of the $t$ images contains more
+than $2^q-1$ nonzero binary vectors. Indeed a $q$-space
+has a set of $q$ coordinates determining its points.
+For $b=q+a+1+j$ with $j\ge1$, the chance of hitting
+the union is at most
+\[
+             \frac{t(2^q-1)}{2^b-1}\le 2^{-j}.
+\]
+The product of the survival bounds is at least $1/4$.
+At $j=0$ the numerator is still strictly less than the
+denominator. Choose a binary vector outside the union.
+For each of the $t$ binary intersections, a binary linear
+functional vanishes there and takes value one at the chosen
+vector. Setting all these functionals to one leaves at
+least $2^{b-t}$ binary vectors, all nonzero and outside
+the union. Thus survival at the final quotient has
+probability at least $2^{-t}$. Multiplying all three
+bounds gives the lemma.
+\end{proof}
+
+\subsection{Simultaneous correction and the last quotient}
+\begin{proof}[Proof of the polynomial construction in Theorem~\ref{thm:joint}]
+Extend smaller spaces individually to dimension $d$.
+Use the identity if $w=m$. Otherwise set $a=w-d$ so
+$t(2^d-1)<2^{d+a+1}-1$. We first give a construction when
+$t\le2^{a+1}$. This includes every $d\ge\lceil\log t\rceil$.
+Indeed for $t\ge2$ and $b=\lceil\log t\rceil-1$ we have
+$t\ge2^b+1$, giving $t(2^d-1)+1\ge2^{d+b}$ for $d\ge b$.
+The case $t=1$ is immediate. Under $t\le2^{a+1}$ we have
+$t(2^q-1)<2^{q+a+1}-1$ at every positive $q$.
+
+Fix the tuple in characteristic two. First stack a constant
+number $l$ of independent wide maps from
+Theorem~\ref{thm:wide} at exact precision. Choose $l$ with
+$t\,2^{-250l}\le1/2$. By the union bound at least half the
+indices preserve every space. For each such index pad all
+images in the same way, using $N$ the power-of-two ceiling
+of $lCd$, with $N-d$ common dummy columns as in
+\eqref{eq:dummy}. We now have $t$ spaces $E_j$ of dimension
+$N$ in one common ambient space of dimension $u\le2N$.
+
+Run the two-quota construction of
+Theorem~\ref{thm:fraction} with the same random choices on
+all spaces. Choose $\delta$ as there, and take $s_0\ge128$
+large enough that
+\[
+              t\,2^{10-2s_0}/127\le\delta/2.
+\]
+Use $\eta_A=\delta/(1024t)$ and
+$\eta_T=\delta\,2^{-s_0-3}/t$. Stop as soon as one of the
+three large-step conditions in that proof fails. The
+stopping time $i$ depends only on the parameters. Its
+remaining budget $R=R_i$ is bounded in terms of $t,\gamma$
+alone, including when $i=0$.
+
+For clarity, success through each time now requires all
+the inequalities for each space separately. Conditional
+on a good prefix, the two quotas are fixed, and each
+ordinary factor is tested on at most $t$ fixed spaces
+before drawing it. The sum of the failure bounds for
+the six factors is at most
+$t(4\cdot64\eta_A+2\cdot 2^{s_0}\eta_T)=\delta/2$.
+For each lag the failure bound \eqref{eq:onesided} gains
+a factor of at most $t$ by conditioning at the same
+earlier time for all spaces. The later bounds on hidden
+directions and on both contractions hold for each space.
+Thus survival to $i$ has probability at least
+$(1-\delta)^i=\Omega_{t,\gamma}(d^{-\gamma})$.
+On survival the common matrix $\pi$ has deficiency
+at most $R$ on every $E_j$. Its values on the different
+spaces can have different ranks.
+
+
+Set $q=\min(N,tR)$ and take a binary $q$ by $N$ map $Q$
+from Theorem~\ref{thm:linear}. Apply that guarantee to
+the sum of the $t$ spaces $\pi(E_j)^\perp$, of dimension
+at most $q$. In this and the next invocation extend a
+smaller sum to the requested dimension before drawing
+the new independent index. A fraction bounded below by a positive constant
+depending only on $t,\gamma$ succeed. Complete every row
+space to dimension $q$ and form a binary quotient $H$ by
+it with $N-q$ outputs. On success
+\[
+            H\pi(E_j)=L^{N-q}\qquad (1\le j\le t).
+\]
+Indeed the row space of $Q$ together with $\pi(E_j)$
+spans $L^N$, as their annihilators intersect trivially.
+Consequently
+\[
+             F_j=E_j\cap\ker(H\pi)
+             \quad\text{has dimension }q .
+\]
+This choice of quotient makes the last dimensions equal
+on all spaces.
+
+Apply Theorem~\ref{thm:linear} again, now at rank
+$q'=\min(u,tq)$ on the input side, to obtain a map $J$
+with $q'$ outputs. A constant fraction preserve
+$\sum_j F_j$. For each index use every binary $(q+a)$ by
+$q'$ matrix $G$ and append $GJ$ beneath $H\pi$.
+By Lemma~\ref{lem:jointsmall}, on good earlier choices a
+constant fraction preserve every $F_j$ on these additional
+rows. Thus the combined $(N+a)$ by $u$ matrix is injective
+on each $E_j$. Its dummy columns have full rank $N-d$.
+Use the quotient in \eqref{eq:dummy} on these columns,
+with $d+a$ final outputs. For arbitrary unsuccessful
+indices, complete the dummy column space as usual.
+
+All choices in this proof are enumerated, including the
+common tape. The numbers $q,q'$ are bounded by constants,
+so the enumeration of $G$ has bounded cost. Both calls to
+Theorem~\ref{thm:linear} handle individual spaces, and
+are independent of any unknown tuple. The enumeration
+is polynomial in $m$ and the successful fractions multiply.
+This proves the polynomial construction for $t\le2^{a+1}$.
+We address the other case and the list length together.
+\end{proof}
+
+\subsection{The list length}
+Use the two folds from Section~\ref{sec:linear} with
+$8tK_0$ starts, $\ell=\lceil\log(16tdk+1)\rceil$ and
+the same $2d$ rows over the extension at each start.
+The $2d$-row blocks, with overlapping windows inside each
+one, remain disjoint since $2^\ell-1\ge16tdK_0$.
+A union bound over the $t$ spaces gives at least $7/8$
+joint success per fold. The pair count is $O_t(dm/\ell_2)$.
+For $\ell_2\le d$ and $t\le2^{a+1}$ use the polynomial construction just
+proved on $2d\ell_2$ inputs. This gives
+$m(1+d)^{O_{t,\gamma}(1)}$ indices.
+
+Otherwise either $\ell_2>d$ or $d<\lceil\log t\rceil$.
+In both cases $d,\ell_2=O_t(1+\log\log(2m))$.
+Here is the simultaneous version of Lemma~\ref{lem:local}
+for $k=2d\ell_2$. Use $t$ charts at a time with
+$D=t d(k-d)$ variables. For a test with $d+a$ rows,
+failure on at least one of the spaces means that every
+product of $t$ maximal minors, one for each image, vanishes.
+These polynomials have degree at most $td$. At every
+point, by Lemma~\ref{lem:jointsmall}, with probability
+at least $c=2^{-t-4}$ some product is nonzero.
+In the interpolation argument for \eqref{eq:potcut}
+multiply each interpolating polynomial by a product
+nonzero at its own point whenever possible. The products
+can differ across points. The resulting polynomials remain
+independent and all vanish on the new failure set.
+
+Take $\lambda=1-1/(2td)$. The expected potential then
+contracts by a factor at most $1-c/2$. Weight a deletion
+by $c/4$, so the total weighted factor is at most $1-c/4$.
+Fix a rational $\rho>0$ small enough that
+$(1-c/4)(4/c)^\rho<1$. For
+$n=C_t(k+(D+1)\lceil\log(2td)\rceil)$ with $C_t$
+a sufficiently large fixed integer, the expected sum over
+charts and deletion sets is at most
+\[
+       2^{kt}(2td)^{D+1}(1-c/4)^n<(c/4)^{\rho n}.
+\]
+Thus some list succeeds on a fraction at least $\rho$
+for every tuple. All constants here can be selected by
+testing powers raised to integer exponents. The same
+certificate search, with degree bound $(3td)^{D+2}$
+after cubing and at most $\binom{d+a}{d}^t$ polynomials
+per index, takes $2^{O_t((kd)^2\log(2d))}$ bit operations.
+The total time is polynomial in $m$ and the product length
+in this case is $O_t(d^3\log(2d)\,m)$.
+
+This completes the proof in characteristic two. In
+characteristic zero choose one valuation ring for the
+test field and normalize the basis of each space separately
+as in Lemma~\ref{lem:charzero}. All reduced spaces have the
+same residue field and a common good index works on all
+original spaces. This proves Theorem~\ref{thm:joint}.
+
+\paragraph{Limit of the result.}
+This polynomial time bound fixes $t$. Both the accuracies
+of the constant-size lists and the bounded final enumeration
+depend on $t$. It does not justify replacing $t$ by a growing
+parameter while keeping the polynomial fixed.
+
+
+\section{Lower bounds and checks}
+\subsection{How many matrices are necessary over extensions?}
+The extension-field guarantee allows lower bounds by
+specialization. For example, the exact-rank case below
+is the familiar Grassmannian obstruction, as in
+the conclusion of the proof of Theorem~26 in Fancsali and Sziklai~\cite{FS}.
+We give a direct argument allowing several different
+rank requirements. It also provides a sharp comparison
+for positive loss in some dimensions.
+
+\begin{proposition}\label{prop:rect}
+Let $P_i$ be $r_i$ by $m$ matrices over any one field $F$,
+with $d\le r_i$ and $1\le k_i\le d$. Suppose the
+$(m-d)$ by $d$ array admits pairwise disjoint sets
+of cells
+\[
+          R_i\times C_i,\qquad
+          |R_i|=r_i-d+k_i,\qquad |C_i|=k_i .
+\]
+Then over some field extending $F$ there is a $d$-space
+$W$ with $\loss(P_i,W)\ge k_i$ for every $i$.
+\end{proposition}
+\begin{proof}
+For each $i$ form a coordinate projection $P_i^0$ using
+first those of the first $d$ positions outside $C_i$,
+then the positions $R_i$ in the last $m-d$ coordinates.
+Set $P_i(t)=P_i^0+t(P_i-P_i^0)$. We seek a graph with
+basis columns $\binom{I_d}{X(t)}$ over the formal series
+ring $F[[t]]$, with $X(0)=0$.
+
+In the product of $P_i(t)$ with these columns, order
+the columns in $C_i$ last, matching the first columns
+to the initial coordinates selected by $P_i^0$.
+The leading $(d-k_i)$ by $(d-k_i)$ block is the identity
+at $t=0$, so is invertible over formal series. Impose
+that the remaining Schur complement vanish, interpreting
+it as the whole product for a zero-size leading block.
+These equations impose rank at most $d-k_i$. Setting
+$t=0$ in the equations with $X$ still a variable matrix
+gives exactly the entries of $X$ in $R_i\times C_i$.
+Equivalently each equation is the corresponding entry
+plus $t$ times a series in $t$ with polynomial coefficients
+in $X$, since the leading determinant is $1$ at $t=0$
+for all $X$.
+
+Inductively the coefficient of order $s\ge1$ in each
+equation can therefore be set to zero by choosing just
+the coefficient of order $s$ in the indicated cell.
+All other contributions use earlier orders. The cells
+are disjoint, so these assignments are consistent.
+Use zero in all free cells. This gives a solution over
+the Laurent series field $F((t))$.
+
+To specialize to $t=1$ use a valuation ring in this field
+dominating the local ring $F[t]_{(t-1)}$. The existence
+argument in Lemma~\ref{lem:charzero} works verbatim with
+this initial local ring. Normalize the graph by a basis
+minor and reduce at the maximal ideal as there. The residue
+field contains $F$, and the matrices $P_i(t)$ reduce to
+$P_i$. The rank of each product can only drop. This
+procedure does not evaluate infinite series at $1$.
+\end{proof}
+
+When $r_i=d$, a guarantee of loss below $k$ for some
+matrix on each space over all extensions requires more
+than
+\[
+                \left\lfloor d/k\right\rfloor
+                \left\lfloor (m-d)/k\right\rfloor
+\]
+matrices. In particular exact rank requires at least
+$d(m-d)+1$. For $m=2d$ and $k=\lfloor\eta d\rfloor+1$,
+even a mean loss guarantee $\eta d$ needs
+$\Omega(\eta^{-2})$ matrices when $1/d\le\eta<1/2$.
+This conclusion uses the extension quantifier.
+On the binary field alone a simpler obstruction applies
+when $m>d$. For any list of at most $d$ maps take one
+nonzero kernel vector from each and extend their span to
+a $d$-space. Every map fails injectivity on that space.
+
+\paragraph{Comparison with independent entries.}
+If the entries of all $P_i$ are jointly algebraically
+independent over a ground field, then for any $d$-space
+over any further extension the actual losses $k_i$ satisfy
+\begin{equation}\label{eq:dimension}
+                 \sum_i k_i(r_i-d+k_i)\le d(m-d).
+\end{equation}
+Normalize a basis of the space by one maximal minor.
+This costs at most $d(m-d)$ elements. Given these elements
+each product with $P_i$ has rank $s_i=d-k_i$ and hence
+is specified rationally by at most
+$s_i(r_i+d-s_i)$ entries. Take independent rows and
+columns through an invertible $s_i$ by $s_i$ minor, whose
+remaining Schur complement is zero. Another $r_i(m-d)$
+entries of $P_i$ determine it from the product, using
+the identity block in the basis. Counting transcendence
+degrees gives \eqref{eq:dimension}.
+
+Thus if $r_i=d$ for all $N$ matrices, their mean loss on
+every space is at most $\sqrt{d(m-d)/N}$ by Cauchy--Schwarz.
+When $k$ divides both $d$ and $m-d$ and
+$N=d(m-d)/k^2>0$, Proposition~\ref{prop:rect} forces
+mean loss at least $k$ on some space for every family,
+so this comparison is sharp. The independent entries
+are an existence benchmark. They do not specify an
+efficient list over a small field.
+
+
+\subsection{Counterexamples and numerical checks}
+\paragraph{Why an extension matters.}
+In $\F_2^2\oplus\F_2^2$ take the two coordinate planes
+and the graphs of identity and of
+\[
+                        \begin{pmatrix}0&1\\1&1\end{pmatrix}.
+\]
+Use any maps onto two bits with these four kernels.
+A plane meeting both coordinate planes nontrivially must
+be the direct sum of two lines. Meeting the identity graph
+then forces the two lines to agree. Meeting the fourth
+plane requires the common line to be invariant under
+the displayed matrix. It has no binary eigenvalue,
+though it has eigenlines over $\F_4$. This is precisely
+the four-cell situation in Proposition~\ref{prop:rect}.
+
+\paragraph{Why the small-rank restriction matters.}
+For a single output bit on two input bits every matrix
+kills at least one of the three nonzero binary vectors.
+Every distribution on such maps therefore has mean loss
+at least $1/3$ on some one-dimensional space. The
+hypothesis on $r$ in Theorem~\ref{thm:constant} cannot
+simply be omitted for arbitrary $\eta$.
+
+\paragraph{Reusing choices at different depths.}
+In the proof of \eqref{eq:tree} choose instead a family
+with mean relative loss at most $2^{-129}$, available
+by the proof of Corollary~\ref{cor:half}. Mix it with
+probability $2^{-129}$ of projecting onto the first
+half and taking the second half as the complementary
+output. Each marginal law still meets the $2^{-128}$
+requirement. Use a single shared Bernoulli event for
+this exceptional projection at every depth. On that
+event a line on the final coordinate follows only the
+rightmost path and is killed by the retained map.
+The mean loss is at least $2^{-129}$, greater than
+$2^{-2A}$ for $A\ge128$. The marginal bounds alone
+do not justify this reuse.
+
+\paragraph{Finite tests.}
+The accompanying programs check specialization, projection
+through a quotient, tree sampling, the correction inequalities,
+folded evaluation and simultaneous rank on small instances.
+For example, the shared-observation calculation can be tested
+without constructing a large list. Enumerate the matrices
+$\pi,A,B$ on the whole binary plane. Among the $4096$ triples,
+$954$ updates $\pi+B^\top A$ decrease rank. The inequality
+of Lemma~\ref{lem:paired} still holds for each triple.
+
+\paragraph{Formal verification.}
+The accompanying file \texttt{DelayedRank.lean} was checked
+with Lean and Mathlib 4.19. It proves Lemma~\ref{lem:paired}'s
+rank inequality, the filtration estimate, the numerical
+contractions, the survival implication from the recurrence
+and injectivity of the last padded map in the single-quota
+construction under the local hypotheses.
+Observations can be padded to a common dimension for the
+formal statement. These checks use only the standard axioms
+reported in the accompanying log. The existence of the
+component lists, the choice of a good history, the schedule
+of deliveries and the time bound are written proofs.
+
+The fraction and size theorems, the simultaneous guarantee
+and the other results beyond those local statements are
+supported by written arguments. This preprint has not been
+peer reviewed. William Bergamo set the research direction,
+designed and refined the prompts, redirected the investigations
+and requested independent challenges and improvements.
+OpenAI Astra produced the mathematical arguments, most of the
+text, the code and the formal proofs under his direction.
+
+\begin{thebibliography}{99}
+\bibitem{GRSZ} Zeyu Guo, Roshan Raj, Chong Shangguan and Zihan Zhang.
+\href{https://arxiv.org/abs/2604.13431v2}{Explicit Rank Extractors
+and Subspace Designs via Function Fields, with Applications to Strong
+Blocking Sets}. See Definition~1.1 and Section~7, item~5.
+\bibitem{BY} Jean Bourgain and Amir Yehudayoff.
+\href{https://arxiv.org/pdf/1108.2555}{Monotone expansion}.
+See Theorem~0 and the construction leading to Theorem~1.2.
+
+\bibitem{CCS} Yeyuan Chen, Mahdi Cheraghchi and Nikhil
+Shagrithaya. \href{https://arxiv.org/abs/2504.03090}{Optimal
+Erasure Codes and Codes on Graphs}. arXiv:2504.03090.
+
+\bibitem{CDG} Gil Cohen, Dean Doron and Noam Goldgraber.
+\href{https://arxiv.org/abs/2609.32834}{Algebraic-Geometric
+Parvaresh--Vardy Subspace Designs and Rank Condensers}.
+See Theorem~1.4 and Corollary~4.8.
+
+\bibitem{FS} Szabolcs L. Fancsali and P\'eter Sziklai.
+\href{https://arxiv.org/pdf/1409.6227}{Higgledy-piggledy
+subspaces and uniform subspace designs}. See the conclusion of the proof of Theorem~26.
+
+\bibitem{FG} Michael A. Forbes and Venkatesan Guruswami.
+\href{https://arxiv.org/abs/1411.7455}{Dimension Expanders
+via Rank Condensers}. See Corollary~6.9 and Section~8.
+
+\bibitem{GG} Rohan Goyal and Venkatesan Guruswami.
+\href{https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.FSTTCS.2026.34}{Exponentially Improved Explicit Lossless Rank
+Dispersers over Small Fields}. FSTTCS 2026, Article 34.
+
+\bibitem{Kollar}
+J\'anos Koll\'ar.
+\href{https://www.math.ucdavis.edu/~deloera/MISC/LA-BIBLIO/trunk/Kollar/kollarnullstellen.pdf}{Sharp Effective Nullstellensatz}.
+\emph{Journal of the American Mathematical Society} 1 (1988),
+963--975.
+
+\bibitem{Stacks} The Stacks Project Authors.
+\href{https://stacks.math.columbia.edu/tag/00IA}{Valuation
+rings}, Lemma 10.50.2, tag 00IA.
+
+
+\bibitem{Khare} Apoorva Khare.
+\href{https://arxiv.org/abs/0803.2746}{Vector spaces as unions
+of proper subspaces}.
+\bibitem{Tingley} D. Tingley. Complements of linear subspaces.
+Mathematics Magazine 64 (1991), 98--103.
+\bibitem{GR} Anina Gruica and Alberto Ravagnani.
+\href{https://doi.org/10.1137/21M1428947}{Common Complements of Linear
+Subspaces and the Sparseness of MRD Codes}.
+\end{thebibliography}
+\end{document}
