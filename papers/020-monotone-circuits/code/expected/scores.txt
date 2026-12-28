@@ -1,0 +1,7 @@
+colors capacity-base forbidden good-colorings clique-checks coloring-checks
+2 2 15 6 152 486
+2 3 15 22 143 650
+2 4 15 30 141 716
+3 2 6 60 73 3606
+3 3 6 150 67 4662
+3 4 6 243 67 5589

@@ -1,0 +1,4 @@
+Sign alignment on all three-cell families, prescriptions and masks: 243000 strict: 45688
+Min-cut and simultaneous deletion, three-cell cases: 61965 failed flows: 28535 with nonempty deleted neighborhood: 10835
+Two posterior rounds on four cells, histories: 1792 conditional second-tag domination fails on this many (law, union) pairs: 105
+Representative exact-rational parameter schedules: 12

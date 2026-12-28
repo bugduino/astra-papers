@@ -1,0 +1,7 @@
+'Comparison.child' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Comparison.positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Comparison.negative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Comparison.median' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Comparison.mixture' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Comparison.bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Comparison.joint' depends on axioms: [propext, Classical.choice, Quot.sound]

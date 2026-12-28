@@ -1,0 +1,4 @@
+decoder {'n': 5, 'members': 142, 'marker_cases': 27486, 'mixed': 1840, 'two_pairs': 480, 'legal_alternatives': 410412, 'strict_improvements': 236701}
+single-edge blocks, all deterministic forbidden maps 4096
+two-edge blocks, dependent auxiliary data 16
+selection test P(event), P(row hit), P(row hit | event) 1/8 31/32 3/4

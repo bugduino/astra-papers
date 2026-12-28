@@ -1,0 +1,4 @@
+Ordered posterior histories: 17 | final masks: 16 | retained mass: 0.452016 | maximum second-tag inflation: 1.199447
+Column alphabet 2, free length 4: 65535 subsets checked.
+Column alphabet 2, free length 3: 255 subsets checked. 71 original capped sources, 21 with positive deficit, 2385 half-mass restrictions, 1219 with some impossible first sample.
+Column alphabet 3, free length 2: 511 subsets checked. 97 original capped sources, 42 with positive deficit, 4999 half-mass restrictions, 2489 with some impossible first sample.

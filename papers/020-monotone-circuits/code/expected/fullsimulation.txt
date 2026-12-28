@@ -1,0 +1,6 @@
+Conditional union r=1, v=1/2, p=1/16, checks=4096, max likelihood ratio for one suppressed cell=16/15
+Conditional union r=1/4, v=1/8, p=1/16, checks=6561, max likelihood ratio for one suppressed cell=16/9
+Optimized adaptive pair likelihood over 256 possible outputs=11968/9375 at (0, 0), bound=64/45
+Conditional likelihood after disclosing U_1=full vs unconditional product p is 256
+Two posterior rounds on 4096 component histories, total surviving mass=0.689106989, max conditional second-tag ratio=2.56471615 at (6, 6)
+First violation of the stronger pointwise second-tag claim: (1, 9, Fraction(906033, 5290285), Fraction(1, 6))

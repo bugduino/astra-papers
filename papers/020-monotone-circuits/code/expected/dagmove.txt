@@ -1,0 +1,4 @@
+Covering ordered child pairs on nonempty parents: 46879
+Game transitions, changed-index cases, changed reply cases: (148877, 57752, 31228)
+Row residuals, ties: (511, 18)
+Column residuals, ties: (67815, 48942)

@@ -1,0 +1,5 @@
+Weighted triangle median cases 49680
+Ordered posterior checks, nonzero quantile losses, nonzero intersection losses (768, 325, 373)
+Naive retention counterexample masses (ordered, threshold) ('1/512', '1/256')
+Switch example parity length and nonempty pattern count (11, 176123)
+Explicit weak matching exponent cases 25

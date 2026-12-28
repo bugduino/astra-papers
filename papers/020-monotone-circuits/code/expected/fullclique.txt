@@ -1,0 +1,4 @@
+Matching game {'state_orbits': 4514, 'query_orbits': 10286, 'legal_replies': 14792, 'erase_orbits': 14792, 'orbits_at_capacity': 72, 'blocked_replies': 6338, 'queries_with_crossing_tight_sets': 126}
+Projection [(0, 1), (0, 1), (0, 1)] 512 pairs passed
+Projection [(1, 0, 1), (0, 0, 1), (1, 1, 0)] 5832 pairs passed
+Projection [(0, 1, 2), (0, 1, 2), (0, 1, 2), (0, 1, 2)] 104976 pairs passed

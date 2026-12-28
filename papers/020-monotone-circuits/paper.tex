@@ -1,0 +1,3365 @@
+\documentclass[11pt,a4paper]{article}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools}
+\usepackage[hmargin=27mm,vmargin=25mm,headheight=15pt,headsep=7mm]{geometry}
+\usepackage{microtype,booktabs,xcolor,fancyhdr}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{153D47}
+\definecolor{link}{HTML}{006660}
+\hypersetup{colorlinks=true,urlcolor=link,linkcolor=link,citecolor=link,
+ pdftitle={Monotone circuits for clique and approximate matching},pdfauthor={William Bergamo},
+ pdfsubject={Astra Papers 020. Research preprint. Partial Lean verification. No peer review.}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Clique and approximate matching}
+\fancyhead[R]{\small\color{ink}William Bergamo}
+\fancyfoot[L]{\small\color{ink}Astra Papers \enspace / \enspace 020\enspace / \enspace Preprint v1}
+\fancyfoot[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.25pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\F}{\mathbb F}
+\newcommand{\sr}{\operatorname{sr}}
+\newcommand{\ar}{\operatorname{ar}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks[1]
+\raggedbottom
+\setcounter{tocdepth}{1}
+\fancypagestyle{opening}{\fancyhead{}\renewcommand{\headrulewidth}{0pt}}
+\begin{document}
+\thispagestyle{opening}
+\begin{center}
+  {\small\sffamily\color{link} ASTRA PAPERS \quad / \quad 020 \quad / \quad PREPRINT\par}
+  \vspace{4mm}
+  {\LARGE\bfseries\color{ink}Monotone circuits for clique\\[1mm] and approximate matching\par}
+  \vspace{4mm}
+  {\large William Bergamo\par}
+  {\small\itshape Independent Researcher\par}
+  \vspace{2mm}
+  {\small 28 December 2026 \quad / \quad Version 1\par}
+\end{center}
+\begin{abstract}
+We study deterministic circuits with arbitrary coordinatewise
+nondecreasing real gates of fan-in two. For $2\le c<k\le N^{1-\delta}$
+with $0<\delta<1$ fixed, the minimum size separating graphs containing a
+$k$-clique from $c$-colorable graphs has binary logarithm
+$\log k+(c+1)\log(N/k)+o((c+1)\log(N/k))$.
+For clique itself this gives the leading exponent of enumeration.
+On bipartite graphs with $n$ vertices on each side, distinguishing
+perfect matchings from matching number below $\gamma n$, for any
+fixed $0<\gamma<1$, requires at least $2^{n^{1-\eta}}$ gates for
+every fixed $\eta>0$ and all sufficiently large $n$. We prove an
+index lifting theorem for comparison DAGs at every fixed polynomial
+width. For matching we use a direct argument in which a random
+vertex sample only needs to succeed with constant probability.
+\end{abstract}
+
+\section{What does monotonicity cost?}
+\label{sec:liftguide}
+Consider a graph with a missing edge. Adding the edge can create
+a clique or complete a matching. It cannot destroy either.
+Must an efficient test for one of these properties ever need to
+decrease an intermediate value when an edge is added?
+
+A monotone real circuit starts with edge bits and real constants.
+Each operation is an arbitrary coordinatewise nondecreasing real
+function of at most two arguments. Gates may be shared, with
+unrestricted precision and depth. Size counts operation gates.
+It is enough that a threshold on the output separates positive
+and negative inputs. Binary monotone Boolean circuits are a
+special case. We study deterministic circuits. All unmarked
+logarithms are binary.
+
+\paragraph{Clique.}
+A positive graph contains a clique of size $k$. A negative graph
+has a proper coloring with $c<k$ colors. No answer is required on
+other graphs. For example, take $k=5$ and $c=2$. Split the vertices as evenly as possible
+into two parts. Five vertices put at least three in one part.
+Testing for a triangle inside either part therefore succeeds on
+every positive graph and fails on every bipartite graph. In
+general one can use $\lfloor(k-1)/c\rfloor$ parts and enumerate
+the $(c+1)$-sets inside each part.
+
+\begin{theorem}\label{th:partition}
+Fix $0<\delta<1$. Uniformly for $2\le c<k\le N^{1-\delta}$, the
+minimum size $s_{\min}$ for the promise problem on $N$ vertices
+satisfies
+\[
+  \log s_{\min}=\log k+(c+1)\log(N/k)+o((c+1)\log(N/k)).
+\]
+This holds for both real and Boolean monotone circuits.
+For $c=k-1$ the same estimate holds for deciding $k$-clique
+on every graph. In this case $\log s_{\min}\sim\log\binom Nk$.
+\end{theorem}
+The conclusion compares logarithms of sizes. A factor polynomial
+in $N$ can affect this comparison when $c$ stays bounded.
+Section~\ref{sec:small} handles that regime by a direct argument.
+The general lower bound is Theorem~\ref{thm:cliqueleading}.
+
+\paragraph{Matching.}
+On a bipartite graph with $n$ vertices on each side, accept every
+graph with a perfect matching and reject every graph with matching
+number below $\gamma n$, for fixed $0<\gamma<1$.
+Corollary~\ref{cor:perfectnear} gives size at least $2^{n^{1-\eta}}$
+for every fixed $\eta>0$ and all sufficiently large $n$. This
+includes the half-size gap. A linear exponent for this promise
+does not follow. Ordinary algorithms for matching can use
+nonmonotone operations.
+
+\paragraph{The distinction from earlier bounds.}
+The lifting argument of de Rezende and Vinyals~\cite{ColorLift}
+relates clique versus coloring to the task of finding two pigeons
+in one hole. Their lower bound already uses comparisons.
+The issue here is retaining the leading exponent when the number
+of pigeons can be much larger than the width of the address table.
+The December note of Claude~\cite{Claude} proves
+$(N/k)^{\Theta(k)}$ for monotone Boolean clique and
+$2^{\Omega(n)}$ for exact Boolean matching. Its negative matching
+instances need not have a constant deficit. Rao~\cite{RaoMatch}
+proves a Boolean lower bound with exponent of order $\sqrt n$
+for the constant gap. Our main comparison for matching is with
+that promise.
+
+\paragraph{How a circuit becomes a search problem.}
+Run a circuit on a positive graph and a negative one.
+At the output the positive value is larger. At least one child
+must have the same strict inequality or the operation would
+violate monotonicity. Following the comparisons produces an edge
+present only in the positive graph. There may be many paths to
+a shared gate. Our lower bound counts each gate once by preparing
+exceptional sets at the nodes of the directed acyclic graph (DAG),
+in reverse order.
+
+For clique, a row selects one vertex in each of $k$ parts and a
+column colors all the vertices. A separating edge exhibits equal
+colors at two selected vertices. With three parts of two vertices,
+for example, the addresses $(1,2,1)$ and selected colors $(1,2,1)$
+give a unique such pair, the first and third parts.
+A query reveals the color at one address. We show that if many
+answers must be remembered at once then even the comparison DAG
+needs nearly the full cost of communicating their addresses.
+
+For matching use a row that is a perfect matching and a column
+that gives a small vertex cover. The negative graph consists of
+all edges meeting the cover. For example, on four vertices per
+side take the four diagonal edges and cover vertices $L_1,R_2$.
+The two remaining diagonal edges are valid answers. If we have
+already learned that $L_3$ lies outside the cover, only $R_3$
+needs testing on the third edge. The proof in
+Section~\ref{sec:matchingdag} handles both single remaining
+endpoints and whole edges.
+
+\paragraph{Roadmap.}
+Section~\ref{sec:domination} finds a sparse independent sample
+inside a correlated source, with a small probability of failure.
+Section~\ref{sec:index} applies this to one rectangle of rows
+and columns. Sections~\ref{sec:fullindex} and~\ref{sec:indexdag}
+deal with a sequence of rectangles and then with shared nodes.
+For circuit applications see Section~\ref{sec:indexapps}. The
+matching proof reuses the sampling estimates directly.
+\tableofcontents
+\section{A direct argument for a fixed number of colors}\label{sec:small}
+The lower bound we eventually obtain by lifting has the right leading
+exponent as $c$ grows. For bounded $c$ even a factor of $k$ can change
+the answer on a logarithmic scale. A direct argument recovers this
+factor. We adapt the score compression of Nunley~\cite[p.~8]{Nunley}
+and use a vertex deletion to avoid large tests at every gate at once.
+
+\begin{proposition}\label{prop:small}
+For $2\le c<k\le N/2$ put $D=\lceil 4(c+1)c^{c+1}\ln N\rceil$ and
+$H=(2D)^c$. A binary monotone real circuit separating $k$-cliques
+from $c$-colorable graphs on $N$ vertices has size
+\[
+                 s\ \ge\ \frac{k}{H^2}\left(\frac{N}{2k}\right)^{c+1}.
+\]
+\end{proposition}
+\begin{proof}
+Suppose the number of gates is smaller. Each gate will have a family of at most \(H\) vertex sets of size at most \(c\), including the empty set, each with a real score. For a candidate clique \(K\), read the maximum score on a subset of \(K\). For a coloring \(\chi\), read the maximum score on a set where \(\chi\) is injective. For an edge input use the empty set at zero and the edge at one. For a constant use the empty set at that constant.
+
+At an operation apply its function to the scores of every pair of child sets, assigning that value to their union. Record each union larger than \(c\) as a forbidden vertex set and discard it. There are at most \(sH^2\) recorded sets in the entire DAG. Unary gates can ignore a constant second argument.
+
+\paragraph{Compression.} Process the remaining scored unions in decreasing score order. Select copies of a union \(A\) until some \(T\subseteq A\) is saturated, meaning exactly \(D^{c-|T|}\) selected copies contain \(T\). If a subset was already saturated, take no copies. This preserves capacities at all subsets since each step increases the relevant integer counts by one. The empty union occurs, so the empty set ends saturated. There are at most \(D^c\) copies. Keep every saturated \(T\), scored by the minimum score among selected copies above it. At most \(2^cD^c\) sets survive. Every original union contains a retained subset of at least its score, since that subset saturated no later than its processing and cannot gain further copies.
+
+\paragraph{Positive inputs.} Choose vertices independently with probability \(2k/N\). Delete one vertex per fully selected forbidden set, skipping any already broken one. The expected number left is at least \(2k-sH^2(2k/N)^{c+1}>k\). Hence some \(k\)-set \(K\) contains no forbidden set. On the graph with just this clique, the clique reading at each gate is at least its true value by induction. Indeed the two maximizing child sets lie in \(K\), their union could not have been discarded, and compression only raises the available maximum. This uses one global family of obstructions for all gates, counting a shared gate once.
+
+\paragraph{Negative inputs.} Color the vertices independently and uniformly with \(c\) colors. Condition on a retained \(T\) being injectively colored, with the exact colors there fixed. If a selected copy above it is \(T\) itself, it extends immediately. Otherwise the \(D^{c-|T|}\) selected copies above \(T\) have nonempty remainders, each vertex outside \(T\) occurring in at most \(D^{c-|T|-1}\) such copies by capacity. Greedily choose at least \(D/c\) pairwise disjoint remainders, since each choice removes at most \(cD^{c-|T|-1}\) copies. Each has conditional probability at least \(c^{-c}\) to extend the coloring injectively and these events are independent. Failure probability is at most \(\exp(-D/c^{c+1})\le N^{-4(c+1)}\). Thus the probability that any retained injective set at any operation lacks an injectively colored supporting union is at most \(sH N^{-4(c+1)}<N^{-3(c+1)}<c^{-c}\), since \(sH<N^{c+1}\) under the assumed size bound. Outside this bad event the coloring reading at every gate is \emph{at most} the true value on the complete multipartite graph, by monotonicity and the definition of the retained score.
+
+Fix a maximizing output set for the good clique \(K\) above. Its chance of being injectively colored is at least \(c^{-c}\). There is therefore a good coloring hitting that set. The negative output is at least the coloring reading, which is at least the clique reading, which is at least the positive output. This contradicts strict separation.
+
+\end{proof}
+
+\paragraph{Counting by union size.}
+For fixed $c$ we can reduce the power of the logarithm in the
+denominator from $2c$ to $c+1$. The idea of grouping by size
+goes back to Alon and Boppana~\cite[Lemma~3.13]{AlonBoppana},
+whose Theorem~3.16 gives $\Omega_k((N/\log N)^k)$ for fixed
+exact Boolean clique. With $p=2k/N$ and $pD\le1$ we obtain
+\[
+                  s\ \ge\ \frac{k}{5^c(pD)^{c+1}} .
+\]
+Indeed, for each fixed $r$-set $I$, the number of retained $i$-sets
+containing $I$ is at most $\binom{c-r}{i-r}D^{i-r}$. Each is
+saturated, so counts $D^{c-i}$ selected copies above it, and
+each of the at most $D^{c-r}$ copies above $I$ counts at most
+$\binom{c-r}{i-r}$ times. The estimate holds directly for the
+input families too. For a pair of child sets let the first have
+size $i$, let their intersection have size $t$ and let the second
+add $h$ new vertices. Choose the first set, the intersection in
+it and then a second set containing that intersection. The expected
+number of fully selected forbidden unions per gate is at most
+\[
+ \sum_{i,t,h:\ i+h>c}
+  \binom ci\binom it\binom{c-t}h(pD)^{i+h}
+ \ \le\ 5^c(pD)^{c+1}.
+\]
+The sum of the coefficients without the restriction is
+$\sum_i\binom ci\sum_t\binom it 2^{c-t}=5^c$.
+Below the improved size bound the expected number of deletions
+is again less than $k$ and $sH<N^{c+1}$ still holds. The coloring
+argument is unchanged. For example, when $c=2$ and $k$ is of
+order $\sqrt N$ this gives $\Omega(N^2/(\log N)^3)$ gates.
+\section{Sampling from spread distributions}
+For $|V|=N$, a subprobability $\pi$ on subsets of $V$ is
+$R$-spread if $\sum_{E\supseteq T}\pi(E)\le R^{-|T|}$ for
+every $T\subseteq V$. The empty $T$ tests the total mass.
+We use the posterior sampling argument of Mossel, Niles-Weed,
+Sun and Zadik \cite{MNWSZ}. We give the quantitative form we
+need to retain a distribution of small residual sets. Unless
+indicated otherwise logarithms are to base two.
+
+\begin{lemma}\label{lem:spread-frag}
+Let $\pi$ be an $R$-spread probability distribution on subsets of $V$.
+For $1\le L<N$, suppose that $W$ has the product law of density
+$s/2$, where $sR\ge C\log_2(2N)$ with a sufficiently large
+absolute constant $C$ and $0<s<1$. Except with probability
+at most $2^{-L}$, there exists an $R$-spread subprobability
+of mass at least $3/4$ on sets $F\subseteq V\setminus W$ of
+size at most $L$ for which $F\cup W$ contains some member of
+the support of $\pi$.
+\end{lemma}
+
+\begin{proof}
+Use independent product samples $B$ of density $\lambda=2^{24}/R$
+in at most $\lceil\log_2(2N)\rceil$ rounds. Their union can be
+coupled as a subset of $W$. Start with $\pi$ and a size bound
+$j=N$. At each round with $j>L$, use the current subprobability
+$\rho$. For each of its sets $x$ put $U=B\cup x$, and split its
+mass among $x'\subseteq U$ proportionally to
+$\rho(x')\lambda^{-|x'|}$. Send this part to $x\cap x'$ unless
+the intersection has size greater than $j/2$, in which case
+discard it. Decrease $j$ to $\lfloor j/2\rfloor$. The sets only
+shrink, so spreadness persists. The support invariant holds
+with the union of the samples so far, since
+$x'\subseteq B\cup(x\cap x')$.
+
+For clarity, let $Z(U)=\sum_{x\subseteq U}\rho(x)\lambda^{-|x|}$.
+With $U$ sampled instead from the unmodified product law of $B$,
+the weighted law of $B\cup x$ has density $Z$. Thus $Z<2^{-5j}$
+costs at most $2^{-5j}$ in expected discarded mass. On the other
+outcomes replace $1/Z$ by $2^{5j}$ and integrate the two
+containment indicators. This gives at most
+\[
+   2^{5j}\sum_{x,x':\,|x\cap x'|>j/2}
+        \rho(x)\rho(x')\lambda^{-|x\cap x'|}
+   \ \le\ 2^{5j} 2^j (R\lambda)^{-j/2}\le 2^{-6j}.
+\]
+The middle bound groups the possible intersections by subsets
+of $x$ and applies spreadness to $x'$. The sum of both estimates
+over distinct $j>L$ is at most $2^{-L}/4$. Apply Markov's
+inequality to the total loss and finally remove any positions of
+$W$ from the surviving sets.
+\end{proof}
+
+\section{Sparse random subsets of correlated binary strings}
+\label{sec:domination}
+
+For a finite set $V$ of size $N$, identify a binary word with
+its set of ones. Write $B_p$ for the product law of subsets with
+inclusion probability $p$. All entropies and relative entropies in
+this section are in bits. Given a random subset $Y$, define
+\[
+  h_Y(p)=\min_{J\subseteq Y}D_{\rm KL}(\mathcal L(J)\Vert B_p),
+  \qquad e_Y(p)=\min_{Z\sim B_p}\Pr[Z\not\subseteq Y].
+\]
+Both minima are over joint laws with the prescribed marginal of
+$Y$. In the first minimum $J\subseteq Y$ is required almost surely.
+In the second $Z$ is exactly a product sample and we allow errors
+in the inclusion. We can estimate both quantities in the worst
+case from local entropy alone.
+
+\begin{theorem}\label{thm:couple}
+Fix $1/2<z<1$. Consider the class of all random subsets $Y$
+of $V$ such that
+\begin{equation}\label{eq:localcap}
+  \Pr[Y|_T=\sigma]\le z^{|T|}
+        \qquad(T\subseteq V,\ \sigma\in\{0,1\}^T).
+\end{equation}
+Let $w$ be the smallest positive integer with
+$z+z^2+\cdots+z^w\ge1$. For any fixed $s>0$ and $q=N^{-s}$,
+\[
+     \sup_Y h_Y(q)=N^{1-sw+o(1)},\qquad
+     \sup_Y e_Y(q)=N^{\min(0,1-sw)+o(1)}.
+\]
+At $sw=1$ the second supremum stays bounded away from zero.
+In particular, for each fixed $s,A>0$, taking $z$ sufficiently
+close to $1/2$ ensures a coupling with a product $q$-sample
+inside $Y$ except with probability at most $N^{-A}$ for all
+sufficiently large $N$.
+\end{theorem}
+
+For the lower bounds let $z_w$ be the unique root in $(1/2,1)$
+of $\sum_{j=1}^w z_w^j=1$. Then $z_w\le z$. On each of
+$\lfloor N/w\rfloor$ disjoint blocks of $w$ bits, independently
+use product density $z_w$ conditioned on avoiding all ones.
+Give leftover bits their fair product law. In one block all-ones
+projection probabilities only decrease under conditioning.
+For a $k$-bit word with a zero the probability is at most
+\[
+         z_w^{k-1}(1-z_w)/(1-z_w^w)=z_w^k.
+\]
+This follows from the root equation, and proves \eqref{eq:localcap}.
+Every $J\subseteq Y$ avoids the complete blocks, an event of
+probability $(1-q^w)^{\lfloor N/w\rfloor}$ under $B_q$.
+Its negative logarithm lower bounds $h_Y(q)$ by data processing,
+and its complement's probability lower bounds $e_Y(q)$.
+
+For the upper bounds we need only a consequence of
+\eqref{eq:localcap}. Fix $u=w-1$ and
+$c=-\log_2\big(\sum_{j=1}^u z^j\big)>0$. For every matching
+$\mathcal F$ of disjoint nonempty sets of size at most $u$,
+\begin{equation}\label{eq:avoidmatch}
+       \Pr[\text{$Y$ contains no member of $\mathcal F$}]
+                           \le 2^{-c|\mathcal F|}.
+\end{equation}
+Indeed, on each set order the positions and specify its first
+zero. A first zero at position $j$ costs $j$ prescribed bits.
+The joint probability bound factors across these specifications.
+Summing gives \eqref{eq:avoidmatch}. Here $c<1$.
+
+The bound \eqref{eq:avoidmatch} applies to fixed matchings.
+For matchings selected using information about $Y$, we will
+compare several small samples of a common set to independent
+samples and pay explicitly for the choice. To justify that
+comparison we need to understand how conditioning on a rare event
+in one sample changes a larger sample.
+
+\subsection{Conditioning nested random subsets}
+
+In this subsection the ground set $B$ has size at most $N$.
+Take $\lambda$ and $\theta$ to be fixed positive multiples of
+$N^{-\beta}$ and $\lceil\log_2(2N)\rceil^{-2}$ respectively,
+where $\beta>0$ is fixed. Draw a $\theta$-sample
+$U$ of $B$ and then form $S$ by keeping each element of $U$
+independently with probability $\lambda/\theta$. In particular
+$S$ has product density $\lambda$.
+
+\begin{lemma}\label{lem:core-mixture}
+For fixed $d>0$ and integer $u>d$, let $\mathcal A$ be any event
+determined by $S$ of probability at least $\lambda^d$. The law
+of $U$ given $\mathcal A$ has total variation distance $o(1)$
+from a mixture of laws of the form
+\[
+                   U_0\cup T,\qquad
+          U_0\sim B_\theta\text{ on }B,\qquad |T|\le u-1,
+\]
+where $T\subseteq B$ is fixed in each component. The bound is
+uniform over $B$ and $\mathcal A$.
+\end{lemma}
+
+\begin{proof}
+Fix $\delta>0$ and $0<\sigma<1$ with
+$(d+\delta)/(1-\sigma)<u$. Begin with the event $\mathcal A$.
+While the remaining event has probability at least
+$\lambda^{d+\delta}$, take a largest $T$ such that, conditionally
+on that event,
+\[
+                 \Pr[T\subseteq S]\ge\lambda^{\sigma|T|}.
+\]
+The empty set qualifies. The product upper bound on the
+unconditional probability gives $|T|\le(d+\delta)/(1-\sigma)<u$.
+Separate out and remove the part of the remaining event with
+$T\subseteq S$. This procedure terminates on the finite space.
+The unprocessed part has conditional mass at most
+$\lambda^\delta$ within $\mathcal A$.
+
+In each separated part the law $\rho$ of $S$ outside $T$
+has density at most $\lambda^{-(d+\delta)}$ with respect to the
+product $\lambda$-law there. Indeed the piece had probability
+at least $\lambda^{d+\delta+\sigma|T|}$ and already paid for
+including $T$, which has product probability $\lambda^{|T|}$.
+Every singleton outside $T$ has probability at most
+$\lambda^\sigma$ under $\rho$ by maximality.
+Inside $T$ inclusion in $U$ is forced. Outside $T$ the
+conditional channel from $S$ to $U$ is unchanged. We show that
+its output is $o(1)$ in total variation from product
+$\theta$ on those positions.
+
+Here is an elementary moment bound. For any law $\nu$ of binary
+variables $X_i$ on at most $N$ positions put
+\[
+ W_j(\nu)=\sum_{|A|=j}\left(
+             \mathbb E_\nu\prod_{i\in A}(X_i-\lambda)\right)^2 .
+\]
+For fixed $j,C$ and any $\nu$ of density at most $N^C$
+relative to product $\lambda$, we have $W_j(\nu)=
+O_{j,C}((1+\log_2 N)^j)$. In fact for $j\ge1$ this bound can
+be multiplied by $M_\nu+N^{-1}$, where
+$M_\nu=\max_i\Pr_\nu[X_i=1]+\lambda$ (zero maximum on the
+empty ground set).
+
+To see this use induction on $j$, with $W_0=1$, proving the
+claim for every fixed $C$ at each step. For a fixed ordering put
+$a_i=\Pr_\nu[X_i=1\mid X_{<i}]$. The entropy chain rule gives
+\[
+    \sum_i\mathbb E\,D_{\rm KL}(\mathrm{Ber}(a_i)\Vert
+                              \mathrm{Ber}(\lambda))
+                \le C\log_2 N.
+\]
+Write $w_i=\mathbb E|a_i-\lambda|$. Cauchy--Schwarz and
+the bound of squared Hellinger distance by relative entropy
+give
+\[
+ \sum_i w_i^2\le 2M_\nu C\log_2 N.
+\]
+Indeed factor $|a_i-\lambda|$ as
+$|\sqrt{a_i}-\sqrt\lambda|(\sqrt{a_i}+\sqrt\lambda)$.
+The expected square of the first factor is bounded by the
+expected relative entropy, using $-\ln x\ge2(1-\sqrt x)$
+on probability ratios.
+
+Group the terms of $W_j$ by the last element $i$ of $A$.
+Inside the expectation one may replace $X_i$ by $a_i$. Split the
+resulting signed weight $a_i-\lambda$ into positive and negative
+parts. Each part of mass $w\ge N^{-j-2}$, normalized on the
+preceding positions, has density at most $N^{C+j+2}$ relative
+to the product law there. Its squared contribution, before
+the two signs are combined, is at most
+$w^2 O_{j,C}((1+\log_2 N)^{j-1})$ by induction. A smaller part
+contributes at most $N^{j-1}N^{-2j-4}$ by the trivial bound.
+Use $(x-y)^2\le2(x^2+y^2)$ and sum over $i$. The estimate for
+$\sum_i w_i^2$ proves both bounds.
+
+For the channel calculation expand densities in products of the
+centered, variance-one coordinate functions at the two rates.
+These products are orthonormal bases by independence and dimension.
+Under the reference experiment the correlation per coordinate is
+\[
+             r=\sqrt{\lambda(1-\theta)/
+                                (\theta(1-\lambda))}.
+\]
+Thus the coefficient on $A$ of the output density equals the
+input coefficient times $r^{|A|}$, by taking the conditional
+expectation of each output factor. For fixed $j\ge1$ the squared
+norm contributed at level $j$ is
+\[
+ \frac{r^{2j}}{(\lambda(1-\lambda))^j}W_j(\rho)
+       \le (4/\theta)^j\,O_{j,\beta,d}\big(
+                  (\lambda^\sigma+N^{-1})(1+\log_2 N)^j\big)=o(1).
+\]
+Above level $u-1$ the total is at most
+$r^{2u}\lambda^{-(d+\delta)}=o(1)$ by the density bound and
+Parseval. Cauchy--Schwarz now gives the asserted total variation
+estimate, also after mixing the components and allocating the
+discarded mass arbitrarily.
+\end{proof}
+
+
+
+\subsection{A variational choice of a sparse subset}
+
+For $0<p\le1/2$ write $h(p)=h_Y(p)$ and $e(p)=e_Y(p)$.
+Both minima exist by compactness. For a minimizing pair for $h(p)$ take
+$f$ to be the density of $J$ with respect to $B_p$. Whenever
+$(x,y)$ has positive joint mass and $z\subseteq y$, we have
+$f(z)\ge f(x)$. Otherwise moving a little mass from $(x,y)$ to
+$(z,y)$ gives a strict decrease, with directional derivative
+$\log_2(f(z)/f(x))$ or $-\infty$ when $f(z)=0$. Taking first
+$z\subseteq x$ proves that $f$ is decreasing on the whole cube,
+since nonnegativity suffices when $f(x)=0$. Taking $z=y$ gives
+$f(Y)=f(J)>0$ almost surely.
+
+For any $F\subseteq V$ define
+\[
+              R_F=\frac{f(J\cup F)}{f(J)}.
+\]
+It follows that $\mathbf1_{\{F\subseteq Y\}}\le R_F\le1$. For
+$U$ a $\theta$-thinning of $J$, independent of $Y$ given $J$,
+write $b(U,F)=\mathbb E[R_F\mid U]$. Under the product reference
+on $J$, conditional on $U$, the bits outside $U$ are independent
+of rate $p'=p(1-\theta)/(1-p\theta)$. Hence with
+$g(U)=\mathbb E_{K\sim B_{p'}} f(U\cup K)$,
+\begin{equation}\label{eq:dom-ratio}
+ b(U,F)=\frac{g(U\cup F)}{g(U)},\qquad
+ b(U,T\cup\{v\})\le b(U\cup T,\{v\})
+\end{equation}
+whenever the observations on the right are feasible. In fact
+tilting by $f(J)$ cancels the denominator in $R_F$. On terms
+where $f(J)$ vanishes the numerator vanishes too. The inequality
+uses that $g$ decreases under inclusion.
+
+Next take $S$ to be an independent $(\lambda/\theta)$-thinning
+of $U$, so $S$ has the conditional law of a $\lambda$-thinning
+of $J$. Fix an ordering of $V$ and write $S_{<v}$ for the bits
+before $v$. Then
+\begin{equation}\label{eq:dom-prefix}
+ \Pr[v\in S\mid S_{<v}]
+        =\lambda p\,\mathbb E[R_{\{v\}}\mid S_{<v}]
+        =\lambda p\,\mathbb E[b(U,\{v\})\mid S_{<v}].
+\end{equation}
+Indeed, under the product reference the event $v\in S$ is
+independent of the prefix and has probability $\lambda p$.
+Forcing that event in the conditional expectation of $f(J)$
+simply inserts $v$ into $J$. Tilt by $f$ as above. The second
+equality follows since $S$ is sampled from $U$ alone.
+
+Fix a small constant $\alpha>0$, set $q=\alpha\lambda p$,
+and let $\mathcal A_v$ denote the event that the conditional
+probability on the left of \eqref{eq:dom-prefix} is less than
+$q$. Then
+\begin{equation}\label{eq:cheap-law}
+      \max\{h(q),e(q)\}\le 2q\sum_{v\in V}\Pr[\mathcal A_v].
+\end{equation}
+To see this sample $S$ in order using independent uniform numbers
+on $[0,1]$ compared to its successive conditional probabilities.
+Outside $\mathcal A_v$ put $v$ into a set $X$ if the same
+uniform number is below $q$. On $\mathcal A_v$ leave $v$ out
+of $X$. Since $X\subseteq S$, we can couple $X$ inside $Y$ by
+resampling $J,Y$ conditionally on $S$. In the entropy chain
+rule for $X$ relative to $B_q$, additionally conditioning on
+the earlier uniform numbers only increases the upper bound by
+convexity. Given these numbers the next cost vanishes unless
+$\mathcal A_v$ occurs, when it is $-\log_2(1-q)\le2q$.
+Also generate the exact product sample by comparing every
+uniform number to $q$. Its chance of differing from $X$ is at
+most $q\sum_v\Pr[\mathcal A_v]$ by independence from the
+prefix. This proves \eqref{eq:cheap-law}.
+
+\subsection{From low conditional probabilities to small disjoint sets}
+
+Fix $0<d<u$. Choose $0<\zeta\le1/4$ with binary entropy
+$H_2(\zeta)\le c/4$ and set $\alpha=\zeta/64$. From now on take
+$\theta=\lceil\log_2(2N)\rceil^{-2}$. Generate $K$ by keeping
+half the elements of $J$ independently. Generate $U$ by keeping
+each element of $K$ with probability $2\theta$, then take $S$
+as before. Put $b_K(v)=\mathbb E[R_{\{v\}}\mid K]$. We have
+\begin{equation}\label{eq:dom-half}
+      \mathbb E|\{v:b_K(v)\le1/8\}|\le C h(p)/p
+\end{equation}
+for an absolute constant $C$.
+
+To prove this represent $K=J\cap A$ using a fair product mask
+$A$ independent of $J$. Let $r_v=\mathbb E[R_{\{v\}}\mid
+ A,J|_A]$. Given $K$, if $b_K(v)\le1/8$ then $v\notin K$.
+The conditional probability of $v\notin A$ is at least $1/2$,
+as seen by further conditioning on $J$. Also $\Pr[r_v>1/2\mid
+K]\le1/4$. Thus with conditional probability at least $1/4$
+both $v\notin A$ and $r_v\le1/2$. When $v\notin A$, the
+conditional inclusion probability of $v$ in $J$ given $A,J|_A$
+equals $pr_v$, by the same forcing calculation as
+\eqref{eq:dom-prefix}. If $r_v\le1/2$, the relative entropy of
+this bit from $\mathrm{Ber}(p)$ is at least
+$(1-1/\sqrt2)^2 p$ by the square-root inequality above.
+For each fixed $A$, the sum of these conditional marginal
+relative entropies outside $A$, averaged over $J|_A$, is at most
+$h(p)$ by the chain rule and subadditivity of conditional entropy.
+This gives \eqref{eq:dom-half}.
+
+For each possible $K$ select all vertices $v$ for which
+\[
+ b_K(v)\le1/8,\qquad
+ \Pr[\mathcal A_v\mid K]\ge(2\lambda)^d,\qquad
+ \mathbb E[b(U,\{v\})\mid\mathcal A_v,K]\le\zeta/16.
+\]
+Let $m$ be their number. Then
+\begin{equation}\label{eq:dom-match-step}
+       \sum_v\Pr[\mathcal A_v]\le 2\mathbb E m+
+                   2C(2\lambda)^d h(p)/p.
+\end{equation}
+Indeed, by \eqref{eq:dom-prefix} both
+$\mathbb E[\mathbf1_{\mathcal A_v} b_K(v)]$ and
+$\mathbb E[\mathbf1_{\mathcal A_v} b(U,\{v\})]$ are at most
+$\alpha\Pr[\mathcal A_v]$ since each observation precedes $S$
+in the sampling chain. Thus the first and third failures
+together cost at most a fraction $8\alpha+16\alpha/\zeta\le1/2$
+of the sum. Among vertices passing the first test, the contribution
+from failure of the second is at most
+$C(2\lambda)^d h(p)/p$ by \eqref{eq:dom-half}.
+
+For each selected $v$, apply Lemma~\ref{lem:core-mixture} on
+the fixed ground set $K$ to $\mathcal A_v$ at rates $2\theta$
+and $2\lambda$. This gives a $T_v\subseteq K$ with $|T_v|\le
+u-1$ such that
+\begin{equation}\label{eq:dom-tv}
+            \mathbb E[b(U\cup T_v,\{v\})\mid K]\le\zeta/8.
+\end{equation}
+Here $U$ is a fresh ordinary $2\theta$-thinning of this fixed
+$K$, and $b$ is still the function computed from the global
+law. Every subset of this $K$ is feasible as an observation.
+Indeed the conditional mean before using the mixture is at
+most $\zeta/16$, and the function is bounded by one. Use a
+component with mean no greater than the mixture mean.
+
+Put $l=\lceil\log_2(2N)\rceil$ and $Q=l^{2u+2}$. The sets
+$E_v=T_v\cup\{v\}$ may have high degrees. Among the $u+1$
+intervals $[Q^j,Q^{j+1})$, $0\le j\le u$, some interval
+$[B,BQ)$ contains no degree of any vertex in at least
+$m/(u+1)$ of these sets. This follows by counting missed
+intervals, since each set has at most $u$ vertices. Let $T$
+consist of all vertices of degree at least $BQ$. Then
+$T\subseteq K$ since vertices outside $K$ occur at most once.
+Also $|T|\le um/(BQ)$. From the sets missing the chosen
+interval delete $T$. The residual sets $F_v=E_v\setminus T$
+contain $v$ and have maximum vertex degree less than $B$.
+Greedy selection yields a matching of size $b_*$ with
+\begin{equation}\label{eq:gapmatch}
+   b_*\ge\frac{m}{u(u+1)B},\qquad
+   |T|\le\frac{u^2(u+1)b_*}{Q},\qquad
+   m\le u(u+1)Q^u b_* .
+\end{equation}
+For $m=0$ take $T=\varnothing$ and $b_*=0$. Make all choices
+deterministically from $K$.
+
+
+
+\subsection{Comparing repeated observations to independent samples}
+
+Fix $D>1$ and let $r=\lceil 16(u+D+2)l/c\rceil$. For large $N$,
+$r\theta\le1/2$. We first produce $r$ observations $U_i$ of
+$K$ so each has the required conditional law given $K$. In the
+reference experiment draw $r$ independent samples of density
+$p\theta$ together with one further independent product sample
+whose density makes their union have density $p/2$. This is
+possible since $1-(1-p\theta)^r\le rp\theta\le p/2$.
+Use the conditional distribution of the first $r$ samples given
+that this union equals the actual $K$. Each observation separately
+is a $2\theta$-thinning given $K$, by the coordinatewise
+construction. By data processing the relative entropy of the joint
+law from the reference product of observations is bounded by the
+relative entropy of $K$ from $B_{p/2}$, in turn at most $h(p)$
+by thinning $J$. Therefore
+\[
+             \sum_i H(U_i)-H(U_1,\ldots,U_r)\le h(p),
+\]
+since the product of the actual marginals minimizes relative
+entropy over product references.
+
+Given $K$, draw one fresh $2\theta$-sample on the common set
+$T$ of \eqref{eq:gapmatch}. Replace the restrictions of all
+$U_i$ to $T$ by this same sample, obtaining $V_i$. Each
+conditional marginal given $K$ is unchanged. The old observations
+can be recovered from the new ones, $T$ and the $r|T|$ old bits
+there. Write $P$ for the joint law of the $V_i$ and $P_0$ for
+the product of their individual marginals. Thus
+\begin{equation}\label{eq:shared-entropy}
+ D_{\rm KL}(P\Vert P_0)
+       \le h(p)+H(T)+r\,\mathbb E|T|.
+\end{equation}
+
+Given observations $V_1,\ldots,V_r$, let $L$ be the largest size
+of a matching of nonempty sets $F$ of size at most $u$ for which
+each member satisfies
+\[
+               \frac1r\sum_{i=1}^r b(V_i,F)\le\zeta/2.
+\]
+Use zero if there is none. For the actual law,
+\begin{equation}\label{eq:shared-mass}
+                  \mathbb E_P L\ge \theta^u\mathbb E b_*/2.
+\end{equation}
+Indeed, fix $K$ and one of the selected $F_v$ in
+\eqref{eq:gapmatch}. With probability
+$(2\theta)^{|T_v\cap T|}\ge\theta^u$ the common sample includes
+$T_v\cap T$. Conditional on this event, each $V_i\cup T_v$ has
+the same law given $K$ as $U\cup T_v$ in \eqref{eq:dom-tv},
+because the forced positions are already in the union.
+By \eqref{eq:dom-ratio},
+\[
+ b(V_i,F_v)=b(V_i,T_v\cup\{v\})\le b(V_i\cup T_v,\{v\}).
+\]
+The mean of the average in the test is therefore at most
+$\zeta/8$. Markov's inequality gives acceptance with probability
+at least $1/2$ under this conditioning. The accepted sets still
+form a matching, proving \eqref{eq:shared-mass} by summation.
+
+Under $P_0$ consider any fixed matching of size $j\ge1$.
+Couple the observations independently to copies $Y_i$ using the
+original joint law of $U,Y$. If that matching passes the test,
+then given the observations the expected number of pairs $(i,F)$
+with $F\subseteq Y_i$ is at most $\zeta rj/2$ by the indicator
+bound on $R_F$. Thus with conditional probability at least $1/2$
+there are at most $\zeta rj$ such pairs. Under the original
+independent copies this last event has probability at most
+\[
+        2^{H_2(\zeta)rj} 2^{-c(1-\zeta)rj}\le 2^{-crj/2}
+\]
+by choosing the exceptional pairs and using \eqref{eq:avoidmatch}
+in each copy. There are at most $(2N)^{uj}$ ordered matchings.
+Any submatching of a matching passing the test passes too.
+Consequently
+\[
+  P_0[L\ge j]\le 2(2N)^{uj}2^{-crj/2}\le 2^{-crj/4},
+ \qquad
+  \log_2\mathbb E_{P_0}2^{crL/8}=O(N^{-D}).
+\]
+Comparing $P$ with $P_0$ tilted by $2^{crL/8}$ and using
+nonnegativity of relative entropy gives
+\[
+   \frac{cr}{8}\mathbb E_P L
+          \le h(p)+H(T)+r\mathbb E|T|+O(N^{-D})
+\]
+by \eqref{eq:shared-entropy}. Bound $H(T)$ by cross entropy
+with the product law of density $N^{-D-2}$ to obtain
+\[
+         H(T)\le (D+2)l\,\mathbb E|T|+O(N^{-D}).
+\]
+Use \eqref{eq:gapmatch} and \eqref{eq:shared-mass}. The cost
+proportional to $\mathbb E b_*$ on the right is
+$O_{u,c,D}(r/Q)$ times $\mathbb E b_*$, whereas its coefficient
+on the left is at least $cr\theta^u/16$. Since
+$Q\theta^u=l^2$, the former is absorbed for large $N$. It follows
+that for constants $C_1,C_2$ independent of $N,p$,
+\begin{equation}\label{eq:dom-n-good}
+           \mathbb E m\le C_1 l^{C_2}(h(p)+N^{-D}).
+\end{equation}
+
+\subsection{Iteration and the sharp exponent}
+
+Combine \eqref{eq:cheap-law}, \eqref{eq:dom-match-step} and
+\eqref{eq:dom-n-good}. With $q'=\alpha\lambda p$, for every
+fixed $0<d<u$ and $\lambda$ any fixed positive multiple of
+$N^{-\beta}$, $\beta>0$ fixed, we have
+\begin{equation}\label{eq:dom-iteration}
+  \frac{\max\{h(q'),e(q')\}}{q'}
+        \le C_3 l^{C_4}
+             \left((p+\lambda^d)\frac{h(p)}p+N^{-D}\right).
+\end{equation}
+The constants may depend on the fixed parameters. They apply
+uniformly for $0<p\le1/2$.
+
+Take a large fixed integer $k>d+1$, $p_0=1/2$ and
+$p_i=N^{-si/k}$ for $1\le i\le k$. Use
+$\lambda=p_i/(\alpha p_{i-1})$ in step $i$ and $D>sw+2$.
+Since $h(p_0)\le N$ by the empty set, iteration gives
+\[
+ \frac{\max\{h(q),e(q)\}}{q}
+  \le N^{o(1)}
+       \left(N^{1-(s/k)\sum_{i=1}^k\min(i-1,d)}+N^{-D}\right).
+\]
+Only a fixed number of powers of $\log N$ arise here. For any
+desired positive slack in the exponent, first take $d$ sufficiently
+close to $u=w-1$ from below, then $k$ sufficiently large. The
+average in the exponent tends to $d$. Multiplication by
+$q=N^{-s}$ proves both upper bounds of Theorem~\ref{thm:couple},
+using $e(q)\le1$ as well. This completes the proof.
+
+
+
+\paragraph{Finite alphabets.}
+Suppose every cylinder on $t$ coordinates has probability at most
+$z^t$ on a $b$-letter alphabet, where $1/b<z<1/(b-1)$,
+$b\ge2$ fixed. For one prescribed symbol at each coordinate,
+let $Y$ be the set of agreements. The conclusions hold for these
+agreement sets with $w$ the least integer for which
+$(b-1)\sum_{j=1}^w z^j\ge1$. Indeed first disagreement at
+position $j$ now has $b-1$ possibilities in the matching bound.
+For the lower example take $z_w$ to solve the corresponding
+equality, choose the designated symbol with probability $z_w$,
+and distribute the rest uniformly before conditioning a block
+to avoid total agreement. The other symbols each have probability
+$(1-z_w)/(b-1)=z_w(1-z_w^w)$ before conditioning. This gives
+the same estimate on every projected word. If $z\ge1/(b-1)$,
+even avoiding the prescribed symbol everywhere is possible.
+
+
+\section{Shattered sets and rectangles for the index gadget}
+\label{sec:index}
+
+An $R$-spread probability distribution $\pi$ on subsets of an
+$N$-set $V$ assigns mass at most $R^{-|T|}$ to sets containing
+$T$, for every $T\subseteq V$. A binary source $Y$ shatters $E$
+if the support of $Y|_E$ is the whole cube on $E$.
+
+\begin{theorem}\label{thm:shatterpower}
+Fix $1/2<z<1$, $0<a\le1$ and $R=N^a$. Over all $Y$
+satisfying \eqref{eq:localcap} and all $R$-spread laws $\pi$,
+\[
+   \sup_{Y,\pi}\Pr_{E\sim\pi}[\text{$Y$ fails to shatter $E$}]
+              = N^{\min(0,1-aw)+o(1)},
+\]
+where $w$ is as in Theorem~\ref{thm:couple}. The same formula
+holds for the probability of some $T\subseteq E$ and
+$\sigma\in\{0,1\}^T$ with $\Pr[Y|_T=\sigma]<N^{-4|T|}$.
+In particular, for any fixed $a,A>0$, whenever $R\ge N^a$,
+some fixed $z>1/2$ suffices for the bad mass to be at most
+$N^{-A}$ for all sufficiently large $N$.
+\end{theorem}
+
+\begin{proof}
+For the lower bound use the disjoint $w$-blocks and the source
+from Theorem~\ref{thm:couple}. Give each block mass
+$\min(R^{-w},1/\lfloor N/w\rfloor)$ under $\pi$ and put any
+remaining mass on the empty set. This is $R$-spread and gives
+the stated lower bound. If desired, in the nontrivial range
+$aw>1$, take the empty-set mass instead on singletons with
+enough residual capacity when $a<1$.
+
+For the upper bound we use two elementary facts. First, the
+posterior splitting proof of Lemma~\ref{lem:spread-frag} down to
+size zero gives the following statement. If the set sizes are
+bounded by $N$ and the law is $R$-spread, a product sample of
+density $C\log_2(2N)/R$ contains a member of its support with
+probability at least $1/2$, for large enough absolute $C$ and
+$R\ge N^a$. Indeed start the splitting at $j=N$ and iterate
+until zero. The sum of expected losses is at most
+$1/31+1/63$. Only the initial size bound matters here. The ground
+set may be much larger than $N$.
+
+In particular, for an $R$-spread subprobability of mass
+$t\in(0,1]$ this success probability is at least $t/4$. To see
+it take $\lceil1/t\rceil$ disjoint copies of the ground set,
+choose a copy uniformly and use the normalized law in that
+copy. The resulting probability is $R$-spread. Apply the
+preceding fact and a union bound over the copies.
+
+Second, prescribe any word $\sigma_E$ on each set in a fixed
+family. Color the vertices independently with fair bits. Also
+retain vertices independently at rate $p$, independently of
+the colors. Then the probability that some fully retained set
+agrees with its prescribed word is minimized when all
+prescriptions are one. This is the sign alignment argument
+of \cite[Claim 2.5]{ColorLift}. Indeed fix the retention mask
+and all but one color. Either some set avoiding this vertex
+already succeeds, or the successful choices are the union of
+the demands of the remaining viable sets. Aligning the demands
+can only decrease the number of choices. Apply this one vertex
+at a time.
+
+Take the restriction of $\pi$ to the bad sets, with mass $t$.
+For the shattering claim choose a missing word on each such
+set. With $p=2C\log_2(2N)/R$, a fully retained set agreeing
+with its word exists with probability at least $t/4$ by
+alignment and the first fact at density $p/2$. For any fixed
+coloring the agreement set of $Y$ with that coloring has the
+same projection bound, and can never contain any set agreeing
+with its missing word. A product sample contained in the
+agreement set cannot witness success. Therefore the success
+probability, conditionally on any coloring, is at most
+$\sup_Y e_Y(p)$. For every fixed $0<s<a$ we have $p\le N^{-s}$
+eventually and $e_Y(p)\le e_Y(N^{-s})$ by thinning. Apply
+Theorem~\ref{thm:couple} and let $s$ approach $a$ from below.
+
+Finally delete from the law of $Y$ every outcome realizing a
+nonempty pattern of probability less than $N^{-4|T|}$.
+The lost mass is at most
+$\sum_{j\ge1}\binom Nj 2^jN^{-4j}=O(N^{-3})$. After
+renormalizing, the projection bound holds with any fixed
+$z'>z$ for all large $N$. Choose $z'$ so close that
+$\sum_{j=1}^{w-1}(z')^j<1$, keeping the same $w$. Now each
+bad set in the stronger sense misses some word, so the first
+upper bound applies.
+\end{proof}
+
+
+
+\subsection{Polynomial widths for the index gadget}
+
+Alice has $x\in[m]^n$ and Bob has $y\in\{0,1\}^{n\times m}$.
+The index output is the word $(y_{i,x_i})_{i=1}^n$. Lovett,
+Meka, Mertz, Pitassi and Zhang \cite[Section 4]{LMMPZ} asked
+whether low entropy deficiency on the two sides guarantees a
+large subcube in the output. Beame and Koroth
+\cite[Conjecture 1.1 and Theorem 1.2]{BeameKoroth} gave
+counterexamples for small logarithmic widths. Here is a result
+for every fixed polynomial width. It also gives different costs
+to the entropy deficiencies on the two sides.
+
+\begin{theorem}\label{thm:index-large}
+Fix $\epsilon,b>0$ with $b<1$. There is an $\eta>0$ such that
+for all sufficiently large $n$, all $m\ge n^\epsilon$ and
+$m^b\le R<m$ the following holds. For nonempty sets
+$X\subseteq[m]^n$ and $Y\subseteq\{0,1\}^{n\times m}$ put
+\[
+       D_X=n\log_2 m-\log_2 |X|,\qquad
+       D_Y=nm-\log_2 |Y|.
+\]
+There are a row $x\in X$, a nonempty $Y'\subseteq Y$ and
+$I\subseteq[n]$ with
+\begin{equation}\label{eq:index-cost}
+      |I|\log_2(m/R)\le D_X+\frac{\log_2(1+1/R)}{\eta}D_Y
+\end{equation}
+such that the index outputs on $\{x\}\times Y'$ are a full
+subcube, fixed on $I$ and free on its complement.
+\end{theorem}
+
+\begin{proof}
+Put $N=nm$, so $R\ge N^{b\epsilon/(1+\epsilon)}$. Take
+$z=2^{-1+\eta}$ sufficiently close to $1/2$ for
+Theorem~\ref{thm:shatterpower} at that exponent, with
+bad mass less than one. Throughout use uniform laws on the
+current nonempty subsets of $X$ and $Y$.
+
+Maintain a set $I$ of fixed output coordinates with fixed
+Alice pointers there. Also maintain a set of fixed Bob cells.
+Each pointer on $I$ points to a fixed cell, and every remaining
+pointer avoids all fixed cells. Maintain the two deficiencies
+on the remaining Alice coordinates and remaining Bob cells
+respectively. Initially all coordinates and cells are free.
+
+If some $t$ remaining Alice coordinates have a word of probability
+greater than $R^{-t}$, fix those coordinates to that word and
+add them to $I$. Fix the $t$ selected Bob cells to their most
+frequent joint word. Alice's deficiency decreases by at least
+$t\log_2(m/R)$ and Bob's does not increase.
+
+If some set $T$ of $t$ unfixed Bob cells has a word of probability
+greater than $2^{-(1-\eta)t}$, fix that word. This decreases
+Bob's deficiency by at least $\eta t$. To restore the pointer
+condition let $F$ be the intersection of $T$ with the remaining
+Alice pointers. Some value $F_0$ has probability at least
+\[
+                R^{-|F_0|}(1+1/R)^{-t},
+\]
+since the displayed weights sum to one over all subsets of $T$.
+Condition Alice on this value, and add the $|F_0|$ corresponding
+coordinates to $I$. Their pointer values and pointed bits are
+now fixed. Alice's deficiency changes by at most
+\[
+           -|F_0|\log_2(m/R)+t\log_2(1+1/R).
+\]
+These steps preserve nonemptiness and the pointer condition.
+They show that the sum of the remaining Alice deficiency,
+$|I|\log_2(m/R)$ and the remaining Bob deficiency times
+$\log_2(1+1/R)/\eta$ never increases. Every step fixes a new
+cell, so termination and \eqref{eq:index-cost} follow.
+
+On termination the law of the remaining pointer sets on the
+original ground set is $R$-spread. A pattern containing two
+pointers in the same row has zero probability. For the other
+patterns this is precisely the stopping condition on Alice.
+Fill the fixed Bob cells with fresh independent fair bits for
+the application of Theorem~\ref{thm:shatterpower}. This law
+has the required projection bound on the original ground set.
+No remaining pointer uses a replaced bit. The theorem supplies
+a single row on which every word on the free outputs occurs.
+Use the retained Bob subset for $Y'$, with the actual fixed
+bits. This proves the claim, including the case $I=[n]$.
+\end{proof}
+
+For instance $R=\sqrt m$ gives
+\[
+     |I|=O_\epsilon\left(\frac{D_X}{\log m}+
+                            \frac{D_Y}{\sqrt m\log m}\right).
+\]
+This proves the stated polynomial range of the subcube
+conjecture for distributions as well, taking the Cartesian product
+of their supports. This does not apply to a restricted joint support.
+For example, with even $m$ one can draw a uniform pointer and
+then a uniform balanced string with zero at the pointer, independently
+per table. The marginal deficiencies are zero and $O(n\log m)$,
+yet the joint output is identically zero. The logarithm of the
+support size bounds Shannon, collision and min-entropy from
+above, by concavity, Cauchy--Schwarz and averaging respectively.
+For fixed $0<b<1$ and $R=m^b$ the coefficient of $D_X$ in
+\eqref{eq:index-cost} is asymptotically attained with negligible
+Bob contribution relative to $D_X$. Indeed, on $j$ coordinates
+restrict Alice to $\lfloor R\rfloor$ pointer values and fix all
+the corresponding Bob cells to zero. Then $|I|\ge j$,
+$D_X=j\log_2(m/\lfloor R\rfloor)$ and $D_Y=j\lfloor R\rfloor$.
+Another choice, $R=m/2$, gives $|I|=O_\epsilon(D_X+D_Y/m)$.
+
+\paragraph{Scope.}
+The output values on $I$ are chosen in the argument. A
+simulation of a communication protocol may require adversarially
+specified values on precisely these positions. The subcube
+statement alone does not provide such a simulation.
+
+
+\section{Deterministic lifting at every fixed polynomial width}
+\label{sec:fullindex}
+
+For a relation $\mathcal R\subseteq\{0,1\}^n\times\mathcal O$
+assume every word $z$ has at least one correct answer $o$,
+meaning $(z,o)\in\mathcal R$. Write $D_q$ for the least
+worst-case number of bit queries in a deterministic decision
+tree for $\mathcal R$. Write $D_c$ for the deterministic
+communication cost in bits when the two players have respectively
+$x\in[m]^n$ and $y\in\{0,1\}^{n\times m}$, with desired answer
+for $z_i=y_{i,x_i}$. Both players reach a common labeled leaf.
+
+\begin{theorem}\label{thm:fullindex}
+For every fixed $d\ge 1$ and $\varepsilon>0$, whenever $m$ is
+sufficiently large and $n\le m^d$,
+\[
+ (1-\varepsilon)D_q\log_2 m\ \le\ D_c\
+                      \le (\lceil\log_2 m\rceil+1)D_q .
+\]
+\end{theorem}
+
+The upper bound follows by transmitting the pointer and the
+selected bit for each query. For the lower bound we construct a
+decision tree by following the communication protocol. The
+density restoration argument in \cite{LMMPZ} supplies the
+starting point. Two difficulties arise for small $m$. Answering
+a long list of queries can exhaust the local entropy of Bob's
+remaining bits. Conversely, fixing cells to restore that entropy
+can force a query answer. We handle the first issue by retaining
+a law that can realize a randomly labeled subset of the remaining
+cells. To handle the second, we use several nested random
+subsets and ask the resulting lists of queries in reverse order.
+Each list is much shorter than the previous one in the
+construction. The number of levels depends only on the fixed
+parameters.
+
+All logarithms in this section are to base two. The notation
+$f\gg g$ in sampling hypotheses means that $f/g$ tends to
+infinity. Take
+$N=m^{d+1}$ as an upper bound on the number of cells, rounding
+up if necessary, and put $l=\lceil\log_2(2N)\rceil$.
+The estimates apply to arbitrary subsets of this universe.
+A product mask is a set of positions selected independently
+at a specified rate. A randomly labeled mask also assigns
+independent fair bits on these positions. A word matches it
+if it has the given labels there.
+
+\subsection{Sparse masks for sources with weaker matching bounds}
+\label{subsec:weakmatches}
+
+We use the following perturbation of Theorem~\ref{thm:couple}.
+Here a matching is a list of disjoint nonempty sets and a
+prescribed word on each set. Avoiding it means matching none
+of the prescribed words.
+
+\begin{lemma}\label{lem:weakmatch}
+For fixed $d,\omega>0$ there is an integer $u$ such that
+for every sufficiently small fixed $\delta>0$ the following
+holds. Suppose a law on binary strings on at most $N$ cells
+satisfies
+\begin{equation}\label{eq:weakmatching}
+ \Pr[\text{avoid the matching}]\le 2^{-m^{-\delta}j}
+\end{equation}
+for every matching of $j\ge m^\delta$ sets of size at most $u$.
+A product mask of rate at most $m^{-\omega}$ is shattered by
+the law with probability $1-o(1)$, uniformly over these laws.
+\end{lemma}
+
+\begin{proof}
+We detail how the parameters in the proof of
+Theorem~\ref{thm:couple} change. For each fixed coloring flip
+bits to make agreements into ones, so it suffices first to
+couple a product sample into these ones. Choose
+\[
+ u>16(d+2)/\omega+2,\qquad k>2u,\quad
+ d'=u-\tfrac12,\qquad
+ p_0=1/2,\quad p_i=m^{-\omega i/(2k)}\quad (1\le i\le k).
+\]
+Here $d'$ replaces the parameter called $d$ in
+\eqref{eq:dom-iteration}. In that proof now use
+\[
+ c=m^{-\delta},\quad \zeta=c^2,\quad
+ \alpha=\zeta/64,\quad \theta=m^{-2\delta},\quad
+ Q=\lceil m^{4\delta}\theta^{-u}\rceil,\quad
+ \lambda=p_i/(\alpha p_{i-1})
+\]
+in step $i$. Use $r=\lceil 16(u+4)l/c\rceil$ observations.
+For large $m$ we have $H_2(\zeta)\le c/4$ and $r\theta<1/2$.
+All the exponents hidden in $O(\delta)$ below have constants
+depending only on $u,k,d,\omega$.
+
+The proof of Lemma~\ref{lem:core-mixture} at rates
+$2\lambda,2\theta$ still applies, with error $o(\zeta)$.
+For detail, fix $\kappa,\sigma>0$ so that
+$(d'+\kappa)/(1-\sigma)<u$. The discarded fraction is
+$O(\lambda^\kappa)$, the low-level squared norm at
+$j<u$, $j\ge1$, is
+$O(\theta^{-j}(\lambda^\sigma+N^{-1})l^j)$, and the remaining
+squared norm is $O(\theta^{-u}\lambda^{u-d'-\kappa})$.
+When the exponents are evaluated at $\delta=0$, all three
+powers of $m$ are strictly negative since
+$\lambda=\Theta(m^{-\omega/(2k)+2\delta})$.
+Thus for small enough $\delta$ even the square roots are
+$o(m^{-2\delta})$. The variance calculation uses only that
+$2\theta<1$ and $2\lambda<2\theta$, valid for positive
+$\delta$ small and $m$ large. This verifies the error needed
+for \eqref{eq:dom-tv}. The prefix and half-mask bounds do
+not lose any factors from the matching hypothesis.
+
+For the comparison with independent observations use the tail
+bound only for $j\ge4m^\delta$. When at most $\zeta rj$
+pairs are exceptions, ignore every observation for which fewer
+than $m^\delta$ sets remain. This ignores at most $rj/4$ pairs,
+so at least $(3/4-\zeta)rj$ avoidances are still charged.
+By \eqref{eq:weakmatching} and the binary entropy bound the
+probability of this event on the independent words is at most
+$2^{-crj/2}$ for large $m$, since $H_2(\zeta)=o(c)$.
+Thus the same upper tail $2^{-crj/4}$ for $L$ holds from
+$4m^\delta$ onward. This contributes at most
+$O(cr(m^\delta+1)+1)$ to the logarithm of the exponential
+moment. The entropy comparison and the matching lower bound
+are unchanged. The coefficient from encoding the shared set is
+absorbed because $c Q\theta^u\to\infty$. The bounds
+\eqref{eq:gapmatch}, \eqref{eq:shared-entropy} and
+\eqref{eq:shared-mass} therefore bound the expected number of
+selected vertices by $m^{O(\delta)}(1+h(p))$.
+Indeed all remaining factors are fixed powers of
+$Q,l,r,c^{-1},\theta^{-1}$.
+
+Consequently, writing $H_i=h(p_i)/p_i$, the recurrence is
+\[
+    H_i\le m^{O(\delta)}
+         \left(m^{-(\omega/(2k))\min(i-1,d')}H_{i-1}+1\right).
+\]
+Here the extra $m^{2\delta d'}$ from $\lambda^{d'}$ was
+absorbed into $m^{O(\delta)}$. Since $H_0\le 2N$ and the
+average of $\min(i-1,d')$ is at least $d'/2$, the contribution
+from $H_0$ is $o(1)$ for small enough $\delta$. Hence
+$h(p_k)\le m^{-\omega/2+O(\delta)}=o(1)$. The same last-step
+bound holds for the coupling error by \eqref{eq:cheap-law}.
+If a set is not shattered choose a missing word. Sign
+alignment applied to all these words as in
+Theorem~\ref{thm:shatterpower} bounds the chance of containing
+any bad set at rate $m^{-\omega}$ by the coupling error at
+$2m^{-\omega}\le p_k$, by thinning. This proves the lemma.
+\end{proof}
+
+
+
+\subsection{Answering a query and retaining a law on the other cells}
+
+Write $(\eta,b)$ for the projection bound
+\begin{equation}\label{eq:full-local}
+               \Pr[Y|_E=\sigma]\le 2^{b-(1-\eta)|E|}
+                       \quad\text{for all }E,\sigma.
+\end{equation}
+For $0<r<1$, consider also the following property of a law on
+words. There is a joint law with a labeled mask matched by
+the word almost surely, whose mask marginal is pointwise at
+most twice the randomly labeled product mask law at rate $r$.
+The bound concerns the locations and the labels jointly.
+We refer to this as the mask condition at rate $r$.
+
+\begin{lemma}\label{lem:maskpost}
+Fix $\xi>0$, set $r=m^{-\xi}$, and choose $\eta_*>0$
+sufficiently small in terms of $d,\xi$. Suppose a law $\mu$
+has parameters $(\eta_*,b)$ with $0\le b\le1$.
+With probability $1-o(1)$ a product mask $U$ of rate at most
+$r$ has the following property, simultaneously for every
+$E\subseteq U$ and every word $\sigma$ on $E$.
+There exists a law on words of the original support realizing
+$\sigma$, dominated pointwise by $N^{6(|E|+1)}\mu$, whose
+projection outside $E$ satisfies the mask condition at rate $r$.
+The empty set $E$ is allowed.
+\end{lemma}
+
+\begin{proof}
+Fix $E,\sigma$. Make a finite flow network with left vertices
+the labeled masks on the complement of $E$, and right vertices
+the words of the support realizing $\sigma$. A left vertex is
+connected to every word matching it by an edge of capacity two.
+The source capacities on the left are twice the probabilities
+of the randomly labeled product law. The sink capacities on the
+right are $N^{6(|E|+1)}$ times the original word probabilities.
+A flow of value one gives the desired joint law. By the
+max-flow min-cut theorem, if no such flow exists there is a
+family of masks of reference probability greater than $1/2$
+whose entire neighborhood has $\mu$-mass below
+$N^{-6(|E|+1)}$. Indeed a cut of value less than one cannot
+cut any edge between the two sides. Take the masks left on
+the source side of this cut.
+
+For each failure delete that entire neighborhood from the
+original word set. This loses mass at most
+\[
+        \sum_{j\ge0}\binom Nj 2^j N^{-6(j+1)}=O(N^{-6}).
+\]
+The remaining normalized law satisfies $(\eta_*,2)$.
+A product mask of rate at most $2r$ is shattered by this
+law with probability $1-o(1)$. To see this one may use
+Lemma~\ref{lem:weakmatch} at $\omega=\xi/2$. Use fresh parameters
+$\widehat u,\widehat\delta$ from that lemma. Any prescribed
+matching of $j$ sets of size at most $\widehat u$ is avoided
+with probability at most
+$4\cdot 2^{\eta_*\widehat u j}(1-2^{-\widehat u})^j$
+by counting. For $\eta_*$ small enough this satisfies
+\eqref{eq:weakmatching} with $\widehat\delta$ for
+$j\ge m^{\widehat\delta}$.
+
+Draw an additional independent product mask $C$ of rate $r$
+on all cells. For all but $o(1)$ of the choices of $U$, the
+union $U\cup C$ is shattered after deletion with conditional
+probability greater than $1/2$. On each such $U$ there cannot
+be a failure at any $E\subseteq U$ and word $\sigma$.
+Indeed, after adding independent labels, $C$ outside $E$ would
+belong to the failing family with probability greater than
+$1/2$. This would intersect the event of shattering, which
+would require a word in the deleted neighborhood.
+\end{proof}
+
+We give two consequences useful after further conditioning.
+If $\mu$ satisfies the mask condition at rate $r$ and $\nu$
+has pointwise density at most $2^h$ relative to $\mu$, sample
+the same conditional mask given the word now drawn from $\nu$.
+The resulting mask has density at most $2^{h+1}$ from the
+reference law. First, for any matching of $j$ sets of size
+at most $u$, the probability of avoiding its words under
+$\nu$ is at most
+\begin{equation}\label{eq:mask-matching}
+                     2^{h+1}\big(1-(r/2)^u\big)^j.
+\end{equation}
+Indeed a fully selected set with the required labels forces a
+match, and these events are independent under the reference.
+Second, for each fixed coloring the locations selected with
+matching labels have relative entropy at most $h+1$ from
+product density $r/2$ by data processing. Thin independently
+to rate $q\le r/2$, using retention $2q/r$. The new relative
+entropy from $B_q$ is at most
+\begin{equation}\label{eq:mask-shrink}
+                            (2q/r)(h+1).
+\end{equation}
+For this contraction reveal the retention mask along with the
+input bits on it. Relative to the product reference, the
+expected cross entropy of these bits is exactly the retention
+rate times the original cross entropy. Their expected entropy
+is at least that rate times the original entropy, by the
+chain rule. Forgetting the retention mask only decreases the
+divergence. In particular when \eqref{eq:mask-shrink} is $o(1)$,
+a genuine product sample of density $q$ can be coupled inside
+the agreement set except with probability $o(1)$. This follows
+by the relative entropy bound on total variation and maximal
+coupling.
+
+
+
+\subsection{Two facts about spread families}
+
+Use a law $\pi$ on rows, identified with subsets of the ground
+set of cells. Suppose it is $R$-spread. The statements below
+are uniform in this law. The first is a strengthening of
+Lemma~\ref{lem:spread-frag} keeping track of two rows in
+each sampling history.
+
+\begin{lemma}\label{lem:two-tags}
+Let $W$ be a product mask of rate $p$ with $pR\gg l$.
+Fix an integer $L\ge1$. There is a subprobability $\rho_W$
+on triples $(x_0,F,x_1)$, a function of $W$, such that
+\begin{enumerate}
+\item $x_0,x_1$ belong to the support of $\pi$,
+$F=x_1\setminus W\subseteq x_0$ and $|F|\le L$.
+\item The $x_0$ marginal is dominated by $\pi$ for every $W$.
+The $x_1$ marginal averaged over $W$ is dominated by $\pi$.
+\item $\mathbb E_W(1-\|\rho_W\|)\le 2^{-L}$.
+\end{enumerate}
+Retain those $F$ with marginal weight at least $N^{-4L}$.
+The expected $\pi$-mass of rows containing no retained $F$ is
+at most $2^{-L}+N^{-2L}$. Except with probability
+$O(2^{-L})$ the retained $F$ support an $(R/2)$-spread
+probability law.
+\end{lemma}
+
+\begin{proof}
+For $L\ge N$ take $x_0=x_1$ and remove $W$ from the row to
+obtain $F$. Otherwise run the proof of
+Lemma~\ref{lem:spread-frag} at final density $p$, which is
+possible under the hypothesis on $pR$. Keep the original row
+$x_0$ attached to every portion of mass, together with a second
+tag, initially the same row. If the fragment $D$ is planted
+into a new sample and the posterior fragment $D'$ is chosen,
+also choose its second tag from the current conditional law
+given $D'$. Send the mass to $D\cap D'$ with that new second
+tag, keeping the old first tag. Discard as before. The first
+tag contains the current fragment, while the second tag lies
+inside the union of the samples and the fragment, since
+$D'$ lies in the fresh sample union $D\cap D'$. At the end,
+take the final second tag as $x_1$ and shrink the fragment to
+$x_1\setminus W$. Average these rules over the component
+samples given $W$.
+
+Before intersection and discard, the posterior pair consisting
+of $D'$ and its second tag, averaged over the planted pair and
+the fresh sample, has exactly the old law. This follows by the
+posterior identity, normalizing and multiplying back for a
+subprobability. Intersection preserves this new tag, and
+discarding only decreases its weights. Iteration proves the
+averaged domination. The first-tag domination is pointwise
+because first tags never change. The loss is at most the
+bound from the earlier proof. There are at most $N^{2L}$
+possible $F$, so removing the light ones loses at most
+$N^{-2L}$ more. First-tag domination gives the bound on
+uncovered rows. It also implies that the retained law on $F$
+is $R$-spread before normalization. Except with probability
+$O(2^{-L})$ at least half the mass remains, by Markov's
+inequality.
+\end{proof}
+
+\begin{lemma}\label{lem:maskspread}
+Let $U$ be a product mask of rate $v$ and suppose
+$vR\gg l$. Except with probability $\exp(-\Omega(vR/l))$
+the members of the support of $\pi$ contained in $U$
+support a probability law of spread at least $c_0 vR/l$,
+for an absolute constant $c_0>0$.
+\end{lemma}
+\begin{proof}
+Use $t_0=\lfloor vR/(C l)\rfloor$ independent samples of
+rate $C l/R$ with $C$ sufficiently large. Add an independent
+product mask so that their union has rate $v$. Each sample
+separately contains a member with probability at least $0.95$
+by the posterior proof down to size zero, whose sum of
+loss bounds is at most $1/31+1/63$. By a binomial tail
+estimate the probability that a quarter or more of the
+samples fail is $\exp(-\Omega(t_0))$.
+Given their enlarged union $U$, each sample individually is a
+thinning of $U$ at rate $C l/(vR)$. If its conditional failure
+probability is above $1/2$, the conditional expected fraction
+of failures is above $1/2$, so the probability of at least a
+quarter failures is at least $1/4$. Thus except on the indicated
+exceptional event, sample one such thinning given success and
+choose any witness. Its probability of containing a given
+nonempty $J$ is at most $2(C l/(vR))^{|J|}$.
+\end{proof}
+
+
+
+\subsection{Revealing only some labels during a partition}
+\label{subsec:reveal}
+
+Fix $\omega>0$, take $u$ from Lemma~\ref{lem:weakmatch}, and
+take $\delta>0$ small enough for that lemma and $\delta<\omega/4$.
+Set $0<\xi<\delta/(4u)$ and $r=m^{-\xi}$.
+The next lemma prepares one level of a sequence of masks.
+The new mask is used at the later levels, so we need fixed
+labels only where this mask is present.
+
+\begin{lemma}\label{lem:adaptivepartition}
+Let $\nu$ be a law on words of density at most $2^h$ relative
+to a law satisfying the mask condition at rate $r$. Fix a set
+$V'$ of cells. Draw a word from $\nu$ and an independent
+$m^{-\omega}$-thinning $U$ of $V'$. Except on a set of joint
+probability $o(1)$ we can partition the outcomes, for each
+$U$, into parts with the following properties.
+\begin{enumerate}
+\item Each part has an associated set $S$, with
+$|S|\le C_u m^{\delta/2}(h+1)$.
+The words of that part agree on $U\cap S$.
+\item On the complement of $S$ the conditional word law of
+the part satisfies \eqref{eq:weakmatching}.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+By \eqref{eq:mask-matching} every matching of $j$ sets of size
+at most $u$ has avoidance probability under $\nu$ at most
+\begin{equation}\label{eq:starting-m}
+                     2^{h+1-m^{-\delta/2} j}
+\end{equation}
+for large $m$. In particular this holds on the whole ground
+set, including cells outside $V'$.
+
+We reveal membership in $U$ only as needed. Initially no cell
+is marked. At a node with a current word law, as long as
+at least $N^{-4}$ of its mass remains in the node's unprocessed
+remainder, test the normalized remainder for a violation of
+\eqref{eq:weakmatching} on unmarked cells. If none exists,
+keep this entire remainder as a terminal part. Otherwise choose
+one violation by a fixed rule, say with $j\ge m^\delta$ sets.
+Separate the event of avoiding this matching from the remainder
+as a new branch and continue processing the rest of the node.
+An unprocessed remainder below $N^{-4}$ is discarded. Every
+separated branch thus has relative mass at the node at least
+$N^{-4}2^{-m^{-\delta}j}$.
+
+On a separated branch mark all cells of that matching.
+Reveal membership in $U$ on these cells. Among them let $s'$
+count those in $U$. These membership bits on $V'$ are fresh
+independent bits, since neither the previous path nor the
+choice of matching used any of them. Except with probability
+at most $N^{-4}$,
+\[
+                     s'\le 4u m^{-\omega}j+8l ,
+\]
+as follows by bounding $\mathbb E 2^{s'}\le
+\exp(u m^{-\omega}j)$ and applying Markov's inequality.
+Discard exceptions. Split the branch by the word's values
+on these $s'$ cells. Discard values of conditional probability
+less than $2^{-s'}N^{-4}$, losing at most $N^{-4}$ total.
+Recurse on the retained parts. Every positive step marks
+new cells, so the depth is at most $N+1$ and the discarded
+joint probability is $o(1)$.
+
+For any fixed full mask $U$, a terminal path with separated
+branches of lengths $j_i$ is contained in the avoidance event
+for their disjoint union. Write $J=\sum_i j_i$. Its $\nu$-mass
+is at least
+\[
+  2^{-m^{-\delta}J-4u m^{-\omega}J-O(l)(1+J/m^\delta)} .
+\]
+This follows by multiplying the branch and value bounds and
+the last remainder bound. There is no charge for membership
+bits of the fixed $U$, since for the decisions made the
+unrevealed mask was independent of the word. Compare with
+\eqref{eq:starting-m}. If $J>0$ then $J\ge m^\delta$, so the
+entire negative exponent in the lower bound is
+$o(m^{-\delta/2}J)$ in magnitude. Consequently
+$J\le 2m^{\delta/2}(h+1)$. The marked union $S$ has size at
+most $uJ$ and has the required fixed labels. The law at a
+terminal remainder passes the test on the other cells.
+Revealing any remaining membership bits does not change it.
+\end{proof}
+
+
+
+\subsection{The rectangle and parameters}
+\label{subsec:fullframe}
+
+Fix $0<a<1/8$ with $2a<\varepsilon$.
+Take an integer $K>8(d+3)/a$ and set
+\[
+  p=m^{-3a/4},\quad \omega=a/(100K),\quad
+  r_0=1,\quad r_i=m^{-3i\omega},\quad
+  v_i=m^{-(3i-1)\omega}\qquad (1\le i\le K).
+\]
+Choose $u,\delta,\xi$ as in Lemma~\ref{lem:adaptivepartition},
+and let $r=m^{-\xi}$. Fix $\eta_*$ from Lemma~\ref{lem:maskpost}.
+We may decrease it so $0<\eta_*<1/10$.
+The constants
+\[
+ \eta_j=2^{j-K}\eta_* \quad (1\le j\le K),\qquad
+ A_j=m^{2a-ja/K}\quad(0\le j\le K)
+\]
+will be used in consecutive restorations. In particular
+$A_K=m^a$ and $A_{j-1}/A_j=m^{a/K}$.
+
+Keep a rectangle of inputs within the current protocol node.
+Coordinates designated as fixed have fixed Alice pointers,
+and the matching Bob cells have the required answers. Temporary
+queries are recorded separately and need not be fixed.
+Additional cells of Bob may be fixed. Every free row of Alice
+avoids all fixed cells. On the remaining coordinates Alice
+has a nonempty uniform set $X$ of rows. On Bob's remaining
+cells we keep the support of a law $\mu$, possibly nonuniform.
+Write
+\[
+ d_X=n'\log m-\log |X|,\qquad
+ d_Y=M+\log\max_y \mu(y)
+\]
+for the deficiencies when $n'$ coordinates and $M$ cells,
+respectively, remain. These quantities are nonnegative.
+All restrictions will preserve the designated fixed answers.
+
+We recall two elementary rules. On Alice's side, in a nonempty
+collection of rows, choose a pointer set $P$ maximizing
+$A^{|P|}\Pr[P\subseteq x]$. The empty set competes, so the
+group containing $P$ has relative mass at least $A^{-|P|}$.
+Given this group the remaining pointers are $A$-spread, by
+maximality. Extract the group and repeat on the remainder
+as needed. If a group has mass at least $2^{-h}A^{-|P|}$
+in the original collection, fixing those coordinates changes
+$d_X$ by at most $h-|P|\log(m/A)$.
+
+On Bob's side choose a word on cells $T$ maximizing
+$2^{(1-\eta)|T|}$ times its current probability. On conditioning
+on that word and removing $T$, the remaining law has parameters
+$(\eta,0)$ by maximality. When the current distribution is a
+restriction of the original law to mass at least $1/2$,
+normalized, this operation changes the original $d_Y$ by at
+most $1-\eta|T|$. If the original law satisfies
+$(\eta',b)$ with $\eta'<\eta$, the maximizing choice obeys
+\begin{equation}\label{eq:t-budget}
+                       |T|\le(b+1)/(\eta-\eta').
+\end{equation}
+
+Our main step begins with $A_{j-1}$-spread Alice rows, for
+some $1\le j\le K$, and a Bob law satisfying the mask condition
+at rate $r$. Separate parts on Bob's side by the maximizing
+rule at $\eta_j$. Repeatedly do this on the unprocessed
+remainder as long as it has mass at least $1/2$ in $\mu$.
+Each separated part $\beta$ thus has a set $T_\beta$ of fixed
+cells and a law $\mu_\beta$ on its other cells satisfying
+$(\eta_j,0)$. Its fixed labels are the maximizing word.
+
+If any such $|T_\beta|<m^{a/2}$, choose that part directly.
+At least $1-m^{-a/2}$ of the Alice rows avoid all its fixed
+cells by spread. Keep those rows. This step makes no queries,
+costs $O(m^{-a/2})$ in $d_X$ and at most one in $d_Y$,
+and yields $A_j$-spread rows and parameters $(\eta_*,0)$.
+Otherwise some bin $t_0\le |T_\beta|<2t_0$ of total probability
+$\Omega(1/l)$ exists, by using intervals starting at $m^{a/2}$
+and doubling. Normalize the law on that bin for the purpose
+of finding compatible parts. We will measure the final cost
+relative to the \emph{original} law.
+
+\begin{lemma}\label{lem:full-restore}
+In this latter case one can ask at most $O(KL_1)$ queries
+and pass to a rectangle consistent with the answers retained
+at the end of the step, where
+\[
+                L_i=\left\lceil
+               \max\{m^{a/8}, t_0 m^{-ia/2}\}\right\rceil
+                  \qquad (1\le i\le K).
+\]
+For every answer path the resulting free Alice rows are
+$A_j$-spread and their deficiency has increased by at most
+$O(L_1 l)$. Bob's resulting law satisfies the mask condition
+at rate $r$ and has parameters $(\eta_j,O(L_1 l))$.
+Moreover
+\[
+                       \Delta d_Y\le 1-\eta_j t_0+O(L_1 l).
+\]
+The number bound counts even queries whose answers will later
+be ignored within this step. Only the queries specified at the
+end of the step are required to be fixed in the new rectangle.
+\end{lemma}
+
+The distinction in the last sentence is useful. A deterministic
+decision tree can use some queried values only for choosing a
+subrectangle. At a later time it may re-use such values when
+they are required, counting the query again in the upper bound.
+The simulation need only guarantee every completion of the
+currently fixed answers when reaching a leaf.
+
+
+
+\subsection{Constructing the masks in the restoration}
+\label{subsec:buildmasks}
+
+\begin{proof}[Proof of Lemma~\ref{lem:full-restore}]
+Set $L_0=t_0$ and let $k$ be the first $i\ge1$ with
+$L_i\le m^{a/3}$. Then $k\le K$ since $t_0\le N$.
+In particular
+\begin{equation}\label{eq:level-slack}
+ L_i l^C=o(L_{i-1}),\qquad
+ m^{-5a/8}L_{i-1}+l=O(m^{-a/16} L_i)
+      \qquad(1\le i\le k)
+\end{equation}
+for every fixed $C$. These bounds follow from the ratio
+$m^{-a/2}$ before the floor on lengths is reached and from
+$L_{i-1}>m^{a/3}$ when the next length is rounded up to
+$\lceil m^{a/8}\rceil$.
+
+For each $i$ and product mask $W_i$ of rate $p$, apply
+Lemma~\ref{lem:two-tags} to the original uniform law $\pi$
+of $X$ and length $L_i$, using $R=A_{j-1}$. Write
+$\mathcal F_i(W_i)$ for the retained fragments, including
+the empty fragment when retained. We will also use this same
+deterministic rule for $W_i$ whose distribution differs from
+the product law. Say a row is uncovered at level $i$ if it
+contains no member of $\mathcal F_i(W_i)$.
+
+At the first level we also need the following groups. For each
+base part $\beta$ and partial row $F$ of size at most $L_1$,
+start with
+\[
+           \{x\in X:F\subseteq x,\ x\cap T_\beta\subseteq F\}.
+\]
+On this collection group the pointers outside $F$ by the
+maximizing rule at $A_j$, as long as the remaining mass measured
+in the original $X$ is at least $N^{-100 L_1}$. Write $P$ for
+the extra fixed pointers in such a group. Its original mass
+is at least $N^{-100 L_1}A_j^{-|P|}$ and at most
+$A_{j-1}^{-|P|}$. In particular
+\begin{equation}\label{eq:extra-p-size}
+               |P|\le100L_1\log N/\log(A_{j-1}/A_j)=O(L_1).
+\end{equation}
+For each $\beta$, let $\mathcal B_\beta$ be the union of
+the uncovered remainders over these choices of $F$. Its
+original mass is at most $N^{-98L_1}$. All the free rows
+of any retained group avoid $T_\beta$.
+
+\paragraph{States.}
+At level zero draw a word $y$ from the normalized bin.
+The state consists of the base part $\beta$ containing it,
+$U_0$ equal to the full set of currently unfixed cells and
+$S_0=T_\beta$. The conditional law of $y$ given this state
+has its fixed labels on $S_0$ and is $\mu_\beta$ elsewhere.
+A state at level $i$ will contain $W_i,V_i,U_i$, a set $S_i$
+and a part of a word partition, where
+\[
+                 W_i,V_i\subseteq U_{i-1},\qquad
+                       U_i\subseteq V_i .
+\]
+It comes with a conditional law of $y$, constant on $S_i\cap U_i$
+in the sense that all words there agree. The earlier states
+are not included in this state. For any word in its support
+we can take an earlier history realizing that word and the
+state. Conditional laws below refer to the particular stage
+at which a state was formed. We will keep only events of
+probability $1-o(1)$ at each level, normalizing after removal.
+At the final level $k$ only $W_k,V_k$ and the word are needed.
+
+Throughout the construction maintain
+\begin{equation}\label{eq:base-ind}
+    \mathcal L(y,U_i)\ \le\ O(l)\,\mu\times B_{r_i}
+\end{equation}
+pointwise after marginalizing over other variables, for $i<k$.
+The initial bin gives this at $i=0$. We will have
+$|S_i|\le L_i$ for $1\le i<k$ and $|S_0|<2 L_0$.
+
+\paragraph{Transition.}
+Given the state at $i-1$, draw $V_i,W_i$ as follows, without
+using any other information about $y$. In a reference experiment
+draw independent product masks $V_i,W_i$ at rates $v_i,p$ on
+all currently unfixed cells, and a further independent product
+mask so the union has rate $r_{i-1}$. This is possible since
+$v_i+p\le r_{i-1}$, including the case $r_0=1$.
+Use the reference conditional law given that union $U_{i-1}$.
+First sample $V_i$. Then sample $W_i$ given $U_{i-1},V_i$
+with the additional condition
+\[
+                            W_i\cap S_{i-1}=\varnothing.
+\]
+Given $U_{i-1},V_i$, the reference choices in $W_i$ are
+independent. On $V_i$ their rate is $p$. On the rest of the
+union the rate is $p(1-v_i)/(r_{i-1}-v_i)$, at most
+$2p/r_{i-1}$ for large $m$. The extra condition therefore
+changes pointwise probabilities by a factor at most
+\[
+  2^{C(p/r_{i-1})L_{i-1}}\le 2^{C m^{-5a/8}L_{i-1}}
+\]
+with an absolute constant $C$. By \eqref{eq:base-ind}, before
+or after any discards of probability $o(1)$ at this level,
+\begin{equation}\label{eq:stage-density}
+ \mathcal L(y,V_i,W_i)\ \le\
+  2^{h_i}\,\mu\times B_{v_i}\times B_p,
+   \qquad h_i=C'\big(l+m^{-5a/8}L_{i-1}\big)
+\end{equation}
+for a large enough fixed $C'$. Importantly, the two reference
+masks on the right are independent. If we keep only $y,V_i$,
+the extra condition costs nothing, because $V_i$ was sampled
+first. We have
+\begin{equation}\label{eq:level-v}
+                \mathcal L(y,V_i)\ \le\ O(l)\,\mu\times B_{v_i}
+\end{equation}
+even after the small discards. The constants in the $O(l)$
+bounds may increase by fixed factors at the at most $K$ levels.
+
+
+
+\paragraph{Ensuring compatibility between levels.}
+We keep transitions with the following properties.
+\begin{enumerate}
+\item The original $\pi$-mass of rows uncovered at level $i$
+is at most $2^{-L_i/2}$, and the retained fragments support
+an $(A_{j-1}/2)$-spread probability distribution.
+\item At level one every retained $F_1$ has a second tag
+$x_1\notin\mathcal B_\beta$ with $F_1=x_1\setminus W_1$.
+At a later level $i$ every retained $F_i$ has a second tag
+$x_i$ covered at level $i-1$, with $F_i=x_i\setminus W_i$.
+\item At level one the mask $(W_1\cup V_1)\setminus S_0$
+has the conclusion of Lemma~\ref{lem:maskpost} for the
+conditional law $\mu_\beta$. At a later level $i$ the
+mask $(W_i\cup V_i)\setminus S_{i-1}$ is shattered by
+the conditional word law of the previous state.
+\end{enumerate}
+
+We verify that the total cost is $o(1)$ probability. For
+part 1 use Lemma~\ref{lem:two-tags}, Markov's inequality and
+\eqref{eq:stage-density}, noting $h_i=o(L_i)$.
+For part 2 at level one, condition on the base part. The
+density of $W_1$ from product rate $p$ is bounded by
+$2^{o(L_1)}$ by the extra-condition bound since $U_0$ is
+the whole set. Thus the expected second-tag mass in
+$\mathcal B_\beta$ is at most $2^{o(L_1)}N^{-98L_1}$.
+With probability $1-o(1)$ it is below $N^{-4L_1}$, so
+every retained fragment has an eligible second tag.
+
+At a later level we must account for the fact that $W_i$
+is sampled inside a specific $U_{i-1}$. A marginal bound
+on $W_i$ alone would not justify conditioning on this set.
+Before disclosing $U_{i-1}$, fix $W_{i-1},V_{i-1}$.
+The set $\mathcal B$ of rows uncovered at level $i-1$ now
+has mass at most $2^{-L_{i-1}/2}$ by part 1 there.
+The thinning producing $U_{i-1}$ from $V_{i-1}$ is described
+below. In particular it need not give a product sample on
+the whole ground set given these two masks. We will verify
+the necessary joint estimate explicitly.
+
+
+
+Integrate first over the reference transition at level $i$,
+paying at most $2^{h_i}$ for the extra condition. Under the
+reference transition the law of $W_i$ depends only on
+$U_{i-1}$. The pair $W_{i-1},V_{i-1}$ has joint density
+at most $2^{h_{i-1}}$ from independent reference products,
+and $U_{i-1}$ is drawn as a fresh $m^{-\omega}$-thinning of
+$V_{i-1}$ before a discard of probability $o(1)$. Thus
+\[
+  \mathcal L(W_{i-1},W_i)\le
+             2^{h_i+h_{i-1}+1}\, B_p\times B_p.
+\]
+Indeed in this comparison law $U_{i-1}$ has product density
+$r_{i-1}$ independently of $W_{i-1}$ and generates a new
+product sample $W_i$ by the union construction.
+The law of the pair need not be close to that product in
+total variation. Its density bound suffices. Apply the
+second-tag estimate to an independent product $W_i$ for
+each $W_{i-1}$ passing part 1. The expected second-tag mass
+in $\mathcal B$ on these outcomes is at most
+\[
+                   2^{h_i+h_{i-1}+1-L_{i-1}/2}.
+\]
+It is below $N^{-4L_i}$ with probability $1-o(1)$ by
+\eqref{eq:level-slack} and Markov. This proves part 2.
+
+For part 3, conditional on the previous state,
+$(W_i\cup V_i)\setminus S_{i-1}$ is a product mask on
+a subset of its free cells, dominated by a product mask of
+rate $(p+v_i)/r_{i-1}\le m^{-\omega}$ on all free cells for
+large $m$. In fact the conditioning on avoiding $S_{i-1}$
+only sets those cells to zero in $W_i$ and leaves the other
+reference choices unchanged. Use Lemma~\ref{lem:maskpost}
+at level one, and Lemma~\ref{lem:weakmatch} on later levels.
+Both desired properties are preserved on passing to subsets.
+The hypothesis for later levels is supplied next.
+
+\paragraph{Forming the next state.}
+After the tests, discard values of $W_i,V_i$ whose marginal
+likelihood ratio relative to $B_p\times B_{v_i}$ is below
+$2^{-l}$, losing at most $2^{-l}$ of the mass. Conditional on
+each remaining pair of masks, the law of $y$ has density at
+most $2^{h_i+l}$ relative to $\mu$ by \eqref{eq:stage-density}.
+Here we have marginalized all preceding states. If $i<k$,
+apply Lemma~\ref{lem:adaptivepartition} to this law with
+$V'=V_i$. Draw $U_i$ as a fresh $m^{-\omega}$-thinning of
+$V_i$ and perform its partition, discarding the stated
+exceptional set. Together with the masks, the resulting part
+defines the new state. The conditional word law agrees on the
+part's $S_i\cap U_i$, and outside $S_i$ it satisfies
+\eqref{eq:weakmatching}. The size bound on $S_i$ follows from
+\[
+     C_u m^{\delta/2}(h_i+l+1)\le L_i
+\]
+by \eqref{eq:level-slack}. Equation \eqref{eq:level-v}
+implies \eqref{eq:base-ind} by the fresh thinning and
+renormalization. This completes the inductive construction.
+Each use of a conditional law in the tests at level $i$
+uses the law at the preceding stage, before the current tests.
+No assumption of independence after discarding is required.
+
+\paragraph{The shortest list.}
+At level $k$ choose $W_k,V_k$ for which the retained
+fragments \emph{inside} $V_k$ support a law of spread at least
+$c_0 v_k A_{j-1}/(2l)$. Such a choice exists by part 1,
+Lemma~\ref{lem:maskspread} and \eqref{eq:stage-density}.
+Indeed, for each fixed $W_k$ passing part 1, an independent
+$V_k$ fails with probability at most
+$\exp(-\Omega(v_k A_{j-1}/l))$, and $h_k=O(m^{a/3})$
+while $v_k A_{j-1}\ge m^{a-3K\omega}$.
+
+For any coloring and the conditional law of $y$ given these
+masks, use \eqref{eq:mask-shrink} at $q=m^{-a/2}$ with
+$h=h_k+l$. The bound is $o(1)$ since $\xi<a/12$.
+Hence some such fragment $F_k\subseteq V_k$ is shattered by
+this conditional law. For detail, if every fragment missed a
+word, apply sign alignment to the family with these words.
+A product mask of rate $q/2$ contains some member with
+probability at least $0.95$ by posterior sampling, since
+$q v_k A_{j-1}/l\gg l$. For every fixed coloring the agreement
+coupling at rate $q$ bounds the success probability for the
+prescribed words by $o(1)$, a contradiction.
+
+\paragraph{Making the queries.}
+Query the output coordinates of $F_k$. Choose a word realizing
+the answers and a supporting history. For $i$ decreasing from
+$k$ to $2$, we have $F_i\subseteq V_i$ with the required labels.
+The second tag in part 2 supplies a retained $F_{i-1}$
+such that
+\[
+                   F_{i-1}\subseteq x_i\subseteq W_i\cup F_i
+                                                \subseteq U_{i-1}.
+\]
+Query the coordinates of $F_{i-1}$, using any answers already
+known for repeated coordinates. Its intersection with $S_{i-1}$
+is contained in $F_i$ because $W_i$ avoids $S_{i-1}$.
+The required labels there already hold on the entire previous
+state. On all its other cells the answers can be realized by
+part 3. Choose that word of the previous state and a history
+supporting it back to this state. The choice may change the
+earlier history, and we no longer require any later state.
+All retained transition properties needed for the next move
+hold because they were imposed before that previous state
+was formed.
+
+At level one use the eligible tag $x_1$ in part 2. Because
+$F_1=x_1\setminus W_1$ and $W_1$ avoids $T_\beta$, this
+row belongs to a retained group for $F_1,\beta$ with extra
+pointers $P\subseteq W_1$. Ask the queries for $P$. The
+labels on $F_1\cap T_\beta$ are already correct. On
+\[
+            E=(F_1\setminus T_\beta)\cup P
+                          \subseteq (W_1\cup V_1)\setminus S_0
+\]
+use part 3 and Lemma~\ref{lem:maskpost} for the received
+labels. Retain the resulting Bob law with the indicated fixed
+positions, and retain the Alice group. These choices fix
+precisely the new query coordinates of $F_1\cup P$ required
+in the new rectangle. Other queries served to choose the
+rectangle. Their values need not hold on the entire rectangle.
+
+Alice's remaining pointers avoid the new fixed Bob cells and
+have spread $A_j$. Their deficiency increased by at most
+$100L_1\log N$ using the group's lower mass bound. By
+\eqref{eq:extra-p-size} the number of queries is $O(KL_1)$.
+Bob's cost of choosing the base part is at most
+$1-\eta_j|T_\beta|$. The additional tilt costs
+$6(|E|+1)\log N=O(L_1 l)$ in both the deficiency and the
+projection overhead. On the other cells the mask condition
+holds by construction. This proves Lemma~\ref{lem:full-restore}.
+\end{proof}
+
+
+
+\subsection{The complete simulation}
+
+\begin{proof}[Proof of the lower bound in Theorem~\ref{thm:fullindex}]
+At the start of each protocol step Alice is $m^a$-spread
+and Bob has parameters $(\eta_*,0)$. The full input sets
+with their uniform laws meet these conditions. On receiving a
+communication split take a branch of mass at least $1/2$
+for the player speaking, with respect to the current law,
+and condition on that branch. Alice is now at least
+$(m^a/2)$-spread, and Bob has $(\eta_*,1)$.
+Only one side changes and its deficiency rises by at most one.
+
+Group Alice's rows at $A_0=m^{2a}$ until at least a fraction
+$1/l$ of the post-split Alice mass has been extracted.
+Each group with pointer set $I$ has mass at least
+$(1-1/l)A_0^{-|I|}$. Sample a row from the extracted union
+and use its group's $I$. This law is $(m^a/(2l))$-spread
+since $I$ is inside the row. A product mask of rate $r$
+contains one of these sets with probability at least $0.95$
+by the spread estimate. With probability $1-o(1)$ it has
+the property in Lemma~\ref{lem:maskpost} for Bob. Choose such
+a mask and an $I$ in it. Ask those $h=|I|$ queries, retain
+the group and use the law given by that lemma on the remaining
+Bob cells for the answers. In particular this works for the
+empty query set. In addition to the cost of the communication
+split, the deficiency changes obey
+\begin{equation}\label{eq:firstcharge}
+ \Delta d_X\le-\log(1-1/l)-(1-2a)h\log m,\qquad
+ \Delta d_Y\le6(h+1)\log N.
+\end{equation}
+The new Alice rows are $A_0$-spread and Bob has the mask
+condition at rate $r$.
+
+Now perform the restorations in order $j=1,2,\ldots$.
+In the small case of Section~\ref{subsec:fullframe}, stop and
+the invariant is recovered. In the other case apply
+Lemma~\ref{lem:full-restore} and proceed to the next restoration.
+This must stop by $j=K$. Indeed, if the current large bin
+starts at $t_0\ge m^{a/2}$, then $L_1\le 2t_0m^{-3a/8}$.
+By \eqref{eq:t-budget} applied at $\eta_{j+1}$, every
+next part has size $O(L_1 l/(\eta_{j+1}-\eta_j))$,
+at most $t_0 m^{-a/4}$ for large $m$. The first size is at
+most $N$ and the number $K$ was chosen large enough to reach
+the small case.
+
+Charge the total number of queries to
+\[
+                       \Phi=d_X+m^{-a/8} d_Y .
+\]
+This is nonnegative and initially zero. Put
+$\tau=(1-2a-o(1))\log m$, with the vanishing term chosen
+uniformly in the steps. By \eqref{eq:firstcharge}, the
+communication split and initial grouping increase $\Phi$ by
+at most $1+o(1)-\tau h$. The final small case costs
+$O(m^{-a/2})+m^{-a/8}=o(1)$. In each large case,
+\[
+   \Delta\Phi\le O(L_1 l)+m^{-a/8}(1-\eta_j t_0+O(L_1 l)).
+\]
+Since $L_1 l=o(m^{-a/8}t_0)$ and the minimum of the fixed
+$\eta_j$ is positive, the decrease pays at least
+$\tau$ times all queries of this restoration, including the
+ones used only for intermediate choices. Summing along a
+path of communication cost $C$ bounds its query count by
+$(1+o(1))C/\tau$.
+
+At a leaf the current rectangle realizes every completion
+of the answers required in the invariant. Indeed the free
+rows are $m^a$-spread, and a product mask of rate $r$ both
+contains such a row and has the conclusion of
+Lemma~\ref{lem:maskpost} for Bob with positive probability.
+That row realizes all remaining words against the retained
+Bob support. When no free coordinates remain nonemptiness
+suffices. The common output of the reached leaf is therefore
+correct for the input word of the decision tree.
+All choices before a query can be fixed from the finite
+query history. Repeated questions need only use their
+previous answers. The argument bounds decision tree depth,
+without a claim about the time to find the tree.
+Minimizing over protocols gives
+$D_c\ge (1-2a-o(1))D_q\log m$, as required.
+\end{proof}
+
+
+\section{Lifting to rectangle and triangle DAGs}
+\label{sec:indexdag}
+
+Use the relation $\mathcal R$ and index gadget of
+Section~\ref{sec:fullindex}. A rectangle DAG has $S$ nodes
+in a finite directed acyclic graph. Each node $v$ carries
+a rectangle $X_v\times Y_v$ of gadget inputs. The root has
+the whole domain, each internal rectangle is covered by the
+union of two child rectangles, and a leaf carries an answer
+correct throughout its rectangle. Children can extend outside
+the parent. We use this model as in \cite{GGKS}.
+
+A triangle DAG allows each node to have as its feasible set
+any set of pairs satisfying $f_v(x)\le g_v(y)$ for arbitrary
+real functions. The root, cover and leaf requirements apply
+to these sets. Strict inequalities are equivalent by ordering
+the two lists of values with an appropriate tie rule.
+Rectangles are special cases. We use this terminology as in
+\cite{GGKS,ColorLift}.
+
+In the query game the player keeps a partial assignment to the
+$n$ output coordinates. It starts empty. The player may erase
+any of its entries, or ask for a missing bit, receiving either
+value from an adversary. A new answer occupies a slot before any subsequent erasure.
+An erased bit may have changed value
+when next requested. The player wins by giving an answer valid
+for \emph{every} completion of the current assignment.
+Let $w=w(\mathcal R)$ be the minimum width of a strategy
+guaranteeing a win, measured by the maximum number of entries
+simultaneously kept. Strategies can use the history. In particular
+there is no charge for planning a move.
+
+\begin{theorem}\label{thm:indexdag}
+\label{thm:trianglefull}
+For every fixed $d\ge1$ and $\varepsilon>0$, all sufficiently
+large $m$, and $1\le n\le m^d$, every triangle DAG solving the
+index lift of $\mathcal R$ satisfies
+\[
+                       S\ge m^{(1-\varepsilon)w}.
+\]
+\end{theorem}
+
+The obstacle to following a single path is that the costs from
+Section~\ref{sec:fullindex} can add up along the whole path.
+Instead we prepare a collection of rectangles at every node,
+exceptional only on a small set of rows and columns. We use
+two facts. We can respect the ordering of a triangle when
+resampling a row while avoiding previously fixed cells.
+Also a conditional law used to plan queries can be replaced
+at the end by a larger set of inputs. This second step releases
+the previous restrictions while keeping every answer still in
+play.
+
+All logarithms without subscripts are to base two. Fix
+$0<a<1/8$ with $4a<\varepsilon$. Use the parameters of
+Section~\ref{subsec:fullframe} for $d,a$, including
+$l=\lceil\log(2N)\rceil$, $N=\lceil m^{d+1}\rceil$,
+$A_0=m^{2a}$ and $A_K=m^a$. Identify a row with its set of
+$n$ pointers $(i,x_i)$, one in each coordinate $i$.
+A partial row has at most one per coordinate.
+
+\subsection{Changing the law in a restoration}
+
+Here is the specific variant of Lemma~\ref{lem:full-restore}
+we need. Use a universe $D$ of at most $N$ cells and a subset
+$U\subseteq D$. All Alice's currently free rows lie inside $U$
+and are $A_0$-spread under their uniform law. We have
+a law of $(y,\beta)$ with a finite part index $\beta$ and $y$ a word on $U$ whose marginal
+satisfies the mask condition at rate $r$. For each possible
+$\beta$ there is a set $T_\beta\subseteq D$ of size at most
+$B_0$, a word $b_\beta$ on it, and an available law
+$\lambda_\beta$ on $D\setminus T_\beta$ with parameters
+$(\eta_1,0)$. We require only
+\[
+                y|_{U\cap T_\beta}=b_\beta|_{U\cap T_\beta}
+                     \quad\text{almost surely}.
+\]
+An available Bob input corresponding to $\beta$ is obtained by
+combining $b_\beta$ and a supported word of $\lambda_\beta$.
+
+\begin{lemma}\label{lem:dag-switch}
+There is an adaptive strategy that for every sequence of replies
+fixes further Alice pointers by queries and passes to a nonempty
+uniform subset of the rows and a law on available Bob inputs
+for a single $\beta$, which may depend on the replies. The queried pointers
+kept fixed agree with the replies. The remaining rows are
+$m^a$-spread and avoid every designated fixed Bob cell. On all
+other Bob cells in $D$ the resulting law has parameters
+$(\eta_*,0)$. The number of queries, including temporary ones,
+is $O_{a,d}(B_0m^{-3a/8})$. The number of cells fixed in $D$
+is $O_{a,d}(B_0+1)$.
+\end{lemma}
+
+\begin{proof}
+If some possible part has $|T_\beta|<m^{a/2}$, select it
+directly. Keep the rows avoiding its cells, a fraction at least
+$1-m^{-a/2}$, and use $\lambda_\beta$ and the fixed word.
+This suffices since $A_0(1-m^{-a/2})\ge m^a$ for
+large $m$.
+
+Otherwise take a dyadic bin $t_0\le |T_\beta|<2t_0$ of
+probability $\Omega(1/l)$ under the given joint law, as in
+Section~\ref{subsec:fullframe}. Use the construction in
+Section~\ref{subsec:buildmasks} with $j=1$, the marginal of
+$y$ as $\mu$, and this bin. We specify the modifications so as
+to justify using a different law for the final answers.
+
+\begin{enumerate}
+\item All the masks and intermediate words are on $U$.
+Take $U_0=U$ and $S_0=T_\beta\cap U$ in the initial state.
+Use the joint law conditioned on the bin. This gives
+\eqref{eq:base-ind} since conditioning costs $O(l)$.
+The size bound $|S_0|<2t_0$ holds. The groups for $F,\beta$
+can use either $S_0$ or $T_\beta$ since every row lies in $U$.
+
+\item In part 3 of the compatibility test at level one,
+require the conclusion of Lemma~\ref{lem:maskpost} for
+$\lambda_\beta$ on $D\setminus T_\beta$, on the mask
+$(W_1\cup V_1)\setminus S_0$. Given the initial state this
+mask is dominated by a product mask of rate $m^{-\omega}$
+on $D\setminus T_\beta$, by putting zero probability on
+the cells outside $U$. The test passes with probability
+$1-o(1)$ by the same lemma, since $m^{-\omega}\le r$.
+The test uses the available law for the given part and is
+independent of which $y$ within the part supplied the history.
+
+\item Equations \eqref{eq:stage-density} and \eqref{eq:level-v}
+use at level one only the marginal bound, the size of $S_0$
+and sampling conditional on the state. The first two tests
+involve the rows and masks and the indicated set $S_0$.
+Thus the estimates for them are unchanged. The formation of
+all further states, the shortest list and the descent down to
+the first list use only the marginal bound, the mask condition,
+and properties of the constructed states. In particular the
+word in a supporting history at level one still has the
+required values on $S_0$.
+\end{enumerate}
+
+At the last move the labels on $F_1\cap S_0$ are correct
+under $b_\beta$. Use $\lambda_\beta$ in the certified test
+for $E=(F_1\setminus S_0)\cup P$. This yields precisely the
+needed answers on $F_1\cup P$, the mask condition on
+$D\setminus(T_\beta\cup E)$ and parameters
+$(\eta_1,O(L_1l))$ there. Thus the enlarged ground set is
+restored as well. If the set $E$ is empty use the empty case of
+the test. We have $A_1$-spread rows avoiding all fixed cells.
+This application drops the claim on the change of Bob's
+deficiency in Lemma~\ref{lem:full-restore}. It uses no estimate
+on the probability of an available input under the starting
+law.
+
+Now run the ordinary restorations for $j=2,\ldots,K$,
+stopping at the first small case, as in the complete
+simulation. Each subsequent part size is bounded by the
+previous large bin's lower endpoint times $m^{-a/4}$, by
+\eqref{eq:t-budget}. Thus we stop within $K$ steps. Each
+large case starting at $t$ uses $O(Kt m^{-3a/8})$ queries
+and fixes $O(t)$ cells, and the final small case uses no
+queries. Its size, if preceded by a large case, also satisfies
+the size decrease just given. This proves both bounds.
+\end{proof}
+
+
+
+\subsection{Keeping the order of the rows}
+
+In the following variant of Lemma~\ref{lem:two-tags}, each
+row may have common fixed pointers, and $x^*$ denotes its set
+of remaining pointers. A score $f(x)$ is any real function of
+the row. It will be the row function of the triangle at the
+next node.
+
+\begin{lemma}\label{lem:ordered-tags}
+Let the free pointers in a law $\pi$ on rows be $R$-spread.
+Let $W$ have product law at rate $p'$ with $p'R\gg l$, and
+let $L\ge1$ be an integer. There is a subprobability
+$\rho_W$ on triples $(x,F,x')$ satisfying
+\[
+       f(x')\le f(x),\qquad
+       F=(x')^*\setminus W\subseteq x^*,\qquad |F|\le L .
+\]
+The two rows are in the support of $\pi$. The first row's marginal
+is dominated by $\pi$ for every $W$ and the second row's, averaged
+over $W$, is dominated by $N^{3L}\pi$.
+For independent $x\sim\pi$ and $W$, except with probability
+at most $(l+1)2^{-L}+N^{-2L}$, some $F\subseteq x^*$ has
+\[
+          \rho_W\{(z,G,z') : G=F,\ f(z')\le f(x)\}
+                                   \ \ge\ N^{-4L}.
+\]
+\end{lemma}
+
+\begin{proof}
+Use the two tags of Lemma~\ref{lem:two-tags}. In each round
+order the posterior choices by the score of their second tag.
+Given the previous samples, the current weighted law on
+fragments with their tags is fixed. Plant a current fragment
+$D$ in the fresh product sample of rate $\lambda=2^{24}/R$.
+Given the planted union $U$, the posterior law has density
+proportional to $\mathbf1_{\{D\subseteq U\}}\lambda^{-|D|}$
+relative to the weighted law, retaining its tags.
+
+If the current second tag is $t$, consider the posterior
+probability of a new second tag of score at most $f(t)$.
+Discard this contribution if that probability is less than
+$2^{-L}$. Otherwise sample from the posterior subject to this
+score bound. For each fixed $U$ the initial second tag of the
+planted contribution itself has the posterior distribution.
+In a probability distribution on an ordered set the total mass
+of entries with cumulative probability below $b$ is at most
+$b$. The expected discard due to the order test is therefore
+at most $2^{-L}$ per round.
+
+On the rest, posterior weights increase at most $2^L$ times.
+As in Lemma~\ref{lem:two-tags}, intersect the fragments,
+keeping the old first tag and new second tag, and discard
+intersections larger than half the current size bound $j$.
+By the calculation in Lemma~\ref{lem:spread-frag} these
+discards have total expectation at most
+\[
+              2^L\sum_{j>L}(2^{-5j}+2^{-6j})\le2^{-L}.
+\]
+The needed spread still holds pointwise because a portion of
+mass can only shrink its old fragment, or be discarded.
+By posterior resampling the expected new second-tag marginal
+is at most $2^L$ times the previous one. There are at most
+$l$ rounds, giving the factor $2^{lL}\le N^{3L}$. As before
+enlarge the union to $W$, finish by shrinking the fragment
+to $(x')^*\setminus W$ and average given $W$. Every second
+tag has score at most the initial score. If $L\ge N$ the
+same rule with no rounds suffices.
+
+For each possible $F$, disregard triples for which the
+cumulative mass of second tags of at most their score among
+triples with this $F$ is below $N^{-4L}$. This costs at most
+$N^{2L}N^{-4L}=N^{-2L}$ mass. Every first tag $x$ still
+represented has the property in the lemma, measured in the
+original $\rho_W$. Its first marginal is at most $\pi$,
+so the expected lost mass bounds the failure probability for
+an independent $x$ and $W$.
+\end{proof}
+
+\subsection{Rows protected against arbitrary old restrictions}
+
+Set $p'=m^{-a/4}$. Let $B$ be an upper bound on the number of
+fixed cells to be avoided, and put
+\[
+ L=\begin{cases}
+ 0&B<m^{a/2},\\
+ \lceil16p'B\rceil&B\ge m^{a/2}.
+ \end{cases}
+\]
+Take any collection $X$ of full rows with a score $f$. Mass of
+a row set will mean its size divided by $m^n$ unless a different
+reference is specified.
+
+\begin{lemma}\label{lem:dag-rows}
+For any $k>0$, except for rows of mass at most $2^{-k}$ in $X$,
+the following holds. For \emph{every} set $T$ of at most $B$
+cells, with probability at least $0.9$ over a product mask $W$
+of rate $p'$ on its complement, there is a nonempty group
+$G'\subseteq X$ satisfying the following conditions for the
+given row $x$. This group need not contain $x$.
+\begin{enumerate}
+\item All $x'\in G'$ have $f(x')\le f(x)$.
+\item Some partial row $C\subseteq x\cup W$ is common to $G'$
+and
+\[
+                   |C|\le \frac{k}{(1-3a)\log m}+C_1L
+\]
+for a constant $C_1$ depending only on $a,d$.
+\item After removing $C$, the pointers in $G'$ avoid $T$ and
+are $A_0$-spread under the uniform law in $G'$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Suppose the exceptional rows have mass at least $2^{-k}$ and
+choose a witnessing set $T_x$ for each of them. Use the
+maximizing rule of Section~\ref{subsec:fullframe} at $m^{3a}$
+on their uniform law. This gives a group $G$ of exceptional
+rows with common pointers $I$, of mass at least
+$2^{-k}m^{-3a|I|}$ and at most $m^{-|I|}$. Hence
+\[
+              |I|\le k/((1-3a)\log m).
+\]
+Write $\pi$ for the uniform law on $G$. Its pointers outside
+$I$ are $m^{3a}$-spread.
+
+For $L=0$ take $x$ of maximum score in $G$. At least
+$1-Bm^{-3a}$ of the group avoids $T_x$ on the free pointers,
+so it retains spread at least $A_0$. With $C=I$ this works
+for every $W$, a contradiction.
+
+For $L>0$, fix for the moment $x\in G$. For every
+$H\subseteq T_x\cap(x\setminus I)$ of size at most $L$,
+take the rows in $G$ with score at most $f(x)$ whose pointers
+outside $I$ meet $T_x$ exactly in $H$. Fix $H$ and extract
+groups by the maximizing rule at $A_0$ on the remaining
+pointers until the remainder has $\pi$-mass below $N^{-22L}$.
+Let $D_x$ be the union of remainders for these choices of $H$,
+of $\pi$-mass at most $N^{-20L}$. In an extracted group with
+additional common pointers $P$, the group's $\pi$-mass lies
+between
+\[
+                    N^{-22L}m^{-2a|P|}\quad\text{and}\quad
+                    m^{-3a|P|}.
+\]
+Thus $|P|\le 22L\log N/(a\log m)$. The group with
+$C=I\cup H\cup P$ meets all requirements provided
+$C\subseteq x\cup W$.
+
+Fix the extractions for every such $x$ before sampling.
+Now draw $x\sim\pi$ and independently a product mask $W$ on
+\emph{all} cells. The probability of $W\cap T_x=\varnothing$
+and failure for $x,T_x,W$ is at least $0.1(1-p')^B$. On the
+other hand apply Lemma~\ref{lem:ordered-tags} with $R=m^{3a}$.
+Except with probability $(l+1)2^{-L}+N^{-2L}$ we have
+$F\subseteq x\setminus I$ for which at least $N^{-4L}$
+mass of triples has this fragment and second-tag score
+at most $f(x)$. For each fixed $x$, the expected second-tag
+mass in $D_x$ is at most $N^{3L}N^{-20L}$, so the probability
+that it reaches $N^{-4L}$ is at most $N^{-13L}$. This uses the
+independence of the sampled $x$ and $W$. We do not condition
+the second marginal on its first tag.
+
+On the complementary events with $W\cap T_x=\varnothing$,
+take a second tag $x'$ outside $D_x$ with this fragment and
+score at most $f(x)$. Its free intersection $H$ with $T_x$
+is a subset of $F$, because $x'\setminus I\subseteq W\cup F$.
+Thus $x'$ is in an extracted group and all its common pointers
+lie in $x\cup W$. This proves success. The error bound is
+less than $0.1(1-p')^B$ for large $m$ since
+$(1-p')^B\ge2^{-3p'B}$, $p'B\ge m^{a/4}$, and $L\ge16p'B$,
+giving the contradiction.
+\end{proof}
+
+
+\subsection{The triangle simulation}
+
+\begin{proof}[Proof of Theorem~\ref{thm:indexdag}]
+We can assume $S\le m^n$ since $w\le n$. Choose
+\[
+  \rho=\eta_*/4,\quad k=\left\lceil\log(S/\rho)\right\rceil,\quad
+  h=k/\log m,\quad B=\lceil k m^{a/16}\rceil .
+\]
+In particular $-\log(1-\rho)<\eta_*$. The choice of $B$ makes
+the additional row cost $L=O(k m^{-3a/16})=o(h)$ in
+Lemma~\ref{lem:dag-rows}, including the case $L=0$. Thus the
+row size bound there is at most $3h$.
+
+Prepare each node after preparing all its strict descendants.
+On each side remove all lines declared exceptional by any
+of those descendants. On the surviving row and column domains
+use the same inequality $f_v(x)\le g_v(y)$. The preparations at
+this node may use its own exceptional lines. On the row side
+declare exceptional precisely the exceptions of
+Lemma~\ref{lem:dag-rows} in the surviving domain. Its total
+lost mass, measured in the full row domain, is at most $2^{-k}$.
+
+\paragraph{Columns.}
+Prepare the columns for every partial row $C$ of size at most
+$3h$ and every bit string on it. Put
+\[
+  k_Y=k+\left\lceil\log
+       \sum_{j=0}^{\min(n,\lfloor3h\rfloor)}\binom nj(2m)^j
+                     \right\rceil=O_d(k),\qquad B_0=k_Y/\eta_1.
+\]
+Indeed the sum is one if the upper index is zero, and otherwise
+its logarithm is $O(h\log(nm))$.
+Consider a surviving column $y$ with the prescribed values
+on $C$. Require a group of surviving columns with these values
+and scores at least $g_v(y)$, agreeing with $y$ on some set
+$T_\beta$ outside $C$ with $|T_\beta|\le B_0$, such that the
+group's uniform law off $C\cup T_\beta$ has parameters
+$(\eta_1,0)$. We can index these choices by $\beta=y$ for
+fixed $C$ and labels.
+
+If the columns lacking such a group have mass at least
+$2^{-k_Y}$ under the full-domain uniform law, apply the
+maximizing rule of Section~\ref{subsec:fullframe} at $\eta_1$
+to these bad columns outside $C$. The resulting group fixes
+a word on some $t$ cells and has full-domain mass at least
+$2^{-k_Y-(1-\eta_1)t}$ and at most $2^{-t}$, hence $t\le B_0$.
+Its remaining projection bound follows by maximality.
+The column of minimum score in the group would have the
+required witness, a contradiction. Declare the union of
+these exceptions across all choices exceptional. The union
+costs at most $2^{-k}$ of the full domain. These groups need
+not form a partition.
+
+\paragraph{Invariant.}
+Keep a nonempty rectangle in the current triangle, on the
+domains surviving the removal of its strict descendants'
+exceptions. Use a uniform row law and a column law on it.
+The game assignment consists exactly of the indices of
+a partial row $B_{\rm row}$ common to the rows. The columns
+have the given answers on $B_{\rm row}$ and fixed values
+throughout a designated set $T\supseteq B_{\rm row}$ of
+at most $B$ cells. On its complement the column law has
+parameters $(\eta_*,0)$. The free row pointers avoid $T$
+and are $m^a$-spread.
+
+At the root use the surviving domains with their uniform
+laws and $B_{\rm row}=T=\varnothing$. The total losses
+on each side are at most $S2^{-k}\le\rho$. The full-domain
+probabilities for nonempty patterns increase by a factor
+at most $(1-\rho)^{-1}$, so the requirements hold.
+At any leaf we can give its answer since all completions
+occur by the same argument as at the end of
+Section~\ref{sec:fullindex}.
+
+\paragraph{Choosing a child.}
+At an internal node take a median $b$ of the first child's
+row scores under the current row law. If columns with
+$g_1\ge b$ have mass at least half, take them and the
+rows with $f_1\le b$. Otherwise take columns with $g_1<b$
+and rows with $f_1\ge b$. In this case every such pair
+must be in the second child. Thus a subrectangle keeping at
+least half the mass on each side lies in one child. Its
+rows and columns avoid this child's own exceptions as well
+as all its descendants' exceptions. After conditioning on
+the selected sets, the free pointers are at least
+$(m^a/2)$-spread and the column law off $T$ has parameters
+$(\eta_*,1)$.
+
+\paragraph{Choosing the pointers.}
+Draw a product mask $W$ of rate $p'$ outside $T$. Since
+every selected row is good for the child, with probability
+at least $0.8$ over $W$, at least half these rows admit
+witnessing groups in Lemma~\ref{lem:dag-rows} for this $W,T$.
+For any such $W$, associate a witness to each qualifying row
+$x$. Sampling uniformly among these rows induces an
+$(m^a/4)$-spread law on
+\[
+                J=C\setminus(B_{\rm row}\cup W)
+                              \subseteq x\setminus B_{\rm row}.
+\]
+Moreover $C\cap T\subseteq B_{\rm row}$.
+
+Independently draw a product mask $M$ of rate $r/2$ off $T$.
+For each such $W$, it contains a possible $J$ with probability
+at least $0.95$ for large $m$ by the spread sampling estimate
+of Section~\ref{sec:fullindex}. Unconditionally $W\cup M$
+has product law at rate at most $r$ on these cells, so is
+good for Lemma~\ref{lem:maskpost} with probability $1-o(1)$.
+Fix simultaneous success and a witnessing $x$ and group.
+Thus $C\setminus B_{\rm row}\subseteq W\cup M$.
+These choices precede any new replies.
+
+\paragraph{Asking and releasing.}
+Erase every old entry except the indices of $C\cap B_{\rm row}$
+and ask all indices of $C\setminus B_{\rm row}$. An index
+with a different pointer is asked afresh. For any replies
+apply Lemma~\ref{lem:maskpost}. We get a law supported on
+the selected columns realizing the whole word on $C$ and with
+the mask condition on
+\[
+         U=D\setminus T,\qquad D=([n]\times[m])\setminus C .
+\]
+Use the joint distribution of the word on $U$ and $\beta=y$
+for the full column so obtained. The free pointers of the
+witnessing row group are in $U$. The column preparation gives
+the data for Lemma~\ref{lem:dag-switch}, since every such $y$
+avoids the child's exceptions. On $U\cap T_\beta$ the required
+agreement holds. Furthermore, writing $f,g$ for the child's
+scores, every row $x'$ of the witnessing group and column $y'$
+of any of these available groups satisfy
+\[
+                  f(x')\le f(x)\le g(y)\le g(y').
+\]
+They can therefore be used in the child regardless of
+membership in the parent.
+
+Apply Lemma~\ref{lem:dag-switch}. Keep even temporary replies
+during its construction, using them for repeated indices.
+Then erase the temporary answers, retaining the answers on $C$
+and every additional one designated by that lemma. Its new
+row group and column law, with the values on $C$ restored,
+satisfy the invariant. Indeed the number of cells fixed is
+at most $3h+O_{a,d}(B_0+1)\le B$ for large $m$. The groups
+used already exclude all strict descendants' exceptions.
+
+\paragraph{Width.}
+After the initial erasures in any move the maximum number of
+entries until reaching the child is at most
+\[
+  \frac{k}{(1-3a)\log m}+O_{a,d}(L+B_0 m^{-3a/8})
+             =\left(\frac1{1-3a}+o(1)\right)\frac{k}{\log m}.
+\]
+All choices can be made from the finite history and DAG
+and fixed deterministically. The walk reaches a leaf because
+the graph is acyclic. For $w\ge1$ this gives
+\[
+          \log_m S\ge (1-3a-o(1))w-O_{a,d}(1/\log m)
+                              \ge (1-\varepsilon)w .
+\]
+For $w=0$ the conclusion is immediate.
+\end{proof}
+
+
+\subsection{Polynomially growing alphabets}
+\label{subsec:fullalpha}
+
+Use an alphabet $\Sigma$ of $b$ symbols instead of two
+for the output word and the entries of the column. A query
+asks for one symbol. The definitions of width, depth and the
+communication tasks are otherwise unchanged.
+
+\begin{theorem}\label{thm:alphaindex}
+For every fixed $d\ge1$ and $\varepsilon>0$ there is a constant
+$\tau>0$ such that for all large $m$, all $1\le n\le m^d$ and
+$2\le b\le m^\tau$, both
+\[
+           S\ge m^{(1-\varepsilon)w},\qquad
+           D_c\ge (1-\varepsilon)D_q\log m
+\]
+hold in this alphabet, with $S$ counting triangle DAG nodes.
+The deterministic upper bound is
+$D_c\le(\lceil\log m\rceil+\lceil\log b\rceil)D_q$.
+\end{theorem}
+
+\begin{proof}
+The upper bound is direct transmission. We give all parameter
+changes for the two lower bounds. Choose $a$ with $5a<\varepsilon$
+and $0<a<1/8$, and take $K,p,\omega,r_i,v_i$ as in
+Section~\ref{subsec:fullframe}. We keep the same notation $u$
+for the maximum size in the matching test. The next steps
+specify the order of the small constants. All estimates are
+uniform over the stated range of $b$.
+
+\paragraph{The matching lemma.}
+At any fixed exponent $\gamma>0$ use the binary proof of
+Lemma~\ref{lem:weakmatch} at exponent $\gamma/2$ to choose the
+matching size $u$ and then any sufficiently small $\delta>0$.
+This gives the lemma for symbol words at mask rate $m^{-\gamma}$
+whenever $\tau<\gamma/2$. In detail, for a fixed coloring
+take the set of cells where a symbol agrees with that coloring.
+Its binary indicators satisfy the full binary matching
+test. For each requested one use the corresponding color,
+and for each requested zero choose any other symbol.
+Avoidance of the binary matching implies avoidance of this
+symbol matching. Lemma~\ref{lem:weakmatch} gives shattering
+by the binary indicators with probability $1-o(1)$ on a
+product mask of rate at most $m^{-\gamma/2}$. In particular
+the mask is contained in the agreement set of some supported
+word. It cannot then include any set whose chosen missing
+word agrees with the coloring. Sign alignment works for
+$b$ symbols since the union of the demands at one vertex
+still has size at least one whenever nonempty. Aligning missing
+words and using independent uniform colors divides the location
+rate by $b$ instead of two. Average over uniform colorings using location rate
+$bm^{-\gamma}$ before alignment, which is at most
+$m^{-\gamma/2}$.
+This proves the assertion.
+
+Take $u,\delta$ by this rule for $\gamma=\omega$, with
+$\delta<\omega/4$. Choose $0<\xi<\delta/(4u)$.
+For the proof of Lemma~\ref{lem:maskpost} take
+$\widehat u,\widehat\delta$ by the rule for $\gamma=\xi/2$.
+Choose
+\[
+  0<\nu<\min(a/64,\widehat\delta/4),\qquad
+  0<\tau<\min(\xi/4,\nu/(2\widehat u)).
+\]
+Set $r=m^{-\xi}$, $\eta_*=m^{-\nu}$, and as before
+$\eta_j=2^{j-K}\eta_*$. Write $b_0=\log b$.
+
+\paragraph{Projection and masks.}
+Use the projection bound $2^{c-(b_0-\eta)|E|}$ for parameters
+$(\eta,c)$ and use independent uniform symbols as labels
+for the mask condition. The network proof is identical
+with the $b^j$ possible words instead of $2^j$. The sum
+of deleted mass is still $O(N^{-6})$ since $b\le N$.
+After deletion the avoidance probability for the new matching
+test of size $\widehat u$ is at most
+\[
+           4\cdot 2^{\eta_*\widehat u j}
+                       (1-b^{-\widehat u})^j .
+\]
+This follows by counting allowed words. Since
+$\tau\widehat u<\nu<\widehat\delta$, the bound is at most
+$2^{-m^{-\widehat\delta}j}$ for $j\ge m^{\widehat\delta}$
+and large $m$. The rest of Lemma~\ref{lem:maskpost} follows
+using the preceding matching lemma.
+
+In \eqref{eq:mask-matching} replace $r/2$ by $r/b$, so that
+$(r/b)^u\ge m^{-\delta/2}$. In \eqref{eq:mask-shrink} use
+$q\le r/b$ and the factor $bq/r$ by thinning.
+For Lemma~\ref{lem:adaptivepartition}, in splitting off $s'$
+labels discard values of conditional probability less than
+$b^{-s'}N^{-4}$. The final negative exponent for the
+path-mass estimate is at most
+\[
+        m^{-\delta}J+4u b_0m^{-\omega}J+
+                            O(l^2)(1+J/m^\delta),
+\]
+still $o(m^{-\delta/2}J)$ for $J\ge m^\delta$. Thus all size
+and probability estimates for this partition persist.
+
+\paragraph{Density restoration.}
+Use $d_Y=M b_0+\log\max_y\mu(y)$ and the maximizing rule
+with weight $2^{(b_0-\eta)|T|}$. The same
+$1-\eta_j|T|$ bound on the change and
+\eqref{eq:t-budget} follow by cancellation of $b_0$.
+The construction of Lemma~\ref{lem:full-restore} uses original
+row sampling independent of the alphabet. Its word tests and
+partitions just proved give the same support argument.
+At the shortest list with $q=m^{-a/2}$, the entropy bound is
+\[
+              O(m^{\tau+\xi-a/2}(m^{a/3}+l))=o(1).
+\]
+Here $q\le r/b$, and in the spread sampling after alignment
+we still have $(q/b)v_k A_{j-1}/l\gg l$. The final tilt on
+$E$ still costs at most $6(|E|+1)\log N$ in deficiency
+and projection slack. The next part size after a large
+case starting at $t$ is at most
+$O(m^\nu L_1 l)\le t m^{-a/4}$, since
+$L_1\le2t m^{-3a/8}$. This proves termination and the same
+size and query bounds in Lemma~\ref{lem:dag-switch},
+with constants independent of $m,b$. In the deterministic
+simulation the potential still pays for every query since
+$L_1l=o(m^{-a/8}\eta_j t)$ by the choice of $\nu$.
+The half restrictions, first grouping and final leaf argument
+are unchanged. This gives the claimed depth bound.
+
+\paragraph{Triangle preparation and costs.}
+Keep $\rho=\eta_*/4$, so
+$k=\log S+\nu\log m+O(1)$. Use $bm$ in place of $2m$ in
+the sum defining $k_Y$, which remains $O_d(k)$.
+The upper column mass for $t$ fixed cells becomes $b^{-t}$
+and the lower mass becomes $2^{-k_Y-(b_0-\eta_1)t}$.
+Thus $B_0=O_{a,d}(m^\nu k)$. In the switch this is small
+enough for $3h+O(B_0+1)\le B$ and
+$B_0m^{-3a/8}=o(k/\log m)$. The ordered row estimates do
+not use $b$. The same strategy gives, for positive width,
+\[
+            \log_m S\ge (1-3a-o(1))w-\nu-O(1/\log m)
+                              \ge (1-\varepsilon)w .
+\]
+All statements apply also to $b=2$ once $m$ is large.
+\end{proof}
+
+\section{Consequences for monotone circuits}
+\label{sec:indexapps}
+
+In this section a monotone real circuit permits arbitrary
+coordinatewise nondecreasing real functions of at most two
+arguments at a gate. The inputs are bits and real constants,
+and we require the prescribed Boolean answer (a separating
+threshold on the output also suffices). This includes monotone
+Boolean circuits with binary AND and OR. We count the operation
+gates and use logarithms to base two.
+
+The following elementary direction of the communication
+correspondence will suffice \cite{GGKS,ColorLift}.
+Suppose every row $x$ of a lifted problem specifies a positive
+input $P(x)$ and every column $y$ a negative input $Q(y)$.
+For each input position $j$ suppose a single answer is correct
+on every pair with $P(x)_j>Q(y)_j$. Then any circuit of size
+$s$ separating these inputs gives a triangle DAG with at most
+$3s+1$ nodes for the problem. Indeed use at each gate the
+triangle where its value on $P(x)$ is strictly larger than its
+value on $Q(y)$. The output gives the whole domain. At an
+operation at least one child comparison must also be strict in
+that direction, by monotonicity. Input comparisons have the
+required answers. Empty comparisons can be labeled arbitrarily
+if used as leaves. Use one node per gate and one per input wire
+ending at a source, allowing an extra node for an output that
+is already a source. The directed graph is read from the output
+toward its inputs.
+
+\subsection{The leading exponent for clique}
+
+\begin{theorem}\label{thm:cliqueleading}
+Fix $0<\delta<1$. Uniformly for integers
+$2\le c<k\le N^{1-\delta}$, every monotone real circuit on
+graphs with $N$ vertices that accepts graphs containing a
+$k$-clique and rejects $c$-colorable graphs has size at least
+\[
+                        (N/k)^{(1-o(1))(c+1)} .
+\]
+For $c=k-1$ the minimum size, even if required to decide
+$k$-clique on all inputs, is
+$\binom Nk^{1+o(1)}$ on the logarithmic scale, that is,
+its logarithm divided by $\log\binom Nk$ tends to one. The
+same conclusion holds for monotone Boolean circuits.
+\end{theorem}
+
+We use the graph pigeonhole reduction of de Rezende and
+Vinyals \cite[Lemma 3.1]{ColorLift}. Their theorem gives
+$N^{\Omega(k)}$ for $c$ proportional to $k$ up to
+$k\le N^{1/2-\delta}$, as does related work by
+B{\l}asiok and Meierh\"ofer \cite{BlasMeier} for Boolean monotone clique.
+The triangle argument in \cite{ColorLift} also applies to the
+real gate model. With $m=\lfloor N/k\rfloor$, alphabet size $b$
+and width $w$, their bound has the form
+$[m/(A b w\log(mk))]^w$ for an absolute constant $A$.
+Using all $c$ colors gives $w=c+1$, since fewer pigeons can
+be assigned different colors. This already suffices for the
+leading term when $c$ tends to infinity subpolynomially in $N$.
+For polynomially growing $c$ the loss from $w$ in the denominator
+can change the leading coefficient. We need both a lifting bound
+without this loss and a nearly full width for short lists.
+For a different regime, the constant partial gadget in
+\cite{DepthThree} gives an exponential bound for linear width.
+It does not give the growing factor $\log m$ in our exponent.
+
+\begin{lemma}\label{lem:almostallholes}
+For every $0<\zeta<1/2$ and $2\le c<k$, one can give each
+of $k$ pigeons a list of $b=O_\zeta(\log(2k))$ holes in
+$[c]$, allowing repetitions, so that the following relation
+has width at least $(1-\zeta)(c+1)$. Each input specifies
+one list index per pigeon. An answer must give two different
+pigeons choosing the same hole.
+\end{lemma}
+
+\begin{proof}
+We use the online matching argument of Feldman, Friedman
+and Pippenger as presented in \cite[Appendix A]{Online},
+with separate bounds on the sizes of sets tested and on the
+size of the matching. For $c<16/\zeta$, give each pigeon
+the whole list of holes. Until $c$ indices are kept, the
+adversary assigns a distinct unoccupied hole at each new
+query. A proposed pair containing an unqueried pigeon need
+not collide, since every list has at least two distinct
+entries. This gives width $c+1$.
+
+For $c\ge16/\zeta$ set
+\[
+               r=\lfloor\zeta c/8\rfloor,\qquad
+               s=\lfloor(1-\zeta/2)c\rfloor .
+\]
+Use lists with at least two distinct entries so that in the
+bipartite graph of allowable pairs, with neighborhood $\Gamma$,
+\begin{align}
+  |\Gamma(U)|&\ge |U| && (|U|\le r),\label{eq:online1}\\
+  |\Gamma(U)|&> s+|U| && (r\le |U|\le2r).\label{eq:online2}
+\end{align}
+To see existence, take $b'=\lceil C_\zeta\log(2k)\rceil$
+independent uniform entries per pigeon, then append holes
+1 and 2. For $1\le t\le r$ the failure probability of the
+first inequality at size $t$ is at most
+$k^{2t}(t/c)^{b't}$. For $r\le t\le2r$ the analogous bound
+for the second is
+\[
+         k^t 2^c(1-\zeta/4)^{b't},
+\]
+since $s+2r\le(1-\zeta/4)c$. Here $c=O_\zeta(t)$.
+Taking $C_\zeta=64/\zeta^2$ and using $c\le 16t/\zeta$
+in the second estimate, each bound is at most $4^{-t}$, so
+the total failure probability is below one.
+
+The adversary keeps a matching of the queried pigeons, and
+requires that for every set $U$ of at most $r$ unqueried
+pigeons there are at least $|U|$ free neighbors. This holds
+at the start by \eqref{eq:online1}. Forgetting any assignment
+preserves it. Indeed a set containing the newly free pigeon
+gains its former hole in addition to the previously free
+neighbors of the other pigeons.
+
+Suppose fewer than $s$ entries are currently kept and pigeon
+$p$ is to be queried. Call a set of at most $r$ unqueried
+pigeons tight if it has exactly its cardinality in free
+neighbors. Take tight sets excluding $p$. Their union is
+tight and has size less than $r$. To verify this, the number
+of free neighbors is submodular, by the union and intersection
+identities for sets. Two such tight sets have an intersection
+with at least its cardinality of free neighbors. Their union
+therefore has at most its cardinality of free neighbors.
+It cannot have size between $r$ and $2r$ by
+\eqref{eq:online2} even after the occupied holes are removed.
+Thus it is again tight of size less than $r$. This proves
+the assertion by finite induction including the empty set.
+
+Let $U_*$ be this union. The invariant for $U_*\cup\{p\}$
+supplies a free neighbor of $p$ outside the free neighborhood
+of $U_*$. Assign any index naming it. No tight set among
+the other pigeons loses a free neighbor and all other sets
+of size at most $r$ had slack at least one. This proves
+the invariant. No pair can be certified at width at most $s$.
+Finally $s+1>(1-\zeta/2)c\ge(1-\zeta)(c+1)$ since $c\ge16/\zeta$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:cliqueleading}]
+Put $m=\lfloor N/k\rfloor$. Use $km$ vertices $(i,a)$
+for pigeon $i$ and address $a$, with unused vertices isolated.
+A row $x$ gives just the clique on $(i,x_i)$, $1\le i\le k$.
+A column $y$ colors $(i,a)$ by the hole at index $y_{i,a}$
+in list $i$, and gives the graph of all pairs of distinct
+colors among the used vertices. Any edge present in the
+first graph and absent in the second gives a pair of different
+pigeons colliding on the index output. Edges with no such
+pair of inputs can have any label.
+
+Fix an arbitrary small $\zeta>0$. We have $k\le m^d$ for
+some fixed $d$ depending only on $\delta$ for large $N$.
+The list length is $O_\zeta(\log(2k))$, hence below
+$m^\tau$ for the $\tau$ of Theorem~\ref{thm:alphaindex}
+with $\varepsilon=\zeta$. By the gate comparison and
+Lemma~\ref{lem:almostallholes} a circuit of size $s$ satisfies
+\[
+                      3s+1\ \ge\ m^{(1-\zeta)^2(c+1)}.
+\]
+Letting $\zeta$ be arbitrarily small proves the uniform
+asymptotic lower bound. For $c=k-1$ enumerate the $k$-sets
+and test all their edges, giving size at most $O(k^2\binom Nk)$.
+Use $(N/k)^k\le\binom Nk\le(\mathrm e N/k)^k$ and
+$\log(N/k)\ge\delta\log N$ to obtain the stated ratio.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:partition}]
+Use the partition in the introduction, with part sizes differing by at most one. Its number of parts
+$t=\lfloor(k-1)/c\rfloor$ lies between $k/(4c)$ and $k$.
+Each part has size at most $4cN/k+1$. There are at most
+$(C N/k)^{c+1}$ candidate sets in each part by the binomial
+bound. Testing one uses $O((c+1)^2)$ gates, which is absorbed
+by increasing the absolute constant $C$. Thus the upper bound
+is $k(C N/k)^{c+1}$.
+
+For each fixed $c$, Proposition~\ref{prop:small} loses
+$O_c(\log\log N)$ in the logarithm relative to the stated
+main terms. For $c$ tending to infinity, Theorem~\ref{thm:cliqueleading}
+suffices, since
+\[
+  \frac{\log k}{(c+1)\log(N/k)}\le \frac{1}{\delta(c+1)}.
+\]
+This covers the range uniformly. Any sequence on which the relative
+error stays away from zero has a subsequence on which $c$ is
+constant or tends to infinity. For $c=k-1$ the partition test
+is the exact clique test, and the final assertion follows from
+Theorem~\ref{thm:cliqueleading}.
+\end{proof}
+
+\section{Finding a matching edge outside a vertex cover}
+\label{sec:matchingdag}
+
+Take a simple graph with $N$ vertices and an arbitrary edge set
+$\mathcal E$. A row $x$ is a matching. A column $y$ assigns
+one of $b$ labels to each vertex, with $b\ge2$ fixed. Let
+$W(y)$ be the vertices with label one and let $G(y)$ consist
+of all edges of $\mathcal E$ meeting $W(y)$. The search task
+is to find an edge of $x$ outside $G(y)$. In the main example,
+$x$ is a perfect matching of a complete bipartite graph while
+$|W(y)|$ is at most a small fixed fraction of $N$.
+
+As in Section~\ref{sec:indexdag}, a triangle DAG starts with
+the whole row-column domain. At each node the feasible set is
+given by $f(x)\le g(y)$, two children cover it at an internal
+node, and a leaf specifies one answer correct on the entire
+feasible set. Recall that a law on matchings is $R$-spread if
+$\Pr[E\subseteq x]\le R^{-|E|}$ for every set $E$ of edges.
+
+\begin{theorem}\label{thm:matchdag}
+Fix $b\ge2$, $c>0$ and $0<\delta<1$. For all sufficiently
+large $N$ suppose $N^c\le R\le N^2$. Suppose the row domain
+supports an $R$-spread probability law. Allow any column domain
+of uniform mass at least $1/2$ in $[b]^N$. Then every triangle
+DAG solving this search problem has size at least
+\[
+                            2^{R^{1-\delta}} .
+\]
+\end{theorem}
+
+A graph need not be bipartite for this statement. If the task
+has no answer on some pair, there is no solving DAG and the
+bound is vacuous. The law on rows can be far from uniform.
+
+\begin{corollary}\label{cor:perfectnear}
+Fix $0<\gamma<1$. On bipartite graphs with $n$ vertices per
+side, any monotone real circuit of fan-in two that accepts all
+graphs with perfect matchings and rejects every graph of
+matching number below $\gamma n$ has size
+\[
+                              2^{n^{1-o(1)}}
+                    \quad\text{or larger.}
+\]
+The lower bound holds even if the required negative answers
+are restricted to graphs consisting of all edges incident to a
+vertex set of size below $\gamma n$.
+\end{corollary}
+\begin{proof}
+For uniform perfect matchings of the complete bipartite graph
+the probability of containing a specified $j$-edge matching is
+$1/(n(n-1)\cdots(n-j+1))\le(e/n)^j$. The geometric mean of
+the first $j$ factors is at least that of all $n$, and
+$n!\ge(n/e)^n$. Choose $b>2/\gamma$. With probability tending
+to one a uniform labeling has $|W(y)|<\gamma n$, and then
+the matching number of $G(y)$ is bounded by $|W(y)|$.
+Comparing gate values on $x$ and $G(y)$ as in
+Section~\ref{sec:indexapps} gives a triangle DAG with at most
+$3s+1$ nodes from a circuit of $s$ operation gates. At an
+input comparison the required edge is precisely that input.
+Use Theorem~\ref{thm:matchdag} with $R=n/e$, $N=2n$, $c=1/2$
+and $0<\delta<\min(\eta,1)$. For all sufficiently large $n$,
+$(n/e)^{1-\delta}-\log 4\ge n^{1-\eta}$, so the factor from
+the translation to gates is absorbed. Conversely, by K\H{o}nig's
+theorem every bipartite graph of matching number below $\gamma n$
+is contained in one of the stated negative graphs. Thus for monotone
+circuits the restricted negative tests suffice for the full promise.
+\end{proof}
+
+For context, Cavalar, G\"o\"os, Riazanov, Sofronova and
+Sokolov \cite{CGRSS} proved an exponential lower bound for
+monotone Boolean matching circuits. Rao \cite{RaoMatch}
+gave a spread matching lemma and obtained $\exp(\Omega(q/\sqrt{k}))$
+for Boolean circuits separating matching size at least $k$ from
+size below $q$. This gives $\exp(\Omega_\gamma(\sqrt n))$ for
+each fixed gap here. The exact Boolean lower bound of
+\cite{Claude} has a linear exponent, but its cut negatives can
+have matching number $n-1$.
+His examples show a difficulty in simply asking for stronger
+error bounds. A uniform edge of a complete $s$-by-$s$ subgraph
+is $s^2$-spread. A random constant-density vertex set can miss
+the entire subgraph with probability $\exp(-O(s))$. To use
+a hitting estimate with failure probability $\exp(-\Omega(n))$
+when $s\asymp\sqrt n$ would be impossible.
+
+Our proof needs only a constant success probability in the
+hitting step. The small error probabilities required for
+a union over nodes come from a different preparation of the
+two sides. At a node it suffices to obtain some distribution
+on each side and preserve three properties. A small common
+matching is hit by the vertices of label one. The remaining
+edges are spread, and none lies wholly in the vertices fixed
+to labels other than one. The unfixed vertices allow a sparse
+random sample to be assigned label one. We use a coupling that
+places a random graph outside a forbidden set while controlling
+its conditional probabilities. This allows passage to a new
+small set of fixed vertices at every move.
+
+\subsection{Hitting a matching with some endpoints prescribed}
+\label{subsec:mixedhit}
+
+We give the sampling proof since the two types of requirements
+have different spread parameters. A family member consists of
+pairwise disjoint sets of size one or two on the vertices.
+Call these sets its parts. A vertex sample hits the member
+if it meets every part. The following argument adapts the
+encoding in \cite[Section 2]{RaoMatch}.
+
+\begin{lemma}\label{lem:mixedhit}
+Let a law on family members of at most $K\ge1$ parts have the
+following bound. The probability of containing any specified
+$a$ pairs and $d$ singletons as parts is at most $r^{-a}s^{-d}$.
+If $0<p<1$ and
+\[
+           \frac{p^2r}{K\log^2(2K)}\longrightarrow\infty,
+       \qquad
+           \frac{ps}{\log(2K)}\longrightarrow\infty,
+\]
+a product vertex sample of rate $p$ hits some member of the
+support with probability $1-o(1)$.
+\end{lemma}
+
+\begin{proof}
+Use independent product samples of rate
+$\beta=p/\lceil\log_2(2K)\rceil$ and enlarge their union
+to a product sample of rate $p$. Keep a subprobability
+on residual members. Each residual, together with the
+vertices sampled so far, suffices to hit an original member,
+in the sense that any further set hitting the residual
+completes such a hit. Begin with the given law and size bound
+$j=K$, taken integral.
+
+At one round let $Z$ be the fresh sample. Given a current
+member $x$, choose a member $z$ of the current support for
+which the parts missed by $Z$ form a subfamily $D\subseteq x$
+of minimum size. This is feasible by $x$ itself. Fix ties.
+Move the mass of $x$ to $D$, discarding it if $|D|>j/2$.
+The new size bound is $\lfloor j/2\rfloor$. Do not renormalize
+the subprobability after a discard. The sampling
+invariant follows by using $z$. The spread bounds persist
+since $D\subseteq x$.
+
+Condition on all previous samples. For $a+d>j/2$ consider
+discarded $D$ with $a$ pairs and $d$ singletons. Give each
+vertex an independent uniform color from three colors
+$\mathrm{A},\mathrm{B},\mathrm{C}$ and independently a
+uniform number from $[\max(1,a)]$. Require the pair vertices
+of $D$ to be colored $\mathrm{A}$, the singleton vertices
+of $D$ to be colored $\mathrm{B}$, and the other vertices of
+$z$ to be colored $\mathrm{C}$. On each pair of $D$ the
+numbers must agree, using different numbers for different
+pairs. This has probability at least
+$3^{-2j}(ea)^{-a}$, with the last factor one at $a=0$,
+since the number condition has probability $a!/a^{2a}$ for
+$a>0$.
+
+For fixed colors and numbers, use as encoding
+$U=Z\cup V(D)$, where $V(D)$ is the union of the parts of $D$.
+From $U$ choose the first current member in a fixed order
+that is hit by $U$ subject to
+the following restrictions. A singleton must be colored
+$\mathrm{C}$ or be a vertex of color $\mathrm{B}$ in $U$.
+A pair must either have color $\mathrm{C}$ at both ends or
+have both ends in $U$ of color $\mathrm{A}$ with equal numbers.
+The original $z$ satisfies these restrictions. Every part of
+the chosen member missed by $Z$ belongs to $D$. Indeed it
+meets $U\setminus Z=V(D)$, which rules out color $\mathrm{C}$.
+For a pair, both vertices must then be in $U\setminus Z$
+and their numbers recover that pair. Its missed parts are thus a subfamily of $D\subseteq x$,
+making this member eligible in the minimization for that $x$.
+By minimality the missed parts are exactly $D$. Thus the chosen member contains
+$D$, giving at most $2^j$ possibilities for it. Each determines
+$Z=U\setminus V(D)$.
+
+The product probability of this $Z$ divided by that of $U$
+is at most $\beta^{-2a-d}$. The current mass of members $x$
+containing $D$ is at most $r^{-a}s^{-d}$. Sum over $U$, then
+average over the colors and numbers. The expected discarded
+mass for these $a,d$ is at most
+\[
+       3^{2j}(ea)^a 2^j(\beta^2r)^{-a}(\beta s)^{-d}
+       \le \left(\frac{C K}{\beta^2r}\right)^a
+            \left(\frac{C}{\beta s}\right)^d
+\]
+with $C=1000$, since $18^j\le324^{a+d}$ for $j<2(a+d)$.
+Let $u=C K/(\beta^2r)$ and $v=C/(\beta s)$. For every
+$l=a+d\ge1$ at most one round has $j/2<l\le j$. Thus when
+$u,v<1$ the probability of losing all mass, and hence the
+failure probability, is bounded by the expected total loss
+\[
+  \sum_{\substack{a,d\ge0\\a+d>0}} u^a v^d
+                      =\frac{1}{(1-u)(1-v)}-1 .
+\]
+This is at most $255/16129$ once both bases are at most $1/128$.
+They tend to zero under the hypotheses, proving the claim.
+The bound is uniform over all laws satisfying the displayed
+spread conditions at the given parameters.
+\end{proof}
+
+
+\subsection{Choosing a random graph outside a forbidden set}
+\label{subsec:avoid-mask}
+
+The next lemma strengthens a comparison of the type used for
+cliques in \cite[Section 4]{RaoMatch}. The bound after
+conditioning on the forbidden edges is needed so the process
+can continue at the next node.
+
+\begin{lemma}\label{lem:edge-couple}
+Assign every edge to one of its endpoints in a designated
+set of active vertices, assuming each edge has such an
+endpoint. Let $W$ be a product sample of rate $0<p\le1/2$
+on the active vertices. Along with $W$ draw any further
+finite random data $D$, possibly determined by $W$.
+They specify a forbidden set $F$ of edges such that
+\begin{enumerate}
+\item the assigned endpoint of every forbidden edge lies
+outside $W$,
+\item at most $t$ forbidden edges are assigned to each vertex.
+\end{enumerate}
+If $0<q<1$ and $qt\le p$, there is a joint law with a product
+sample $U$ of edges of rate $q$, avoiding $F$, and satisfying
+for every edge set $A$
+\[
+                 \Pr[A\subseteq U\mid W,D]\le (q/p)^{|A|}.
+\]
+\end{lemma}
+
+\begin{proof}
+Order the active vertices. At vertex $v$ draw the part $U_v$
+on edges assigned to it. Maintain that the earlier $U$ parts
+and the indicators of $W$ from $v$ onward have their mutually
+independent product laws. Condition for a moment on the earlier
+parts and on the indicators \emph{after} $v$. Let $B$ be the
+event that some forbidden edge is assigned to $v$.
+Its conditional probability $\lambda$ is at most $1-p$.
+
+On $B$, given the actual data, draw the product law of rate
+$q$ on this part conditioned to omit its specified forbidden
+edges. Its density relative to the product law is at most
+$(1-q)^{-t}\le1/(1-p)$ by Bernoulli's inequality.
+Denote by $f$ the density averaged on $B$ under the momentary
+conditioning. On the complement of $B$ use the density
+\[
+                            \frac{1-\lambda f}{1-\lambda},
+\]
+using just the product law if $\lambda=0$.
+This is nonnegative, integrates to one and is at most $1/p$.
+The mixture is exactly the product law given the earlier parts
+and later indicators, proving the invariant.
+
+This describes an actual sequential sampling after all
+$W,D$ are drawn, since the averaging uses only their conditional
+law at the current stage. Even given all $W,D$ and the earlier
+parts, each possible sampling rule at $v$ has density at most
+$1/p$. Thus the chance of containing $l\ge1$ prescribed edges
+in this part is at most $q^l/p\le(q/p)^l$. Multiplying these
+bounds by successive conditioning gives the result.
+\end{proof}
+
+\subsection{Preparing the rows and columns}
+\label{subsec:matchprepare}
+
+For the proof of Theorem~\ref{thm:matchdag}, fix
+\[
+ \begin{gathered}
+     a=\delta/20,\qquad k=\lceil 2R^{1-\delta}\rceil,\qquad
+     R_1=R^{1-a},\quad R_2=R^{1-2a},\quad R_3=R^{1-4a},\\
+                 p=R^{-a},\qquad q=R^{-1+3a}.
+ \end{gathered}
+\]
+The parameter $t$ below will satisfy $2k\le t=O_{b,c,\delta}
+(k\log N)$, with its precise value chosen in the column
+preparation. Row mass is measured under the original $R$-spread
+law, column mass under the uniform law on all $[b]^N$.
+We need the following version of the row preparation in
+Section~\ref{sec:indexdag}. Here a large number of forbidden
+edges can arise even when few vertices have been fixed.
+
+\begin{lemma}\label{lem:match-rows}
+For any row set $X$ and score $f$, except on a set of rows
+of mass at most $2^{-k}$ in $X$, every $x$ has the following
+property. For every set $D$ of at most $t$ vertices write
+$B_D$ for the edges inside $D$. With probability at least
+$0.9$ over a product sample $U$ of rate $q$ on
+$\mathcal E\setminus B_D$ there is a group of rows in $X$
+with scores at most $f(x)$, sharing a matching $C\subseteq x\cup U$
+of size at most $k$. Their remaining edges avoid $B_D$ and
+support an $R_2$-spread law.
+\end{lemma}
+\begin{proof}
+Suppose the failures have mass at least $2^{-k}$.
+For each failure choose a witnessing $D_x$. Among the failures,
+maximize $R_1^{|I|}$ times the mass of rows containing $I$
+over edge sets $I$. This gives a group of mass between
+$2^{-k}R_1^{-|I|}$ and $R^{-|I|}$ with common matching $I$.
+Its normalized law $\pi$ on rows has $R_1$-spread remaining
+edges by maximality and $|I|\le k/(a\log R)$.
+
+Put $M=N^2$ and $L=\lceil 20(qt^2+\log M)\rceil=o(k)$.
+For fixed $x$ in this group and each $H\subseteq
+(x\setminus I)\cap B_{D_x}$ of size at most $L$, take
+the rows of score at most $f(x)$ in the group whose edges
+outside $I$ meet $B_{D_x}$ exactly in $H$. From these extract
+groups by the same maximizing rule at $R_2$ on the edges
+outside $I\cup H$. Continue until the remainder has
+$\pi$-mass below $M^{-22L}$. If the additional common edges
+are $P$, the extracted mass lies between
+$M^{-22L}R_2^{-|P|}$ and $R_1^{-|P|}$ by spread. Hence
+$|P|\le22 L\log M/(a\log R)=O_{a,c}(L)$, and
+$C=I\cup H\cup P$ has size at most $k$ for large $N$.
+The union $D_x^*$ of the remainders for this $x$ has
+$\pi$-mass at most $M^{-20L}$.
+
+Draw $x\sim\pi$ and a product edge sample $U$ on \emph{all}
+edges at rate $q$, independently. The probability of avoidance
+of $B_{D_x}$ and failure of the required conclusion is at least
+$0.1(1-q)^{t^2}$. Apply Lemma~\ref{lem:ordered-tags} on
+the edge universe with upper bound $M$, common set $I$,
+spread $R_1$ and sampling rate $q$. That lemma uses only
+sets of size at most $M$, containment, a score, and the
+spread bound. Its proof applies verbatim to matchings of
+varying sizes, and $qR_1=R^{2a}\gg\log M$. Except with probability at most
+$(\lceil\log_2(2M)\rceil+1)2^{-L}+M^{-2L}$, some
+$F\subseteq x\setminus I$ of size at most $L$ has at least
+$M^{-4L}$ mass of second tags $x'$ of score at most $f(x)$
+with $(x'\setminus I)\setminus U=F$ in that lemma's
+subprobability. For each fixed $x$ the expected second-tag
+mass in $D_x^*$ is at most $M^{3L}M^{-20L}$, so it reaches
+$M^{-4L}$ with probability at most $M^{-13L}$.
+
+The combined error is less than $0.1(1-q)^{t^2}$ by the
+choice of $L$, since $(1-q)^{t^2}\ge 2^{-3qt^2}$.
+On avoidance, a tag outside the remainder has
+$H=(x'\setminus I)\cap B_{D_x}\subseteq F$.
+Its extracted group has all the required properties since
+$C\subseteq x'\subseteq x\cup U$. This is a contradiction.
+\end{proof}
+
+
+\paragraph{Columns.}
+Choose a constant $z>1/b$ sufficiently close to $1/b$ so that
+the finite-alphabet result following Theorem~\ref{thm:couple}
+provides the following guarantee. On any set of at most $N$
+vertices suppose a law gives every specified pattern of $l$
+labels probability at most $z^l$. Then one can couple a product
+sample of rate $2p$ on these vertices inside the vertices
+labeled one, except with probability $o(1)$. Indeed
+$2p\le N^{-ca/2}$ eventually. Append independent uniform labels
+to reach $N$ vertices, use the result at that latter rate
+with $w>2/(ca)$, and thin.
+
+For a column set $Y$ with score $g$, prepare each matching
+$C$ of size at most $k$ and every possible labeling of its
+vertices. There are at most
+\[
+                        M_0=(k+1)(N^2b^2)^k
+\]
+choices in total. For that choice require of each $y\in Y$
+with the specified labels a group in $Y$ of scores at least
+$g(y)$, agreeing with $y$ on a set $T$ of at most $t$ fixed
+vertices including those of $C$, and satisfying the pattern
+probability bound at $z$ on the complement under the uniform
+law in the group. Set
+\[
+          t=2k+\left\lceil
+               \frac{k+\log M_0}{\log(bz)}\right\rceil .
+\]
+This has the required order. The mass of failures over all
+choices is at most $2^{-k}$. Indeed if for one choice the bad
+columns have mass at least $2^{-k}/M_0$, fix a further pattern
+on $l$ vertices outside $C$ maximizing the remaining mass
+times $z^{-l}$. That mass is at least $2^{-k}z^l/M_0$ and at
+most $b^{-l}$. Thus $l\le t-2k$, while maximality gives the
+pattern bound elsewhere. A minimum-score column of the group
+meets the requirement, a contradiction.
+
+\subsection{The triangle argument}
+\label{subsec:matchproof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:matchdag}]
+Suppose the DAG has fewer than $2^{R^{1-\delta}}$ nodes.
+At each node prepare its two domains using the corresponding
+scores, excluding first all rows and columns declared exceptional
+by strict descendants. Declare the failures of the preparations
+exceptional at that node. Each group in the preparation may
+contain exceptions of the node itself. Each side loses at most
+$2^{-k}$ mass per node, hence $o(1)$ in total.
+
+Keep a rectangle inside the current triangle, excluding the
+exceptions of its strict descendants. Use a probability law
+on each side and a common matching $I$ in the rows, with
+$|I|\le k$. A set $T$ of at most $t$ vertices has fixed
+labels in the columns. Every edge of $I$ has an endpoint
+among the fixed ones, meaning vertices of label one in $T$.
+Write $D$ for the remaining vertices of $T$, whose fixed
+labels are different from one. The rows outside $I$ have
+$R_3$-spread edges, with no edge inside $D$. The column law
+has the pattern bound at $z$ off $T$.
+
+At the root start with the row and column laws restricted to
+the surviving sets, $I=T=\varnothing$. The row law is at
+least $(R/2)$-spread after normalization. For this first step
+only, replace the column pattern bound by the fact that its
+domain has full mass at least $1/2-o(1)$ with the uniform
+law there.
+
+A leaf is impossible. A fixed edge in all rows must lie in
+$I$ by spread, and every such edge is in every column graph.
+At an internal node the median argument of
+Section~\ref{sec:indexdag} gives a subrectangle in one child
+keeping at least half the probability on each side. Its rows
+and columns meet that child's preparation requirements.
+In particular its rows have $(R_3/2)$-spread edges off $I$
+under conditioning.
+
+\paragraph{Meeting the new common matching.}
+Use the child row preparation with this $D$. Sample a selected
+row $x$ and independently take $U$ on edges outside $B_D$ as
+in Lemma~\ref{lem:match-rows}. Conditional on success, choose
+one witnessing group with common matching $C\subseteq x\cup U$.
+The law of $C\setminus I$ is $r$-spread for $r=R_3/8$.
+Indeed the probability before conditioning that any prescribed
+$l$ edges outside $I$ belong to $x\cup U$ is at most
+$(2/R_3+q)^l$ by summing over assignments to the two sources.
+Conditioning costs at most $1/0.9$, and $qR_3\le1$.
+
+Omit edges already hit by fixed ones. On all remaining edges
+of $C\setminus I$ remove endpoints in $D$. No empty part
+results, because neither source contributes an edge entirely
+in $D$ off $I$. This gives a family of disjoint pairs and
+singletons on the active vertices outside $T$. The joint
+spread bound of Lemma~\ref{lem:mixedhit} holds with $r$ and
+$s=r/t$, since each singleton has at most $t$ possible partners.
+Here $K=k$ and
+\[
+              \frac{p^2r}{k\log^2(2k)}
+                   =\Omega\left(\frac{R^{14a}}{\log^2 N}\right),
+       \qquad
+              \frac{pr}{t\log(2k)}
+                   =\Omega\left(\frac{R^{15a}}{\log^2 N}\right).
+\]
+Both diverge for any fixed $c,\delta>0$ in the stated range.
+The law of parts has been constructed before either of the
+following vertex samples is drawn. Thus a product vertex
+sample $W_1$ of rate $p$ on the active
+vertices suffices with probability $1-o(1)$ to hit all the
+parts for some witnessing group.
+
+Let $W_2$ be another independent such sample. Their union has
+rate at most $2p$. With probability at least $1/5$ for large
+$N$ there exists a selected column $y$ in the child subrectangle
+with $W_1\cup W_2\subseteq W(y)$. Indeed before the median
+selection the column law admits a coupling as in the column
+preparation, and at least half that law is selected. At the
+root instead use a completely uniform labeling, which supports
+the coupling directly as $2p<1/b$, and selection retains full
+mass at least $1/4-o(1)$.
+
+Fix $W_1$ for which a witnessing row group exists and the
+conditional probability of column success over $W_2$ is at
+least $1/10$. Indeed the first samples having no row witness
+cost $o(1)$, leaving at least $1/5-o(1)$ joint probability.
+Fix one such group, its selected row $x$ and its matching $C$
+before drawing a fresh $W_2$. Every successful
+$y$ now hits all edges of $C$, including those in $I$ and
+those hit by fixed ones.
+
+\paragraph{Avoiding the newly fixed vertices.}
+For each successful $W_2$ select such a column $y$. Use its
+column group at the child for $C$ and the labeling by $y$
+on the vertices of $C$. Denote the fixed set by $T'$ and
+the vertices of this set not labeled one by $D'$. The whole
+group hits $C$ on fixed ones. Also $D'$ is disjoint from
+$W_2$. For any row $x'$ of the chosen row group and column
+$y'$ of this column group, the child's scores satisfy
+\[
+                    f(x')\le f(x)\le g(y)\le g(y').
+\]
+They already avoid all strict descendants' exceptions.
+The remaining issue is that an edge of $x'\setminus C$
+could be internal to $D'$.
+
+Enlarge $W_2$ by including each old fixed one independently
+with probability $p$. This gives a product sample on all
+vertices outside $D$. This enlargement stays disjoint from
+$D'$ because the new fixed labels agree with $y$ and $y$
+still has every old fixed one. No condition on $W_2$ is
+imposed in forming this sample. On failure of column selection
+we simply use no forbidden edges.
+
+In the edge universe excluding $B_D$ assign each edge to one
+of its endpoints outside $D$. Forbid edges in this universe
+internal to $D'$ on column success. Each vertex has at most
+$t$ assigned forbidden edges and the assigned vertices avoid
+the enlarged sample. Apply Lemma~\ref{lem:edge-couple} with
+that sample and $q'=C_0\log(2N^2)/R_2$ for a sufficiently
+large absolute $C_0$. We have $q't/p=O(R^{-17a}\log^2 N)=o(1)$.
+This gives a product sample $U'$ of edges of rate $q'$.
+
+The $R_2$-spread residual law of the chosen row group is
+supported on this edge universe. With probability at least
+$0.95$ the sample $U'$ contains all edges outside $C$ of
+some row of the group, by the posterior sampling bound in
+the proof of Theorem~\ref{thm:shatterpower}. Indeed the
+expected loss there is at most $1/31+1/63<0.05$. Hence this
+happens together with column success with probability at
+least $0.05$. Fix successful data, including the enlarged
+sample and the choice of column group, for which the conditional
+probability of row success is at least $0.04$. Draw $U'$
+conditionally on these data and row success, selecting one
+contained residual matching and its row. By
+Lemma~\ref{lem:edge-couple} the probability its residual
+contains any prescribed $l\ge1$ edges is at most
+\[
+                        25(q'/p)^l\le R_3^{-l}
+\]
+since $25q'R_3/p=O(R^{-a}\log N)=o(1)$.
+The new residuals avoid every edge inside $D'$
+since those inside $D$ were already excluded and all others
+were forbidden. We have restored all requirements with common
+matching $C$ and the new column law. Each step goes to a child
+of the current node. Finiteness and acyclicity contradict the
+impossibility of a leaf.
+\end{proof}
+
+
+\paragraph{Why the two selections are in this order.}
+In Lemma~\ref{lem:edge-couple} the product law of $U$ holds
+before conditioning on success of the column choice. It can
+fail afterward. For example take five vertices in a cycle,
+assign each edge to its preceding vertex and use $p=q=1/2$.
+Forbid each edge whose assigned vertex is outside $W$.
+When edges are identified with their assigned vertices,
+$U\subseteq W$ and equality of the marginal probabilities
+forces $U=W$ almost surely. The probability of containing
+at least one of the five single-edge matchings is $31/32$.
+Given that $W$ misses the first three vertices it falls to
+$3/4$. The proof above first obtains joint success by a union
+bound and uses conditional spread only after fixing the data.
+
+
+\section{Scope and verification}
+The circuit bounds concern deterministic monotone computation
+with binary gates. The lifting results require polynomial
+relations between the number of tables and their width.
+For growing alphabets the permitted exponent depends on the
+chosen loss in the lower bound. The results leave the
+complexity of unrestricted circuits open.
+
+The proofs are written mathematical arguments. The accompanying
+programs check small cases of the scored families, posterior
+identities, rectangle moves, clique reduction and matching samples.
+The Lean file verifies local implications for monotone gates and
+the two score readings, the comparisons after a median split, the
+mixture identity and density bounds in Lemma~\ref{lem:edge-couple}
+and a numerical union bound. The existence of the supporting
+sets, probabilistic constructions, DAG arguments and circuit
+bounds are outside this formalization.
+
+This preprint has not been peer reviewed. William Bergamo set
+the research direction, designed and refined the prompts,
+redirected the investigations and requested independent
+challenges and improvements. OpenAI Astra produced the
+mathematical arguments, most of the text and the code under
+his direction.
+\begin{thebibliography}{99}
+\bibitem{AlonBoppana} Noga Alon and Ravi B. Boppana.
+\href{https://doi.org/10.1007/BF02579196}{The monotone circuit complexity
+of Boolean functions}. \emph{Combinatorica} 7 (1987), 1--22.
+\bibitem{Online} Bruno Bauwens and Marius Zimand.
+\href{https://arxiv.org/abs/2204.01936}{Online matching games
+in bipartite expanders: Hall-type results and applications to
+non-blocking connectors}. See Appendix A.
+
+\bibitem{BeameKoroth} Paul Beame and Sajin Koroth.
+\href{https://arxiv.org/abs/2211.17211}{On Disperser/Lifting
+Properties of the Index and Inner-Product Functions}. ITCS 2023.
+See Conjecture 1.1 and Theorem 1.2 in the linked version.
+
+\bibitem{BlasMeier} Jaros{\l}aw B{\l}asiok and Linus Meierh\"ofer.
+\href{https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.CCC.2025.4}{Hardness
+of Clique Approximation for Monotone Circuits}. CCC 2025.
+
+\bibitem{CGRSS} Bruno Pasqualotto Cavalar, Mika G\"o\"os,
+Artur Riazanov, Anastasia Sofronova and Dmitry Sokolov.
+\href{https://eccc.weizmann.ac.il/report/2025/102/}{Monotone
+Circuit Complexity of Matching}. ECCC TR25-102, revision 1,
+2025.
+
+\bibitem{ColorLift} Susanna de Rezende and Marc Vinyals.
+\href{https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.CCC.2025.36}{Lifting
+with Colourful Sunflowers}. CCC 2025. See also the
+\href{https://derezende.github.io/index_files/colourful-sunflowers.pdf}{authors'
+version}, Claim 2.5 and Lemma 3.1.
+
+\bibitem{GGKS} Ankit Garg, Mika G\"o\"os, Pritish Kamath
+and Dmitry Sokolov.
+\href{https://theoryofcomputing.org/articles/v016a013/}{Monotone
+Circuit Lower Bounds from Resolution}. \emph{Theory of Computing}
+16 (2020).
+
+\bibitem{LMMPZ} Shachar Lovett, Raghu Meka, Ian Mertz,
+Toniann Pitassi and Jiapeng Zhang.
+\href{https://iuuk.mff.cuni.cz/~iwmertz/papers/lmmpz22.lifting_with_sunflowers.pdf}{Lifting
+with Sunflowers}. See Section 4 of the linked version.
+
+\bibitem{MNWSZ} Elchanan Mossel, Jonathan Niles-Weed,
+Nike Sun and Ilias Zadik.
+\href{https://doi.org/10.1002/rsa.70008}{A Bayesian Proof of
+the Spread Lemma}. \emph{Random Structures \& Algorithms},
+2025.
+
+\bibitem{RaoMatch} Anup Rao.
+\href{https://eccc.weizmann.ac.il/report/2026/129/}{Monotone
+circuit lower bounds from spread matchings}. ECCC TR26-129,
+revision 5, September 2026.
+
+
+\bibitem{Claude} Claude.
+\href{https://github.com/anthropics/crypto-notes/blob/main/notes/000153-matching-monotone-exponential/matching-monotone-exponential.pdf}{Monotone Circuits for Perfect Matching Need Size
+$2^{\Omega(n)}$}. Research note 000153, December 2026.
+See Theorem~1.1, Corollary~5.1 and Section~6.
+\bibitem{Nunley} Joshua Nunley.
+\href{https://hexagonmath.org/pdf/2612.04373v1}{Monotone clique circuits, oracle wires and limited negations}.
+Hexagon 2612.04373v1, December 2026.
+\bibitem{DepthThree} napthats.
+\href{https://doi.org/10.5281/zenodo.25680907}{Depth-three Boolean formulas
+versus monotone real circuits}. December 2026. See the accompanying
+\href{https://github.com/napthats/depth-three-vs-monotone/blob/main/paper/Lifting.md}{written lifting theorem}.
+\end{thebibliography}
+\end{document}

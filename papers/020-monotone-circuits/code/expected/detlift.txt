@@ -1,0 +1,4 @@
+posterior: all 16 masks, 16 subset bounds, averaging and tag coverage verified
+joint law *after* intersection differs, total variation = 257247576034174244843699/1313761128010144195820625
+parity: exact projected entropies and conditional information verified for k=2,...,7
+parameters: all power gaps verified on 19701 exact rational pairs
