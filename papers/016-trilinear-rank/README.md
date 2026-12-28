@@ -4,11 +4,11 @@
 
 Study 016 · Version 2 · 28 December 2026 · Research preprint · No peer review
 
-[Paper](paper.pdf) · [alphaXiv v1](https://www.alphaxiv.org/abs/2612.trilinear-slice-rank-finite-fields) · [DOI](https://doi.org/10.83249/ckwg-kv44) · [Hexagon v1](https://hexagonmath.org/2612.09766v1) · [LaTeX](paper.tex) · [Prior work](PRIOR-WORK.md) · [Full Lean proof](lean/README.md) · [Finite checks](code/check.py) · [BibTeX](CITATION.bib)
+[Paper](paper.pdf) · [alphaXiv v2](https://www.alphaxiv.org/abs/2612.trilinear-slice-rank-finite-fieldsv2) · [DOI](https://doi.org/10.83249/ckwg-kv44) · [Hexagon v2](https://hexagonmath.org/2612.09766v2) · [LaTeX](paper.tex) · [Prior work](PRIOR-WORK.md) · [Full Lean proof](lean/README.md) · [Finite checks](code/check.py) · [BibTeX](CITATION.bib)
 
 **What changed in version 2?** All seven numbered results now have Lean proofs. I also rewrote the equality argument in Section 3.2. Starting with equality at a single point, repeatedly squaring that point reveals the smallest positive matrix rank and how often it occurs. The cost bound then forces those matrices to occupy disjoint blocks. The theorem statements and constants are unchanged.
 
-The manuscript and proofs here are version 2. The alphaXiv page, [DOI](https://doi.org/10.83249/ckwg-kv44) and Hexagon record refer to version 1. The [BibTeX file](CITATION.bib) has a separate entry for each version.
+To cite the current paper, use the [DOI](https://doi.org/10.83249/ckwg-kv44) and specify version 2. The [BibTeX file](CITATION.bib) has separate entries for both versions. The original paper remains available on [alphaXiv v1](https://www.alphaxiv.org/abs/2612.trilinear-slice-rank-finite-fieldsv1) and [Hexagon v1](https://hexagonmath.org/2612.09766v1).
 
 ## How much can three zeros tell us?
 
