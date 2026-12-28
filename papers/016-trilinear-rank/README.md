@@ -4,7 +4,9 @@
 
 Study 016 · 28 December 2026 · Research preprint · No peer review · Partial Lean verification
 
-[Paper](paper.pdf) · [LaTeX](paper.tex) · [Prior work](PRIOR-WORK.md) · [Lean](lean/README.md) · [Finite checks](code/check.py) · [BibTeX](CITATION.bib)
+[Paper](paper.pdf) · [alphaXiv](https://www.alphaxiv.org/abs/2612.trilinear-slice-rank-finite-fields) · [DOI 10.83249/ckwg-kv44](https://doi.org/10.83249/ckwg-kv44) · [LaTeX](paper.tex) · [Prior work](PRIOR-WORK.md) · [Lean](lean/README.md) · [Finite checks](code/check.py) · [BibTeX](CITATION.bib)
+
+For version 1 please cite [DOI 10.83249/ckwg-kv44](https://doi.org/10.83249/ckwg-kv44).
 
 ## How much can three zeros tell us?
 

@@ -170,7 +170,8 @@ references:
         given-names: William
     year: 2026
     month: 12
-    url: "https://github.com/bugduino/astra-papers/tree/main/papers/016-trilinear-rank"
+    doi: "10.83249/ckwg-kv44"
+    url: "https://www.alphaxiv.org/abs/2612.trilinear-slice-rank-finite-fields"
     notes: "Astra Papers, study 016. Research preprint, version 1 dated 28 December 2026. Partial Lean verification. No peer review."
     filename: "papers/016-trilinear-rank/paper.pdf"
   - type: unpublished
@@ -180,6 +181,7 @@ references:
         given-names: William
     year: 2026
     month: 12
-    url: "https://github.com/bugduino/astra-papers/tree/main/papers/017-weighted-sat-treewidth"
+    doi: "10.83249/yzyv-s774"
+    url: "https://www.alphaxiv.org/abs/2612.weighted-sat-gate-counts-treewidth"
     notes: "Astra Papers, study 017. Research preprint, version 1 dated 28 December 2026. Partial Lean verification. No peer review."
     filename: "papers/017-weighted-sat-treewidth/paper.pdf"
