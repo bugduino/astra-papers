@@ -4,9 +4,9 @@
 
 Study 020 · 28 December 2026 · Version 2 · Research preprint · No peer review
 
-[Paper](paper.pdf) · [alphaXiv v1](https://www.alphaxiv.org/abs/2612.monotone-circuits-clique-matchingv1) · [DOI](https://doi.org/10.83249/4haa-t993) · [Hexagon v1](https://hexagonmath.org/2612.10415v1) · [LaTeX](paper.tex) · [Prior work](PRIOR-WORK.md) · [Full Lean proofs of main results](lean/README.md) · [Finite checks](code/README.md) · [BibTeX](CITATION.bib)
+[Paper](paper.pdf) · [alphaXiv v2](https://www.alphaxiv.org/abs/2612.monotone-circuits-clique-matchingv2) · [DOI](https://doi.org/10.83249/4haa-t993) · [Hexagon v2](https://hexagonmath.org/2612.10415v2) · [LaTeX](paper.tex) · [Prior work](PRIOR-WORK.md) · [Full Lean proofs of main results](lean/README.md) · [Finite checks](code/README.md) · [BibTeX](CITATION.bib)
 
-The manuscript and formal proofs here are version 2. The external links and DOI above refer to version 1.
+To cite the current paper, use the [DOI](https://doi.org/10.83249/4haa-t993) and specify version 2. The [BibTeX file](CITATION.bib) has separate entries for both versions. The original paper remains available on [alphaXiv v1](https://www.alphaxiv.org/abs/2612.monotone-circuits-clique-matchingv1) and [Hexagon v1](https://hexagonmath.org/2612.10415v1).
 
 ## How much does it help to leave a gap?
 
