@@ -2,11 +2,11 @@
 
 **William Bergamo** · Independent Researcher
 
-Study 020 · 28 December 2026 · Research preprint · No peer review · Partial Lean verification
+Study 020 · 28 December 2026 · Version 2 · Research preprint · No peer review
 
-[Paper](paper.pdf) · [alphaXiv](https://www.alphaxiv.org/abs/2612.monotone-circuits-clique-matching) · [DOI](https://doi.org/10.83249/4haa-t993) · [Hexagon v1](https://hexagonmath.org/2612.10415v1) · [LaTeX](paper.tex) · [Prior work](PRIOR-WORK.md) · [Lean](lean/README.md) · [Finite checks](code/README.md) · [BibTeX](CITATION.bib)
+[Paper](paper.pdf) · [alphaXiv v1](https://www.alphaxiv.org/abs/2612.monotone-circuits-clique-matchingv1) · [DOI](https://doi.org/10.83249/4haa-t993) · [Hexagon v1](https://hexagonmath.org/2612.10415v1) · [LaTeX](paper.tex) · [Prior work](PRIOR-WORK.md) · [Full Lean proofs of main results](lean/README.md) · [Finite checks](code/README.md) · [BibTeX](CITATION.bib)
 
-To cite version 1, use the [DOI](https://doi.org/10.83249/4haa-t993).
+The manuscript and formal proofs here are version 2. The external links and DOI above refer to version 1.
 
 ## How much does it help to leave a gap?
 
@@ -36,6 +36,10 @@ The results concern monotone circuits. They give no lower bound for unrestricted
 
 ## Verification and authorship
 
-The main theorems have written proofs. Lean checks seven local statements about gate comparisons, score inequalities, a median split, densities and a union bound. Eleven Python scripts check finite examples. See the [scope of the Lean proofs](lean/README.md) for what each one covers. To build the [paper](paper.pdf), run pdfLaTeX on [paper.tex](paper.tex) three times.
+Version 2 keeps the circuit bounds unchanged. Lean 4 now proves every theorem, Proposition 2.1 and Corollary 9.2, from the sampling constructions through the two circuit bounds. The matching proof includes the full graph promise. The clique proof takes the minimum over circuits on simple graphs and covers both Boolean and real gates.
+
+The [proof guide](lean/README.md) maps the numbered statements to Lean. The restoration proof in Lemma 6.7 uses a different schedule after the first step. For Lemma 7.2 the sharp query estimate is formalized with stronger starting assumptions and a spread law on the available rows. The uniform subset assertion has a written proof. The main lifting theorems use a separate, fully formalized argument with a weaker cost estimate.
+
+Eleven Python scripts check finite examples. To build the [paper](paper.pdf), run pdfLaTeX on [paper.tex](paper.tex) three times.
 
 I set the research direction, designed and refined the prompts, redirected the investigations and requested independent challenges and improvements. OpenAI Astra produced the mathematical arguments, most of the text and the code under my direction. This preprint has not been peer reviewed.

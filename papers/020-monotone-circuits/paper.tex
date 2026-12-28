@@ -11,11 +11,11 @@
 \definecolor{link}{HTML}{006660}
 \hypersetup{colorlinks=true,urlcolor=link,linkcolor=link,citecolor=link,
  pdftitle={Monotone circuits for clique and approximate matching},pdfauthor={William Bergamo},
- pdfsubject={Astra Papers 020. Research preprint. Partial Lean verification. No peer review.}}
+ pdfsubject={Astra Papers 020. Research preprint. Lean proofs of the main results. No peer review.}}
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[L]{\small\color{ink}Clique and approximate matching}
 \fancyhead[R]{\small\color{ink}William Bergamo}
-\fancyfoot[L]{\small\color{ink}Astra Papers \enspace / \enspace 020\enspace / \enspace Preprint v1}
+\fancyfoot[L]{\small\color{ink}Astra Papers \enspace / \enspace 020\enspace / \enspace Preprint v2}
 \fancyfoot[R]{\small\thepage}
 \renewcommand{\headrulewidth}{0.25pt}
 \newtheorem{theorem}{Theorem}[section]
@@ -46,7 +46,7 @@
   {\large William Bergamo\par}
   {\small\itshape Independent Researcher\par}
   \vspace{2mm}
-  {\small 28 December 2026 \quad / \quad Version 1\par}
+  {\small 28 December 2026 \quad / \quad Version 2\par}
 \end{center}
 \begin{abstract}
 We study deterministic circuits with arbitrary coordinatewise
@@ -56,12 +56,14 @@ $k$-clique from $c$-colorable graphs has binary logarithm
 $\log k+(c+1)\log(N/k)+o((c+1)\log(N/k))$.
 For clique itself this gives the leading exponent of enumeration.
 On bipartite graphs with $n$ vertices on each side, distinguishing
-perfect matchings from matching number below $\gamma n$, for any
+graphs containing a perfect matching from graphs with matching
+number below $\gamma n$, for any
 fixed $0<\gamma<1$, requires at least $2^{n^{1-\eta}}$ gates for
 every fixed $\eta>0$ and all sufficiently large $n$. We prove an
 index lifting theorem for comparison DAGs at every fixed polynomial
 width. For matching we use a direct argument in which a random
 vertex sample only needs to succeed with constant probability.
+Lean 4 proofs cover both circuit bounds and the lifting theorems.
 \end{abstract}
 
 \section{What does monotonicity cost?}
@@ -239,7 +241,7 @@ indicated otherwise logarithms are to base two.
 
 \begin{lemma}\label{lem:spread-frag}
 Let $\pi$ be an $R$-spread probability distribution on subsets of $V$.
-For $1\le L<N$, suppose that $W$ has the product law of density
+For an integer $1\le L<N$, suppose that $W$ has the product law of density
 $s/2$, where $sR\ge C\log_2(2N)$ with a sufficiently large
 absolute constant $C$ and $0<s<1$. Except with probability
 at most $2^{-L}$, there exists an $R$-spread subprobability
@@ -2407,6 +2409,13 @@ for the output word and the entries of the column. A query
 asks for one symbol. The definitions of width, depth and the
 communication tasks are otherwise unchanged.
 
+For earlier multicolor simulation statements, see Roughgarden
+and Weinstein~\cite[Theorem 5.5]{RW} and Song~\cite[Section 4]{Song}.
+For Boolean-valued functions Song proves the depth lower bound
+with coefficient $1/100$ when $n,b\le m^{1/1000}$. Here $n$ can
+be any fixed polynomial in $m$. We choose the alphabet exponent
+after fixing this polynomial and the desired loss in both bounds.
+
 \begin{theorem}\label{thm:alphaindex}
 For every fixed $d\ge1$ and $\varepsilon>0$ there is a constant
 $\tau>0$ such that for all large $m$, all $1\le n\le m^d$ and
@@ -2809,7 +2818,7 @@ size below $q$. This gives $\exp(\Omega_\gamma(\sqrt n))$ for
 each fixed gap here. The exact Boolean lower bound of
 \cite{Claude} has a linear exponent, but its cut negatives can
 have matching number $n-1$.
-His examples show a difficulty in simply asking for stronger
+Rao's examples show a difficulty in simply asking for stronger
 error bounds. A uniform edge of a complete $s$-by-$s$ subgraph
 is $s^2$-spread. A random constant-density vertex set can miss
 the entire subgraph with probability $\exp(-O(s))$. To use
@@ -3011,9 +3020,10 @@ Section~\ref{sec:indexdag}. Here a large number of forbidden
 edges can arise even when few vertices have been fixed.
 
 \begin{lemma}\label{lem:match-rows}
-For any row set $X$ and score $f$, except on a set of rows
-of mass at most $2^{-k}$ in $X$, every $x$ has the following
-property. For every set $D$ of at most $t$ vertices write
+For any row set $X$ and score $f$, every $x\in X$ outside
+an exceptional set has the following property. The exceptional
+set has mass at most $2^{-k}$ under the original row law,
+before conditioning on $X$. For every set $D$ of at most $t$ vertices write
 $B_D$ for the edges inside $D$. With probability at least
 $0.9$ over a product sample $U$ of rate $q$ on
 $\mathcal E\setminus B_D$ there is a group of rows in $X$
@@ -3281,15 +3291,30 @@ For growing alphabets the permitted exponent depends on the
 chosen loss in the lower bound. The results leave the
 complexity of unrestricted circuits open.
 
-The proofs are written mathematical arguments. The accompanying
-programs check small cases of the scored families, posterior
-identities, rectangle moves, clique reduction and matching samples.
-The Lean file verifies local implications for monotone gates and
-the two score readings, the comparisons after a median split, the
-mixture identity and density bounds in Lemma~\ref{lem:edge-couple}
-and a numerical union bound. The existence of the supporting
-sets, probabilistic constructions, DAG arguments and circuit
-bounds are outside this formalization.
+\paragraph{What Lean checks.}
+The \href{https://github.com/bugduino/astra-papers/tree/main/papers/020-monotone-circuits/lean}{Lean 4 project and proof guide}
+give proofs of every theorem, Proposition~\ref{prop:small} and
+Corollary~\ref{cor:perfectnear}. In particular the clique
+statement concerns the minimum over circuits on simple graphs.
+The error bound holds simultaneously for the allowed $k,c$
+once $N$ is large enough. For matching the proof covers all
+graphs in the promise, as well as the restricted tests by
+permutations and vertex covers. The formal proofs construct
+the sampling laws and derive both lifting bounds.
+
+\paragraph{How the proofs differ.}
+Lean sometimes proves the same conclusion by a different route.
+For Lemma~\ref{lem:full-restore} it groups parts by exact size,
+uses the same first length $L_1$ and obtains the same orders
+of cost with different later lengths and entropy levels.
+For Lemma~\ref{lem:dag-switch} the separate calculation of the
+sharper query cost uses a stronger initial projection bound
+on a grid and returns a spread law supported on the available
+rows. The uniform subset assertion in that lemma remains a
+written argument. The lifting theorems use a separately proved
+switch with a weaker cost estimate that suffices for their
+conclusions. The proof guide identifies these differences by
+statement. The accompanying programs check small examples.
 
 This preprint has not been peer reviewed. William Bergamo set
 the research direction, designed and refined the prompts,
@@ -3349,6 +3374,15 @@ the Spread Lemma}. \emph{Random Structures \& Algorithms},
 circuit lower bounds from spread matchings}. ECCC TR26-129,
 revision 5, September 2026.
 
+
+\bibitem{RW} Tim Roughgarden and Omri Weinstein.
+\href{https://eccc.weizmann.ac.il/report/2016/055/}{On the
+Communication Complexity of Approximate Fixed Points}. FOCS 2016.
+See Theorem 5.5 of the full version.
+
+\bibitem{Song} Zhao Song.
+\href{https://arxiv.org/abs/2608.01812}{Alphabet-Preserving
+Lifting for the Log-Rank Conjecture}. 2026.
 
 \bibitem{Claude} Claude.
 \href{https://github.com/anthropics/crypto-notes/blob/main/notes/000153-matching-monotone-exponential/matching-monotone-exponential.pdf}{Monotone Circuits for Perfect Matching Need Size

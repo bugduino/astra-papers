@@ -224,7 +224,16 @@ references:
         given-names: William
     year: 2026
     month: 12
-    doi: "10.83249/4haa-t993"
-    url: "https://www.alphaxiv.org/abs/2612.monotone-circuits-clique-matching"
-    notes: "Astra Papers, study 020. Research preprint, version 1 dated 28 December 2026. Partial Lean verification. No peer review."
+    url: "https://github.com/bugduino/astra-papers/tree/main/papers/020-monotone-circuits"
+    notes: "Astra Papers, study 020. Research preprint, version 2 dated 28 December 2026. Lean proofs of all theorems, the proposition and the corollary. See the proof guide for the scope of the supporting lemmas. No peer review."
     filename: "papers/020-monotone-circuits/paper.pdf"
+  - type: unpublished
+    title: "Monotone circuits for clique and approximate matching"
+    authors:
+      - family-names: Bergamo
+        given-names: William
+    year: 2026
+    month: 12
+    doi: "10.83249/4haa-t993"
+    url: "https://www.alphaxiv.org/abs/2612.monotone-circuits-clique-matchingv1"
+    notes: "Astra Papers, study 020. Research preprint, version 1 dated 28 December 2026. Partial Lean verification. No peer review."

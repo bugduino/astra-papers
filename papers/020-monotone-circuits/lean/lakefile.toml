@@ -1,5 +1,5 @@
 name = "monotoneComparisons"
-defaultTargets = ["Triangle"]
+defaultTargets = ["Monotone"]
 
 [[require]]
 name = "mathlib"
@@ -7,4 +7,682 @@ git = "https://github.com/leanprover-community/mathlib4"
 rev = "c44e0c8ee63ca166450922a373c7409c5d26b00b"
 
 [[lean_lib]]
+name = "AvoidVertices"
+
+[[lean_lib]]
+name = "Circuit"
+
+[[lean_lib]]
+name = "CliqueLift"
+
+[[lean_lib]]
+name = "CliqueLimit"
+
+[[lean_lib]]
+name = "CliqueMain"
+
+[[lean_lib]]
+name = "Columns"
+
+[[lean_lib]]
+name = "Dag"
+
+[[lean_lib]]
+name = "DepthArithmetic"
+
+[[lean_lib]]
+name = "DepthBridge"
+
+[[lean_lib]]
+name = "DepthBudget"
+
+[[lean_lib]]
+name = "DepthCascade"
+
+[[lean_lib]]
+name = "DepthCut"
+
+[[lean_lib]]
+name = "DepthFirst"
+
+[[lean_lib]]
+name = "DepthFlow"
+
+[[lean_lib]]
+name = "DepthFrame"
+
+[[lean_lib]]
+name = "DepthFromFrame"
+
+[[lean_lib]]
+name = "DepthGroups"
+
+[[lean_lib]]
+name = "DepthLast"
+
+[[lean_lib]]
+name = "DepthLevels"
+
+[[lean_lib]]
+name = "DepthMasks"
+
+[[lean_lib]]
+name = "DepthMax"
+
+[[lean_lib]]
+name = "DepthPick"
+
+[[lean_lib]]
+name = "DepthPlan"
+
+[[lean_lib]]
+name = "DepthPosterior"
+
+[[lean_lib]]
+name = "DepthProtocol"
+
+[[lean_lib]]
+name = "DepthRates"
+
+[[lean_lib]]
+name = "DepthRestore"
+
+[[lean_lib]]
+name = "DepthReverse"
+
+[[lean_lib]]
+name = "DepthRoute"
+
+[[lean_lib]]
+name = "DepthSample"
+
+[[lean_lib]]
+name = "DepthSeed"
+
+[[lean_lib]]
+name = "DepthSimulation"
+
+[[lean_lib]]
+name = "DepthSplit"
+
+[[lean_lib]]
+name = "DepthStart"
+
+[[lean_lib]]
+name = "DepthSwitch"
+
+[[lean_lib]]
+name = "DepthSwitchSharp"
+
+[[lean_lib]]
+name = "DepthTags"
+
+[[lean_lib]]
+name = "DepthThin"
+
+[[lean_lib]]
+name = "DepthTransport"
+
+[[lean_lib]]
+name = "DirectAsymptotic"
+
+[[lean_lib]]
+name = "DirectBound"
+
+[[lean_lib]]
+name = "DirectColors"
+
+[[lean_lib]]
+name = "DirectCompile"
+
+[[lean_lib]]
+name = "DirectCompress"
+
+[[lean_lib]]
+name = "DirectDAG"
+
+[[lean_lib]]
+name = "DirectDelete"
+
+[[lean_lib]]
+name = "DirectGraphs"
+
+[[lean_lib]]
+name = "DirectLoss"
+
+[[lean_lib]]
+name = "DirectMain"
+
+[[lean_lib]]
+name = "DirectMinimum"
+
+[[lean_lib]]
+name = "DirectPartition"
+
+[[lean_lib]]
+name = "DirectProfile"
+
+[[lean_lib]]
+name = "DirectSharp"
+
+[[lean_lib]]
+name = "DirectUpper"
+
+[[lean_lib]]
+name = "EdgeKernel"
+
+[[lean_lib]]
+name = "EdgeStep"
+
+[[lean_lib]]
+name = "Exclusion"
+
+[[lean_lib]]
+name = "FragAdaptive"
+
+[[lean_lib]]
+name = "FragAdaptiveUniform"
+
+[[lean_lib]]
+name = "FragAgreements"
+
+[[lean_lib]]
+name = "FragAlign"
+
+[[lean_lib]]
+name = "FragAlphabet"
+
+[[lean_lib]]
+name = "FragAvoid"
+
+[[lean_lib]]
+name = "FragBasic"
+
+[[lean_lib]]
+name = "FragBranch"
+
+[[lean_lib]]
+name = "FragBranchCost"
+
+[[lean_lib]]
+name = "FragConditional"
+
+[[lean_lib]]
+name = "FragConvolve"
+
+[[lean_lib]]
+name = "FragCopies"
+
+[[lean_lib]]
+name = "FragCore"
+
+[[lean_lib]]
+name = "FragCoreFinite"
+
+[[lean_lib]]
+name = "FragCoreMix"
+
+[[lean_lib]]
+name = "FragCorePiece"
+
+[[lean_lib]]
+name = "FragCoreScale"
+
+[[lean_lib]]
+name = "FragDelete"
+
+[[lean_lib]]
+name = "FragEnergy"
+
+[[lean_lib]]
+name = "FragEvent"
+
+[[lean_lib]]
+name = "FragFixed"
+
+[[lean_lib]]
+name = "FragFlow"
+
+[[lean_lib]]
+name = "FragGroup"
+
+[[lean_lib]]
+name = "FragHolder"
+
+[[lean_lib]]
+name = "FragIterate"
+
+[[lean_lib]]
+name = "FragLetterBlocks"
+
+[[lean_lib]]
+name = "FragLetters"
+
+[[lean_lib]]
+name = "FragLight"
+
+[[lean_lib]]
+name = "FragLocal"
+
+[[lean_lib]]
+name = "FragMask"
+
+[[lean_lib]]
+name = "FragMaskPost"
+
+[[lean_lib]]
+name = "FragMatching"
+
+[[lean_lib]]
+name = "FragMix"
+
+[[lean_lib]]
+name = "FragMixed"
+
+[[lean_lib]]
+name = "FragMixedBill"
+
+[[lean_lib]]
+name = "FragMixedColor"
+
+[[lean_lib]]
+name = "FragMixedCost"
+
+[[lean_lib]]
+name = "FragMixedDecode"
+
+[[lean_lib]]
+name = "FragMixedMin"
+
+[[lean_lib]]
+name = "FragMoving"
+
+[[lean_lib]]
+name = "FragPost"
+
+[[lean_lib]]
+name = "FragPosterior"
+
+[[lean_lib]]
+name = "FragProjection"
+
+[[lean_lib]]
+name = "FragProtect"
+
+[[lean_lib]]
+name = "FragQuery"
+
+[[lean_lib]]
+name = "FragRegions"
+
+[[lean_lib]]
+name = "FragRepair"
+
+[[lean_lib]]
+name = "FragRestore"
+
+[[lean_lib]]
+name = "FragRetained"
+
+[[lean_lib]]
+name = "FragReveal"
+
+[[lean_lib]]
+name = "FragRound"
+
+[[lean_lib]]
+name = "FragRows"
+
+[[lean_lib]]
+name = "FragShatter"
+
+[[lean_lib]]
+name = "FragShrink"
+
+[[lean_lib]]
+name = "FragShrinkMask"
+
+[[lean_lib]]
+name = "FragSmall"
+
+[[lean_lib]]
+name = "FragSpread"
+
+[[lean_lib]]
+name = "FragStudy"
+
+[[lean_lib]]
+name = "FragTags"
+
+[[lean_lib]]
+name = "FragTests"
+
+[[lean_lib]]
+name = "FragThin"
+
+[[lean_lib]]
+name = "FragThinCost"
+
+[[lean_lib]]
+name = "FragThresholds"
+
+[[lean_lib]]
+name = "FragTrials"
+
+[[lean_lib]]
+name = "FragTune"
+
+[[lean_lib]]
+name = "FragVariation"
+
+[[lean_lib]]
+name = "FragWeak"
+
+[[lean_lib]]
+name = "FragWeakBridge"
+
+[[lean_lib]]
+name = "GraphCount"
+
+[[lean_lib]]
+name = "IndexBudget"
+
+[[lean_lib]]
+name = "IndexColumns"
+
+[[lean_lib]]
+name = "IndexDepth"
+
+[[lean_lib]]
+name = "IndexFrame"
+
+[[lean_lib]]
+name = "IndexGame"
+
+[[lean_lib]]
+name = "IndexJoint"
+
+[[lean_lib]]
+name = "IndexLimit"
+
+[[lean_lib]]
+name = "IndexPick"
+
+[[lean_lib]]
+name = "IndexScale"
+
+[[lean_lib]]
+name = "IndexStep"
+
+[[lean_lib]]
+name = "IndexTransport"
+
+[[lean_lib]]
+name = "ListSample"
+
+[[lean_lib]]
+name = "Lists"
+
+[[lean_lib]]
+name = "MaskCost"
+
+[[lean_lib]]
+name = "MaskEnd"
+
+[[lean_lib]]
+name = "MaskFrames"
+
+[[lean_lib]]
+name = "MaskLayer"
+
+[[lean_lib]]
+name = "MaskLoss"
+
+[[lean_lib]]
+name = "MaskPlan"
+
+[[lean_lib]]
+name = "MaskPostCost"
+
+[[lean_lib]]
+name = "MaskScale"
+
+[[lean_lib]]
+name = "MatchBudgets"
+
+[[lean_lib]]
+name = "MatchGame"
+
+[[lean_lib]]
+name = "MatchScale"
+
+[[lean_lib]]
+name = "MatchSupply"
+
+[[lean_lib]]
+name = "Matching"
+
+[[lean_lib]]
+name = "MatchingLimit"
+
+[[lean_lib]]
+name = "MatchingMain"
+
+[[lean_lib]]
+name = "MatchingPromise"
+
+[[lean_lib]]
+name = "MeetColumns"
+
+[[lean_lib]]
+name = "PermSpread"
+
+[[lean_lib]]
+name = "Proposals"
+
+[[lean_lib]]
+name = "Rectangle"
+
+[[lean_lib]]
+name = "RowDag"
+
+[[lean_lib]]
+name = "RowExact"
+
+[[lean_lib]]
+name = "RowMatch"
+
+[[lean_lib]]
+name = "ScaleLimit"
+
+[[lean_lib]]
+name = "SelectResidual"
+
+[[lean_lib]]
+name = "SimplePromise"
+
+[[lean_lib]]
+name = "SparseAlphabet"
+
+[[lean_lib]]
+name = "SparseAvoid"
+
+[[lean_lib]]
+name = "SparseBadBlocks"
+
+[[lean_lib]]
+name = "SparseBlock"
+
+[[lean_lib]]
+name = "SparseBudget"
+
+[[lean_lib]]
+name = "SparseChannel"
+
+[[lean_lib]]
+name = "SparseCode"
+
+[[lean_lib]]
+name = "SparseCore"
+
+[[lean_lib]]
+name = "SparseCount"
+
+[[lean_lib]]
+name = "SparseCoupling"
+
+[[lean_lib]]
+name = "SparseDual"
+
+[[lean_lib]]
+name = "SparseEventually"
+
+[[lean_lib]]
+name = "SparseExponential"
+
+[[lean_lib]]
+name = "SparseFourier"
+
+[[lean_lib]]
+name = "SparseGap"
+
+[[lean_lib]]
+name = "SparseHalf"
+
+[[lean_lib]]
+name = "SparseIndex"
+
+[[lean_lib]]
+name = "SparseIndexCost"
+
+[[lean_lib]]
+name = "SparseIndexMass"
+
+[[lean_lib]]
+name = "SparseIndexState"
+
+[[lean_lib]]
+name = "SparseIndexStop"
+
+[[lean_lib]]
+name = "SparseIteration"
+
+[[lean_lib]]
+name = "SparseIterationStep"
+
+[[lean_lib]]
+name = "SparseLaw"
+
+[[lean_lib]]
+name = "SparseLower"
+
+[[lean_lib]]
+name = "SparseMain"
+
+[[lean_lib]]
+name = "SparseMoment"
+
+[[lean_lib]]
+name = "SparseMomentBase"
+
+[[lean_lib]]
+name = "SparseMomentScore"
+
+[[lean_lib]]
+name = "SparseMomentSplit"
+
+[[lean_lib]]
+name = "SparseOptimum"
+
+[[lean_lib]]
+name = "SparsePack"
+
+[[lean_lib]]
+name = "SparsePartition"
+
+[[lean_lib]]
+name = "SparsePlan"
+
+[[lean_lib]]
+name = "SparsePrefix"
+
+[[lean_lib]]
+name = "SparsePrice"
+
+[[lean_lib]]
+name = "SparseRare"
+
+[[lean_lib]]
+name = "SparseRatio"
+
+[[lean_lib]]
+name = "SparseRectangle"
+
+[[lean_lib]]
+name = "SparseRep"
+
+[[lean_lib]]
+name = "SparseRepBase"
+
+[[lean_lib]]
+name = "SparseResults"
+
+[[lean_lib]]
+name = "SparseSample"
+
+[[lean_lib]]
+name = "SparseScale"
+
+[[lean_lib]]
+name = "SparseSelect"
+
+[[lean_lib]]
+name = "SparseShare"
+
+[[lean_lib]]
+name = "SparseSharingCost"
+
+[[lean_lib]]
+name = "SparseSharp"
+
+[[lean_lib]]
+name = "SparseShatter"
+
+[[lean_lib]]
+name = "SparseSplice"
+
+[[lean_lib]]
+name = "SparseStep"
+
+[[lean_lib]]
+name = "SparseSubcube"
+
+[[lean_lib]]
+name = "SparseSupply"
+
+[[lean_lib]]
+name = "SparseThin"
+
+[[lean_lib]]
+name = "SparseThinning"
+
+[[lean_lib]]
+name = "SparseTilt"
+
+[[lean_lib]]
+name = "SparseTune"
+
+[[lean_lib]]
+name = "SparseUpper"
+
+[[lean_lib]]
 name = "Triangle"
+
+[[lean_lib]]
+name = "UnionCap"
+
+[[lean_lib]]
+name = "Width"
+
+[[lean_lib]]
+name = "Monotone"
