@@ -1,6 +1,6 @@
 # Study 015 version history
 
-The [alphaXiv record](https://www.alphaxiv.org/abs/2612.higher-moments-sign-rank-pattern-matrices) and [preferred DOI 10.83249/az2y-jv23](https://doi.org/10.83249/az2y-jv23) cover both versions. [Hexagon (latest public version)](https://hexagonmath.org/2612.09473).
+The [alphaXiv record](https://www.alphaxiv.org/abs/2612.higher-moments-sign-rank-pattern-matrices) and the preferred [DOI](https://doi.org/10.83249/az2y-jv23) cover both versions. [Hexagon (latest public version)](https://hexagonmath.org/2612.09473).
 
 ## Version 2 · 28 December 2026
 

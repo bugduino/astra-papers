@@ -4,9 +4,9 @@
 
 William Bergamo · Independent Researcher · 26 December 2026 · Version 1
 
-[Paper](paper.pdf) · [alphaXiv](https://www.alphaxiv.org/abs/2612.two-gate-counts-for-weighted-sat) · [DOI 10.83249/mh6j-4525](https://doi.org/10.83249/mh6j-4525) · [Hexagon v1](https://hexagonmath.org/2612.08531v1) · [LaTeX](paper.tex) · [Prior work](PRIOR-WORK.md) · [Lean coverage](lean/README.md) · [Python examples](code/verify.py) · [BibTeX](CITATION.bib)
+[Paper](paper.pdf) · [alphaXiv](https://www.alphaxiv.org/abs/2612.two-gate-counts-for-weighted-sat) · [DOI](https://doi.org/10.83249/mh6j-4525) · [Hexagon v1](https://hexagonmath.org/2612.08531v1) · [LaTeX](paper.tex) · [Prior work](PRIOR-WORK.md) · [Lean coverage](lean/README.md) · [Python examples](code/verify.py) · [BibTeX](CITATION.bib)
 
-For version 1 please cite [DOI 10.83249/mh6j-4525](https://doi.org/10.83249/mh6j-4525).
+To cite version 1, use the [DOI](https://doi.org/10.83249/mh6j-4525).
 
 ## What happens if additions are free?
 

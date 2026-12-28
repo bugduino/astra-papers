@@ -4,9 +4,9 @@
 
 Study 020 · 28 December 2026 · Research preprint · No peer review · Partial Lean verification
 
-[Paper](paper.pdf) · [alphaXiv](https://www.alphaxiv.org/abs/2612.monotone-circuits-clique-matching) · [DOI 10.83249/4haa-t993](https://doi.org/10.83249/4haa-t993) · [Hexagon v1](https://hexagonmath.org/2612.10415v1) · [LaTeX](paper.tex) · [Prior work](PRIOR-WORK.md) · [Lean](lean/README.md) · [Finite checks](code/README.md) · [BibTeX](CITATION.bib)
+[Paper](paper.pdf) · [alphaXiv](https://www.alphaxiv.org/abs/2612.monotone-circuits-clique-matching) · [DOI](https://doi.org/10.83249/4haa-t993) · [Hexagon v1](https://hexagonmath.org/2612.10415v1) · [LaTeX](paper.tex) · [Prior work](PRIOR-WORK.md) · [Lean](lean/README.md) · [Finite checks](code/README.md) · [BibTeX](CITATION.bib)
 
-For version 1 please cite [DOI 10.83249/4haa-t993](https://doi.org/10.83249/4haa-t993).
+To cite version 1, use the [DOI](https://doi.org/10.83249/4haa-t993).
 
 ## How much does it help to leave a gap?
 

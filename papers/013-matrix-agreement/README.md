@@ -2,11 +2,11 @@
 
 **William Bergamo** · Independent Researcher · Study 013 · Research preprint · Version 2 · 27 December 2026
 
-[Read the paper](paper.pdf) · [alphaXiv v1](https://www.alphaxiv.org/abs/2612.matrix-multiplication-partial-agreement) · [DOI 10.83249/prgh-zt92](https://doi.org/10.83249/prgh-zt92) · [Hexagon v1](https://hexagonmath.org/2612.08710v1) · [LaTeX](paper.tex) · [Prior work](PRIOR-WORK.md) · [Lean proofs of all numbered results](lean/README.md) · [Python checks](code/verify.py) · [BibTeX](CITATION.bib)
+[Read the paper](paper.pdf) · [alphaXiv v1](https://www.alphaxiv.org/abs/2612.matrix-multiplication-partial-agreement) · [DOI](https://doi.org/10.83249/prgh-zt92) · [Hexagon v1](https://hexagonmath.org/2612.08710v1) · [LaTeX](paper.tex) · [Prior work](PRIOR-WORK.md) · [Lean proofs of all numbered results](lean/README.md) · [Python checks](code/verify.py) · [BibTeX](CITATION.bib)
 
 **What changed in version 2?** The statements and constants of the main results are unchanged. The new Lean proofs cover both theorems, all three lemmas and all four corollaries. Section 5.4 now spells out the extension-field calculation and the one external input to that application.
 
-The GitHub manuscript and proofs are version 2. The alphaXiv and Hexagon links and [DOI 10.83249/prgh-zt92](https://doi.org/10.83249/prgh-zt92) refer to version 1, dated 26 December 2026. The [BibTeX file](CITATION.bib) has separate entries for the two versions.
+The GitHub manuscript and proofs are version 2. The alphaXiv and Hexagon links and the [DOI](https://doi.org/10.83249/prgh-zt92) refer to version 1, dated 26 December 2026. The [BibTeX file](CITATION.bib) has separate entries for the two versions.
 
 ## How short can the two lists be?
 

@@ -4,9 +4,9 @@
 
 Study 019 · 28 December 2026 · Research preprint · No peer review · Partial Lean verification
 
-[Paper](paper.pdf) · [alphaXiv](https://www.alphaxiv.org/abs/2612.lossless-rank-extractors-finite-fields) · [DOI 10.83249/vz8r-f529](https://doi.org/10.83249/vz8r-f529) · [Hexagon v1](https://hexagonmath.org/2612.10411v1) · [LaTeX](paper.tex) · [Prior work](PRIOR-WORK.md) · [Lean](lean/README.md) · [Finite checks](code/README.md) · [BibTeX](CITATION.bib)
+[Paper](paper.pdf) · [alphaXiv](https://www.alphaxiv.org/abs/2612.lossless-rank-extractors-finite-fields) · [DOI](https://doi.org/10.83249/vz8r-f529) · [Hexagon v1](https://hexagonmath.org/2612.10411v1) · [LaTeX](paper.tex) · [Prior work](PRIOR-WORK.md) · [Lean](lean/README.md) · [Finite checks](code/README.md) · [BibTeX](CITATION.bib)
 
-For version 1 please cite [DOI 10.83249/vz8r-f529](https://doi.org/10.83249/vz8r-f529).
+To cite version 1, use the [DOI](https://doi.org/10.83249/vz8r-f529).
 
 ## How often can you keep all the information?
 
