@@ -11,11 +11,11 @@
 \definecolor{link}{HTML}{006660}
 \hypersetup{colorlinks=true,urlcolor=link,linkcolor=link,citecolor=link,
  pdftitle={A sharp uniform bound for trilinear slice rank over finite fields},pdfauthor={William Bergamo},
- pdfsubject={Astra Papers 016. Research preprint. Partial Lean verification. No peer review.}}
+ pdfsubject={Astra Papers 016. Research preprint. Lean proofs of all numbered results. No peer review.}}
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[L]{\small\color{ink}Trilinear slice rank over finite fields}
 \fancyhead[R]{\small\color{ink}William Bergamo}
-\fancyfoot[L]{\small\color{ink}Astra Papers \enspace / \enspace 016\enspace / \enspace Preprint v1}
+\fancyfoot[L]{\small\color{ink}Astra Papers \enspace / \enspace 016\enspace / \enspace Preprint v2}
 \fancyfoot[R]{\small\thepage}
 \renewcommand{\headrulewidth}{0.25pt}
 \newtheorem{theorem}{Theorem}[section]
@@ -44,10 +44,10 @@
   {\large William Bergamo\par}
   {\small\itshape Independent Researcher\par}
   \vspace{2mm}
-  {\small 28 December 2026 \quad / \quad Version 1\par}
+  {\small 28 December 2026 \quad / \quad Version 2\par}
 \end{center}
 \begin{abstract}
-Let $T$ be a trilinear form over a finite field. We prove that its slice rank is at most its analytic rank divided by $\log_2(4/3)$. This constant is best possible uniformly over finite fields. Nonzero forms over fields larger than the binary field satisfy a strict inequality. The binary bound and its generating function proof are due to wswaq. We extend that argument by scaling the rank exponent by the logarithm of the field size and the relative cost of two slice directions. This gives bounds for arbitrary positive slice costs even when every separated linear factor must be a contraction of $T$. We characterize equality in the weighted moment bound and sharpen it for unequal remaining prices. A second argument gives one distribution of decompositions controlling all three expected counts.
+Let $T$ be a trilinear form over a finite field. We prove that its slice rank is at most its analytic rank divided by $\log_2(4/3)$. This constant is best possible uniformly over finite fields. Nonzero forms over fields larger than the binary field satisfy a strict inequality. The binary bound and its generating function proof are due to wswaq. We extend that argument by scaling the rank exponent by the logarithm of the field size and the relative cost of two slice directions. This gives bounds for arbitrary positive slice costs even when every separated linear factor must be a contraction of $T$. We characterize equality in the weighted moment bound and sharpen it for unequal remaining prices. A second argument gives one distribution of decompositions controlling all three expected counts. Lean~4 proofs cover all numbered results.
 \end{abstract}
 
 \section{How many slices can a large zero set hide?}
@@ -176,7 +176,7 @@ Here the factor $L$ matters a second time. Since $h(y)\ge1/2$,
 \]
 By continuity \eqref{eq:max} holds at zero too. Let $M$ be the maximum of $D$ on $[0,1]$. We have $M\ge D(1)=1$. At a maximizer the right side is at most $M+(M-1)$ because the multiplier lies in $[0,1]$. Thus $(M-1)^2\le0$. This proves Theorem~\ref{th:moment}.
 
-If $q>2$ and $0<x<1$, take any nonzero $A$ and $B=\lambda A$ for $\lambda\notin\{0,1\}$. In Lemma~\ref{lem:pair} the left side is $2\rho$ and the right side is $\rho$. This positive-probability event makes \eqref{eq:rec} strict. Since $D$ is everywhere at most one, \eqref{eq:max} now gives $D(x)<1$, proving the strict part of Theorem~\ref{th:uniform}. No dimension-independent gap for a fixed larger field follows from this argument.
+If $T\ne0$, $q>2$ and $0<x<1$, take any nonzero $A$ and $B=\lambda A$ for $\lambda\notin\{0,1\}$. In Lemma~\ref{lem:pair} the left side is $2\rho$ and the right side is $\rho$. This positive-probability event makes \eqref{eq:rec} strict. Since $D$ is everywhere at most one, \eqref{eq:max} now gives $D(x)<1$, proving the strict part of Theorem~\ref{th:uniform}. No dimension-independent gap for a fixed larger field follows from this argument.
 
 \section{Unequal costs and the equality cases}\label{sec:sharp}
 
@@ -215,20 +215,34 @@ For $T\ne0$ and $0<x<1$ equality in \eqref{eq:m} holds precisely when $q=2$, $b=
 \end{equation}
 \end{theorem}
 \begin{proof}
-Normalize $a=1$. Equality requires $q=2$ and $b=c$ by strictness above. Since the multiplier in \eqref{eq:max} is positive, equality at $x$ implies equality at $x^2$ and $y=2x/(1+x^2)$. Iterating the latter map gives distinct points tending to one. The two sides of \eqref{eq:m} are real analytic on $(0,\infty)$, so they agree identically there. Letting $x$ tend to zero gives $s=d$. Consequently
+Divide all prices by $a$, so that $a=1$ and the optimum is $s>0$. Strictness for larger fields and Proposition~\ref{prop:holder} force $q=2$ and $b=c$. We first recover the rank distribution from equality at a single point. We then use the cost of a decomposition to see why the matrices of smallest positive rank must occupy disjoint blocks.
+
+\smallskip\noindent\emph{Recovering the ranks.}
+If $D(x)=1$, then $D(x^2)=1$ by \eqref{eq:max}, since $D\le1$ and the multiplier is positive. Consequently equality holds along $z_n=x^{2^n}\to0$. Only the zero matrix contributes in the limit, giving $2^{-d}=2^{-s}$ and hence $s=d$. Multiplying \eqref{eq:m} at equality by $2^d$ gives
 \[
- \sum_{B\in\mathcal B}x^{b\,\rk B}=(1+x)^d .
+  \sum_{B\in\mathcal B} z_n^{b\,\rk B}=(1+z_n)^d.
 \]
-Distinct real powers in a finite sum are linearly independent, as one sees by successively dividing by the smallest power and taking the limit at zero. Thus the least positive rank is $k=1/b$, exactly $d$ matrices have that rank, and all ranks are multiples of $k$.
+Compare equal powers on the two sides. If the coefficients differed, divide the difference by the smallest power with a nonzero coefficient and let $n$ tend to infinity. The resulting limit would be nonzero. Thus the exponent one occurs exactly $d$ times on the left and no positive exponent is smaller. In particular $k=1/b$ is a positive integer and exactly $d$ matrices have minimum positive rank $k$.
 
-We show by induction on $d$ that the minimum matrices have directly summing column spaces and directly summing row spaces. For $d=1$ this is immediate. Fix a minimum matrix $A$. Equality in the average forces equality in every conditional estimate, since each summand was bounded above separately. In particular both projected forms attain their bounds at $x^2$, with normalized costs $d-1$. Indeed the two moment factors are positive and $0<t<1$, so any slack in lifting or either moment estimate would give strict inequality. By the preceding paragraph each projected matrix space has dimension $d-1$, with every rank divisible by $k$. Each projection on $\mathcal B$ therefore has kernel exactly $\langle A\rangle$.
+\smallskip\noindent\emph{Why the blocks are disjoint.}
+Suppose $\mathcal N\le\mathcal B$, $X\le V$ and $P\le W^*$ satisfy $B(X)\subseteq P$ for every $B\in\mathcal N$. Then $T$ vanishes on the product of the preimage of $\mathcal N$ in $U$, the space $X$, and the annihilator of $P$. The first space has codimension $d-\dim\mathcal N$. Expanding as in Section~\ref{sec:moment} gives
+\[
+  d=s\le d-\dim\mathcal N+\frac{\codim X+\dim P}{k},
+  \qquad k\dim\mathcal N\le\codim X+\dim P.
+\]
 
-Every other minimum matrix survives both projections with rank exactly $k$. Its column and row spaces therefore meet those of $A$ trivially. This holds for every pair of minima. The sum of any two distinct minima has rank $2k$, by directness on both sides. In particular no two of the other minima project to the same matrix, since their sum would equal $A$. Their $d-1$ images exhaust the projected minima. Apply induction in the column quotient to obtain directness of all column spaces modulo $\im A$ for the other minima, and in the row quotient for the row spaces. Together with the preserved dimensions this proves both direct sums in the original spaces. The $d$ matrices are independent and hence a basis. Choosing row and column bases on the disjoint blocks and first-input coordinates dual to the matrix coefficients gives \eqref{eq:block}.
+Take a maximal independent family $A_1,\ldots,A_t$ of rank-$k$ matrices in $\mathcal B$ and let $\mathcal N$ be its span. With $X=V$ and $P=\sum_i\im A_i$, the last inequality gives $\dim P\ge kt$. Each image has dimension $k$, so their sum is direct. With $X=\bigcap_i\ker A_i$ and $P=0$, it gives $\codim X\ge kt$. This is the rank of the map
+\[
+  V\longrightarrow\prod_{i=1}^t\im A_i,\qquad v\longmapsto (A_i v)_i .
+\]
+The target has dimension $kt$, so this map is onto. In particular a sum of any $j$ distinct $A_i$ has rank $jk$: we can prescribe the $j$ outputs independently and their images sum directly.
+
+Every minimum matrix lies in $\mathcal N$ by maximality. Over $\F_2$ it is a sum of distinct $A_i$, so it must be a single $A_i$. Hence $t=d$ and these matrices form a basis of $\mathcal B$. Use the coefficients of $B_u$ in that basis for the $u_i$. Choose a basis in each $\im A_i$ and take the coordinates of $A_i v$ for the $v_{i\ell}$. Evaluating those basis functionals on $w$ gives the $w_{i\ell}$. Each coordinate map is onto, the last by directness of the images. Completing the coordinate systems gives \eqref{eq:block}.
 
 Conversely, the displayed expansion uses $d$ admissible first-direction slices. In any decomposition with $m<d$ first-direction slices, restrict their factors to the $d$ displayed coordinates and kill them. Some vector in their common kernel has at least $d-m$ nonzero coordinates, by prescribing ones on a full-rank set of coordinates of that kernel. Evaluation there leaves rank at least $k(d-m)$, while each remaining slice has rank at most one. Thus $s=d$, even without admissibility. A uniform first input gives rank $k$ times the number of ones among $d$ independent bits. This gives exactly $Z(x)=h(x)^d$.
 \end{proof}
 
-Taking $k=1$ proves optimality across fields. Taking arbitrary $k$ proves sharpness of \eqref{eq:w} for every ratio $a:b:c=k:1:1$. With $d=1$ and those costs the optimal cost is $k$ and $r=1-\log_2(1+2^{-k})$. Thus even a bound of the form $C(a+b+c)r$ needs $C\ge1$ as $k$ grows.
+Taking $k=1$ proves optimality across fields. Taking arbitrary $k$ proves sharpness of \eqref{eq:w} for every ratio $a:b:c=k:1:1$. With $d=1$ and prices $(k,1,1)$ the optimal cost is $k$ and $r=1-\log_2(1+2^{-k})$. Thus even a bound of the form $C(a+b+c)r$ needs $C\ge1$ as $k$ grows.
 
 \section{One distribution for all three counts}\label{sec:balance}
 The moment bound selects a decomposition for specified costs. There is also a randomized construction independent of prices. This is a refinement of Yang's average-rank proof \cite{yang} and the conditioning in Lampert and Moshkovitz--Zhu \cite{lam,mz}.
@@ -261,7 +275,7 @@ The sharp binary comparison and ordinary binary diagonal equality case appear in
 
 
 \paragraph{Verification and contributions.}
-The accompanying Lean files prove the balanced statement for ordinary slice counts in the equivalent bilinear-map formulation, the deterministic weighted sum-of-prices bound, the two-projection inequality and selected algebraic steps of the moment proof. The full moment theorem, its contraction requirement, the H\"older refinement and the equality analysis have written proofs. Finite checks are supplementary. This is a research preprint without peer review. William Bergamo set the research direction, designed and refined the prompts, redirected the investigations and requested independent challenges and literature checks. OpenAI Astra generated much of the mathematical development, text, code and formal proofs, including the adaptations of \cite{goat}.
+\href{https://github.com/bugduino/astra-papers/tree/main/papers/016-trilinear-rank/lean}{Lean~4.19.0 proofs} cover all seven numbered results, the sharp examples and the formula for analytic rank in terms of character bias. They represent $T$ as a bilinear map into $W^*$ and recover the scalar formula in \eqref{eq:block} with three surjective coordinate maps. The finite computations are supplementary. This is a research preprint without peer review. William Bergamo set the research direction, designed and refined the prompts, redirected the investigations and requested independent challenges and literature checks. OpenAI Astra generated much of the mathematical development, text, code and formal proofs, including the adaptations of \cite{goat}.
 
 \begin{thebibliography}{99}\small
 \bibitem{akz} K. Adiprasito, D. Kazhdan and T. Ziegler. On the Schmidt and analytic ranks for trilinear forms. \href{https://arxiv.org/abs/2102.03659}{arXiv:2102.03659}, 2021.

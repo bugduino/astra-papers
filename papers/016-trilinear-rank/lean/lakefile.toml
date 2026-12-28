@@ -1,5 +1,5 @@
 name = "threeSlices"
-defaultTargets = ["ThreeSlices","Balance","Moment"]
+defaultTargets = ["Trilinear"]
 
 [[require]]
 name = "mathlib"
@@ -14,3 +14,63 @@ name = "Balance"
 
 [[lean_lib]]
 name = "Moment"
+
+[[lean_lib]]
+name = "Admissible"
+
+[[lean_lib]]
+name = "Averages"
+
+[[lean_lib]]
+name = "Geometry"
+
+[[lean_lib]]
+name = "Joint"
+
+[[lean_lib]]
+name = "Induction"
+
+[[lean_lib]]
+name = "Rigidity"
+
+[[lean_lib]]
+name = "Price"
+
+[[lean_lib]]
+name = "MainBounds"
+
+[[lean_lib]]
+name = "HolderStep"
+
+[[lean_lib]]
+name = "HolderApply"
+
+[[lean_lib]]
+name = "CharBias"
+
+[[lean_lib]]
+name = "Blocks"
+
+[[lean_lib]]
+name = "BlocksSharp"
+
+[[lean_lib]]
+name = "Fibers16"
+
+[[lean_lib]]
+name = "Spectrum"
+
+[[lean_lib]]
+name = "Structure16"
+
+[[lean_lib]]
+name = "NormalForm"
+
+[[lean_lib]]
+name = "Equality"
+
+[[lean_lib]]
+name = "Lift"
+
+[[lean_lib]]
+name = "Trilinear"

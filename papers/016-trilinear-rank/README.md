@@ -2,11 +2,13 @@
 
 **William Bergamo** · Independent Researcher
 
-Study 016 · 28 December 2026 · Research preprint · No peer review · Partial Lean verification
+Study 016 · Version 2 · 28 December 2026 · Research preprint · No peer review
 
-[Paper](paper.pdf) · [alphaXiv](https://www.alphaxiv.org/abs/2612.trilinear-slice-rank-finite-fields) · [DOI](https://doi.org/10.83249/ckwg-kv44) · [Hexagon v1](https://hexagonmath.org/2612.09766v1) · [LaTeX](paper.tex) · [Prior work](PRIOR-WORK.md) · [Lean](lean/README.md) · [Finite checks](code/check.py) · [BibTeX](CITATION.bib)
+[Paper](paper.pdf) · [alphaXiv v1](https://www.alphaxiv.org/abs/2612.trilinear-slice-rank-finite-fields) · [DOI](https://doi.org/10.83249/ckwg-kv44) · [Hexagon v1](https://hexagonmath.org/2612.09766v1) · [LaTeX](paper.tex) · [Prior work](PRIOR-WORK.md) · [Full Lean proof](lean/README.md) · [Finite checks](code/check.py) · [BibTeX](CITATION.bib)
 
-To cite version 1, use the [DOI](https://doi.org/10.83249/ckwg-kv44).
+**What changed in version 2?** All seven numbered results now have Lean proofs. I also rewrote the equality argument in Section 3.2. Starting with equality at a single point, repeatedly squaring that point reveals the smallest positive matrix rank and how often it occurs. The cost bound then forces those matrices to occupy disjoint blocks. The theorem statements and constants are unchanged.
+
+The manuscript and proofs here are version 2. The alphaXiv page, [DOI](https://doi.org/10.83249/ckwg-kv44) and Hexagon record refer to version 1. The [BibTeX file](CITATION.bib) has a separate entry for each version.
 
 ## How much can three zeros tell us?
 
@@ -22,7 +24,7 @@ I extend the binary argument by rescaling the matrix ranks and the function used
 
 ## Checking the results
 
-The [Lean guide](lean/README.md) distinguishes the formal proof for ordinary weighted slices and the common distribution from the written proof of the sharper constant and the equality cases. The full paper has not been verified in Lean.
+The [Lean guide](lean/README.md) maps each result to its formal statement and gives the build and audit commands. The proofs include the sharp constant, strictness over larger fields, the weighted bound and its Hölder improvement, both directions of the block classification, the common distribution and the sharp examples. They also show that the separated factors can be actual contractions of the original form.
 
 Run `python3 code/check.py` from this folder with Python 3.9 or later and compare with [expected output](code/expected.txt). It enumerates every two-by-two-by-two form over the fields of orders two and three. It computes admissible costs by testing triples of common kernels of contraction equations. A decomposition vanishes on that product, and conversely expanding in bases adapted to those equations gives the slices. The finite-field calculations are exact. The moment comparisons use a tolerance of $10^{-12}$. The final check compares the unweighted equality set with the two binary block orbits.
 
