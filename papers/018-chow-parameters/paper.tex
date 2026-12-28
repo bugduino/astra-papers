@@ -1,0 +1,1023 @@
+\documentclass[11pt,a4paper]{article}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools}
+\usepackage[hmargin=27mm,vmargin=25mm,headheight=15pt,headsep=7mm]{geometry}
+\usepackage{microtype,booktabs,xcolor,fancyhdr}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{153D47}
+\definecolor{link}{HTML}{006660}
+\hypersetup{colorlinks=true,urlcolor=link,linkcolor=link,citecolor=link,
+ pdftitle={The leading constant in the robustness of Chow parameters},pdfauthor={William Bergamo},
+ pdfsubject={Astra Papers 018. Research preprint. Partial Lean verification. No peer review.}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}The robustness of Chow parameters}
+\fancyhead[R]{\small\color{ink}William Bergamo}
+\fancyfoot[L]{\small\color{ink}Astra Papers \enspace / \enspace 018\enspace / \enspace Preprint v1}
+\fancyfoot[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.25pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\F}{\mathbb F}
+\newcommand{\sr}{\operatorname{sr}}
+\newcommand{\ar}{\operatorname{ar}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks[1]
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\ZZ}{\mathbb Z}
+\newcommand{\Ch}{\operatorname{Ch}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cube}{\{-1,1\}}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\lp}{\log_2}
+\newcommand{\TT}{\mathsf T}
+\raggedbottom
+\fancypagestyle{opening}{\fancyhead{}\renewcommand{\headrulewidth}{0pt}}
+\begin{document}
+\thispagestyle{opening}
+\begin{center}
+  {\small\sffamily\color{link} ASTRA PAPERS \quad / \quad 018 \quad / \quad PREPRINT\par}
+  \vspace{4mm}
+  {\LARGE\bfseries\color{ink}The leading constant in the robustness\\[1mm] of Chow parameters\par}
+  \vspace{4mm}
+  {\large William Bergamo\par}
+  {\small\itshape Independent Researcher\par}
+  \vspace{2mm}
+  {\small 28 December 2026 \quad / \quad Version 1\par}
+\end{center}
+\begin{abstract}
+How much precision is needed to recover an affine threshold on the uniform
+sign cube from its mean and its correlations with individual bits?
+Write $D=\lp(1/\epsilon)$. Cortooms proved that the infimum Euclidean
+Chow distance at mean absolute error at least $\epsilon$ has negative
+logarithm of order $D\lp D$. We determine this logarithm to within
+$O(D)$, obtaining $\frac12 D\lp D+O(D)$. This holds both for bounded
+competitors and for Boolean ones. At the smallest positive Boolean Chow distance on an $N$-bit cube,
+the largest possible mean absolute error against a Boolean competitor
+is $2^{-(2+o(1))N/\lp N}$. We also obtain the leading constant in the joint
+bound on integer weights for approximation. The proof uses the entropy
+of sums of random cube points to control the index of a lattice and the
+size of a linear form at the same time.
+\end{abstract}
+
+\section{How far can the answers move?}
+Consider a vote on three independent uniform signs $x_1,x_2,x_3$.
+Majority has mean zero and correlation $1/2$ with each voter.
+Change its answers at $(1,1,-1)$ and $(-1,1,-1)$. The mean stays
+zero, as do the changes in the last two correlations. The first
+correlation drops by $1/2$. Two errors have left just one trace
+in the measurements. On a larger cube, how many errors can one
+trace hide?
+
+Write $\Ch(g)=\EE[g(x)(1,x)]$ for the Chow vector of a function on
+$\cube^n$. All cube averages are uniform. A threshold $f$ is the sign
+of an affine form with a fixed answer at zero. It has a strict
+representation since a small change of the constant resolves all
+ties. Chow's theorem~\cite{Chow} says that the vector determines
+$f$ exactly. Indeed, for another function $g$ valued in $[-1,1]$,
+multiplying $f-g$ by the strict score gives a nonnegative function
+which is positive at every disagreement. Its expectation is the
+scalar product of the score coefficients with $\Ch(f)-\Ch(g)$.
+
+The difficulty with this argument is quantitative. The score can be
+tiny on many inputs compared with the norm of the coefficients.
+Define the guaranteed separation
+\[
+  \kappa(\epsilon)=\inf\left\{\|\Ch(f)-\Ch(g)\|_2 :
+  \begin{array}{l}
+  n\ge1,\quad f\text{ an affine threshold on }\cube^n,\\
+  g:\cube^n\to[-1,1],\quad \EE |f-g|\ge\epsilon
+  \end{array}\right\}.
+\]
+Denote by $\kappa_{\rm B}$ the same infimum with $g$ Boolean, taking
+values in $\cube$. In this case $\EE|f-g|=2\Pr(f\ne g)$.
+Logarithms are to base two unless written $\ln$.
+
+\begin{theorem}\label{th:chow}
+For $D=\lp(1/\epsilon)$ as $\epsilon\downarrow0$,
+\[
+ \lp(1/\kappa(\epsilon))=\tfrac12 D\lp D+O(D),
+ \qquad
+ \lp(1/\kappa_{\rm B}(\epsilon))=\tfrac12 D\lp D+O(D).
+\]
+\end{theorem}
+
+De, Diakonikolas, Feldman and Servedio~\cite[Theorem~7 and Section~9]{DDFS}
+asked for the optimal quantitative bound. This is also the degree-one
+case of the precision question of Diakonikolas and Kane~\cite[Section~5]{DK}.
+Cortooms~\cite[Theorems~1--3]{Cortooms} established the order
+$\Theta(D\lp D)$, including Boolean competitors, and the joint order
+of the weight bound below. We refine that result. For instance, for
+each fixed $c>1/2$, precision $2^{-cD\lp D}$ in Euclidean norm suffices
+for all sufficiently large $D$, while every fixed $0<c<1/2$ fails
+even against Boolean competitors. We do not give an exact finite
+modulus or address higher-degree thresholds.
+
+Write $R(\delta)$ for the supremum of the function distance
+at Chow distance at most $\delta$. For $L=\lp(1/\delta)$ we obtain
+\[
+  \lp(1/R(\delta))
+   =\frac{2L}{\lp L-\lp\lp L+O(1)} .
+\]
+Indeed, substitute $D=2L/(\lp L-\lp\lp L+c)$ in the bounds
+of Theorem~\ref{th:chow}. Then $\lp D=\lp L-\lp\lp L+1+o(1)$.
+A sufficiently large positive constant $c$ forces
+$\kappa(2^{-D})>\delta$ and a sufficiently negative one forces
+$\kappa_{\rm B}(2^{-D})<\delta$. This sandwiches the supremum
+for either choice of competitors.
+Section~\ref{sec:sharp} shows that this asymptotic is possible even
+with the dimension prescribed and the measurement error as small
+as the Boolean grid permits.
+
+\paragraph{Integer weights.}
+Let $W_p(n,\epsilon)$ be the maximum, over thresholds on $n$ bits,
+of the smallest $\ell_p$ norm of an integer affine representation
+of a threshold disagreeing with it on a fraction at most $\epsilon$
+of the cube. Include the constant in the norm.
+
+\begin{theorem}\label{th:weight}
+Uniformly as $M=\min(n,\lp(1/\epsilon))$ tends to infinity,
+for $p=2$ and $p=\infty$,
+\[
+  \lp\big(W_p(n,\epsilon)/\sqrt n\big)
+        =\tfrac12 M\lp M+O(M).
+\]
+The lower bound holds even if the constant may be real and is free.
+\end{theorem}
+
+\paragraph{What fixes the coefficient?}
+We use Cortooms's idea of preserving small scores exactly and
+keeping all other scores beyond a margin. The new estimate lies
+in how much this costs. A dense set of small scores lies in a
+subspace of codimension $r$ at most about $D$. After projection
+onto independent coordinates, its points occupy a fraction at
+least about $2^{-(D-r)}$ of a cube. To exploit that density,
+we add $O(D)$ independent points. The resulting entropy deficit
+costs at most $\frac12\lp D+O(1)$ bits per missing bit.
+A lattice estimate turns this into a bound on a determinant
+\emph{times} the residual score norm. The remaining $r$ directions
+cost at most $\frac12 r\lp r+O(D)$ bits by a minor bound.
+The two costs add up to at most $\frac12 D\lp D+O(D)$.
+For sharpness a large row of an inverse sign matrix gives the
+number of times to flip each of several inputs. We realize
+these counts using distinct words on a larger cube.
+
+\section{Keeping the score near the decision boundary}\label{sec:reduce}
+Let $U$ be uniform on $\cube^n$ and $S=a\cdot U$.
+For an integer $d\ge2$ write $K_d=2^{\frac12 d\lp d+O(d)}$ as
+an upper bound with an absolute constant in the $O(d)$ term.
+A factor $2^{O(d)}$ can be absorbed in this notation. Taking a
+fixed power larger than one would change the asserted coefficient.
+
+\begin{proposition}\label{prop:score}
+If $\Pr(|S|\le1)\ge 2^{-d}$, then for all sufficiently large $d$
+there exists $b$ with $\|b\|_2\le K_d$ such that outside a set
+of probability at most $2^{-d^2}$,
+\[
+ b\cdot U=S\quad (|S|\le1),\qquad
+ \operatorname{sign}(S)\,(b\cdot U)\ge1\quad (|S|>1).
+\]
+\end{proposition}
+
+\subsection{Discarding dependence on the ambient dimension}
+For $\beta>0$, suppose a uniform $y\in\cube^n$ satisfies
+\[
+           |a\cdot y-t|\le\beta
+          \quad\text{with probability at least }2^{-d}.
+\]
+We will use
+\begin{equation}\label{eq:scalar}
+    |\{i:|a_i|>\beta\}|\le C4^d,\qquad
+    \bigg(\sum_{|a_i|\le\beta}a_i^2\bigg)^{1/2}
+                            \le C2^d\beta .
+\end{equation}
+For the first bound, condition on the smaller coordinates
+and flip signs to make the large coefficients positive.
+The subsets of positive signs among the $s$ large positions
+giving scores in this interval form an antichain, since
+a single extra term increases the score by more than
+$2\beta$. A uniformly permuted maximal chain hits at most
+one member and hits each set of size $j$ with probability
+$1/\binom{s}{j}$. Hence the conditional probability is
+at most $\binom{s}{\lfloor s/2\rfloor}/2^s\le C/\sqrt s$
+for $s>0$.
+
+For the other bound, assume $\beta>0$ and condition instead
+on the large coordinates. Write $\sigma$ for the norm of
+the remaining coefficients and $Y$ for their signed sum.
+The function
+\[
+    K(v)=\int_{-1}^1(1-|u|)\exp(iuv)\,du
+           =\left(\frac{\sin(v/2)}{v/2}\right)^2
+\]
+is nonnegative and bounded below by an absolute positive
+constant on $[-1,1]$, with $K(0)=1$. For any shifted center
+$t'$ the expected value of $K((Y-t')/\beta)$ is bounded
+above by
+\[
+   \int_{-1}^1\prod_{|a_j|\le\beta}|\cos(u a_j/\beta)|\,du
+   \le \int_{-1}^1\exp(-u^2\sigma^2/(2\beta^2))\,du
+   \le C\beta/\sigma
+\]
+when $\sigma>0$. The middle inequality follows by integrating
+$\tan v\ge v$ for $0\le v\le1$. This proves~\eqref{eq:scalar}.
+\subsection{Returning to the full cube}
+\begin{proof}[Proof of Proposition~\ref{prop:score}]
+Split $S=A+T$ at coefficient magnitude one, with $A$ the sum
+of the terms above one in magnitude. By~\eqref{eq:scalar},
+$A$ has at most $C4^d$ terms and the coefficient norm of $T$
+is at most $C2^d$. Take $B=C' d2^d$ with $C'$ large enough
+that $\Pr(|T|>B)\le 2^{-d^2}$. Indeed each independent sign
+of coefficient $v$ contributes $\cosh(vt)\le\exp(v^2t^2/2)$
+to the moment generating function at $t$, and optimizing the
+exponential tail bound gives the claim.
+
+The event $|A|\le 1+B$ has probability at least $2^{-d-1}$.
+Apply Theorem~\ref{thm:core} below on the coordinates of $A$
+with parameter $d+1$ and width $1+B$. If there are no such
+coordinates keep $T$ alone. The compressed sum agrees with $A$
+inside the interval and otherwise has its sign and magnitude
+at least $1+B$. Adding back $T$ gives the asserted conclusions
+whenever $|T|\le B$. The norm bound follows because
+$(1+B)(d+1)^{(d+1)/2}2^{O(d)}\le d^{d/2}2^{O(d)}$.
+\end{proof}
+
+\subsection{The lower bound on measurement distance}
+Homogenize using an independent sign $z$. The functions
+$F(z,x)=zf(zx)$ and $G(z,x)=zg(zx)$ have the same distance as
+$f,g$, and their vectors of first moments are exactly
+$\Ch(f),\Ch(g)$, including the mean in the first position.
+A strict affine score for $f$ gives a strict homogeneous score
+for $F$ by multiplying its constant by $z$.
+
+Let $d=\lceil\lp(8/\epsilon)\rceil$. Divide this homogeneous
+score by the smallest attained positive magnitude whose closed
+central interval has mass at least $2^{-d}$. The resulting
+$S$ satisfies both $\Pr(|S|\le1)\ge 2^{-d}$ and
+$\Pr(|S|<1)<2^{-d}$. The strict inequality inside the second
+event matters if there is an atom at the boundary.
+
+Apply Proposition~\ref{prop:score} and let $S'=b\cdot(z,x)$.
+Since $(F-G)F=|F-G|$, off the exceptional set
+$(F-G)S'$ is nonnegative, and is at least $|F-G|$ when
+$|S|\ge1$. With $p$ the exceptional probability, this gives
+\[
+ \|b\|_2\,\|\Ch(f)-\Ch(g)\|_2
+ \ \ge\ \EE[(F-G)S']
+ \ \ge\ \epsilon-2^{1-d}-2p-2\|b\|_2\sqrt p
+ \ \ge\ \epsilon/2
+\]
+for all sufficiently small $\epsilon$, by Cauchy--Schwarz,
+$\EE (S')^2=\|b\|_2^2$ and $p\le 2^{-d^2}$.
+This proves the upper bound on the logarithm in
+Theorem~\ref{th:chow}, since $d=D+O(1)$.
+
+In fact the two infima in that theorem are equal at every
+$\epsilon$. Ignore $t+1$ extra signs in $f$. Conditional on $x$,
+choose the fraction of antipodal pairs of extra words on which
+the Boolean answer is positive by rounding $(1+g(x))/2$ to a
+multiple of $2^{-t}$, down if $f(x)=1$ and up otherwise.
+This cannot decrease the distance. All extra correlations vanish,
+and the change in the old Chow vector is at most $2^{1-t}$ by
+Bessel's inequality applied to the conditional means. Let $t$
+tend to infinity. This argument does not control the dimension
+needed to realize a particular measurement error.
+\section{Compressing scores in bounded dimension}
+Throughout the proof of the next theorem constants in $O(d)$ may depend
+on the fixed constant $C_0$.
+
+\begin{theorem}[Exact compression on an exponentially bounded cube]\label{thm:core}
+Fix $C_0>0$. Suppose $d\ge 2$ is integral, $1\le m\le 2^{C_0 d}$,
+$\beta>0$ and $a\in\R^m$. Suppose $E\subseteq\cube^m$ is symmetric
+under negation, has density at least $2^{-d}$ and satisfies $|a\cdot x|\le\beta$
+on $E$. There exists $b\in\R^m$ with
+\[
+ \norm b_2\le\beta\, 2^{O(d)}d^{d/2}
+\]
+such that on the whole cube $b\cdot x=a\cdot x$ whenever $|a\cdot x|\le\beta$,
+$b\cdot x\ge\beta$ whenever $a\cdot x>\beta$, and
+$b\cdot x\le-\beta$ whenever $a\cdot x<-\beta$.
+\end{theorem}
+
+
+\paragraph{Strategy.}
+Find a dense portion of $E$ with stable span $S$, of codimension $r$.
+Its integer structure has a size $h$ defined below.
+To control directions inside $S$, we pay $2^{O(d)}d^{(d-r)/2}/h$.
+To handle directions perpendicular to $S$, the cost is
+$2^{O(d)}h\,r^{r/2}$. These factors multiply, so the two occurrences
+of $h$ cancel. The first estimate comes from adding $N$ independent
+words, where $N$ is a large constant times $d$. Entropy charges about
+$\tfrac12\log N$ bits for each bit of lost density. A Fourier bound on
+the same sum detects both its modular restrictions and its small width
+in one real direction.
+
+\section{An entropy estimate for repeated sums}
+Use Shannon entropy $H$ and relative entropy $D_{\rm KL}$ in bits.
+\begin{lemma}\label{ent}
+Let $X\in\{0,1\}^s$ have fair individual coordinates, without any
+independence requirement. For an integer $N\ge1$, let $S_N$ be the sum of $N$ independent copies
+of $X$. Write $P_N$ for the law of $s$ independent
+$\operatorname{Bin}(N,1/2)$ variables. Then
+\[
+ D_{\rm KL}(\mathcal L(S_N)\Vert P_N)
+ \le (s-H(X))\bigl(\tfrac12\log N+O(1)\bigr).
+\]
+\end{lemma}
+\begin{proof}
+Put $H_B=H(\operatorname{Bin}(N,1/2))$.
+Adding an independent uniform variable on $[-1/2,1/2]$ preserves this
+entropy as differential entropy. The Gaussian maximum entropy bound
+at variance $N/4+1/12$ gives $H_B\le\tfrac12\log N+O(1)$.
+The divergence on the left is $sH_B-H(S_N)$ because all marginal laws
+are binomial.
+
+For coordinate $i$ let $U=(X_1,\ldots,X_{i-1})$, let
+$b=\E[2X_i-1\mid U]$, and put $a=H(X_i\mid U)$. Thus $\E b=0$.
+Condition on all $N$ copies of $U$, yielding independent signs with
+biases $b_1,\ldots,b_N$. Denote the conditional law of their count
+of positive signs by $Q$, and write $P=\operatorname{Bin}(N,1/2)$.
+The density of the signs with respect to the uniform cube is
+$\prod_{j=1}^N(1+b_j y_j)$. Conditional expectation on the count is
+averaging over all permutations. Thus the Walsh coefficient
+of the symmetrized density on each set of size $k$ equals
+$\binom Nk^{-1}\sum_{|J|=k}\prod_{j\in J}b_j$.
+Parseval and independence of the histories, using $\E b=0$, give
+\[
+ \E[1+\chi^2(Q\Vert P)]
+ =\sum_{k=0}^N\binom Nk^{-1}
+     \E\left(\sum_{|J|=k}\prod_{j\in J} b_j\right)^2
+ =\sum_{k=0}^N(\E b^2)^k .
+\]
+Here $\chi^2(Q\Vert P)=\sum_j (Q(j)-P(j))^2/P(j)$.
+For two different subsets in the square, a bias in their
+symmetric difference occurs just once, independently of all
+others. Those terms vanish. By Jensen first for $Q$ applied
+to the log of its likelihood ratio and then over the histories,
+$\E D_{\rm KL}(Q\Vert P)\le\log \E[1+\chi^2(Q\Vert P)]$.
+
+For completeness the binary entropy at $(1+b)/2$ is at most
+$C\sqrt{1-b^2}$ since the ratio extends continuously to zero at
+both endpoints. Also $1-H((1+b)/2)\ge b^2/(2\ln 2)$, where $H$
+in this scalar expression denotes binary entropy, by the second
+derivative bound. Thus $1-\E b^2\ge a^2/C^2$ and
+$\E b^2\le 2\ln(2)(1-a)$.
+If $a\ge 3/4$, the log of the geometric sum is at most $C'(1-a)$.
+If $0<a<3/4$, it is at most $2\log(C/a)$.
+The average divergence also equals $H_B-\E H(Q)\le H_B$.
+In the latter range take the convex combination
+$(1-a)H_B+2a\log(C/a)\le(1-a)(H_B+O(1))$.
+For $a=0$ use just $H_B$. Hence in every case the conditional
+entropy deficit is at most $(1-a)(H_B+O(1))$.
+In the chain rule for $H(S_N)$, conditioning on all preceding
+bits of all copies can only reduce the conditional entropy compared
+with conditioning on their sums. Summing the deficits and using
+$\sum_i H(X_i\mid X_1,\ldots,X_{i-1})=H(X)$ proves the lemma.
+\end{proof}
+
+\section{A modular restriction and a slab}
+For a full-rank sublattice $\Lambda\subseteq\Z^s$ let
+$\Lambda^*=\{u\in\R^s:\langle u,x\rangle\in\Z\text{ for all }x\in\Lambda\}$.
+If $h=[\Z^s:\Lambda]$, the $h$ characters of $\Z^s/\Lambda$ are
+represented by $\Lambda^*/\Z^s$. These facts follow, for instance,
+by writing $\Lambda=M\Z^s$ and $\Lambda^*=M^{-\mathsf T}\Z^s$.
+
+\begin{lemma}\label{joint}
+Fix an integer $d\ge 2$, a number $0\le q\le d$ and $1\le s\le 2^{C_0 d}$.
+Let $F\subseteq\cube^s$ be symmetric under negation, with density at
+least $2^{-q}$. Suppose deleting any subset of at most $2^{-3d}2^s$
+words leaves a set spanning $\R^s$.
+Suppose $F\subseteq\Lambda$ and $(x-x')/2\in\Lambda$ for $x,x'\in F$,
+and $|\langle w,x\rangle|\le 1$ on $F$. Then
+\[
+ h\sqrt{1+\norm{w}_2^2}\le 2^{O(d)}d^{q/2}.
+\]
+\end{lemma}
+
+\begin{proof}
+For uniform $x\in F$ put $X=(x+\one)/2$.
+The coordinates are fair, $s-H(X)\le q$, and all values of $X$
+belong to one coset of $\Lambda$. Take $N=\lceil A d\rceil$ for a
+sufficiently large constant $A=A(C_0)$. The sum $S_N$ lies in one
+coset $a+\Lambda$ and satisfies
+$|\langle w,S_N-N\one/2\rangle|\le N/2$.
+By Lemma~\ref{ent}, the probability $p$ of these same two conditions
+under $P_N$ satisfies
+\[
+ p\ge 2^{-O(d)}d^{-q/2}.
+\]
+Indeed relative entropy of a law supported on an event is at least
+the log reciprocal of its reference probability.
+
+\paragraph{Fourier upper bound.}
+Write $Z\sim P_N$. Majorize the slab indicator by
+$e^{1/4}\exp(-\langle w,Z-N\one/2\rangle^2/N^2)$.
+Use the Gaussian Fourier integral
+$e^{-b^2/N^2}=\sqrt\pi N\int_\R e^{-\pi^2N^2t^2}e^{2\pi i tb}\,dt$
+and the finite character average for the coset.
+The modulus of the characteristic function of $Z$ at $u$ is
+$\prod_i|\cos(\pi u_i)|^N\le
+\exp(-cN\,\mathrm{dist}(u,\Z^s)^2)$ for absolute $c>0$.
+Bounding the nearest-lattice Gaussian by the sum over all integer
+translates and decreasing $c$ if necessary gives
+\[
+ p\le\frac{CN}{h}\sum_{z\in\Lambda^*}
+ \int_{\R}\exp\left(-cN(\norm{z+tw}_2^2+t^2)\right)\,dt .
+\]
+Set $G=I+ww^{\mathsf T}$. Completing the square in $t$ yields
+\begin{equation}\label{p}
+ p\le\frac{C\sqrt N}{h\sqrt{1+\norm{w}_2^2}}
+ \sum_{z\in\Lambda^*} \exp(-cN z^{\mathsf T}G^{-1}z).
+\end{equation}
+
+\paragraph{Short rows for the Gaussian sum.}
+Among coordinates select an inclusion-maximal set $J$ such that
+for distinct subsets of $J$, their indicator difference $u$
+satisfies $u\notin\Lambda$ or $|\langle w,u\rangle|>1$.
+Two distinct members of $F$ agreeing off $J$ would violate this property
+via their half-difference. Hence $k=|J|\le q$.
+For each $i\notin J$, maximality supplies
+\[
+ u_i=e_i-\sum_{j\in J} c_{ij} e_j\in\Lambda,\qquad
+ c_{ij}\in\{-1,0,1\},\qquad |\langle w,u_i\rangle|\le 1.
+\]
+Use the linear lift $U(x)=(x,\langle w,x\rangle)$,
+whose inner product matrix is $G$. In a coordinate ordering
+the first $s-k$ lifted rows have the form $(e_i,z_i)$ with
+$\norm{z_i}^2\le k+1$. They are independent.
+Let $P$ denote the orthogonal projection in $\R^{s+1}$ perpendicular
+to these lifted rows. It has rank $k+1$. For a uniform cube word $x$,
+$\norm{P(x,0)}_2\le C\sqrt d$ except on probability $2^{-3d}$.
+To see this, take a $1/2$-net of the unit sphere of the image of $P$
+of size at most $5^{k+1}$ by disjoint ball packing. Each directional
+test has tail at most $2e^{-u^2/2}$ at level $u$, by the product of
+cosh moment generating functions. The norm is at most twice the
+maximum absolute test. On $F$ the last coordinate of $U(x)$ costs at most one.
+The spanning hypothesis thus allows us to complete the rows with
+$k$ words of $F$ whose lifted projections have norm at most
+$C\sqrt d+1$.
+
+\paragraph{Gram--Schmidt estimate.}
+Let $\ell_j$ be the successive perpendicular lengths of these $s$
+lifted rows, the first $s-k$ taken in any fixed order.
+The Gaussian sum in~\eqref{p} is at most
+\[
+ \prod_{j=1}^s \sum_{n\in\Z}\exp(-cN n^2/\ell_j^2).
+\]
+Indeed the lift identifies $\R^s$ with metric $G$ isometrically
+with the graph of $w$ in $\R^{s+1}$, and the dual norm is
+$z^{\mathsf T}G^{-1}z$ in squared form. The integer span of our
+rows is a sublattice, so its dual contains the required dual.
+In Gram--Schmidt coordinates the requirement of integer pairing
+with row $j$ forces coordinate $j$ into a translate of
+$\ell_j^{-1}\Z$ determined by the previous coordinates.
+Sum from last coordinate to first. A translated one-dimensional
+Gaussian sum is maximal at zero, by the Fourier series of its
+periodization, whose coefficients are positive Gaussians.
+
+All $\ell_j^2\le C d$. The last $k$ factors are therefore bounded
+by $C^k$. For any subsequence of $b$ early rows the product of its
+original squared lengths is at most the squared volume obtained
+by deleting other rows, as removing preceding constraints increases
+perpendicular lengths. This volume squared is
+$\det(I_b+ZZ^{\mathsf T})=\det(I_{k+1}+Z^{\mathsf T}Z)$ with $Z$
+having rows $z_i$ of the subsequence. It is at most
+$(1+b)^{k+1}$ by the trace bound and arithmetic--geometric mean.
+Thus at most $O(d\log(d+1))$ early lengths have $\ell_j^2>2$,
+since $2^b\le(1+b)^{d+1}$ forces this bound.
+Among those, at most $O(d)$ have $\ell_j^2>\sqrt d$, by applying
+the same inequality with $d^{b/2}$ on the left.
+The latter factors cost at most $2^{O(d)}$. Those with
+$2<\ell_j^2\le\sqrt d$ cost at most
+$(1+C e^{-c A\sqrt d})^{O(d\log(d+1))}$.
+The remaining at most $2^{C_0d}$ factors cost at most
+$(1+C e^{-c A d/2})^{2^{C_0d}}$. Choosing $A$ large enough proves
+the sum is at most $2^{O(d)}$. Comparing~\eqref{p} with the lower
+bound on $p$ proves the assertion.
+\end{proof}
+
+\section{Counting bases and solving the remaining inequalities}
+For context, disjoint bases give a concentration bound by
+the methods of Hal\'asz, as in Ferber, Jain and
+Zhao~\cite[Theorem~1.11]{FJZ} and Kwan and
+Sauermann~\cite[Theorem~3.3]{KS}. We will count all bases,
+including overlapping ones, by assigning a weight to each column.
+\begin{lemma}\label{bases}
+Let $Z$ be a rational $r\times m$ matrix of rank $r\ge 1$.
+If $0<\alpha\le\Pr[Zx=0]$ on uniform sign words, the number $B$ of
+independent $r$-subsets of its columns satisfies
+$B\le C^r\alpha^{-2}$.
+\end{lemma}
+\begin{proof}
+Clear denominators. Write $c_i$ for the columns, and let $p_i$ be
+the fraction of bases containing $i$. Omit zero columns.
+Put $f_i(t)=|\cos(2\pi c_i\cdot t)|$. Fourier inversion bounds the
+atom by $\int_{[0,1]^r}\prod_i f_i(t)\,dt$.
+The integrand equals the geometric mean, over all bases $J$, of
+$\prod_{i\in J} f_i(t)^{1/p_i}$. H\"older bounds its integral by
+the geometric mean of the corresponding integrals.
+For each basis the map $t\mapsto(c_i\cdot t\bmod 1)_{i\in J}$ takes
+uniform measure on the torus to uniform measure, as is seen by
+testing all characters and using independence of the columns.
+The basis integral is thus at most $\prod_{i\in J} C\sqrt{p_i}$,
+by integrating $|\cos(2\pi u)|^{1/p_i}$ on $[0,1]$ using the
+quadratic exponential bound about its maxima. Hence
+\[
+ \alpha\le C^r\prod_i p_i^{p_i/2}.
+\]
+The entropy of a uniform basis, recorded as its indicator vector,
+is at most the sum of its marginal entropies. Therefore
+$\log B\le\sum_i p_i\log(1/p_i)+r\log e$,
+since $\sum_i p_i=r$. Combining the estimates proves the lemma.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:core}]
+By scaling take $\beta=1$. Put $D=d+1$.
+Starting with $E$, whenever possible intersect with a proper
+linear subspace of its current span, while losing at most
+$2^{-3D}2^m$ words in that step. This preserves symmetry and
+strictly drops the dimension. A space of dimension $s$ contains
+at most $2^s$ sign words by injective coordinate projection.
+After $D$ such steps the surviving density would still exceed
+$2^{-D}$ by the total losses, contradicting the dimension bound.
+This also rules out running out of dimensions if $m<D$.
+Call the final set $E_0$, its span $S$, its dimension $s\ge 1$,
+and its codimension $r=m-s\le d$.
+Any loss of at most $2^{-3D}2^m$ words from $E_0$ preserves the span,
+or we could intersect with the smaller span.
+
+\paragraph{A common integer index.}
+Choose an $m\times s$ matrix whose columns form a basis of $S$
+from $E_0$. Choose $s$ rows of maximal absolute determinant.
+Reorder to put them first and multiply on the right by the inverse of
+their square block. Thus
+\[
+ S=\{(x,Cx):x\in\R^s\},\qquad Z=(-C\ \ I_r),\qquad S=\ker Z.
+\]
+Every square minor of the rational matrix $C$ has absolute value
+at most one. Indeed adding the complementary identity rows realizes
+it up to sign as a maximal-order minor of $\binom{I_s}{C}$.
+The same bound holds for every square minor of $Z$ by expanding
+identity columns.
+Let $\pi$ project onto the first $s$ coordinates,
+$\Lambda=\{x\in\Z^s:Cx\in\Z^r\}$ and $h=[\Z^s:\Lambda]$.
+This index is finite by rationality.
+The column lattice $Z\Z^m=\Z^r+C\Z^s$ contains $\Z^r$ with index $h$,
+by the map $x\mapsto Cx\bmod\Z^r$ on $\Z^s$ with kernel $\Lambda$.
+Consequently any nonsingular matrix of $r$ rows from this column
+lattice has determinant of absolute value at least $1/h$,
+its lattice covolume.
+
+\paragraph{Restrict the original score to $S$.}
+Put $F=\pi E_0$ and write $a\cdot(x,Cx)=w\cdot x$.
+By injectivity $F$ has density at least $2^{-(D-r)}$ and deleting
+at most $2^{-3D}2^s$ words leaves full span.
+We have $F\subseteq\Lambda$ and every half-difference belongs to
+$\Lambda$, since the original words have sign entries in all coordinates.
+By Lemma~\ref{joint} at $D$ and $q=D-r$,
+\begin{equation}\label{boundW}
+ h\sqrt{1+\norm w_2^2}\le 2^{O(d)}D^{(D-r)/2}.
+\end{equation}
+Set $a_0=(w,0)$, so $a-a_0$ vanishes on $S$.
+If $r=0$, take $b=a_0$ and the theorem follows.
+
+\paragraph{Extend to every cube word.}
+For $r>0$ seek $b=a_0+Z^{\mathsf T}v$.
+The required exact equalities and signed inequalities on $b\cdot y$
+are a finite feasible system in $v$, since the row span of $Z$ is
+$S^\perp$ and $a$ works. Its rows $Zy$ for $y\in\cube^m$ span
+$\R^r$, since all sign words span $\R^m$.
+The right sides after subtracting $a_0\cdot y$ have absolute values
+at most $1+\sqrt m\,\norm w_2$.
+There is a feasible $v$ determined by $r$ independent tight rows.
+Indeed if the tight rows fail to span, move orthogonally to them
+in a direction toward some nontight constraint until the first
+new constraint is tight. This increases the rank. Equalities are
+always tight.
+
+Let $H$ have those $r$ rows. We have $|\det H|\ge 1/h$.
+To bound its cofactors, observe that $H=YZ^{\mathsf T}$ with $Y$
+a sign matrix. By Lemma~\ref{bases} applied to $Z$ using $E_0$,
+at most $2^{O(d)}$ subsets of $r$ columns are independent.
+Every independent $(r-1)$-subset extends to such a basis,
+so there are at most $r\,2^{O(d)}$ of them. In Cauchy--Binet on a
+cofactor, only these subsets contribute, each by at most
+$r^{(r-1)/2}$ using Hadamard on $Y$ and the minor bound on $Z$.
+This includes the empty determinant for $r=1$.
+Cramer's rule, $m\le 2^{C_0d}$ and $\norm Z_{\rm op}\le\sqrt{rm}$
+give
+\[
+ \norm b_2
+ \le 2^{O(d)} r^{r/2}h\sqrt{1+\norm w_2^2}
+ \le 2^{O(d)}r^{r/2}D^{(D-r)/2}
+ \le 2^{O(d)}d^{d/2}.
+\]
+The second inequality uses~\eqref{boundW}. This proves all required
+constraints simultaneously.
+\end{proof}
+\section{Sharpness even at the smallest Boolean Chow distance}\label{sec:sharp}
+
+We construct a threshold $f$ and a Boolean rival $g$ whose
+Chow vectors differ in just one coordinate, by the smallest
+positive Euclidean distance possible for Boolean functions.
+The useful feature is how many answers can change at this
+distance. A row of a matrix inverse tells us how many times
+to use each of several inputs. We will realize the repetitions
+by adding bits without changing any of their first moments.
+
+\subsection{Orthogonal blocks and a shift}
+
+Alon and V\~u~\cite[Section~2]{AV} give stronger estimates
+on the largest inverse entry. Their sign matrices of minimum
+absolute determinant also have integral doubled inverses by
+the cofactor formula. Schlesinger~\cite{Schlesinger} gives a closely related binary
+construction combining a Hadamard matrix, a shift and two
+three-dimensional blocks. See also Li~\cite[Theorem~2]{Li}
+for a bounded-integer construction using a shift. Here we
+delete a constant column, use one auxiliary block per size
+occurrence and chain blocks of unequal sizes to track
+the size of a particular row as the blocks vary.
+
+\begin{lemma}\label{lem:inverse}
+For every sufficiently large $n$ there is an invertible
+$n\times n$ sign matrix $A$ for which
+\[
+  u^\TT=2e_j^\TT A^{-1}\in\ZZ^n,\qquad
+  \lp\max_i |u_i|=\tfrac12 n\lp n+O(n)
+\]
+for some $j>1$.
+\end{lemma}
+
+\begin{proof}
+Use a list of powers of two $h_1\ge\cdots\ge h_l\ge4$,
+each appearing at most twice. Write $k=\sum_i h_i$,
+$r=k-l$ and $H=h_1$. For each $h_i$, start from $(1)$
+and iterate the construction
+\[
+            F\longmapsto
+           \begin{pmatrix}F&F\\F&-F\end{pmatrix}
+\]
+up to order $h_i$. Delete the first column, which is all
+ones, to obtain $X_i$. Its columns sum to zero and
+$X_i^\TT X_i=h_i I$. Use $J$ for an all-ones matrix of
+the required size. Let $X$ and $U$ be block diagonal
+$k\times r$ matrices with respective blocks $X_i$ and
+$(J+X_i)/2$. Let $P$ be the $r\times r$ matrix with ones
+just above the diagonal and zeros elsewhere.
+
+Use the binary matrix of order $2k+2l$
+\begin{equation}\label{eq:binary}
+ B_0=\begin{pmatrix}
+          I_k & U & V\\
+          P U^\TT & I_r & 0\\
+          0 & W & C
+        \end{pmatrix},
+ \qquad
+ \begin{array}{ll}
+  C_i=J_3-I_3,& V_i=\one_{h_i} e_1^\TT,\\
+  W_i=e_2\one_{h_i-1}^\TT. &
+ \end{array}
+\end{equation}
+Here $C,V,W$ are block diagonal with the displayed blocks,
+and $e_1,e_2$ in $V_i,W_i$ are distinct unit vectors in
+three dimensions. Since $C_i^{-1}=J_3/2-I_3$, eliminating
+$C$ replaces $U$ by $U-VC^{-1}W=X/2$. Eliminating $I_k$
+then gives
+\[
+   I_r-P U^\TT X/2=I_r-P\,\operatorname{diag}(b_1,\ldots,b_r),
+   \qquad b_j=h_i/4\ \text{in block }i .
+\]
+This triangular matrix has diagonal one. Its inverse
+has first row $q$ given by
+$q_1=1$, $q_j=q_{j-1}b_j$ for $2\le j\le r$.
+The $q_j$ are nondecreasing positive integers.
+
+We need the whole corresponding row of $B_0^{-1}$.
+Direct multiplication gives it as
+\[
+       w=(-q P U^\TT,\ q,\ q P U^\TT V C^{-1}).
+\]
+In each block of $U^\TT V$ the rows are $(h_i/2)e_1^\TT$.
+Consequently block $i$ of the last part of $w$ is
+$(-1,1,1)$ times the sum of those $q_j$ in block $i$
+with $j\ge2$. The row is integral. Its first part sums
+to $-2\sum_{j=2}^r q_j$, so $w\one=1$. Every entry
+has magnitude at most $r q_r$ and one equals $q_r$.
+
+Pad $B_0$ with an identity block if desired to obtain
+$B$ of order $n-1\ge 2k+2l$, and extend $w$ with zeros.
+The sign matrix
+\[
+                   A=\begin{pmatrix}
+                         1&\one^\TT\\
+                         \one&J-2B
+                      \end{pmatrix}
+\]
+is invertible by elimination of its first entry. The row
+$(1,-w)$ times $A$ equals $2e_{k+2}^\TT$. Thus for
+$j=k+2$ and $R=\max_i|u_i|$,
+\begin{equation}\label{eq:row-size}
+  q_r\le R\le r q_r,\qquad
+  \lp q_r=\sum_i(h_i-1)(\lp h_i-2)-(\lp H-2).
+\end{equation}
+In particular $\lp q_r=k\lp k+O(k)$. Indeed $k<4H$
+and $\sum_i h_i\lp(k/h_i)=O(k)$ by summing
+$2H(2+t)2^{-t}$ over $t\ge0$. The terms lost by dropping
+one column per block and one extra factor contribute
+$O((\lp k)^2)$ bits.
+
+For a prescribed sufficiently large $n$, take the largest
+multiple of four $k$ at most
+$\lfloor n/2\rfloor-2\lceil\lp n\rceil-2$ and use its binary
+expansion for the block sizes. Then $2k+2l\le n-1$
+and $k=n/2-O(\lp n)$. This proves the lemma.
+\end{proof}
+
+\subsection{Turning counts into distinct inputs}
+
+Negate rows of $A$ as necessary so that
+$u^\TT=2e_j^\TT A^{-1}$ is nonnegative, still writing
+$A$ for the resulting matrix. Let its rows be $y_i$,
+and put $L=\sum_i u_i/2$ and $p_i=u_i/(2L)$. Thus
+\[
+          \sum_i u_i y_i=2e_j^\TT,\qquad
+          p^\TT A=e_j^\TT/L .
+\]
+The coefficient vector $A^{-1}\one$ gives score one
+on each row. Perturb it slightly to remove all cube ties
+while preserving these signs. Call its odd homogeneous
+threshold $f_0$. The rows are distinct even up to sign
+by invertibility. Make the first coordinate the constant
+and set
+\[
+   x_i=y_{i,1}(y_{i,2},\ldots,y_{i,n}),\qquad
+   f(x)=f_0(1,x).
+\]
+The $x_i$ are distinct and $f(x_i)=y_{i,1}$.
+In particular $\sum_i u_i f(x_i)=0$ because $j>1$.
+
+Take any $s\ge0$ with $2^s\ge R$, and add $s$ input bits
+ignored by $f$, giving $N=n-1+s$ bits. We flip $f$ at
+$x_i$ on exactly $u_i$ distinct auxiliary words. For the
+rows with positive sign, run through a cyclic list of all
+$2^s$ auxiliary words, assigning the next $u_i$ words
+to each row in turn. Start again at the same place for
+the negative rows. Neither sign repeats a word within a
+row, and the two lists consume the same total length.
+For every auxiliary word, exactly as many positive as
+negative answers change. Thus the mean and each auxiliary
+moment cancel in the difference. For the other moments use
+$f(x_i)(1,x_i)=y_i$. The resulting Boolean $g$ satisfies
+\begin{equation}\label{eq:tight}
+  \EE|f-g|=2^{1-N}\sum_i u_i,\qquad
+  \|\Ch(f)-\Ch(g)\|_2=2^{2-N}.
+\end{equation}
+Only coordinate $j$ of the original augmented vector changes.
+
+Choose $s=\lceil\lp R\rceil$. Then $\EE|f-g|\ge 2^{1-n}$
+and $N=\tfrac12 n\lp n+O(n)$. Taking
+$n=\lfloor\lp(1/\epsilon)\rfloor$ proves the other direction
+of Theorem~\ref{th:chow}, even with a Boolean rival. Indeed
+$2^{1-n}\ge\epsilon$ and $N-2=\frac12 D\lp D+O(D)$.
+
+\subsection{The smallest positive distance in every large dimension}
+
+For any Boolean pair on $N$ bits, its Chow difference divided
+by $2^{1-N}$ is a sum of sign vectors of length $N+1$, one per
+disagreement. If the count is odd, the norm of the sum is at
+least $\sqrt{N+1}$. If it is even and the sum is nonzero,
+the norm is at least two. Thus $2^{2-N}$ is the smallest
+possible positive distance for $N\ge3$ whenever attained.
+For instance, flipping a dictator on a single edge parallel
+to its variable attains it with just two disagreements.
+
+\begin{theorem}\label{th:exact-chow}
+For every sufficiently large $N$ an affine threshold and a
+Boolean rival on $N$ bits attain Chow distance $2^{2-N}$ with
+\[
+           \EE|f-g|=2^{-(2+o(1))N/\lp N}.
+\]
+\end{theorem}
+
+\begin{proof}
+We tune the blocks so that little space is left unused.
+For a power of two $h\ge4$ use the cost
+\[
+     c(h)=2h+2+(h-1)(\lp h-2)=(h-1)\lp h+4 .
+\]
+Starting with budget $N-4$, repeatedly take the largest
+block whose cost fits, stopping when fewer than $c(4)=10$
+units remain. Since $c(2h)<3c(h)$, there are at most two
+copies of any size. Put $a=N-\sum_i c(h_i)$, so
+$4\le a\le13$. Use the construction without padding, with
+$n=2k+2l+1$ and $s=N-(n-1)$. Equation~\eqref{eq:row-size}
+gives
+\[
+            s=\lp q_r+\lp H-2+a
+                \ge \lp(rq_r)\ge\lp R
+\]
+since $r\le k<4H$. Thus the labels fit. Also
+$q_r\le\sum_i u_i\le n r q_r$, so
+\[
+      \lp\frac1{\EE|f-g|}=N-1-\lp q_r+O(\lp k)
+                         =2k+O(\lp k).
+\]
+Here $l=O(\lp k)$ and $N=k\lp k+O(k)$, whence
+$k=(1+o(1))N/\lp N$. Apply~\eqref{eq:tight}.
+\end{proof}
+
+In fact, writing $R_N$ for the largest function distance at
+this positive minimum, we have
+\[
+  \lp(1/R_N)=\frac{2N}{\lp N-\lp\lp N+O(1)} .
+\]
+For the lower bound on the logarithm apply the inverse estimate
+in Section~1 with $L=N-2$. For the other direction the construction
+gives $2k+O(\lp k)$ in the exponent, and $N/k=\lp k+O(1)
+=\lp N-\lp\lp N+O(1)$.
+
+\paragraph{Why the rival is allowed to be any Boolean function.}
+If two affine thresholds differ in just one Chow coordinate,
+their function distance equals their Chow distance. Hence
+at the minimum positive distance on $N\ge4$ bits they
+disagree at exactly two inputs. Indeed, the parity argument
+then forces a single nonzero coordinate.
+
+To prove the assertion, homogenize both thresholds. For
+example $F(t,x)=t f(tx)$ on $N+1$ signs is a homogeneous
+threshold, its first moments are $\Ch(f)$, and lifting
+both functions preserves their distance. Take strict
+normal vectors, perturbing if necessary so both coefficients
+on the exceptional coordinate $j$ are nonzero. Reflect that
+bit in the second function if needed to align their signs.
+This keeps every other moment unchanged. Rescale the normal
+vectors by positive factors so their $j$th coefficients
+coincide. Write $a,b$ for the resulting normals and
+$F,G'$ for their thresholds. Then
+\[
+     \EE[(F(y)-G'(y))((a-b)\cdot y)]=0
+\]
+by agreement on the other moments. Every disagreement
+would contribute strictly positively, so $F=G'$. The
+original functions therefore differ only by reflection
+in bit $j$. Along that bit $F$ is monotone in a fixed
+direction, so $(F(y)-G(y))y_j$ has a fixed weak sign.
+Taking expectations gives the assertion.
+\section{Approximation by integer weights}
+\begin{proof}[Proof of Theorem~\ref{th:weight}]
+\emph{Upper bound.}
+Use the same $S'$ as in Section~\ref{sec:reduce}. Multiply
+the coefficients by $Q=2^d\sqrt{n+1}$ and round to the nearest
+integers. After division by $Q$, the score error has second
+moment at most $(n+1)/(4Q^2)$ by independence. Thus the probability
+of error of magnitude at least one is at most $2^{-2d}/4$.
+Counting also the exceptional set and $|S|<1$, the probability
+of failing to obtain the prescribed strict sign is at most
+$2^{-2d}/4+2^{-d^2}+2^{-d}$. Setting $z=1$ costs at most a
+factor two. The integer norm is at most $QK_d+\sqrt{n+1}$.
+This proves the upper bound when $D\le n$.
+
+For $D>n$ use an exact representation. Impose
+$f(x)(1,x)\cdot v\ge1$ for every input. A scaled strict
+representation is feasible. As in the proof of
+Theorem~\ref{thm:core}, the rows span and we can make $n+1$
+independent constraints tight. Multiply that solution by the
+absolute determinant of the tight square matrix. Cramer's rule
+and Hadamard's inequality give integer coefficients of magnitude
+at most $(n+1)^{(n+1)/2}$, as needed.
+
+\emph{A hard margin.}
+Let $m=\min(n,\lfloor D\rfloor-12)$. In the construction of
+Section~\ref{sec:sharp} take the sign matrix of order $m+1$.
+Use just the $m$-bit threshold, before introducing the auxiliary
+words, and call it $f_*$.
+If an affine form $A$ has $f_*(x)A(x)\ge\lambda>0$ at every input,
+then its coefficient on variable $j-1$ is at least
+$\lambda\sum_i u_i/2$. Indeed, multiply the inequalities on
+the selected points $x_i$ by $u_i$ and sum, using
+$\sum_i u_i f_*(x_i)(1,x_i)=2e_j^\TT$.
+Here $\lp(\sum_i u_i)=\frac12 M\lp M+O(M)$ since $m=M+O(1)$.
+
+For $n\le 2m+2$ let the target ignore all additional signs.
+An approximator has some restriction of these signs with error
+at most $\epsilon<2^{-m}$, hence it is exact there.
+Since variable coefficients are integers, moving its real
+constant to a suitable half-integer preserves all answers and
+ensures margin at least $1/2$. The loss of a factor $\sqrt n$
+in this case is absorbed by $2^{O(M)}$.
+
+\emph{Forcing a margin of order $\sqrt n$.}
+For $n>2m+2$ we use the majority selector of
+Cortooms~\cite[integer approximation lower bound]{Cortooms},
+following Servedio~\cite[Section~3]{Servedio}.
+Choose a strict score $H$ of $f_*$ with minimum absolute value
+one. Some $x_0$ satisfies $H(x_0)=b_0$ with $b_0=\pm1$.
+Use a switch $s$ and $l=n-m-1$ additional signs $z$ with
+$R=\sum_{i=1}^l z_i$. The target is the sign of
+\[
+  (l+1)\big(H(x)-b_0(1+s)/2\big)+R .
+\]
+When $s=-1$ this gives $f_*$ for all $z$. At $(x_0,1)$ it
+gives majority of $z$, with the chosen convention at a tie.
+
+Let the approximating threshold $G$ have score
+$A(x)+t s+v\cdot z$. Its error on each fixed $(x,s)$ is at
+most $\rho=2^{m+1}\epsilon\le1/1024$. In the majority case
+\[
+  \EE_z[GR]\ \ge\ \EE|R|-2\sqrt{\rho l}>\sqrt l/4.
+\]
+Indeed $\EE R^2=l$, $\EE R^4\le3l^2$, and H\"older gives
+$(\EE R^2)^3\le(\EE|R|)^2\EE R^4$.
+If $v$ has $a$ nonzero entries, the remaining signs have
+zero correlation with $G$, so Cauchy--Schwarz bounds the same
+expectation by $\sqrt a$. Integrality gives
+$\sigma=\|v\|_2\ge\sqrt a>\sqrt l/4$.
+
+For $Y=v\cdot z$, at least $3\sigma^2/4$ of the second moment
+comes from $|Y|\ge \sigma/2$. Since $\EE Y^4\le3\sigma^4$,
+Cauchy--Schwarz gives this event probability at least $3/16$.
+Symmetry gives at least $3/32$ to each tail. On $s=-1$ this
+forces $f_*(x)(A(x)-t)\ge\sigma/2$ at every $x$, since the
+opposite tail would otherwise force too many errors. Applying
+the margin estimate with $\lambda=\sigma/2$ proves the lower
+bound on a single variable weight, since $l\ge n/2$.
+\end{proof}
+\section{Scope and verification}
+The leading term in Theorem~\ref{th:chow} leaves an uncertainty
+of order $D$ in the logarithm. The examples at the minimum distance
+compare a threshold with a general Boolean function. The family of
+all thresholds on both sides is a different restriction.
+The bounds are existence statements. The proof does not give a new
+efficient algorithm for exact reconstruction.
+
+The proof above is a written proof. The accompanying Lean files
+check selected algebraic steps, including the second moment within a fixed subset size in Lemma~\ref{ent}, the pointwise sign identity
+for a bounded competitor and elimination in the block construction.
+The entropy and lattice estimates, the full construction and the
+asymptotic theorems have not been formally verified. The finite
+tests include complete truth tables for the examples in dimensions
+14, 15 and 16. In dimension 14 the construction changes 14 answers
+while the unnormalized measurement difference has one nonzero entry
+equal to four.
+
+This preprint has not been peer reviewed. William Bergamo set the
+research direction, designed and refined the prompts, redirected the
+investigations and requested independent challenges and improvements.
+OpenAI Astra produced the mathematical arguments, most of the text,
+the code and the Lean proofs under his direction. The leading-constant
+argument arose during review after identifying the overlap with
+Cortooms's order bound.
+
+\begin{thebibliography}{99}
+\bibitem{Chow} C. K. Chow.
+On the characterization of threshold functions.
+\emph{Proceedings of the Second Annual Symposium on Switching
+Circuit Theory and Logical Design}, 1961, 34--38.
+\bibitem{Cortooms} Bart Cortooms.
+\href{https://github.com/bartcortooms/math-papers/blob/d3eba3cf058d2aa858e55e90ad88121a3b9767e9/robust-chow/robust-chow.pdf}{\emph{Sharp robustness of Chow parameters}}.
+Research preprint, December 2026. See Theorems~1--4 and the
+joint lower bound for integer approximation.
+\bibitem{Servedio} Rocco A. Servedio.
+\href{https://doi.org/10.1007/s00037-007-0228-7}{\emph{Every linear
+threshold function has a low-weight approximator}}.
+Computational Complexity 16 (2007).
+\bibitem{DDFS} Anindya De, Ilias Diakonikolas, Vitaly Feldman
+and Rocco A. Servedio,
+\href{https://arxiv.org/abs/1206.0985}{\emph{Nearly optimal
+solutions for the Chow Parameters Problem and low-weight
+approximation of halfspaces}}. See Theorem~7 and the discussion
+of the dependence on precision, and Theorem~21 and Lemma~22
+for the geometry of near hyperplanes.
+\bibitem{DK} Ilias Diakonikolas and Daniel M. Kane,
+\href{https://arxiv.org/abs/1811.03491}{\emph{Degree-$d$
+Chow Parameters Robustly Determine Degree-$d$ PTFs (and
+Algorithmic Applications)}}. See Section~5.
+\bibitem{AV} Noga Alon and V\u{a}n H. V\~u,
+\href{https://web.math.princeton.edu/~nalon/PDFS/av1.pdf}{\emph{Anti-Hadamard
+matrices, coin weighing, threshold gates and indecomposable
+hypergraphs}}. See the Main Theorem.
+\bibitem{FJZ} Asaf Ferber, Vishesh Jain and Yufei Zhao.
+\href{https://arxiv.org/abs/1808.07222}{\emph{On the number of
+Hadamard matrices via anti-concentration}}.
+\bibitem{KS} Matthew Kwan and Lisa Sauermann.
+\href{https://mkwn.github.io/RQLOP.pdf}{\emph{Resolution of the
+quadratic Littlewood--Offord problem}}.
+\bibitem{Schlesinger} Samuel Schlesinger.
+\href{https://github.com/cslib-community/cslib-frontier/blob/bdf043a145ea030aae3e4a2908dd2466e9087d64/CslibFrontier/Foundations/BooleanAnalysis/PTFIntegerWeight/AntiHadamard.lean}{\emph{AntiHadamard.lean}}.
+Cslib Frontier, 2026. See \texttt{antiHadamardMatrix}.
+\bibitem{Li} Jianwei Li.
+\href{https://hexagonmath.org/pdf/2612.07964v1}{\emph{Faster Inversion
+of Integer and Polynomial Matrices}}. Hexagon 2612.07964v1.
+\end{thebibliography}
+\end{document}

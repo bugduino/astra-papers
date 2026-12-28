@@ -1,0 +1,10 @@
+Passed all slot and capacity tests for N=14..100000.
+N=14, blocks=[4], s=4, flips=14, raw Chow component 5 (zero based) = 4, full=True
+N=15, blocks=[4], s=5, flips=14, raw Chow component 5 (zero based) = 4, full=True
+N=16, blocks=[4], s=6, flips=14, raw Chow component 5 (zero based) = 4, full=True
+N=29, blocks=[8], s=11, flips=758, raw Chow component 9 (zero based) = 4, full=False
+N=54, blocks=[8, 8], s=18, flips=98294, raw Chow component 17 (zero based) = 4, full=False
+N=104, blocks=[16, 8, 4], s=42, flips=1029718409210, raw Chow component 29 (zero based) = 4, full=False
+N=200, blocks=[32, 8, 4], s=106, flips=4747323202082392585627441524146, raw Chow component 45 (zero based) = 4, full=False
+N=500, blocks=[64, 16, 8, 8], s=300, flips=95484118721786085864204738956061380461724634246827626671643671497551637912221153436788322, raw Chow component 97 (zero based) = 4, full=False
+Passed exact matrix, incidence and truth-table checks.
