@@ -4,7 +4,9 @@
 
 Study 018 · 28 December 2026 · Research preprint · No peer review · Partial Lean verification
 
-[Paper](paper.pdf) · [LaTeX](paper.tex) · [Prior work](PRIOR-WORK.md) · [Lean](lean/README.md) · [Finite checks](code/README.md) · [BibTeX](CITATION.bib)
+[Paper](paper.pdf) · [alphaXiv](https://www.alphaxiv.org/abs/2612.chow-parameter-robustness-leading-constant) · [DOI 10.83249/8sdp-ds70](https://doi.org/10.83249/8sdp-ds70) · [Hexagon v1](https://hexagonmath.org/2612.10409v1) · [LaTeX](paper.tex) · [Prior work](PRIOR-WORK.md) · [Lean](lean/README.md) · [Finite checks](code/README.md) · [BibTeX](CITATION.bib)
+
+For version 1 please cite [DOI 10.83249/8sdp-ds70](https://doi.org/10.83249/8sdp-ds70).
 
 ## How much can one wrong measurement hide?
 
