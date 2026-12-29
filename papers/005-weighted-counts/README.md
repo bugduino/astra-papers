@@ -4,7 +4,7 @@
 
 Study 005 · 17 December 2026 · Research preprint · No peer review · Partial Lean verification
 
-[Paper](paper.pdf) · [alphaXiv](https://www.alphaxiv.org/abs/2612.weighted-counting-positive-circuits) · [DOI](https://doi.org/10.83249/cja3-v024) · [LaTeX](paper.tex) · [Prior work](PRIOR-WORK.md) · [Lean](lean/README.md) · [Face checks](code/verify.py) · [Numerator checks](code/verify_common.py) · [BibTeX](CITATION.bib)
+[Paper](paper.pdf) · [alphaXiv](https://www.alphaxiv.org/abs/2612.weighted-counting-positive-circuits) · [DOI](https://doi.org/10.83249/cja3-v024) · [Hexagon v1](https://hexagonmath.org/2612.11209v1) · [LaTeX](paper.tex) · [Prior work](PRIOR-WORK.md) · [Lean](lean/README.md) · [Face checks](code/verify.py) · [Numerator checks](code/verify_common.py) · [BibTeX](CITATION.bib)
 
 ## How much of a very large input do we need?
 

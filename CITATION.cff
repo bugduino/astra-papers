@@ -26,7 +26,7 @@ references:
     month: 12
     doi: "10.83249/mxrw-tz75"
     url: "https://www.alphaxiv.org/abs/2612.hazard-free-boolean-circuits"
-    notes: "Astra Papers, study 002. Research draft of 15 December 2026, revised 23 December 2026."
+    notes: "Astra Papers, study 002. Research draft of 15 December 2026, revised 23 December 2026. Hexagon v1 at https://hexagonmath.org/2612.11204v1."
     filename: "papers/002-hazard-free-circuits/paper.pdf"
   - type: unpublished
     title: "Comparing linear extension counts at height two"
@@ -37,7 +37,7 @@ references:
     month: 12
     doi: "10.83249/52jf-qy22"
     url: "https://www.alphaxiv.org/abs/2612.linear-extension-counts-height-two"
-    notes: "Astra Papers, study 003. Research draft dated 15 December 2026."
+    notes: "Astra Papers, study 003. Research draft dated 15 December 2026. Hexagon v1 at https://hexagonmath.org/2612.11207v1."
     filename: "papers/003-linear-extensions/paper.pdf"
   - type: unpublished
     title: "The leading constant for explicit affine witness isolation"
@@ -48,7 +48,7 @@ references:
     month: 12
     doi: "10.83249/9pfa-kz36"
     url: "https://www.alphaxiv.org/abs/2612.affine-witness-isolation"
-    notes: "Astra Papers, study 004. Research draft dated 16 December 2026."
+    notes: "Astra Papers, study 004. Research draft dated 16 December 2026. Hexagon v1 at https://hexagonmath.org/2612.11208v1."
     filename: "papers/004-witness-isolation/paper.pdf"
   - type: unpublished
     title: "Weighted counting with positive circuits and a common numerator"
@@ -59,7 +59,7 @@ references:
     month: 12
     doi: "10.83249/cja3-v024"
     url: "https://www.alphaxiv.org/abs/2612.weighted-counting-positive-circuits"
-    notes: "Astra Papers, study 005. Research preprint dated 17 December 2026. Partial Lean verification. No peer review."
+    notes: "Astra Papers, study 005. Research preprint dated 17 December 2026. Partial Lean verification. No peer review. Hexagon v1 at https://hexagonmath.org/2612.11209v1."
     filename: "papers/005-weighted-counts/paper.pdf"
   - type: unpublished
     title: "Depth and degree at any finite factor"
@@ -70,7 +70,7 @@ references:
     month: 12
     doi: "10.83249/a1r6-y397"
     url: "https://www.alphaxiv.org/abs/2612.finite-factor-circuit-complexity"
-    notes: "Astra Papers, study 006. Research preprint dated 17 December 2026. Partial Lean verification. No peer review."
+    notes: "Astra Papers, study 006. Research preprint dated 17 December 2026. Partial Lean verification. No peer review. Hexagon v1 at https://hexagonmath.org/2612.11210v1."
     filename: "papers/006-depth-and-degree/paper.pdf"
   - type: unpublished
     title: "Counting additions and comparisons at any finite factor"
@@ -81,7 +81,7 @@ references:
     month: 12
     doi: "10.83249/q75p-1k58"
     url: "https://www.alphaxiv.org/abs/2612.addition-comparison-circuit-lower-bounds"
-    notes: "Astra Papers, study 008. Research preprint dated 18 December 2026. Full Lean proofs of both circuit bounds and Corollary 8.1. No peer review."
+    notes: "Astra Papers, study 008. Research preprint dated 18 December 2026. Full Lean proofs of both circuit bounds and Corollary 8.1. No peer review. Hexagon v1 at https://hexagonmath.org/2612.11212v1."
     filename: "papers/008-additions-and-comparisons/paper.pdf"
   - type: unpublished
     title: "Counting additions when the largest share is fixed"
@@ -92,7 +92,7 @@ references:
     month: 12
     doi: "10.83249/1s9c-6c09"
     url: "https://www.alphaxiv.org/abs/2612.addition-complexity-fixed-largest-share"
-    notes: "Astra Papers, study 009. Research preprint dated 20 December 2026. Full Lean proofs of all numbered results. No peer review."
+    notes: "Astra Papers, study 009. Research preprint dated 20 December 2026. Full Lean proofs of all numbered results. No peer review. Hexagon v1 at https://hexagonmath.org/2612.11213v1."
     filename: "papers/009-one-share/paper.pdf"
   - type: unpublished
     title: "Counting additions at random finite prices"

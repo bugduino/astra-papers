@@ -4,7 +4,7 @@
 
 Study 008 · 18 December 2026 · Research preprint · No peer review · Full Lean proofs of both main bounds and Corollary 8.1
 
-[Paper](paper.pdf) · [alphaXiv](https://www.alphaxiv.org/abs/2612.addition-comparison-circuit-lower-bounds) · [DOI](https://doi.org/10.83249/q75p-1k58) · [LaTeX](paper.tex) · [Prior work](PRIOR-WORK.md) · [Lean](lean/README.md) · [Statement guide](lean/STATEMENTS.md) · [Python](code/verify.py) · [BibTeX](CITATION.bib)
+[Paper](paper.pdf) · [alphaXiv](https://www.alphaxiv.org/abs/2612.addition-comparison-circuit-lower-bounds) · [DOI](https://doi.org/10.83249/q75p-1k58) · [Hexagon v1](https://hexagonmath.org/2612.11212v1) · [LaTeX](paper.tex) · [Prior work](PRIOR-WORK.md) · [Lean](lean/README.md) · [Statement guide](lean/STATEMENTS.md) · [Python](code/verify.py) · [BibTeX](CITATION.bib)
 
 ## How many additions do you really need?
 

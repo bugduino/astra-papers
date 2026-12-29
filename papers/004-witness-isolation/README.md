@@ -4,7 +4,7 @@
 
 Research draft · 16 December 2026 · [My contribution](#my-contribution)
 
-[Paper](paper.pdf) · [alphaXiv](https://www.alphaxiv.org/abs/2612.affine-witness-isolation) · [DOI](https://doi.org/10.83249/9pfa-kz36) · [LaTeX](paper.tex) · [Full Lean proof of the conditional theorem](lean/README.md) · [Statement guide](lean/STATEMENTS.md) · [Python checks](code/verify.py) · [Prior work](PRIOR-WORK.md) · [BibTeX](CITATION.bib)
+[Paper](paper.pdf) · [alphaXiv](https://www.alphaxiv.org/abs/2612.affine-witness-isolation) · [DOI](https://doi.org/10.83249/9pfa-kz36) · [Hexagon v1](https://hexagonmath.org/2612.11208v1) · [LaTeX](paper.tex) · [Full Lean proof of the conditional theorem](lean/README.md) · [Statement guide](lean/STATEMENTS.md) · [Python checks](code/verify.py) · [Prior work](PRIOR-WORK.md) · [BibTeX](CITATION.bib)
 
 ## How much does reading the circuit help?
 

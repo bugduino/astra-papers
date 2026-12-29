@@ -4,7 +4,7 @@
 
 Study 006 · 17 December 2026 · Research preprint · No peer review · Partial Lean verification
 
-[Paper](paper.pdf) · [alphaXiv](https://www.alphaxiv.org/abs/2612.finite-factor-circuit-complexity) · [DOI](https://doi.org/10.83249/a1r6-y397) · [LaTeX](paper.tex) · [Prior work](PRIOR-WORK.md) · [Lean](lean/README.md) · [Python](code/verify.py) · [BibTeX](CITATION.bib)
+[Paper](paper.pdf) · [alphaXiv](https://www.alphaxiv.org/abs/2612.finite-factor-circuit-complexity) · [DOI](https://doi.org/10.83249/a1r6-y397) · [Hexagon v1](https://hexagonmath.org/2612.11210v1) · [LaTeX](paper.tex) · [Prior work](PRIOR-WORK.md) · [Lean](lean/README.md) · [Python](code/verify.py) · [BibTeX](CITATION.bib)
 
 ## An easy count with difficult weighted versions
 
