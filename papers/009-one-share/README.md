@@ -4,7 +4,7 @@
 
 Study 009 · 20 December 2026 · Research preprint · No peer review · Full Lean proofs of the numbered results
 
-[Paper](paper.pdf) · [LaTeX](paper.tex) · [Prior work](PRIOR-WORK.md) · [Lean](lean/README.md) · [Statement guide](lean/STATEMENTS.md) · [Python](code/verify.py) · [BibTeX](CITATION.bib)
+[Paper](paper.pdf) · [alphaXiv](https://www.alphaxiv.org/abs/2612.addition-complexity-fixed-largest-share) · [DOI](https://doi.org/10.83249/1s9c-6c09) · [LaTeX](paper.tex) · [Prior work](PRIOR-WORK.md) · [Lean](lean/README.md) · [Statement guide](lean/STATEMENTS.md) · [Python](code/verify.py) · [BibTeX](CITATION.bib)
 
 ## How much can I leave out of the test?
 

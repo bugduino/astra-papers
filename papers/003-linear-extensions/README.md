@@ -4,7 +4,7 @@
 
 Research draft · 15 December 2026 · [My contribution](#my-contribution)
 
-[Paper](paper.pdf) · [LaTeX](paper.tex) · [Full Lean proof of the main theorem](lean/README.md) · [Construction](code/reduction.py) · [Checks](code/verify.py) · [Prior work](PRIOR-WORK.md) · [BibTeX](CITATION.bib)
+[Paper](paper.pdf) · [alphaXiv](https://www.alphaxiv.org/abs/2612.linear-extension-counts-height-two) · [DOI](https://doi.org/10.83249/52jf-qy22) · [LaTeX](paper.tex) · [Full Lean proof of the main theorem](lean/README.md) · [Construction](code/reduction.py) · [Checks](code/verify.py) · [Prior work](PRIOR-WORK.md) · [BibTeX](CITATION.bib)
 
 ## Can moving one prerequisite change the number of schedules?
 

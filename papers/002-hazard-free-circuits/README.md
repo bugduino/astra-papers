@@ -4,7 +4,7 @@
 
 Research draft · 15 December 2026 · Revised 23 December 2026 · Not peer reviewed · [My contribution](#my-contribution)
 
-[Paper](paper.pdf) · [LaTeX](paper.tex) · [Full Lean proofs and scope](lean/README.md) · [Python checks](code/check_hazards.py) · [Prior work](PRIOR-WORK.md) · [BibTeX](CITATION.bib)
+[Paper](paper.pdf) · [alphaXiv](https://www.alphaxiv.org/abs/2612.hazard-free-boolean-circuits) · [DOI](https://doi.org/10.83249/mxrw-tz75) · [LaTeX](paper.tex) · [Full Lean proofs and scope](lean/README.md) · [Python checks](code/check_hazards.py) · [Prior work](PRIOR-WORK.md) · [BibTeX](CITATION.bib)
 
 ## What happens when some inputs are unknown?
 
