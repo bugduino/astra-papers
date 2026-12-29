@@ -15,7 +15,7 @@ references:
     month: 12
     doi: "10.83249/2zwb-hs97"
     url: "https://www.alphaxiv.org/abs/2612.storage-index-coding-odd-folded-cubes"
-    notes: "Astra Papers, study 001. Research draft dated 15 December 2026."
+    notes: "Astra Papers, study 001. Research draft dated 15 December 2026. Hexagon v1 at https://hexagonmath.org/2612.11198v1."
     filename: "papers/001-folded-cubes/paper.pdf"
   - type: unpublished
     title: "Fixed-parameter bounds for hazard-free Boolean circuits"
