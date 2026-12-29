@@ -1,0 +1,118 @@
+name = "strictRank"
+defaultTargets = ["Study021"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "c44e0c8ee63ca166450922a373c7409c5d26b00b"
+
+[[lean_lib]]
+name = "Applications021"
+
+[[lean_lib]]
+name = "Average021"
+
+[[lean_lib]]
+name = "Binary021"
+
+[[lean_lib]]
+name = "Cells021"
+
+[[lean_lib]]
+name = "Character021"
+
+[[lean_lib]]
+name = "Concentration021"
+
+[[lean_lib]]
+name = "Core021"
+
+[[lean_lib]]
+name = "Cube021"
+
+[[lean_lib]]
+name = "CubeCases021"
+
+[[lean_lib]]
+name = "DNF021"
+
+[[lean_lib]]
+name = "Delete021"
+
+[[lean_lib]]
+name = "Engine021"
+
+[[lean_lib]]
+name = "Equations021"
+
+[[lean_lib]]
+name = "Exact021"
+
+[[lean_lib]]
+name = "Features021"
+
+[[lean_lib]]
+name = "Finite021"
+
+[[lean_lib]]
+name = "Groups021"
+
+[[lean_lib]]
+name = "Guard021"
+
+[[lean_lib]]
+name = "Invert021"
+
+[[lean_lib]]
+name = "Lift021"
+
+[[lean_lib]]
+name = "Local021"
+
+[[lean_lib]]
+name = "Outer021"
+
+[[lean_lib]]
+name = "Pair021"
+
+[[lean_lib]]
+name = "Pairing021"
+
+[[lean_lib]]
+name = "Params021"
+
+[[lean_lib]]
+name = "Parts021"
+
+[[lean_lib]]
+name = "Patterns021"
+
+[[lean_lib]]
+name = "Ranks021"
+
+[[lean_lib]]
+name = "Rate021"
+
+[[lean_lib]]
+name = "Rectangle021"
+
+[[lean_lib]]
+name = "Restore021"
+
+[[lean_lib]]
+name = "Scales021"
+
+[[lean_lib]]
+name = "Sparse021"
+
+[[lean_lib]]
+name = "Support021"
+
+[[lean_lib]]
+name = "Toggle021"
+
+[[lean_lib]]
+name = "Walsh021"
+
+[[lean_lib]]
+name = "Study021"

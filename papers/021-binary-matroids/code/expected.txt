@@ -1,0 +1,5 @@
+Fano plane: 28 bases, 7 columns, rank 7, minimum 1. All 128 subsets checked.
+Four blocks: 104/256 invertible labels. 26520 table entries checked.
+Directed square: 496 raw terms, 992 split terms.
+Counts on 65536 assignments: 34816 with one, 30720 with three.
+Parameter checks for k = 128, 129, 256, 512 and two exact ground-set counts passed.

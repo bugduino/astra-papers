@@ -1,0 +1,902 @@
+\documentclass[11pt,a4paper]{article}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools}
+\usepackage[hmargin=27mm,vmargin=25mm,headheight=15pt,headsep=7mm]{geometry}
+\usepackage{microtype,booktabs,xcolor,fancyhdr}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{153D47}
+\definecolor{link}{HTML}{006660}
+\hypersetup{colorlinks=true,urlcolor=link,linkcolor=link,citecolor=link,
+ pdftitle={Strict nonnegative rank and the extension complexity of binary matroids},pdfauthor={William Bergamo},
+ pdfsubject={Astra Papers 021. Research preprint. Lean proofs of the main results. No peer review.}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Strict rank and binary matroids}
+\fancyhead[R]{\small\color{ink}William Bergamo}
+\fancyfoot[L]{\small\color{ink}Astra Papers \enspace / \enspace 021\enspace / \enspace Preprint v1}
+\fancyfoot[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.25pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\F}{\mathbb F}
+\newcommand{\sr}{\operatorname{sr}}
+\newcommand{\ar}{\operatorname{ar}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks[1]
+\raggedbottom
+\setcounter{tocdepth}{1}
+\fancypagestyle{opening}{\fancyhead{}\renewcommand{\headrulewidth}{0pt}}
+\newcommand{\pos}{\operatorname{rk}_{++}}
+\newcommand{\nn}{\operatorname{rk}_{+}}
+\newcommand{\sep}{\operatorname{sep}_{+}}
+\newcommand{\xc}{\operatorname{xc}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\PP}{\mathcal P}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cG}{\mathcal G}
+\newcommand{\dd}{\mathbin{\triangle}}
+\begin{document}
+\thispagestyle{opening}
+\begin{center}
+  {\small\sffamily\color{link} ASTRA PAPERS \quad / \quad 021 \quad / \quad PREPRINT\par}
+  \vspace{4mm}
+  {\LARGE\bfseries\color{ink}Strict nonnegative rank and the\\[1mm] extension complexity of binary matroids\par}
+  \vspace{4mm}
+  {\large William Bergamo\par}
+  {\small\itshape Independent Researcher\par}
+  \vspace{2mm}
+  {\small 29 December 2026 \quad / \quad Version 1\par}
+\end{center}
+\begin{abstract}
+We construct simple binary matroids on $N$ elements whose base polytopes
+require $2^{\Omega((\log N)^2/\log\log N)}$ inequalities in any linear
+extended formulation. The same bound holds for monotone separation of
+the Boolean function that tests whether a set spans. The underlying matrix
+counts basis elements outside a binary hyperplane. Its real and nonnegative ranks
+are both $N$, yet even one everywhere positive summand in a nonnegative
+rank-one decomposition forces superpolynomially many terms. This answers
+questions of Aprile and Hrube\v{s}. The main difficulty is that the
+positive summand can be arbitrarily small. We rescale it to one, find
+common weights for all remaining factors, and use ordinary rank to account
+exactly for the pieces on which a local parity test fails. A second
+application gives explicit tautological DNFs with superpolynomial
+nonnegative tensor rank after every admissible positive shift.
+\end{abstract}
+
+\section{One counting matrix, three questions}
+
+Take the seven nonzero binary triples, the points of the Fano plane.
+Fix $y=110$ and mark a point $u$ if $u\cdot y=1$ over $\F_2$.
+The basis $\{100,010,001\}$ has two marked points. The basis
+$\{110,001,100\}$ has one. Every basis has at least one, since the
+unmarked points lie in a proper subspace. Put these counts in a table
+with one row for each basis and one column for each nonzero $y$.
+Each point contributes a rectangle of ones, on the rows containing it
+and the columns marking it. Seven
+nonnegative rank-one terms therefore suffice.
+
+Can we keep a short decomposition if we insist on setting aside a
+positive contribution at \emph{every} entry? Setting aside one gives
+the slack of the inequality saying that a basis uses at least one marked
+point. Setting aside $10^{-100}$ preserves all the positive entries and
+can make the new table look almost identical to the old one. We will
+construct larger binary configurations for which \emph{every} positive
+amount, however small, makes the remaining table hard to decompose.
+
+For a real nonnegative matrix $A$, write $\nn(A)$ for the minimum number
+of outer products of nonnegative vectors summing to $A$. For positive $A$,
+$\pos(A)$ requires all entries of the factors to be positive. Let $J$
+denote the all-ones matrix of the indicated shape. Write $\xc(P)$ for
+the least number of inequalities in a polyhedron with affine image $P$.
+Equalities are free. For a monotone Boolean function $f$ on $N$ bits,
+$\sep(f)$ is the least number of inequalities in a polyhedron with affine
+image $Q\subseteq\R^N$ such that
+\[
+ f(s)=1\quad\Longleftrightarrow\quad
+ \exists u\in Q\quad u\le s,\qquad s\in\{0,1\}^N.
+\]
+The final coordinatewise comparison is free. We allow unrestricted real
+coefficients and any finite number of variables. All logarithms have base two.
+
+\paragraph{The family.}
+For an integer $k\ge128$ let
+\[
+ q=2^k,\qquad n=q^2,\qquad b=1024kq,\qquad m=nb.
+\]
+Group $m$ coordinates into $n$ blocks of $b$ bits. Let $G$ consist of
+\emph{all} nonzero vectors in $\F_2^m$ supported on at most 17 blocks.
+Write $N=|G|$. These distinct columns represent a simple binary matroid
+of rank $m$ since all coordinate units occur. Let $\cB$ be the set
+of its bases and let $H_y=\{u\in G:u\cdot y=0\}$ for $0\ne y\in\F_2^m$.
+Define
+\[
+ A_{R,y}=|R\setminus H_y|\quad(R\in\cB),\qquad
+ f(s)=[\,s\text{ contains a basis}\,],\qquad
+ P=\operatorname{conv}\{\one_R:R\in\cB\}.
+\]
+We identify a set with its incidence vector. Every $H_y$ spans $y^\perp$.
+Indeed, choosing a coordinate $i$ with $y_i=1$, the vectors
+$e_j+y_j e_i$ for $j\ne i$ belong to $G$ and form a basis there.
+
+\begin{theorem}\label{thm:main}
+Put $T_0=2^{kq^2/2}$. The family above satisfies
+$2^{kq}\le N\le 2^{20000kq}$ and the following bounds.
+\begin{enumerate}
+\item $A$ has positive integer entries and $\rk A=\nn(A)=N$. If
+$A=uv^\top+\sum_{j=1}^r a_j b_j^\top$ with $u,v$ strictly positive and
+$a_j,b_j$ nonnegative, then $r>T_0$. Consequently $\pos(A)>T_0$ and
+$\nn(A-\epsilon J)>T_0$ for every $\epsilon>0$ for which the matrix
+is nonnegative.
+\item $\sep(f)+3N>T_0$ and $\xc(P)+3N>T_0$.
+In fact, the same inequality bound holds for every LP whose image
+$Q$ contains $P$ and satisfies $\sum_{u\notin H_y}z_u>0$ for every
+$z\in Q$ and every nonzero $y$.
+\end{enumerate}
+In particular, writing $w=\lfloor\log N\rfloor$, the strict rank and both
+LP complexities exceed
+\[
+ 2^{\left\lfloor w^2/(1600000000\lfloor\log w\rfloor)\right\rfloor}.
+\]
+\end{theorem}
+
+Hrube\v{s} \cite[Section 6, Problems 3 and 4]{hrubes} asks for an
+explicit monotone function with superpolynomial separation complexity
+and an explicit positive matrix whose strict rank is superpolynomial in
+its nonnegative rank. Aprile \cite[p.~2]{aprile} asks whether binary
+matroids have polynomial extension complexity or admit a
+superpolynomial lower bound. The theorem gives the lower-bound answer.
+The three conclusions share one obstruction. Earlier work established a
+nonconstructive gap for strict rank \cite{hrubes} and stronger numerical
+lower bounds for explicit nonbinary matroids \cite{pp}. Here the matrix
+is explicit and the matroids are representable over $\F_2$. In particular, the
+separation result already implies the base-polytope result. The latter
+also transfers to the independence polytope by taking its face of
+maximum cardinality.
+
+\paragraph{What is explicit?}
+No choice of a good random object enters the definition of $G$. Its size is
+$\sum_{j=1}^{17}\binom nj(2^b-1)^j$. Enumerate the supports and their
+nonzero block values in lexicographic order. This takes polynomial time
+in $N$, including writing out the $m$-bit columns. Gaussian elimination
+tests spanning and validates a list of basis elements. An entry of $A$
+is computable from this list and $y$ by $m$ dot products. The probabilistic
+argument below selects a hard submatrix \emph{inside} this table.
+
+For a Boolean family at every length $s$ use the largest $N\le s$ in the
+sequence, ignoring extra bits, and use zero below the first length.
+The formula for $N$ is strictly increasing and can be evaluated with
+counts capped at $s+1$. The displayed bounds imply that consecutive
+logarithms have bounded ratio. Fixing the extra bits to zero in a
+separator costs at most $s-N$ inequalities for those coordinates, by
+imposing the corresponding dominance constraints before projection.
+This preserves the asymptotic lower bound.
+
+\paragraph{Route through the proof.}
+Section~\ref{sec:lp} explains why an LP forces a positive term.
+Section~\ref{sec:test} gives a general test for ruling out such a term.
+Its proof occupies Sections~\ref{sec:rank}--\ref{sec:assembly}.
+The test uses binary parities to measure a matrix in two ways. A short
+sum of local violations is cheap in a certain rank measure. A positive
+term, once scaled to one, has large correlation with a sum of parity
+characters. Other terms could cancel this correlation. We cut them into
+rectangles on which the average sign can be controlled, charging all
+incompatible pieces by rank before summing. The same weights must work
+for all factors or the rank estimate for the original sum would be lost.
+Section~\ref{sec:binary} embeds the test into $A$. Section~\ref{sec:cube}
+gives an alternative construction on a cube and the tensor application.
+
+\section{How a linear program gives a positive term}\label{sec:lp}
+
+Here is the reduction, with the dominance comparison kept explicit.
+For Boolean vectors $U_x,V_y$ of length $N$ put
+$D_{xy}=\sum_i U_{xi}(1-V_{yi})$. Each coordinate contributes one
+nonnegative product. This is the directed disagreement matrix of the
+two lists.
+
+\begin{lemma}\label{lem:lp}
+Suppose every $U_x$ dominates a point in an affine image of a polyhedron
+with $s$ inequalities, and no $V_y$ does. Then $D$ is a strictly positive
+rank-one term plus at most $s+3N$ nonnegative products.
+\end{lemma}
+\begin{proof}
+Write the constraints as $Az\le b$, $Bz=h$, with projection $c+Pz$.
+Pick a feasible $z_x$ with $c+Pz_x\le U_x$. For column $y$ the additional
+constraints $Pz\le V_y-c$ make the system infeasible. By the finite
+Farkas alternative there are multipliers $\lambda,\mu\ge0$ and unrestricted
+$\nu$, depending on $y$, with
+\[
+ \lambda^\top A+\nu^\top B+\mu^\top P=0,\qquad
+ \eta_y=-\lambda^\top b-\nu^\top h-\mu^\top(V_y-c)>0.
+\]
+For completeness, write equalities as pairs of inequalities and eliminate
+one variable at a time. Keep all zero-coefficient rows and combine each
+lower bound with each upper bound to remove the variable using nonnegative
+multipliers. This is exact since all the lower bounds must be below all
+the upper bounds, and a missing side imposes no restriction. At the end
+a negative constant upper bound on zero witnesses infeasibility.
+Tracing its multipliers back gives the displayed certificate.
+
+Rescale each certificate so that $\mu_i\le1$. Then
+\[
+ \mu^\top(U_x-V_y)
+ =\eta_y+\lambda^\top(b-Az_x)+\mu^\top(U_x-c-Pz_x).
+\]
+The right side contributes a positive term independent of $x$ and $s+N$
+nonnegative products. For $u=U_{xi}$, $v=V_{yi}$, add the two products
+\[
+ u(1-v)-\mu_i(u-v)=(1-\mu_i)u(1-v)+\mu_i v(1-u).
+\]
+Summing proves the claim. In particular the proof never needs $U_x$
+itself in the image.
+\end{proof}
+
+For the binary configuration take $U_R=\one_R$ and $V_y=\one_{H_y}$.
+A basis spans, and $H_y$ cannot span. This gives $D=A$ and also proves
+the ordinary factorization and positivity in Theorem~\ref{thm:main}.
+Moreover a Boolean point dominates a point of $P$ exactly when it
+contains a basis. Indeed, each coordinate absent from the Boolean point
+must be absent from every basis with positive coefficient in a dominated
+convex combination. Thus Lemma~\ref{lem:lp} applies to either LP in that
+theorem. For the last assertion of part 2, the image contains each
+basis indicator. A point below $\one_{H_y}$ would have nonpositive sum
+outside $H_y$, contradicting the hypothesis. Thus the same proof works
+even when the only requirements are acceptance of the bases and rejection
+of the indicated hyperplanes. There is no prescribed positive lower
+bound on those sums.
+
+\section{A parity test for positive terms}\label{sec:test}
+
+We first allow general dimensions. Let $E$ be a set of $n$ positions,
+$I$ a set of $m$ checks, $L=2^b$, and $X=(\F_2^b)^E$ of size $D=L^n$.
+Both $x$ and $y$ range over $X$. Choose $S_i\subseteq E$ and an affine
+binary function $\tau_i(y)$ for each $i\in I$. Define
+\[
+ z_i=\tau_i(y)+\sum_{e\in S_i} x_e\cdot y_e \pmod 2,\qquad
+ C_T=(-1)^{\sum_{i\in T}z_i},\qquad M=\sum_{i\in I}\frac{1-C_{\{i\}}}{2}.
+\]
+Thus $M$ counts failed checks. Put $\partial T=\mathop{\triangle}_{i\in T}S_i$,
+the positions used oddly often. The signs multiply by symmetric difference,
+$C_T C_W=C_{T\dd W}$. For a cutoff $t$, write
+\[
+ \PP=\{T\subseteq I:|T|\le t\},\qquad c=|\PP|,\qquad
+ K=\sum_{T\in\PP} C_T .
+\]
+In particular $c\le(1+m)^t$ by listing the members of a set with blank
+padding. The constant term in $K$ will give correlation on compatible
+rectangles.
+
+\paragraph{Hypotheses.}
+Take integers $\ell\ge2$ and $d\ge1$ with $2d\le t$. We use
+\begin{align}
+ L=\ell^{128},\quad 128d\le n,\quad 2^n\le\ell^{2d},\quad
+ m,c\le\ell^2,\quad 2(1+nb)^{4d}\le\ell^{16}.\label{eq:size}
+\end{align}
+For every $T$ of size at most $t+d$ assume
+\begin{equation}\label{eq:exp}
+ |\partial T|\le2d\ \Longrightarrow\ |T|\le d,
+ \qquad |T|+d>t\ \Longrightarrow\ |\partial T|\ge128d.
+\end{equation}
+The first condition limits what can be learned by fixing a few blocks.
+The second controls the effect of crossing the cutoff.
+
+\begin{theorem}\label{thm:test}
+Under \eqref{eq:size}--\eqref{eq:exp}, let $U,V\subseteq X$ satisfy
+\begin{equation}\label{eq:guard}
+ 2^n|U|\ge D,\qquad \sum_{x\in U,\,y\in V}K(x,y)\ge |U|(D-c).
+\end{equation}
+If $M$ on $U\times V$ is a positive outer product plus $r$ nonnegative
+outer products, then $r>\ell^{8d}$.
+\end{theorem}
+
+A useful case of \eqref{eq:guard} occurs when each row in $U$ makes
+each nonempty character in $\PP$ balanced on the full column set. Then
+the row sum is $D$ and one may even delete a column. This is how we
+exclude $y=0$ in the binary example.
+
+\section{A rank estimate with exact cancellation}\label{sec:rank}
+
+Let $\odot$ denote entrywise multiplication. Use the Walsh matrix
+$R(x,y)=(-1)^{\sum_e x_e\cdot y_e}$, and define
+\[
+ Y=R\odot K,\qquad \mu(F)=\rk(Y\odot F),\qquad
+ \sigma(F)=\sum_{x,y}K(x,y)F(x,y).
+\]
+Rank here and below is over $\R$. We extend restrictions by zero. The
+quantity $\mu$ is subadditive and cannot increase under separate row and
+column scalings, including restrictions. Two estimates make this choice
+of $Y$ useful.
+
+\begin{lemma}\label{lem:trace}
+For every real table $F$,
+$\sigma(F)^2\le\mu(F)D^3c^2\|F\|_\infty^2$, with the maximum entry norm.
+\end{lemma}
+\begin{proof}
+Write $Z=Y\odot F$. The score $\sigma(F)$ equals the Frobenius inner
+product of $R$ and $Z$. Since $RR^\top=D\,\mathrm{Id}$ by character
+orthogonality, projecting the columns of $R$ onto the column space of
+$Z$ gives squared Frobenius norm $D\,\rk Z$. This projection preserves
+the inner product. Cauchy--Schwarz and
+$\|Z\|_F^2\le D^2c^2\|F\|_\infty^2$ finish the proof.
+\end{proof}
+
+\begin{lemma}\label{lem:toggle}
+Set $B_0=L^{n-128d}=D/\ell^{16384d}$. For $|W|\le d$,
+$\mu(J-C_W)\le2cB_0$. Consequently $\mu(M)\le2mcB_0$.
+\end{lemma}
+\begin{proof}
+In $R\odot C_T$, the dot products on $\partial T$ cancel. Row dependence
+is confined to the other $n-|\partial T|$ blocks, so rank is at most
+$L^{n-|\partial T|}$. In the expansion
+\[
+ Y\odot(J-C_W)=\sum_{T\in\PP} R\odot C_T-
+                   \sum_{T\in\PP}R\odot C_{T\dd W},
+\]
+every index common to both sums disappears. A remaining index has size at
+most $t+d$ and greater than $t-d$ because toggling $W$ crosses the cutoff.
+By \eqref{eq:exp} its boundary has size at least $128d$. There are at most
+$2c$ remaining terms. Apply this to singletons and sum.
+\end{proof}
+
+The signs in $K$ prevent us from directly lower-bounding $\sigma$ on an
+arbitrary nonnegative product. The next two sections explain how to
+retain a large score while paying little rank.
+
+\section{Common weights for arbitrary factors}\label{sec:cells}
+
+Use the parameters
+\[
+ H=D/\ell^{16d},\qquad p=\ell^{96},\qquad \delta=\ell^{16}.
+\]
+A \emph{cell} is a set $A\subseteq X$ with a specified assignment on at
+most $d$ positions, called its pins. Pin lists are ordered by position. All points in $A$ agree with
+the pins. We require three further properties.
+\begin{enumerate}
+\item $|A|\ge H/(2p^d)$.
+\item On any $s$ unpinned positions, each assignment has probability at
+most $2/p^s$ under the uniform law on $A$.
+\item Any system of at most $4d$ affine binary equations on the $nb$ bits
+that holds somewhere in $A$ holds on at least $|A|/\delta$ points there.
+\end{enumerate}
+The second condition gives cancellation for a fresh dot product. The
+third lets us condition on a few equations without losing that cancellation.
+
+\begin{lemma}\label{lem:extract}
+Every subset of $X$ of size at least $H$ contains a cell.
+\end{lemma}
+\begin{proof}
+With $x$ uniform in the subset, choose positions $S$ and values $z$
+maximizing $p^{|S|}\Pr[x_S=z]$. This is at least one by the empty choice.
+There are at most $D/L^{|S|}$ points with that assignment, so the score
+is at most $\ell^{16d-32|S|}$. In particular $|S|\le d$. The selected
+part has size $h\ge H/p^d$. Maximality, applied to any extension by $s$
+positions, gives the second condition there with numerator one.
+
+As long as a system as in the third condition cuts out a nonempty part
+of the current set of size less than $h/\delta$, remove that part. The
+threshold uses the initial $h$ throughout. Each system has an indicator
+over $\F_2$ of degree at most $4d$, obtained by multiplying its affine
+satisfaction bits. Take one point removed at each step. Each earlier
+indicator vanishes on all later points and takes value one at its own
+point. This triangular evaluation matrix proves linear independence.
+The monomials of degree at most $4d$ are spanned by products of $4d$
+choices from the bits and the constant one. Hence there are at most
+$(1+nb)^{4d}\le\delta/2$ removals. At least half the points remain,
+which costs at most a factor two in the second condition. At termination
+the third condition holds as well.
+\end{proof}
+
+\begin{lemma}\label{lem:weights}
+For any nonnegative functions $a_1,\dots,a_r$ on $X$ there is one
+$w:X\to[0,1]$ with $\sum_x(1-w(x))\le rH$ such that each $w a_j$ is
+a nonnegative linear combination of cell indicators.
+\end{lemma}
+\begin{proof}
+Consider the compact convex set of tuples $(w a_j)_j$ for all weights
+with the stated bounds. Compare it with the compact convex set of tuples
+$\big(\sum_A z_{jA}\one_A\big)_j$, where the sum runs over all cells
+and $0\le z_{jA}\le 2\sum_x a_j(x)$. If disjoint, strict separation gives
+functions $u_j$ for which the pairing with \emph{every} tuple of the
+first set is smaller than with \emph{every} tuple of the second.
+
+Put $h_j=\sum_A\min(0,\sum_{x\in A}u_j(x))\le0$. Fewer than $H$ points
+have $u_j(x)<h_j$, for otherwise Lemma~\ref{lem:extract} gives a
+nonempty cell in that set, with sum strictly below $h_j$, impossible by
+the definition of $h_j$. Let $w$ be one off the union of these exceptional
+sets and zero on it. This is feasible. Its pairing is at least
+$\sum_j h_j\sum_x a_j(x)$. Yet by taking $z_{jA}$ at its upper endpoint
+exactly for negative cell sums and zero elsewhere, the second set attains
+$2\sum_j h_j\sum_x a_j(x)$, which is no larger. This contradicts strict
+separation.
+\end{proof}
+
+Neither the number of cells used nor any ratio between values of $a_j$
+enters the bound. Applying the lemma on the two sides gives one row scaling
+and one column scaling of a whole decomposition.
+
+\section{Which parts of a rectangle can cancel?}\label{sec:local}
+
+Consider two cells $A,B$ with union of pin positions $F$, so $|F|\le2d$.
+The characters that use only pinned positions in their bilinear part form
+the set
+\[
+ \cG_F=\{T\in\PP:\partial T\subseteq F\}.
+\]
+Every such $T$ has size at most $d$ by \eqref{eq:exp}. The symmetric
+difference of two members has size at most $2d\le t$ and boundary inside
+$F$, so this is a group. Its union $I_F$ has size at most $2d$. Indeed
+each coordinate occurring in the group occurs in exactly half its members,
+by translation by any member containing it. The average size is therefore
+$|I_F|/2\le d$.
+
+Define the table
+\[
+ B_F=J-\frac{1}{|\cG_F|}\sum_{T\in\cG_F} C_T .
+\]
+At a given point the signs form a character of this group. If one sign
+is negative, translation by its index makes the sum zero. Otherwise the
+average is one. Thus $B_F$ is the indicator that at least one of these
+local tests fails, and Lemma~\ref{lem:toggle} gives
+\begin{equation}\label{eq:localrank}
+ \mu(B_F)\le 2c^2 B_0 .
+\end{equation}
+The key feature is that $B_F$ depends on the pin \emph{positions} alone
+as a choice of table. This permits grouping many different cells before
+charging rank.
+
+\begin{lemma}\label{lem:cellscore}
+Put $\alpha=D^2/\ell^{384d}$. The retained table
+$Q=\one_{A\times B}\odot(J-B_F)$ satisfies
+$\sigma(Q)\ge\alpha\|Q\|_\infty$.
+\end{lemma}
+\begin{proof}
+Split the rectangle according to the bits
+\[
+ (x_e\cdot y_e)_{e\in F},\qquad (\tau_i(y))_{i\in I_F}.
+\]
+Each dot product has at least one input fixed, so these are affine
+conditions on just one side each. If both are fixed its value is
+constant. There are at most $4d$ bits. Each nonempty part is a rectangle
+$A'\times B'$ with each side at least $H/(2p^d\delta)$ by the cell
+conditions. All signs for $\cG_F$ are fixed on it. Retain the part
+precisely when they are all positive.
+
+For $T\in\PP\setminus\cG_F$, put $s=|\partial T\setminus F|\ge1$.
+On a retained part $C_T$ is a Walsh sign on these $s$ blocks times a
+column sign and a constant sign. The row and column marginals on those
+blocks have point masses at most $2\delta/p^s$ by conditioning. Absorb
+the column sign by summing signed masses at each value. The absolute
+signed mass at each value is still bounded by the unsigned mass.
+Each of the two vectors therefore has squared Euclidean norm at most
+$2\delta/p^s$. The Walsh matrix on $s$ blocks has operator norm $L^{s/2}$.
+Consequently
+\[
+ \left|\E_{A'\times B'} C_T\right|
+ \le 2\delta(L^{1/2}/p)^s
+ \le 2\ell^{-16}\le \frac1{2c}.
+\]
+There is at least the empty index in $\cG_F$. Hence the mean of $K$
+is at least $1/2$ on the retained part. Its score is at least
+\[
+ \frac12\left(\frac{H}{2p^d\delta}\right)^2
+ =\frac{D^2}{8\ell^{224d+32}}\ge\alpha .
+\]
+The retained parts are disjoint. If there are none then $Q=0$.
+\end{proof}
+
+\section{Combining score and rank}\label{sec:assembly}
+
+\begin{proof}[Proof of Theorem~\ref{thm:test}]
+Suppose $r\le\ell^{8d}$. Divide the rows and columns on $U\times V$ by
+the two strictly positive factors and extend by zero. The resulting
+matrix has $\mu$ at most $2mcB_0$ and equals
+$\one_{U\times V}+\sum_j a_j b_j^\top$ for nonnegative factors.
+Apply Lemma~\ref{lem:weights} to all $a_j$ and separately to all $b_j$,
+obtaining $w,v$. After these two scalings the first term is
+$W(x,y)=\one_{U\times V}(x,y)w(x)v(y)$. By \eqref{eq:guard},
+$|K|\le c$, and $1-wv\le(1-w)+(1-v)$,
+\[
+ \sigma(W)\ge |U|(D-c)-2cDrH\ge |U|D/2\ge\alpha.
+\]
+Indeed $c\le D/4$ and $2crH/|U|\le 2\ell^{2-6d}\le1/4$.
+In particular $W$ is nonzero and $\sigma(W)\ge\alpha\|W\|_\infty$.
+
+Expand each of the other products using its two nonnegative cell
+representations. In every cell pair discard the part indicated by $B_F$.
+Let $P_*$ be the sum of $W$ and all retained contributions. By
+Lemma~\ref{lem:cellscore}, linearity and the triangle inequality,
+\[
+ \sigma(P_*)\ge\alpha\|P_*\|_\infty,\qquad P_*\ge W\ge0.
+\]
+To bound the cost of the discards, group each factor by its pin list.
+There are at most $g=2^n L^d\le\ell^{130d}$ such lists, including values.
+For a fixed $j$ and pair of lists the entire discarded contribution is
+$B_F$ multiplied entrywise by \emph{one} outer product. Its row factor
+is the sum of the weighted cell indicators with the first list, and
+its column factor is the corresponding sum for the second list.
+This identity also holds for overlapping cells. Equation~\eqref{eq:localrank}
+now gives
+\[
+ \mu(P_*)\le 2mcB_0+r g^2\,2c^2B_0 .
+\]
+There is no factor counting individual cells. Using $m,c\le\ell^2$ and
+$B_0=D/\ell^{16384d}$, the right side is at most $D/\ell^{8192d}$.
+For example its numerator after division by $B_0$ is bounded by
+$4\ell^{268d+4}$. It follows that
+\[
+ \mu(P_*)D^3c^2\le D^4\ell^{4-8192d}<\alpha^2 .
+\]
+Lemma~\ref{lem:trace} forces $P_*=0$, a contradiction.
+\end{proof}
+
+The proof also controls the supports of the terms in a short sum even
+without an everywhere positive term.
+
+\begin{proposition}\label{prop:support}
+Assume \eqref{eq:size}--\eqref{eq:exp}. Suppose
+$Z=\sum_{j=1}^r a_j b_j^\top$ with nonnegative factors,
+$r\le\ell^{8d}$ and $\mu(Z)\le D/\ell^{8192d}$. Then the indicator
+of the support of each summand has $\mu$ at most $D/\ell^{4d}$.
+After removing at most $rH$ rows and $rH$ columns, common to all
+summands, the bound improves to $D/\ell^{8192d}$.
+\end{proposition}
+\begin{proof}
+Apply the same weighting and discarding without a reserved term. The
+retained sum has score at least $\alpha$ times its maximum norm and
+masked rank at most $D/\ell^{8192d}+rg^2\,2c^2B_0\le2D/\ell^{8192d}$.
+The same strict trace inequality holds even with this factor two, so the
+retained sum is zero. All its terms are nonnegative. Each weighted
+summand thus equals its discarded part, with masked rank at most
+$g^2\,2c^2 B_0\le D/\ell^{8192d}$. Dividing out the nonzero row and
+column factors converts the product to its support indicator.
+The zero sets of the common weights have size at most $rH$ each.
+Restoring those rows and columns adds at most $2rH$ to rank, and
+$\ell^{-8192d}+2\ell^{-8d}\le\ell^{-4d}$.
+\end{proof}
+
+\section{Embedding the test in a binary matroid}\label{sec:binary}
+
+Return to $q,n,b,m$ in the introduction. Set
+\[
+ t=q,\qquad d=q/128,\qquad \ell=2^{8kq},\qquad L=2^b .
+\]
+Then \eqref{eq:size} holds. In detail, $128d=q\le n$,
+$2d\log\ell=kq^2/8\ge n$, and $\log(1+m)\le8k$ since
+$m=1024kq^3$ and $k\ge128$. Thus $\log c\le8kq$ and
+$1+4d\log(1+nb)\le1+32kd\le16\log\ell$.
+
+\begin{lemma}\label{lem:sparse}
+There are $m$ sets $S_i\subseteq[n]$, each of size at most 16,
+such that $|\partial T|\ge2|T|$ whenever $|T|\le2q$.
+\end{lemma}
+\begin{proof}
+For each $i$ independently draw 16 positions uniformly with replacement
+and keep the positions of odd multiplicity. Fix a set of $s$ indices,
+$1\le s\le 2q$. If fewer than $2s$ positions occur oddly in all $16s$
+draws, at most $9s$ positions occur at all. Indeed each occupied position
+of even multiplicity costs at least two draws. Thus at least $7s$ draws
+repeat an earlier value. For any specified $7s$ draw times, the probability
+of repetition at every one is at most $(16s/n)^{7s}$ by successive
+conditioning. There are at most $2^{16s}$ choices of times and $m^s$ choices of indices. A union bound gives
+a failure probability at most
+\[
+ \sum_{s=1}^{2q}\left[m\,2^{16}(32q/n)^7\right]^s<1,
+\]
+because the bracket is $2^{61}k/q^4<1/2$. This proves existence.
+\end{proof}
+
+Since $t+d\le2q$, small boundary implies $|T|\le d$, and
+$|T|>t-d$ gives $|\partial T|\ge128d$. This proves \eqref{eq:exp}.
+Identify the checks with the individual coordinates. Use $\tau_i(y)=y_i$,
+so the check vector at $x,y$ is $B(x)y$ for the square binary matrix
+defined by
+\[
+ (B(x)y)_i=y_i+\sum_{e\in S_i} x_e\cdot y_e .
+\]
+Here $y_i$ denotes a bit and $y_e$ in a dot product denotes a block.
+Let $U$ be the set of $x$ for which $B(x)$ is invertible.
+
+\begin{lemma}\label{lem:invert}
+$|U|\ge D/2^n$. For $V=X\setminus\{0\}$ the score condition in
+\eqref{eq:guard} holds.
+\end{lemma}
+\begin{proof}
+Start with the identity and insert the blocks one at a time. If the
+current map $B$ is invertible, adding block $e$ changes it to
+$y\mapsto By+a(x_e\cdot y_e)$, where $a_i=[e\in S_i]$. If $a=0$
+there is no change. Otherwise a nonzero kernel vector would have to
+be $y=B^{-1}a$ and would require $x_e\cdot y_e=1$. At least half the
+choices of $x_e$ avoid this, even if $y_e=0$. Induction proves the count.
+
+For such an $x$, $B(x)y$ ranges over every binary word exactly once
+as $y$ varies. Every nonempty character sums to zero, so $K$ has row
+sum $D$. At $y=0$ its value is $c$. Removing this column gives $D-c$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Every row of $B(x)$ uses at most the 16 selected blocks and the block
+containing its unit coordinate. For $x\in U$ these rows are distinct,
+nonzero and form a basis $R_x$ in $G$. On $U\times V$ we have
+\[
+ M(x,y)=|\{i:(B(x)y)_i=1\}|=A_{R_x,y}.
+\]
+Rows may be repeated in this pullback, which simply repeats the
+corresponding row factors. Theorem~\ref{thm:test} gives
+$r>\ell^{8d}=2^{kq^2/2}$. Reserve any one term of a strictly positive
+factorization, or reserve $\epsilon J$ when factoring a shifted table.
+The LP conclusions follow by Lemma~\ref{lem:lp}. We prove the
+matching ordinary-rank lower bound just below. The minimum entry of
+$A$ is one, as seen on the coordinate basis and a unit column. Thus
+the admissible positive shifts are precisely $0<\epsilon\le1$.
+
+For the length bounds, restricting to any 17 blocks gives at least
+$2^{17b}-1$ elements. Listing up to 17 block positions with values,
+using zero values for padding, gives at most $(n2^b)^{17}$.
+These imply the claimed bounds on $N$. Put $a=\lfloor kq^2/4\rfloor$.
+Both $\log N$ and $\lfloor w^2/(1600000000\lfloor\log w\rfloor)\rfloor$
+are at most $a$, using $\log N\le20000kq\le a$, $\lfloor\log w\rfloor\ge k$
+and $q\ge80000$. Hence the last displayed power in the theorem plus
+$3N$ is at most $4\cdot2^a\le T_0$.
+\end{proof}
+
+\paragraph{Indexing and nonvacuity.}
+For dense addresses use every $m^2$-bit row string as an ordered matrix.
+Send invalid matrices to the coordinate basis and the zero column address
+to the first unit vector. Testing support and invertibility takes polynomial
+time in the address length. This duplicates rows and columns, preserving
+the factorization bounds in both directions. No unranking of unordered
+bases is needed. To see that strict factorizations exist,
+write $p=|\cB|$, $c_0=pN+1$ and $s_y=\sum_R A_{R,y}$. Then
+\[
+ A=(\mathrm{Id}+J/c_0)
+    \left(A-\one s^\top/(c_0+p)\right).
+\]
+Both factors are strictly positive because $1\le A_{R,y}\le N$ and
+$s_y\le pN<c_0+p$. The simplex on $\cB$ gives a finite LP.
+
+\paragraph{The exact ordinary rank.}
+Write $A=RC$ with $R$ the basis incidence matrix and $C_{u,y}=[u\cdot y=1]$.
+The matrix
+$D_{y,v}=-2(-1)^{y\cdot v}/2^m$ is a right inverse of $C$. Indeed
+$2C_{u,y}=1-(-1)^{u\cdot y}$, so after inserting the zero column in
+the sum, $(CD)_{u,v}$ is the difference of the mean Walsh characters
+for $u+v$ and $v$. This is $[u=v]$ since $v\ne0$. To see that $R$
+has full column rank, suppose $Rz=0$. Replace a coordinate unit $e_i$
+in the coordinate basis by any $u\in G$ with $u_i=1$. This gives a
+basis, hence $z_u=z_{e_i}$ by subtracting the two row equations.
+Taking $u=e_i+e_j$ links every pair of units. Thus all entries of $z$
+agree, and their sum on the coordinate basis is zero, so $z=0$.
+Consequently $\rk A=\nn(A)=N$.
+
+\section{A parity contradiction and a tensor application}\label{sec:cube}
+
+Here the checks have a fixed inconsistent sum. Use independent labels
+on both directions of each edge of the $k$-dimensional cube. Each
+directed edge is used by both its endpoints. Write
+\[
+ m=2^k,\quad n=km,\quad b=km,\quad L=2^b,\quad
+ N_c=mL^{2k},\quad T_c=2^{km^2/16384},\qquad k\ge64 .
+\]
+The checks are vertices, the blocks are directed edges, $S_i$ consists
+of all $2k$ incident directed edges, and $\tau_i=[i=0]$.
+Each edge contributes twice to the sum of checks and the charge
+contributes once. Their sum in $\F_2$ is always one, so $M$ is positive.
+
+\begin{theorem}\label{thm:cube}
+For this table $\nn(M)\le N_c$. In a decomposition with one positive
+term, the number of further nonnegative products exceeds $T_c$.
+Thus every admissible positive shift has nonnegative rank greater than
+$T_c$, and $\pos(M)>T_c$. There is also a monotone inconsistency test
+on $N_c$ input bits with separation complexity greater than $T_c-3N_c$.
+\end{theorem}
+\begin{proof}
+At a vertex, partition the rows by the incident labels. For each of
+the $L^{2k}$ choices, violation depends only on the column. Summing
+over vertices proves the upper bound.
+
+For $T$ a vertex set, write $T+z$ for a binary translation. By following
+the coordinates of $z$ one by one and applying the triangle inequality
+for symmetric difference,
+\[
+ 2|T|(1-|T|/m)=\E_z|T\dd(T+z)|
+ \le\tfrac12\sum_{j=1}^k|T\dd(T+e_j)|=\tfrac12|\partial T|.
+\]
+The last equality counts both directions of each crossing edge. Hence
+$|\partial T|\ge2|T|$ through size $m/2$. Take
+$t=m/4$, $d=m/1024$, $\ell=2^{b/128}$. This gives \eqref{eq:exp}.
+For \eqref{eq:size}, $c\le2^m\le\ell^2$, $n\le2d\log\ell$ since
+$m\ge65536$, and $\log(1+nb)\le4k$ gives the trace bound
+$1+4d\log(1+nb)\le16\log\ell$. The other conditions are immediate.
+
+Use rows whose first bit in every block is one and all columns. These
+rows have fraction $2^{-n}$. Every nonempty $T\in\PP$ has nonempty
+boundary, so in each chosen row $C_T$ is balanced by varying a bit
+of $y$ on that boundary. Theorem~\ref{thm:test} yields
+$\ell^{8d}=T_c$ as claimed.
+
+Index the Boolean inputs by vertices $i$ and lists of incident labels
+$\gamma=(\gamma_e)_{e\in S_i}$. An active bit requests
+$\sum_{e\in S_i}\gamma_e\cdot y_e=\tau_i$. Accept exactly inconsistent
+lists, a monotone property decidable by binary elimination. For row $x$
+activate its list at every vertex, an inconsistent system by parity.
+For column $y$ activate every request it satisfies. Directed disagreement
+is exactly $M(x,y)$. Lemma~\ref{lem:lp} proves the last assertion.
+\end{proof}
+
+Since $\log N_c=k+2k^2m\le3k^2m$, the threshold dominates every fixed
+power of $N_c$. The exponent is of order
+$(\log N_c)^2/(\log\log N_c)^3$.
+
+\paragraph{A tautology.}
+A DNF is a disjunction of terms, each a conjunction of literals.
+Let $\chi(A)$ record the number of terms satisfied at each assignment,
+as a tensor with one binary index per variable. A nonnegative rank-one
+tensor is a product of nonnegative one-variable functions, optionally
+times a nonnegative constant. In the polynomial encoding, a specified bit contributes its literal
+and an unspecified bit contributes the sum of its two literals.
+Expanding a product thus contributes one to exactly the coefficients
+indexed by assignments satisfying that term. The following addresses the all-shift
+tensor question of Part \cite[Section 5, Question 1]{part}.
+
+\begin{corollary}\label{cor:dnf}
+There are explicit tautological DNFs $A_k$ on $K_k\le3N_c^2$ variables
+with at most $2K_k$ terms for which
+$\chi(A_k)-\epsilon\one$ requires more than $T_c$ nonnegative rank-one
+tensors for every admissible $\epsilon>0$. This is superpolynomial in
+$K_k$.
+\end{corollary}
+\begin{proof}
+For each vertex list every joint assignment to its $2k$ incident
+$x$-blocks and $2k$ incident $y$-blocks violating its check. Write
+one conjunction fixing exactly those bits for each such assignment.
+At any full assignment there is one satisfied term per failed check.
+Let $P$ be the number of terms. We have
+$L^{2k}\le P\le mL^{4k}$, where the lower bound follows by setting
+all incident $x$-blocks at the charged vertex to zero and varying all
+its incident $y$-blocks.
+
+For each term $C$ introduce a distinct fresh bit $z_C$ and replace $C$
+by $C\land z_C$ and $C\land\neg z_C$. Exactly one copy is satisfied
+when $C$ holds. Thus the count is unchanged for every setting of the
+fresh bits, and is always positive. There are $K_k=2nb+P\le3N_c^2$
+variables and $2P\le2K_k$ terms. Listing all $mL^{4k}\le mP^2$ candidates
+and testing each parity takes polynomial time in $K_k$.
+
+Fix the fresh bits to zero and flatten the remaining tensor across $x$
+versus $y$. Each nonnegative rank-one term gives a nonnegative outer
+product. The resulting matrix is exactly $M-\epsilon J$, so
+Theorem~\ref{thm:cube} gives the bound simultaneously for all shifts.
+\end{proof}
+
+Under Part's coefficient encoding this yields the corresponding
+depth-three $\Sigma\Pi\Sigma$ algebraic monotone calculus lower bound
+by \cite[Corollary 2.9]{part}. We use that correspondence externally.
+The flattening argument concerns unrestricted nonnegative tensor rank.
+It gives no general lower bound for greater arithmetic depth.
+
+\section{Relation to previous work}
+
+\paragraph{Strict rank and monotone separation.}
+Hrube\v{s} \cite[Sections 3.3--3.4]{hrubes} relates positive
+factorizations, shifts and monotone separation, and proves a
+nonconstructive exponential separation in Proposition 3.15. The
+advance in Theorem~\ref{thm:main} is an explicit family for the two
+questions in his Section 6. The positive product is allowed to vary
+by row and column. The conclusion holds at each size simultaneously
+for all positive shifts, including amounts smaller than any prescribed
+function of the length. The LP model is also related to weak monotone
+LP gates studied by de Oliveira Oliveira and Pudl\'ak \cite{lp}.
+We make no claim for general circuits of LP gates.
+
+Fleming, G\"o\"os, Grosser and Robere \cite[Theorem 9]{conical}
+separate a unit-shift measure from ordinary monotone separation.
+Their result shows why a lower bound at shift one alone would leave
+the separation question open. Our use of a truncated sum of characters
+and real rank draws on rank lifting for span programs
+\cite{lifting}. The use of dense rectangles is related to nonnegative
+lifting \cite{conical}. Here the weighting in Lemma~\ref{lem:weights}
+and the exact rank charge in \eqref{eq:localrank} work together.
+An additive error on a small exceptional set could swamp the positive
+term before scaling, or multiply arbitrarily large factors after scaling.
+
+\paragraph{Matroids.}
+Rothvo\ss{} \cite{roth} obtained exponential lower bounds for general
+matroids by counting. Pelleriti and Pokutta \cite[Main Theorem 6
+and Appendix D]{pp} give explicit matroids with much larger lower bounds,
+including for semidefinite and approximate formulations. Their
+Proposition D.11 gives a $U_{2,4}$ minor, excluding binary
+representability. Our examples are simple and binary. The lower bound
+is superpolynomial in the number of elements and concerns linear
+formulations. It does not give an exponential bound in that number or
+a semidefinite lower bound. Conversely, polynomial upper bounds for
+regular matroids \cite{af,regular} are consistent with our result.
+On any three coordinates the seven nonzero vectors give a Fano
+restriction, excluding regularity.
+
+\paragraph{Tautologies.}
+Part \cite[Sections 3--5]{part} proves bounds for several classes of
+nonnegative representations, including depth-three bounds with a lower
+cutoff on the shift. A cutoff that decays exponentially with size still
+leaves smaller shifts available to a proof. Corollary~\ref{cor:dnf}
+uses a different family, with inner products and a separate fresh bit
+per term. It removes the cutoff for that family. The tensor result is a
+consequence of the same matrix obstruction.
+
+\section{Verification and contributions}
+
+The accompanying \href{https://github.com/bugduino/astra-papers/tree/main/papers/021-binary-matroids/lean}{Lean 4 development}
+proves the finite statements of Theorem~\ref{thm:main} for the displayed
+family, including both rank equalities, existence of a finite strict
+factorization, the real LP model with free equations, the outer
+relaxation bound, the actual convex hull of basis indicators and
+the integer-logarithm bound.
+It uses invertibility over $\F_2$ as the basis criterion. The sparse
+existence argument, common weights, parity estimates, support bound,
+cube construction and shifted tensor lower bound are included.
+The code treats factorization lower bounds by quantifying over
+every finite family of factors. It imposes no precision bound.
+The proof guide lists the declarations by statement.
+
+The indexing algorithms and their running times, interpolation between
+family lengths, conventional identifications with matroid terminology,
+the independence-polytope face observation, and the interpretation
+through Part's proof system are written arguments. The repository also
+includes small exact checks for illustration. Formal checking of a
+statement does not certify its historical novelty.
+
+This is a research preprint and has not been peer reviewed.
+William Bergamo set the research direction, designed and refined the
+prompts, redirected the investigations and requested independent
+challenges, literature checks and formal verification. OpenAI Astra
+developed the proofs, wrote most of the manuscript and produced the
+code under his direction. The additional automated checks were AI
+reviews.
+
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{aprile} Manuel Aprile.
+\href{https://doi.org/10.1016/j.orl.2022.01.011}{Extended formulations
+for matroid polytopes through randomized protocols}.
+\emph{Operations Research Letters} 50 (2022).
+\href{https://arxiv.org/abs/2106.12453}{arXiv:2106.12453}.
+\bibitem{regular} Manuel Aprile.
+\href{https://arxiv.org/abs/2612.23855}{Near-optimal extended formulations
+for regular matroids}. arXiv:2612.23855 (2026).
+\bibitem{af} Manuel Aprile and Samuel Fiorini.
+\href{https://arxiv.org/abs/1909.08539}{Regular matroids have polynomial
+extension complexity}. \emph{Mathematics of Operations Research} 47 (2022), 540--559.
+\bibitem{lp} Mateus de Oliveira Oliveira and Pavel Pudl\'ak.
+\href{https://doi.org/10.4230/LIPIcs.CCC.2017.3}{Representations of
+monotone Boolean functions by linear programs}. CCC (2017), article 3.
+\bibitem{conical} Noah Fleming, Mika G\"o\"os, Stefan Grosser and Robert Robere.
+\href{https://doi.org/10.4230/LIPIcs.ITCS.2022.69}{On semi-algebraic
+proofs and algorithms}. ITCS (2022), article 69.
+\bibitem{hrubes} Pavel Hrube\v{s}.
+\href{https://doi.org/10.1007/s00037-020-00196-6}{On $\epsilon$-sensitive
+monotone computations}. \emph{Computational Complexity} 29 (2020),
+article 6. \href{https://users.math.cas.cz/~hrubes/PDFs/Epsilon.pdf}{Author's copy}.
+\bibitem{part} Fedor Part.
+\href{https://arxiv.org/abs/2611.01055}{Nonnegative rank bounds for
+the algebraic monotone calculus}. arXiv:2611.01055 (2026).
+\bibitem{pp} Nico Pelleriti and Sebastian Pokutta.
+\href{https://arxiv.org/abs/2612.35578}{Exponential lower bounds for
+linear and semidefinite formulations and their approximations via
+bounded independence}. arXiv:2612.35578 (2026).
+\bibitem{lifting} Toniann Pitassi and Robert Robere.
+\href{https://doi.org/10.1145/3188745.3188914}{Lifting Nullstellensatz
+to monotone span programs over any field}. STOC (2018).
+\bibitem{roth} Thomas Rothvo\ss.
+\href{https://arxiv.org/abs/1105.0036}{Some 0/1 polytopes need
+exponential size extended formulations}. \emph{Mathematical Programming}
+142 (2013), 255--268.
+\end{thebibliography}
+\end{document}
