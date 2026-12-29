@@ -2,7 +2,7 @@
 
 **William Bergamo** · Study 021 · Research preprint · 29 December 2026 · Version 1 · Not peer reviewed
 
-[Paper](paper.pdf) · [LaTeX](paper.tex) · [Lean proofs](lean/README.md) · [Small examples](code/README.md) · [Prior work](PRIOR-WORK.md) · [BibTeX](CITATION.bib)
+[Paper](paper.pdf) · [alphaXiv](https://www.alphaxiv.org/abs/2612.strict-nonnegative-rank-binary-matroids) · [DOI](https://doi.org/10.83249/me3h-dn40) · [LaTeX](paper.tex) · [Lean proofs](lean/README.md) · [Small examples](code/README.md) · [Prior work](PRIOR-WORK.md) · [BibTeX](CITATION.bib)
 
 ## What changes when you subtract a tiny amount?
 
