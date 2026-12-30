@@ -2,7 +2,7 @@
 
 **William Bergamo** · Study 022 · Research preprint · 30 December 2026 · Version 1 · Not peer reviewed
 
-[Paper](paper.pdf) · [alphaXiv](https://www.alphaxiv.org/abs/2612.weighted-basis-counting-explicit-matroids) · [DOI](https://doi.org/10.83249/d7an-sj69) · [LaTeX](paper.tex) · [Partial Lean verification](lean/README.md) · [Python checks](code/README.md) · [Prior work](PRIOR-WORK.md) · [BibTeX](CITATION.bib)
+[Paper](paper.pdf) · [alphaXiv](https://www.alphaxiv.org/abs/2612.weighted-basis-counting-explicit-matroids) · [DOI](https://doi.org/10.83249/d7an-sj69) · [Hexagon v1](https://hexagonmath.org/2612.12213v1) · [LaTeX](paper.tex) · [Partial Lean verification](lean/README.md) · [Python checks](code/README.md) · [Prior work](PRIOR-WORK.md) · [BibTeX](CITATION.bib)
 
 ## What can a small circuit tell us about optimization?
 

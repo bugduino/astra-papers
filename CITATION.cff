@@ -274,5 +274,5 @@ references:
     month: 12
     doi: "10.83249/d7an-sj69"
     url: "https://www.alphaxiv.org/abs/2612.weighted-basis-counting-explicit-matroids"
-    notes: "Astra Papers, study 022. Research preprint, version 1 dated 30 December 2026. Partial Lean verification. No peer review."
+    notes: "Astra Papers, study 022. Research preprint, version 1 dated 30 December 2026. Hexagon v1 at https://hexagonmath.org/2612.12213v1. Partial Lean verification. No peer review."
     filename: "papers/022-stable-matroids/paper.pdf"
