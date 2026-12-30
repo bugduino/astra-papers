@@ -11,7 +11,7 @@
 \definecolor{link}{HTML}{006660}
 \hypersetup{colorlinks=true,urlcolor=link,citecolor=link,linkcolor=link,
  pdftitle={Code tensors after contraction. Arithmetic circuits and low-rank terms across many cuts},
- pdfauthor={William Bergamo},pdfsubject={Research preprint. Study 011, version 2. Not peer reviewed. Partial Lean verification.}}
+ pdfauthor={William Bergamo},pdfsubject={Research preprint. Study 011, version 3. Not peer reviewed. Partial Lean verification.}}
 \newcommand{\E}{\mathbb E}
 \newcommand{\C}{\mathbb C}
 \newcommand{\R}{\mathbb R}
@@ -62,7 +62,7 @@
   {\large William Bergamo\par}
   {\small\itshape Independent Researcher\par}
   \vspace{2mm}
-  {\small 26 December 2026 \quad / \quad Version 2\par}
+  {\small 30 December 2026 \quad / \quad Version 3\par}
 \end{center}
 \begin{abstract}
 Let every choice of $r$ positions of a length-$2r$ code display
@@ -271,8 +271,13 @@ large circuit. We then contract the $j$ stationary rows of $J$ to
 reduce the test to $2t$ rows.
 A random mask suffices for \eqref{eq:ar}. For \eqref{eq:mix} and \eqref{eq:large} we must
 also remove products that would lose a whole side under contraction.
-We project away their last surviving vectors, charging the change to
-the test array. The later sections apply Theorem~\ref{th:main} to derivatives
+We project away their last surviving vectors. The key is to count
+how many codewords can still match a prescribed tuple after each
+mask. Before the last step this count controls what the projections
+can remove. At the end it lets us split all the survivors into
+partial codes. This argument and an alternative finite estimate
+are due to \texttt{@blueberryvertigo} \cite{prefixcomment}.
+The later sections apply Theorem~\ref{th:main} to derivatives
 and to a compression that could in principle erase a large error.
 
 \field{Limits of the conclusions}

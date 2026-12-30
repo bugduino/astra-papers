@@ -112,10 +112,19 @@ references:
         given-names: William
     year: 2026
     month: 12
-    doi: "10.83249/swgz-rz76"
-    url: "https://www.alphaxiv.org/abs/2612.code-tensors-after-contraction"
-    notes: "Astra Papers, study 011. Research preprint, version 2 dated 26 December 2026. Partial Lean verification. No peer review."
+    url: "https://github.com/bugduino/astra-papers/tree/main/papers/011-code-tensors"
+    notes: "Astra Papers, study 011. Research preprint, version 3 dated 30 December 2026. Partial Lean verification. No peer review."
     filename: "papers/011-code-tensors/paper.pdf"
+  - type: unpublished
+    title: "Code tensors after contraction: Arithmetic circuits and low-rank terms across many cuts"
+    authors:
+      - family-names: Bergamo
+        given-names: William
+    year: 2026
+    month: 12
+    doi: "10.83249/swgz-rz76"
+    url: "https://www.alphaxiv.org/abs/2612.code-tensors-after-contractionv1"
+    notes: "Astra Papers, study 011. Research preprint, version 2 dated 26 December 2026. Partial Lean verification. No peer review."
   - type: unpublished
     title: "Two gate counts for weighted SAT: Global approximation and one random input"
     authors:

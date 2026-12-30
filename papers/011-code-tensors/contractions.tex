@@ -82,97 +82,147 @@ is at most $2^{j+1}(4Hj)^{j/2}q^{-pt}$. The logarithm of the prefactor
 to base $q$ is $O((d\ln d+dt)/d^2)=o(t)$ uniformly. Summing levels
 proves \eqref{eq:ar} after decreasing $c$.
 
-\subsection{A projection that can depend on earlier draws}
-A cut product meeting the moving rows on both sides stays a cut product
-under any stationary product contraction. If one side consists solely
-of stationary rows, the other could become an arbitrary moving array.
-We must remove the first factor. Order the stationary rows and use the
-larger density $\theta=N_*^{-1/j}$. For each letter independently let
-$z_{ia}$ be zero with probability $1-\theta$, otherwise a uniform
-fourth root of unity times $\theta^{-1/2}$. At row $i$ let $P_i$ be
-an orthogonal projection determined by earlier draws only, of codimension
-at most $R_*$, and set $v_i=P_i z_i$. Denote product contraction by the
-bras of $z_i$ and $v_i$ by $L_z,L_v$. Conditioned on earlier draws,
-$\E z_i z_i^*=\mathrm{Id}$ and $\E z_i v_i^*=\E v_i v_i^*=P_i$.
-In particular $L_z$ is an isometry and $L_v$ a contraction into the
-space with norm $(\E\|\cdot\|^2)^{1/2}$.
+\subsection{Count the words before choosing phases}\label{sec:prefix}
+We now turn to the mixed sum. There are two ways the contraction
+can hurt us. A projection can remove too much of the test along the
+way. At the end, many words can agree on the same half of the
+moving positions. One count controls both problems. The argument
+in this subsection, its use at each projection and the idea of
+coloring all the survivors are due to
+\texttt{@blueberryvertigo} \cite{prefixcomment}.
 
-\begin{lemma}[Adaptive estimate]\label{lem:adapt}
-For the test $U'$ above and arbitrary $X$,
-\begin{align*}
+Keep the support level fixed. Order the stationary rows once and
+for all. For the rest of the section put
+\[
+ n=N_*^{1/j},\qquad \theta=1/n,\qquad
+ e=p/\sqrt{\ln(2t)}.
+\]
+Use this larger density in place of the one in Section~5.2.
+Independently for every stationary row and every letter, keep
+that cell with probability $\theta$. A word survives the first
+$k$ masks if its letters in those $k$ rows are all kept.
+
+\begin{lemma}[Counts after a prefix of masks]\label{lem:prefix}
+For $0\le k\le j$, prescribe letters on any $b$ positions of $J$
+outside the first $k$ stationary rows, with $t\le b\le r-k$.
+Let $D_0$ count the words of this level satisfying the prescription
+and surviving the first $k$ masks. Put $B_0=n^{r-k-b}$. For every
+integer $u\ge1$,
+\begin{equation}\label{eq:factorial}
+       \E D_0^u\le (u!)^k B_0^u .
+\end{equation}
+Let $F$ be the maximum of $D_0/B_0$ over all these choices,
+including the prefix length and prescribed letters. Then
+\begin{equation}\label{eq:envelope}
+   \|F\|_{L^2}\le \big((j+1)(1+q)^m\big)^{1/w}w^j=q^{o(e)} .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Expand $D_0^u$ as a sum over ordered lists of words, with repetitions
+allowed. Suppose we have specified the first $s$ words of a list.
+Require their survival, leaving every cell they do not use
+independent with its original probability. In particular we have
+learned nothing about the failure of any other word.
+
+At each masked row there are at most $s$ previously required
+letters. Record which of those letters the next word uses, or
+record that it uses a fresh letter. This gives at most $(s+1)^k$
+patterns. If $a$ rows reuse letters, then $b+a$ positions are
+specified. Since $0\le r-b-a\le j$, we can complete to $r$
+positions using the $r-b-a$ smallest omitted supports. Their product
+is at most $n^{r-b-a}$, so at most that many words fit the pattern.
+Each such word needs $k-a$ independent fresh cells. Thus the
+conditional expected count per pattern is at most
+\[
+                   n^{r-b-a}\theta^{k-a}=B_0 .
+\]
+For example, take $r=3$, $t=1$, $k=2$, $b=1$ and omitted support
+sizes $1$ and $4$. Here $n=2$. With no reuse there are at most four
+candidates, each needing two fresh cells. With one reuse the
+singleton support already completes the word, and the remaining
+fresh cell costs a factor of $1/2$. Reusing both letters permits at
+most one word, including the possibility of a repeat. Each pattern
+therefore contributes at most one, as predicted by $B_0=1$.
+
+Multiply the bounds $(s+1)^k B_0$ for $s=0,\ldots,u-1$ to get
+\eqref{eq:factorial}. For each prefix, allowing every position to
+be either unspecified or assigned one of $q$ letters gives at most
+$(1+q)^m$ prescriptions. Bound the $w$th power of the maximum by
+the sum of the $w$th powers. Since $w=2h\ge2$,
+\[
+ \|F\|_{L^2}\le\|F\|_{L^w}
+ \le\big((j+1)(1+q)^m(w!)^j\big)^{1/w}.
+\]
+Use $w!\le w^w$. The logarithm to base $q$ of the bound in
+\eqref{eq:envelope} is $O((\ln w)/\sqrt w)$, since $m,j=O(\sqrt w)$.
+This is $o(e)$ uniformly for $t_0\le t\le r$, with $p$ fixed.
+\end{proof}
+
+\subsection{The cost of projecting away a subspace}
+Give every kept cell an independent random sign and magnitude
+$\theta^{-1/2}$, and every other cell value zero. Denote the
+resulting letter vector in row $i$ by $z_i$. Independent unit
+phases of mean zero work as well. Choose an orthogonal projection
+$P_i$ using only the preceding draws, put $Q_i=\mathrm{Id}-P_i$,
+and assume $\operatorname{rank} Q_i\le R_*$. Put $v_i=P_i z_i$.
+Write $L_z,L_v$ for contraction by the corresponding products of
+bras. Only the $z$ branch retains the simple word count.
+
+\begin{lemma}[Adaptive loss]\label{lem:adapt}
+For the test $U'$ with any fixed phases, and any $X$,
+\begin{equation}\label{eq:adaptive}
  \abs{\ip{U'}X-\E\ip{L_z U'}{L_v X}}
-  &\le \sqrt j\,(R_*12^j/q)^{1/4}
-   \big(\|X\|^2-\E\|L_v X\|^2\big)^{1/2}.
-\end{align*}
+ \le 2^j\|F\|_{L^2}\sqrt{jR_*/q}\,
+      \big(\|X\|^2-\E\|L_v X\|^2\big)^{1/2}.
+\end{equation}
 \end{lemma}
 \begin{proof}
-First pin $l\le j-1$ stationary positions to one tuple $k$. Flatten
-the resulting unnormalized slice across any two nonempty groups of the
-other surviving rows, of sizes $x,y$. Call the matrix $D_k$. We claim
-\begin{equation}\label{eq:slice}
-                  \theta^{-l}\|D_k\|_{\op}^2\le4^j/q .
-\end{equation}
-If $l+\min(x,y)\le t$, the opposite side has at least $r$ rows and
-determines the word. The smaller side indexes disjoint vectors of
-squared norm $q^{-l-\min(x,y)}$ by the uniform marginal. Use
-$\theta^{-1}\le q$. Otherwise set
-$u=(r-l-x)_+$, $v=(r-l-y)_+$, $s=j-u-v$. If both deficits are
-positive then $u+v=j-l$. With just the first positive, $s=l+x-t$,
-and similarly for the second. With neither, $s=j$. In all cases
-$s\ge\max(0,l+1-t)$.
-Set aside the $s$ largest omitted supports and assign disjoint sets
-of $u,v$ remaining omitted rows to the two sides. Test the matrix
-against unit vectors. With the pins fixed, the letters of either side
-and its assigned omitted letters determine a word. The test vector on
-each side multiplied by its assigned weights therefore has squared
-sum over compatible words at most one. Bound the spare weights by
-their maxima and use Cauchy to obtain
-\[
-        \|D_k\|_{\op}^2\le q^{-t}4^j N_*^{-s/j}.
-\]
-Since $l-s\le t-1$ and $1\le N_*\le q^j$, this proves \eqref{eq:slice}.
-
-Let $M_i$ be $U'$ contracted on the earlier rows with the independent
-$z$ draws, with row $i$ against the rest. We next show
-\begin{equation}\label{eq:purity}
-                 \E\tr((M_i M_i^*)^2)\le12^j/q .
-\end{equation}
-For an earlier row the scalar moment is
-\[
-  \E[\overline z_a z_b\overline z_c z_e]
-   =[a=b][c=e]+[a=e][c=b]+(\theta^{-1}-2)[a=b=c=e].
-\]
-This follows by independence and the vanishing first and second phase
-moments. In the trace expansion the four matrix entries have indices
-$(p,h),(p',h),(p',h'),(p,h')$, with the second and fourth conjugated.
-The first pairing joins the $h$ side, the second the $p$ side.
-Pin the rows selecting the third term to common values $k$.
-Each resulting sum is $\tr((D_kD_k^*)^2)$ with row $i$ and the
-second-pairing rows on one side and all other unpinned rows on the
-other, which contains the moving rows. Since
-$|\theta^{-1}-2|\le\theta^{-1}$, the absolute contribution summed over
-pins is bounded by
-$\theta^{-l}\sum_k\|D_k\|_{\op}^2\|D_k\|^2\le4^j/q$.
-There are at most $3^{i-1}$ choices. This proves \eqref{eq:purity}.
-
-Write $N_i'$ for the analogous matrix from $X$ using earlier $v$
-draws, and $Q_i=\mathrm{Id}-P_i$. The conditional second moments
-give the two telescoping identities
+Just before step $i$, write the two arrays as matrices $M_i,N_i'$
+with row index the letter at $i$ and column index all the other
+remaining letters. They come from $U'$ using earlier $z$ draws
+and from $X$ using earlier $v$ draws, respectively.
+Given the past, $\E z_i z_i^*=\mathrm{Id}$ and
+$\E z_i v_i^*=\E v_i v_i^*=P_i$. Thus the conditional expected
+inner product after this row is $\ip{M_i}{P_i N_i'}$, and the
+conditional expected squared norm on the second branch is
+$\|P_i N_i'\|^2$. Subtracting these from their values before the
+row and summing gives
 \begin{align*}
  \ip{U'}X-\E\ip{L_z U'}{L_v X}
        &=\sum_i\E\ip{Q_i M_i}{Q_i N_i'},\\
- \|X\|^2-\E\|L_v X\|^2&=\sum_i\E\|Q_i N_i'\|^2.
+ \|X\|^2-\E\|L_v X\|^2&=\sum_i\E\|Q_i N_i'\|^2 .
 \end{align*}
-Frobenius Cauchy on $Q_i$ and $M_i M_i^*$ gives
-$\E\|Q_iM_i\|^2\le\sqrt{R_*12^j/q}$.
-Apply Cauchy again over rows and histories.
+
+To bound $M_i$, set $k=i-1$ and $W=q^t n^{j-k}$.
+Each surviving word contributes at most
+$2^j q^{-t/2}N_*^{-1/2}\theta^{-k/2}=2^j/\sqrt W$.
+Count words with multiplicity even when they enter the same cell.
+Fixing a row and another $t-1$ moving letters prescribes $b=t$
+positions. Summing over those extra choices bounds the row count
+by $q^{t-1}Fn^{j-k}=FW/q$. A column prescribes $m-k-1$ positions.
+Since this is at least $r-k$, use any $r-k$ of them to bound the
+column count by $F$.
+
+For unit test vectors $f,g$, sum $|f(\text{row})|\,|g(\text{column})|$
+over these words. By Cauchy the sum is at most
+$\sqrt{(FW/q)F}$. Consequently,
+\begin{equation}\label{eq:rowop}
+ \|M_i\|_{\op}\le 2^j F/\sqrt q,\qquad
+ \|Q_iM_i\|^2\le R_*4^j F^2/q .
+\end{equation}
+The second estimate sums the first over an orthonormal basis of the
+rejected space, as in \cite[Section 7, (11)]{barez}. It holds for each
+outcome. Although $F$ can depend on later masks, we never condition
+the draw at step $i$ on $F$. Cauchy over rows and histories now
+bounds the first telescope by
+$(\sum_i\E\|Q_i M_i\|^2)^{1/2}$ times the square root of the second.
+This proves \eqref{eq:adaptive}.
 \end{proof}
 
 \subsection{Finishing the mixed bound}
-We use the last-row elimination rule of Barez \cite[Section 7]{barez}.
-Here we use it only on sides that would disappear in the contraction.
-The sparse draws in Lemma~\ref{lem:adapt} leave a test on the moving
-rows, where we can still compare circuits and the surviving products.
+We apply the last-row rule of Barez \cite[Section 7]{barez} only
+when a side of a product would disappear completely.
 First consider an oriented cut $S$ that separates the moving rows.
 A product contraction acts on its two factors separately. All
 original cuts with $S\cap K=U$ give matrices on the same moving cut.
@@ -198,39 +248,121 @@ codimension at every step. We can take
 \]
 for large $h$. Each marked factor vanishes identically.
 Consequently $Y=L_vX$ satisfies the mixed bound in \eqref{eq:moving}
-for every realization. Lemma~\ref{lem:adapt} bounds the change in
-the test by $q^{-\eps/8+o(1)}$, regardless of the norms of the
-summands.
+for every realization. The first bound on $R_*$ and
+\eqref{eq:envelope} give
+\[
+  2^j\|F\|_{L^2}\sqrt{jR_*/q}
+  \le 2^{j+m/2}\sqrt j\,\|F\|_{L^2} q^{-\eps/2}
+  =q^{-\eps/2+o(1)} .
+\]
+By Lemma~\ref{lem:adapt} this suffices to control the test error,
+since $\|X\|=1$.
 
-On the independent branch $L_zU'$, a surviving word contributes at
-most $2^j q^{-t/2}$ in magnitude. Build the competitor graph on surviving words of this level from the
-masks alone, before any phases or projections are used. Conditional on survival, a word has mean degree at most
-$H(2^j-1)$ by \eqref{eq:degree}. Set
-$e=p/\sqrt{\ln(2t)}$ and $\Delta=\lceil q^{e/2}\rceil$.
-The sum $Z_{\rm bad}$ of contributions of degree above $\Delta$
-satisfies
+It remains to test $Y$ against $L_zU'$. Apply the count once more,
+now with $k=j$ and $b=t$, so $B_0=1$. For each of the $H$ moving
+halves, at most $F$ surviving words have any one prescribed tuple.
+Join two distinct survivors if they agree on some moving half.
+The degree is at most $H(F-1)$ whenever there is a survivor.
+Greedy coloring therefore takes at most $H(F-1)+1\le HF$ colors.
+Inside a color, projection onto any moving half is injective.
+In particular, each moving tuple comes from at most one word of
+that color. This gives a partial code to which \eqref{eq:moving}
+applies, with the same $Y$ for every color.
+
+The magnitude per word is now at most $2^j q^{-t/2}$. Summing over
+colors and then applying Cauchy in the probability space gives
+\begin{align*}
+ \abs{\ip{L_zU'}Y}&\le 2^j H F q^{-e}\|Y\|,\\
+ \E\abs{\ip{L_zU'}Y}
+    &\le 2^j H q^{-e}\|F\|_{L^2}\big(\E\|Y\|^2\big)^{1/2}
+     \le q^{-e+o(e)} .
+\end{align*}
+Here we used the second telescope and $H\le 2^{2t}$. The count
+handles every surviving word, including collisions, without any
+independence between $F$ and $Y$.
+
+Choose the phases of $U'$ to agree with $X$ on this level.
+The absolute overlap on the level is bounded by the sum of the
+last estimate and the projection error. Since $e\le\eps/16$ for
+$t\ge2$, the projection error is smaller. Multiplication by the
+number of levels costs only $q^{o(e)}$, and the discarded tail costs
+at most $\sqrt{j q^{1-4d}}$. Thus for any fixed $0<\delta<1$ the
+total is at most $q^{-(1-\delta)e}$ for sufficiently large $h$,
+uniformly in $t$. Taking $\delta=1/2$ allows $c\le p/2$ in
+\eqref{eq:large}. Normalize nonzero approximating sums and pass
+to the limit. Together with the case $j=0$ and Section~5.2 this
+proves Theorems~\ref{th:main} and~\ref{th:large}, decreasing the
+common constant in Theorem~\ref{th:main} if needed.
+
+\subsection{An alternative finite bound with fourth roots}\label{sec:alternative}
+For a fixed alphabet it can be useful to control the projection
+error without the maximum in \eqref{eq:envelope}. The following
+second argument was also given by \texttt{@blueberryvertigo}
+\cite{prefixcomment}. It requires a different phase law from the
+random signs used above.
+
+\begin{lemma}[Fourth-moment alternative]\label{lem:six}
+Use independent uniform fourth roots of unity on the kept cells,
+with the same magnitude $\theta^{-1/2}$. Then
+\begin{equation}\label{eq:purity}
+       \E\tr((M_iM_i^*)^2)\le 6^{i-1}/q .
+\end{equation}
+In \eqref{eq:adaptive} the coefficient of the square root of the
+lost energy may then be replaced by $\sqrt j\,(R_*6^{j-1}/q)^{1/4}$.
+\end{lemma}
+\begin{proof}
+For one earlier row the scalar identity is
 \[
- \E\|Z_{\rm bad}\|^2
-  =\theta^{-j}\sum_y |U'(y)|^2
-       \Pr(y\text{ survives with degree above }\Delta)
-  \le H2^j/\Delta .
+  \E[\overline z_a z_b\overline z_c z_f]
+   =[a=b][c=f]+[a=f][c=b]+(\theta^{-1}-2)[a=b=c=f].
 \]
-Indeed two distinct words at the same moving tuple have different
-stationary tuples and orthogonal random phases conditionally on the
-masks. Cauchy against $Y$ costs at most $\sqrt{H2^j/\Delta}$, without
-an independence assumption. Color the remaining graph greedily in
-$\Delta+1$ colors. Each color gives a partial code, so
+Indeed the phase has zero first and second moments. Two distinct
+matched pairs contribute one, and four equal indices contribute
+$\E |z_a|^4=\theta^{-1}$. In the trace expansion the four matrix
+entries have indices $(p,h),(p',h),(p',h'),(p,h')$, with the
+second and fourth conjugated. The first pairing places an earlier
+row on the $h$ side, the second on the $p$ side. The last term
+fixes that row to one common letter in all four copies.
+
+Fix such a choice for each earlier row. Suppose $\ell$ rows are
+fixed, with values $\lambda$. The resulting matrix $D_\lambda$
+is the unnormalized slice of $U'$ across the indicated cut.
+Its first side contains row $i$ and the earlier rows assigned to
+it, so it has $x$ stationary positions with $1\le x\le j-\ell$.
+The other side contains all the moving positions. We claim
+\begin{equation}\label{eq:slice}
+                  \|D_\lambda\|_{\op}^2\le(4\theta)^\ell/q .
+\end{equation}
+Set aside the $\ell$ largest omitted supports. Their product is
+at least $n^\ell$, so the squared modulus of their joint weight is
+at most $(4\theta)^\ell$. Test the two sides against unit vectors.
+Multiply the first vector by the weights of $j-\ell-x+1$ remaining
+omitted rows and the second by the weights of the other $x-1$.
+These counts are nonnegative and exhaust the remaining rows.
+Including the fixed positions, the two enlarged index sets specify
 \[
-   \abs{\ip{L_zU'-Z_{\rm bad}}Y}
-       \le(\Delta+1)2^j q^{-e}\|Y\|.
+  \ell+x+(j-\ell-x+1)=j+1,\qquad
+  \ell+(m-\ell-x)+(x-1)=m-1
 \]
-Now $\E\|Y\|\le1$. All factors $2^{O(d)}$ and the number of levels are
-$q^{o(e)}$ uniformly because $w\ge d^2/2$. Consequently the sum of
-these errors over levels, including the discarded tail, is at most
-$q^{-e/6}$ for all sufficiently large $h$. Choose the phases of $U'$
-to give the absolute overlap. Taking $c$ small enough, for instance
-at most $p/8$ with the preceding thresholds enlarged, proves
-\eqref{eq:large}. The case of limits follows by normalizing the nonzero
-approximating sums and taking limits. This proves Theorems~\ref{th:main}
-and~\ref{th:large}, decreasing the constant once more if needed
-to use the same one in both lines of Theorem~\ref{th:main}.
+letters. The first assignment has at most $q^{r-j-1}=q^{t-1}$
+extensions, by completing to $r$ positions. The second determines
+at most one word since $m-1\ge r$. Before counting extensions, the
+squared entries of each enlarged test vector sum to one by the
+unit norms. Over compatible words the squared sums are therefore
+at most $q^{t-1}$ and $1$. Cauchy gives
+$q^{-t}(4\theta)^\ell q^{t-1}$, proving \eqref{eq:slice}.
+
+For each choice of pairings and fixed rows the trace is summed over
+$\lambda$. Use $\sum_\lambda\|D_\lambda\|^2=1$ and
+$|\theta^{-1}-2|\le\theta^{-1}$ to bound the absolute contribution by
+\[
+ \theta^{-\ell}\sum_\lambda
+       \|D_\lambda\|_{\op}^2\|D_\lambda\|^2\le 4^\ell/q .
+\]
+Each earlier row contributes weights $1,1,4$ in this sum, giving
+\eqref{eq:purity}. Finally,
+$\|Q_i M_i\|^2=\tr(Q_i M_iM_i^*)$.
+Frobenius Cauchy followed by Cauchy in expectation bounds its mean
+by $\sqrt{R_*6^{i-1}/q}$. The same two telescopes prove the stated
+coefficient.
+\end{proof}

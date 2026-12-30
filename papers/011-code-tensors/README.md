@@ -4,9 +4,11 @@
 
 **William Bergamo** · Independent Researcher
 
-Study 011 · Version 2 · 26 December 2026 · Research preprint · No peer review · Partial Lean verification
+Study 011 · Version 3 · 30 December 2026 · Research preprint · No peer review · Partial Lean verification
 
-[Paper](paper.pdf) · [alphaXiv](https://www.alphaxiv.org/abs/2612.code-tensors-after-contraction) · [DOI](https://doi.org/10.83249/swgz-rz76) · [Hexagon v1](https://hexagonmath.org/2612.08487v1) · [LaTeX](paper.tex) · [Prior work](PRIOR-WORK.md) · [Lean proofs and assumptions](lean/README.md) · [Examples](code/check_paper.py) · [Extension checks](code/check_extension.py) · [BibTeX](CITATION.bib)
+[Paper](paper.pdf) · [LaTeX](paper.tex) · [Prior work](PRIOR-WORK.md) · [Lean proofs and assumptions](lean/README.md) · [Examples](code/check_paper.py) · [Extension checks](code/check_extension.py) · [Mask checks](code/check_prefix.py) · [BibTeX](CITATION.bib)
+
+The previous manuscript (v2) was the first deposit on both platforms. [alphaXiv v1](https://www.alphaxiv.org/abs/2612.code-tensors-after-contractionv1) · [DOI](https://doi.org/10.83249/swgz-rz76) · [Hexagon v1](https://hexagonmath.org/2612.08487v1)
 
 ## How much of a code survives when I sum out some letters?
 
@@ -60,6 +62,14 @@ With all positions retained, $D$ is the original length. Each position I sum out
 
 The paper also studies mixed derivatives and projection back onto the omitted letters. The results concern coefficient arrays and derivatives. They leave scalar approximation and P versus NP open.
 
+## What changed in version 3?
+
+I asked whether the projections in the proof of Theorem 1.3 could be handled more directly. [@blueberryvertigo's reply](https://github.com/bugduino/astra-papers/issues/1#issuecomment-8234833825) supplied two arguments. Both are now in [Section 5](paper.pdf#page=17). The theorem and the circuit budgets are unchanged.
+
+The first argument counts how many words can still agree on specified letters after each random mask. Early in the calculation this count limits how much a projection can remove from the test. After the last mask, it lets us split **all** the surviving words into groups that we can test separately. The previous proof discarded some survivors at this point. Independent random signs suffice for the new argument.
+
+The [second argument](paper.pdf#page=20) keeps fourth roots of unity and looks only at the ways the calculation actually splits the rows. At step $i$ it bounds the expected trace of the squared Gram matrix by $6^{i-1}/q$, improving the previous uniform bound $12^j/q$ for $j$ stationary rows.
+
 ## What I think this adds
 
 [Zhu and Ren](https://arxiv.org/abs/2612.29936v2) obtained the leading constant $1/2$ for exact and border circuit lower bounds. The contribution I see here is a quantitative bound for the **combined sum** after arbitrary product weighting, even for nonlinear codes. A key step is to choose which small circuit to use while its pieces are still grouped together. That keeps the cost of making this choice low enough to allow the larger circuit too. The [literature notes](PRIOR-WORK.md) explain the overlap, including the derivation from Barez's theorem.
@@ -67,6 +77,8 @@ The paper also studies mixed derivatives and projection back onto the omitted le
 ## How to check it
 
 The [Lean guide](lean/README.md) describes **partial Lean verification**. Lean derives Theorems 1.1 and 1.2 from two signed estimates. For Theorem 1.3 it proves the contraction step from a partial-code estimate for one large circuit and a uniform rank budget, with no extra list of small circuits. The geometric estimates, the full simultaneous argument and parts of the applications have written proofs.
+
+For the new proof, see the [verification map](lean/README.md#version-3). The finite checks include unequal support sizes, words that land in the same entry, and a projector chosen from earlier draws.
 
 From this directory, run `make check` for the finite Python examples and `make pdf` to rebuild the paper with pdfLaTeX. For Lean, run `make deps` once and then `make proof`. The [Makefile](Makefile) keeps the proof build separate from the examples.
 

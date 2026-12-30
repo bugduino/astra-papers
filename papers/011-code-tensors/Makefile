@@ -18,6 +18,7 @@ check:
 	python3 code/check_paper.py > .build/examples.txt
 	python3 code/grid_example.py >> .build/examples.txt
 	python3 code/check_extension.py >> .build/examples.txt
+	python3 code/check_prefix.py >> .build/examples.txt
 	diff -u code/expected.txt .build/examples.txt
 	cat .build/examples.txt
 
