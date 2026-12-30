@@ -2,7 +2,7 @@
 
 **William Bergamo** · Study 022 · Research preprint · 30 December 2026 · Version 1 · Not peer reviewed
 
-[Paper](paper.pdf) · [LaTeX](paper.tex) · [Partial Lean verification](lean/README.md) · [Python checks](code/README.md) · [Prior work](PRIOR-WORK.md) · [BibTeX](CITATION.bib)
+[Paper](paper.pdf) · [alphaXiv](https://www.alphaxiv.org/abs/2612.weighted-basis-counting-explicit-matroids) · [DOI](https://doi.org/10.83249/d7an-sj69) · [LaTeX](paper.tex) · [Partial Lean verification](lean/README.md) · [Python checks](code/README.md) · [Prior work](PRIOR-WORK.md) · [BibTeX](CITATION.bib)
 
 ## What can a small circuit tell us about optimization?
 
@@ -35,4 +35,4 @@ Run `pdflatex -halt-on-error paper.tex` three times in a clean directory. The [L
 
 William Bergamo directed the investigation, designed and refined prompts and requested verification. OpenAI Astra developed the mathematical arguments, drafted most of the paper and wrote the code under his direction. A separate AI review tested the claims. No human proof check is reported. This is a preprint without peer review.
 
-Please use the [BibTeX entry](CITATION.bib) for this edition.
+The [DOI](https://doi.org/10.83249/d7an-sj69) is the preferred identifier for this preprint. The [BibTeX entry](CITATION.bib) cites version 1.
