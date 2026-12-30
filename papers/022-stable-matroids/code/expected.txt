@@ -1,0 +1,11 @@
+exact clipping all labelled matroids through five 1988
+actual tower at r=e=2, H, columns, dimension [(16385, 66, 1), (16641, 323, 1), (16897, 580, 2), (17153, 837, 3)]
+all erasure and widened-center tests 2517
+exact single cap, including direct count of bases [(False, 18), (True, 18)]
+conditional tails under rare survival checked through 64 of 192
+signed symbol expectations 384
+parameter checks 456
+16 log2 upper bounds, retained fraction and conditional failure -574 -500
+32 log2 upper bounds, retained fraction and conditional failure -1144 -901
+64 log2 upper bounds, retained fraction and conditional failure -2284 -1700
+worked example and noise bound OK

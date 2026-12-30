@@ -1,0 +1,907 @@
+\documentclass[11pt,a4paper]{article}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools}
+\usepackage[hmargin=27mm,vmargin=25mm,headheight=15pt,headsep=7mm]{geometry}
+\usepackage{microtype,booktabs,xcolor,fancyhdr}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{153D47}
+\definecolor{link}{HTML}{006660}
+\hypersetup{colorlinks=true,urlcolor=link,linkcolor=link,citecolor=link,
+ pdftitle={Stable weighted basis counting and exponential formulation size for explicit matroids},pdfauthor={William Bergamo},
+ pdfsubject={Astra Papers 022. Preprint. Partial Lean verification. No peer review.}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Stable counting and formulation size}
+\fancyhead[R]{\small\color{ink}William Bergamo}
+\fancyfoot[L]{\small\color{ink}Astra Papers \enspace / \enspace 022\enspace / \enspace Preprint v1}
+\fancyfoot[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.25pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\F}{\mathbb F}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\lp}{\log_2}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\repo}{\href{https://github.com/bugduino/astra-papers/tree/main/papers/022-stable-matroids}{Study 022 repository}}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks[1]
+\raggedbottom
+\fancypagestyle{opening}{\fancyhead{}\renewcommand{\headrulewidth}{0pt}}
+\begin{document}
+\thispagestyle{opening}
+\begin{center}
+{\Large\bfseries\color{ink} Stable weighted basis counting and exponential\\[3pt]
+ formulation size for explicit matroids\par}
+\medskip
+{\large William Bergamo}\\[2pt]
+Independent Researcher \quad $\cdot$ \quad 30 December 2026\\[2pt]
+{\small Preprint v1 \quad $\cdot$ \quad Partial Lean verification \quad $\cdot$ \quad No peer review}
+\end{center}
+\begin{abstract}
+We construct a single sequence of matroids with deterministic polynomial-time independence tests. For every fixed maximization factor below two and every fixed finite minimization factor, linear and semidefinite formulations for weighted bases have exponential size in the ground-set cardinality, even for zero-one objectives. Applying the bounded-independence theorem of Pelleriti and Pokutta to algebraic geometry codes removes the logarithmic losses in their efficient matroid construction. Yet a deterministic polynomial-time algorithm builds positive rational circuits that approximate the weighted basis sum at all positive weights. The circuits allow division and remain accurate under independent inverse-polynomial perturbations, with polynomial sensitivity at every gate. Within each block, keeping at most one constraint incurs exponentially small error relative to the surviving mass. For finer accuracy, enumeration is affordable.
+\end{abstract}
+\section{One family, two ways to process weights}
+A matroid is a nonempty hereditary family of independent subsets in
+which the smaller of two sets of unequal size can always grow by one
+element of the larger. Its maximal independent sets, called bases,
+therefore have the same size. Given a weight for each element, we can
+maximize the sum of weights on a basis by the greedy algorithm. Can
+one fixed small system of inequalities, perhaps in a much larger space,
+serve all choices of weights? What if we also have an efficient way to
+add up the products of weights over \emph{all} bases?
+
+We give an example where even a robust circuit for this second task
+coexists with an exponential obstruction to the first representation.
+This answers the efficient full-exponent issue highlighted in
+\cite[Remark D.10]{PP} for general matroids. The exponential rate is
+measured per ground element. It can be extremely small, and the first
+nontrivial instances are enormous.
+
+\paragraph{The idea.}
+Start with all $n$-subsets of a grid. For each of many special
+$n$-sets, forbid subsets that agree with it too much. These special sets
+are words of a code. Two properties pull in different directions.
+A small sample of a random word looks completely uniform, which hides
+the constraints from small formulations. Yet the words are far apart.
+At any price vector, at most one forbidden region per block can attract
+substantial mass. We can find it by decoding. Even when it consumes
+almost everything, an estimate \emph{after conditioning} controls the
+relative loss from all the others.
+
+\paragraph{A small illustration.}
+Take two disjoint groups of four, choose four elements, and allow at
+most three from either group. Give each element of the first group
+weight $t$ and each of the second weight one. Before the constraints the
+sum is
+\[
+ t^4+16t^3+36t^2+16t+1,
+\]
+since choosing $i$ from the first group gives $\binom4i^2$ choices.
+Impose just the first cap and call the remaining sum $W'$. The true sum
+is $W'-1$. As $t$ grows, the fraction retained by the first cap tends
+to zero, yet the relative loss from skipping the second cap is only
+$1/W'$ measured against $W'$. Section~\ref{sec:count} proves a uniform
+version for the large construction. This example only illustrates the
+choice of denominator.
+
+\subsection{Models and theorem}
+Write $\cB$ for the bases on $N$ elements, $C$ for the convex hull of
+their incidence vectors and $C[\lambda]=C+\lambda(C-C)$ with Minkowski
+operations. A linear formulation has an affine space with $R$ linear
+inequalities. A semidefinite formulation uses an affine space and a real
+symmetric affine matrix of order $R$ constrained to be positive
+semidefinite. Equations are free. Several matrix blocks count by total
+order. A lift uses an affine image of this feasible region.
+
+For optimization, fix a feasible representative of every solution
+before seeing the instance. For each objective we allow an arbitrary
+affine function giving the exact solution values on these points.
+The supremum over the formulation must be at most $\alpha$ times the
+true maximum, or the infimum at least the true minimum divided by
+$\alpha$, respectively. This includes ordinary linear objectives on
+a projected relaxation. There is no bound on coefficient precision.
+Write $w(B)=\prod_{i\in B}w_i$ for the \emph{counting} convention and
+$Z(w)=\sum_{B\in\cB}w(B)$.
+
+\begin{theorem}\label{main}
+There is one sequence of matroids, one for each $N\ge1$, with a
+deterministic polynomial-time constructor and independence test.
+It has the following properties.
+\begin{enumerate}
+\item For every fixed $0\le\lambda<1$, any lift with image between
+$C$ and $C[\lambda]$ has $R=\exp(\Omega_\lambda(N))$ or larger.
+\item Even for zero-one additive objectives, maximizing over bases
+or independent sets with any fixed $1\le\alpha<2$, or minimizing over
+bases with any fixed finite $\alpha\ge1$, requires
+$R\ge\exp(\Omega_\alpha(N))$. For minimization with
+$1\le\alpha_N\le K N^a$, fixed $K>0$ and $0\le a<2/3$, the bound is
+$\exp(\Omega_{K,a}(N^{1-3a/2}))$.
+\item At $\lambda=1$ or at maximization factor two for nonnegative
+weights, linear size suffices. For any sequence approaching either
+threshold from below, size $\exp(o(N))$ suffices for that task.
+\item Given $N,p\ge1$ in unary, in deterministic polynomial time one
+can construct a circuit with positive rational constants and binary
+$+,\times,/$ gates. There is a polynomial $B=B(N,p)\ge1$ such that
+for every $x\in\R^N$ and every vector of log faults
+$\|\eta\|_\infty\le1/B$,
+\[
+ \left|\lp R_{\rm out}(2^x,\eta)-\lp Z(2^x)\right|\le 1/p,\qquad
+ \|\nabla_{x,\eta}\lp R_g(2^x,\eta)\|_1\le B
+ \quad\text{for every gate }g.
+\]
+Here $R_g$ denotes its actual positive value. A separate factor
+$2^{\eta_i}$ may multiply each input use at a gate and each gate
+output, including leaves. The same circuit works for all $x$.
+\end{enumerate}
+\end{theorem}
+
+The lower bounds are asymptotic. In particular both the base and
+independence polytopes need exponential exact lifts. A simplex on the
+at most $2^N$ solutions gives an exponential upper bound. The counting
+algorithm allows division and time polynomial in inverse accuracy.
+We make no claim of exact evaluation of $Z$ or of a deterministic
+approximation scheme for arbitrary matroids.
+
+\subsection{Comparison and proof plan}
+Rothvo\ss{} \cite{R} gave an exponential existence result by counting.
+For the explicit problem see Aprile \cite{A} and Ferroni and
+Schr\"oter \cite{FS}. Pelleriti and Pokutta \cite[Theorems D.1--D.2]{PP}
+already obtained the optimization thresholds and the growing minimum
+factor regime. For one efficient family their exponents have a divisor
+$(\log N)^{5/2}(\log\log N)^3$. For a fixed cutoff below two their
+efficient construction retains $(\log N)^{5/2}$, and their full
+exponent construction drops the efficient oracle requirement. We
+remove both losses with an efficient oracle. We use their cap
+construction and their rank theorem directly. Their Remark D.5
+already describes the direct test for short symbols. Our choice of
+codes keeps the symbol size fixed at each cutoff while allowing a
+linear range of uniform coordinates. A direct sum accommodates all
+fixed cutoffs. The same codes have few enough words and enough
+decoding margin for deterministic relative counting.
+
+For general matroids, deterministic exponential-factor approximation
+\cite{AV} and randomized arbitrarily accurate approximation \cite{AL}
+have different guarantees. Subtraction-free computation with division
+has a long history, including exact spanning-tree algorithms
+\cite{FGK}. Our circuit statement concerns this particular explicit
+family and includes all intermediate sensitivities. It precludes a
+general conversion of these circuits to subexponential ordinary
+formulations at the stated accuracies. It gives no separation of
+general complexity classes.
+
+Section~\ref{sec:code} builds and tests a block. Section~\ref{sec:lower}
+proves the formulation bounds. Sections~\ref{sec:count}--\ref{sec:lift}
+give the counting algorithm and implement it robustly. The appendix
+supplies a common polynomial time bound for the code construction.
+
+\section{A block of constraints that can be decoded}\label{sec:code}
+Fix integers $j\ge3$ and $e\ge2$. Set
+\[
+ A=2^j,\quad \epsilon=A^{-1},\quad r=A^{12},\quad
+ Q=r^2=2^b,\quad b=24j,\quad n=(r-1)r^e,\quad m=Qn.
+\]
+We use the following integers
+\[
+ h=8n/r,\quad t=h/2,\quad d=t/2,\quad
+ \tau=n/2+\epsilon n,\quad T=\tau-\epsilon n/2,\quad L=\epsilon^2 n .
+\]
+Here $m$ is the number of ground elements. For later use,
+\begin{equation}\label{small}
+ b\le d,\quad h\le\epsilon n/4,\quad
+ b(h+1)\le L/4096,\quad \lp(n+1)\le\sqrt n\le L/4096 .
+\end{equation}
+Indeed $n\ge A^{35}$, $h+1\le 9n/r$ and
+$4096\cdot216j\le 2^{10j}$ for $j\ge3$ (the right side grows faster
+at each step). We also have $\epsilon n/16\ge2$ and
+$2^{-L/4096}\le\epsilon/16$.
+
+\subsection{Two lists of words}
+Over $k=\F_Q$ use the Garcia--Stichtenoth tower
+\[
+ x_{i+1}^r+x_{i+1}=\frac{x_i^r}{x_i^{r-1}+1},\qquad 1\le i<e .
+\]
+We use the standard tower facts and Riemann--Roch as stated in
+\cite[Sections 4.1 and 4.4]{GX}. The genus is $g\le r^e$.
+There is a unique totally ramified rational place $P$ over infinity
+of $x_1$. Each value with $x_1^r+x_1\ne0$ splits completely,
+giving $(Q-r)r^{e-1}=n$ chosen evaluation places. Order the tuples
+of field values lexicographically in a fixed binary representation.
+Let $V_s$ be evaluation at these places of the functions $L(sP)$
+having only a possible pole at $P$ of order at most $s$.
+Evaluation is injective for $0\le s<n$ by counting zeros.
+Products of vectors from $V_s,V_u$ coordinate by coordinate lie
+in $V_{s+u}$.
+
+Take $\mathcal Z=V_h$ and $\mathcal Y=v+V_h$ with
+$v\in V_{h+1}\setminus V_h$, choosing the first qualifying row in
+a deterministic reduced basis. For any divisor of degree at least
+$2g-1$ the dimension is its degree plus $1-g$. Thus $v$ exists.
+Subtracting any $t$ of the evaluation places from $hP$ leaves
+degree $h-t\ge2g-1$ and drops the dimension by exactly $t$.
+The projection to those symbols is onto. In either list a uniform
+word therefore has independent uniform symbols on any $t$ positions.
+Writing each symbol bijectively as $b$ signs gives $t$-wise uniform
+bits, since $t$ bits touch at most $t$ symbols. Distinct words of
+$\mathcal Z$ agree in at most $h$ positions, and words from opposite
+lists agree in at most $h+1$, by the same zero bound. Finally
+$\lp|\mathcal Z|\le b(h+1)$.
+
+\subsection{The matroid and a larger search region}
+Use ground set $[n]\times k$. For any word $z$ let
+$D_z=\{(i,z_i):1\le i\le n\}$. Call $D_z$ for $z\in\mathcal Z$
+a center. Impose the caps
+\begin{equation}\label{caps}
+ |I|\le n,\qquad |I\cap D_z|\le\tau\quad(z\in\mathcal Z).
+\end{equation}
+These are the elementary split constraints of \cite{split,PP}.
+Indeed any two centers meet in at most $h$, so their overlaps with
+$I$ sum to at most $n+h<2T<2\tau$. There is at most one tight cap.
+Given a larger feasible $J$, in the tight case $J$ has more elements
+outside that center than $I$ does. Add a new one from there.
+Otherwise any new element works. Heredity is immediate, and every
+$D_y$ for $y\in\mathcal Y$ is a basis of size $n$.
+This block is nonbinary. Contract $n-2$ elements of one such basis
+and restrict to any four remaining elements. Every pair completes a
+basis because $h+3\le\tau$. The resulting uniform rank-two matroid
+on four elements cannot be represented over $\F_2$, which has only
+three nonzero vectors in dimension two. This distinguishes the
+construction from the binary family in \cite{binary}.
+
+\begin{lemma}\label{decode}
+For any $I$ of size at most $n$ one can find the center with overlap
+at least $T$, or certify there is none, deterministically in time
+polynomial in $m$ with an absolute exponent.
+\end{lemma}
+\begin{proof}
+Erase positions having zero or several elements of $I$, leaving
+singleton symbols $y_i$. Write $\ell$ for the number erased. If a
+target word exists and $u$ singletons are wrong, then
+\[
+ 2u+\ell\le 2(n-|I\cap D_z|)\le n-\epsilon n .
+\]
+In fact the number of multiple positions cannot exceed the number
+of empty ones. Report no candidate if $U=\lfloor(n-\epsilon n-\ell)/2\rfloor<0$.
+Put $s=U+2r^e$. Then $2U+\ell+2r^e+h<n$ since
+$2/(r-1)+8/r<\epsilon$.
+
+Solve for $E\in V_s$, $F\in V_{s+h}$ with $F_i=E_i y_i$ on
+singletons and $E\ne0$, checking a basis of the linear solution space.
+If the target exists, $\dim V_s>U$ provides a nonzero locator $E$
+vanishing on the errors, and $F=Ez$ works. Conversely in this case
+every solution satisfies $F=Ez$, since the difference in $V_{s+h}$
+vanishes at $n-\ell-U>s+h$ or more positions. At more than $h$
+positions $E_i\ne0$, so $F_i/E_i$ there determines at most one word
+of $V_h$. Recover by linear equations. Report no candidate on any failure and
+always retest the overlap. This also handles inputs without a target.
+The appendix constructs all the needed matrices uniformly.
+\end{proof}
+An actual violation has overlap above $T$. Thus the lemma gives an
+independence oracle. The extra margin will be important for counting.
+
+\section{Why formulations must be large}\label{sec:lower}
+\subsection{The rank calculation}
+For a nonnegative matrix let $\mathrm{rank}_+$ and
+$\mathrm{rank}_{\rm psd}$ be the least vector length and the least
+matrix order in factorizations by inner products of nonnegative
+vectors and trace products of real positive semidefinite matrices,
+respectively. We use the following result of Pelleriti and Pokutta
+\cite[Theorem 3.1]{PP}. Suppose two encodings $\phi,\psi$ are each
+$2d$-wise uniform signs under uniform sampling from their respective
+index sets. Suppose $M_{zy}=F_y(\phi(z))\in[0,1]$ for polynomials of
+degree at most $d$. Let $T_u$ average the polynomial under independent
+bit noise, keeping each sign equal to its initial value with probability
+$(1+u)/2$. If $\E_y (T_{\rho^2}F_y)(\psi(y))\le-\delta$ with
+$0<\rho<1$ and $\delta>0$, then for absolute $c_1,c_2>0$,
+\begin{equation}\label{pp}
+ \delta\exp(c_1 d(1-\rho)^{3/2})
+ \le c_2\min\{\mathrm{rank}_+M,(\mathrm{rank}_{\rm psd}M)^2\}.
+\end{equation}
+
+Take the two sign encodings above. For $\tau/n\le c<1$ consider
+\[
+ M_{zy}=c-|D_z\cap D_y|/n,\qquad z\in\mathcal Z,\quad y\in\mathcal Y .
+\]
+The entries lie in $[0,1]$. Each symbol agreement indicator is a
+product of $b$ affine bit tests $(1+\sigma_i u_i)/2$, where
+$\sigma_i$ is the desired sign and $u_i$ the variable sign. Thus the
+display defines $F_y$ of degree at most $b\le d$. With
+$\gamma=1-c$ and $\rho=1-\gamma/(2b)$, at the column's own word
+\[
+ (T_{\rho^2}F_y)(\psi(y))
+ = c-\left(\frac{1+\rho^2}{2}\right)^b
+ \le c-\big(1-b(1-\rho)\big)=-\gamma/2 .
+\]
+Here $(1+\rho^2)/2\ge\rho$ and we used Bernoulli's inequality.
+Both lists have the required $2d$ uniformity. This is precisely where
+a fixed alphabet helps. The degree cost per agreement is constant
+for fixed $j$, and $d=2m/(rQ)$ is linear in $m$.
+
+\subsection{From a formulation to a factorization}
+For clarity, let a formulation of size $R$ be given. Evaluate
+nonnegative affine functions on its feasible points, one row per
+function and one column per chosen point. The resulting matrix has
+the corresponding factorization size at most $R+1$. Here is an
+argument that also covers singular feasible pencils.
+
+Restrict to the affine hull of the nonempty feasible set. In the
+semidefinite case take a feasible matrix of maximal rank. Its kernel
+is common to all feasible matrices, since the kernel of their
+midpoint is the intersection. The kernel equations hold on the
+affine hull, so compression to its orthogonal complement preserves
+feasibility and leaves a positive definite value at some point $u_0$.
+For linear inequalities just delete coordinates identically zero
+and average finitely many feasible points to make the rest positive.
+Write $H(u)$ for the resulting pencil or vector. The cone
+\[
+ \{a+\langle D,H(\cdot)\rangle: a\ge0,\ D\succeq0\}
+\]
+(with nonnegative entries in the vector case) is closed. Convergence
+at $u_0$ bounds $a$ and the trace or entry sum, hence permits a
+convergent subsequence of certificates. This includes the empty
+pencil. If some valid affine function lay outside, separation would
+give a functional nonnegative on the cone and negative on the function.
+Perturb it by a small positive multiple of evaluation at $u_0$ and
+normalize on the constant one. Such a functional on affine functions
+is evaluation at a point of the affine hull. By self-duality that
+point is feasible, a contradiction. Append a scalar coordinate for
+$a$ and one for the constant in its opposite factor, giving the claim.
+
+For a lift of the block take the upper slack on center overlap divided
+by $n$. On $C[\lambda]$ the upper bound is $(1+\lambda)\tau$
+because overlaps are nonnegative on $C$. For maximization take
+the center indicator as objective, and for minimization take the
+indicator of the complement. Every basis has at least $n-\tau$
+elements in the complement. The valid slacks at the representatives
+of $D_y$, in order, are the displayed matrix with
+\begin{equation}\label{cs}
+ c=(1+\lambda)\tau/n,\qquad
+ c=\alpha\tau/n,\qquad
+ c=1-(n-\tau)/(n\alpha).
+\end{equation}
+Indeed the last slack is the cost minus $(n-\tau)/\alpha$, divided by
+$n$. The same maximum proof applies to independent sets.
+Combining with \eqref{pp}, whenever $c<1$ we have
+\begin{equation}\label{finalrank}
+ (R+1)^2\ge \frac{\gamma}{2c_2}
+ \exp\left(c_1\frac{2m}{rQ}
+                    \left(\frac{\gamma}{2b}\right)^{3/2}\right).
+\end{equation}
+
+\subsection{One sequence and the endpoint}
+For each $j\ge3$ allocate $\lfloor N/2^j\rfloor$ elements. Use the
+largest block of that type fitting this quota, skipping it if level
+two does not fit. Take the direct sum, filling unused elements with
+loops (elements in no independent set). An independent set contains no loop and is independent in every block. Bases are products of
+block bases. The quotas fit by geometric summation. Only
+$j\le\lp N$ need be tried, and successive sizes grow by $r$. Test
+sizes by integer arithmetic before building any field.
+For each fixed $j$ the block eventually has
+$m>\lfloor N/2^j\rfloor/r=\Omega_j(N)$.
+
+For fixed $\lambda<1$ or $\alpha<2$ choose $j$ sufficiently large
+that the corresponding first or second $c$ of \eqref{cs} is below
+one. Project to this block for the lift, or use zero objectives
+elsewhere and fix arbitrary other solution components. For the
+minimum use $j=3$, giving $\gamma=3/(8\alpha)$. For
+$\alpha\le KN^a$ the exponent in \eqref{finalrank} is at least a
+positive constant times $N^{1-3a/2}$. The logarithm of the prefactor
+costs only $O_{K,a}(\log N)$, which is absorbed for $a<2/3$.
+This proves the first two parts of Theorem~\ref{main}.
+
+The fixed-factor minimum result also holds for two positive
+integer costs depending only on $\alpha$. Let $r_*$ be the full rank.
+Charge one everywhere plus an integer $H_*$ on the complement of the
+center within the $j=3$ block. The optimum is at least
+$r_*+H_*(n-\tau)$. Subtract this lower bound divided by $\alpha$
+from the cost and divide by $H_*n$. This adds
+$(1-1/\alpha)r_*/(H_*n)$ to the last $c$ of \eqref{cs}. Since $r_*/n$
+is eventually bounded by a fixed constant, choosing $H_*$ sufficiently
+large keeps $1-c\ge 3/(16\alpha)$. Equation~\eqref{finalrank} applies.
+
+For the converse, the block base polytope is exactly the box
+$[0,1]^m$ with coordinate sum $n$ and the center caps.
+Indeed at most one cap can be tight, by the same overlap inequality
+for fractional vectors. At a fractional vertex two fractional
+coordinates could be varied oppositely, choosing them on the same
+side of any tight cap. Such a pair exists by integrality of the
+total and of both group sums in the tight case. This contradicts
+extremality. The independent set description replaces equality by
+$\le n$, by the same argument (when the total is slack, vary one
+fractional coordinate outside a tight cap, or two within it).
+
+Drop all caps and call the resulting base relaxation $H$. Then
+\[
+ C\subseteq H\subseteq C[\lambda_j],\qquad
+ \lambda_j=(n-\tau)/\tau.
+\]
+It suffices to check incidence vectors $X$ of $n$-sets by the same
+vertex argument. At most one cap can fail. For a failed center choose
+a basis $Y$ missing it entirely. Start from any translate basis and
+replace its at most $h+1$ elements in that center by fresh elements
+outside both sets. Every cap sees at most $2(h+1)\le\tau$ afterwards.
+Then $(X+\lambda_j Y)/(1+\lambda_j)$ satisfies every cap, including
+the failed one. Rearrangement proves the inclusion. On the independent
+set relaxation without caps, multiplying by $\tau/n$ enforces every
+cap. Thus for either maximum with nonnegative weights, dropping the
+caps costs factor at most $1+\lambda_j=n/\tau$.
+
+These statements combine over blocks, with loops fixed at zero.
+At the endpoints all caps can be dropped, using at most $2N$ box
+inequalities and at most one size inequality per block. For a
+sequence approaching an endpoint, keep caps only on blocks where
+the displayed guarantee is insufficient. Every fixed finite set
+of indices eventually needs no caps. Hence the largest block still
+needing them has size $o(N)$ by its quota (use zero for an empty
+collection). Even listing all its caps and those of the other
+retained blocks costs at most $N\,2^{o(N)}$. This proves part three
+and explains why a uniform exponential rate up to the threshold
+would be false.
+
+\section{Keeping at most one cap per block}\label{sec:count}
+In one block assign arbitrary positive element weights. On all
+$n$-sets $I$ use probability proportional to $w(I)$. Write $k_D(I)$
+for $|I\cap D|$. Select a center if $\E k_D\ge T$. There can be at
+most one, since for distinct centers $D,D'$,
+\begin{equation}\label{both}
+ k_D+k_{D'}\le n+h<2T .
+\end{equation}
+
+\begin{lemma}\label{single}
+Let $W$ be the sum over block bases. Let $W'$ be the sum over all
+$n$-sets enforcing only the selected cap if there is one. Then
+\[
+ (1-2^{-L/256})W'\le W\le W'.
+\]
+For rational weights the selection and $W'$ can be computed exactly
+in deterministic polynomial time in $m$ and the weight bit length.
+\end{lemma}
+\begin{proof}
+For any center $D$, the masses of $k_D=i$ before normalization are
+\[
+ w_i=E_i(D)E_{n-i}(D^c),\qquad 0\le i\le n,
+\]
+where $E_i(S)$ is the degree-$i$ elementary symmetric sum over $S$.
+They are all positive since $m\ge2n$. We use
+$E_{i-1}(S)E_{i+1}(S)\le iE_i(S)^2/(i+1)$ for $1\le i<|S|$.
+Fix the intersection and union of the ordered pair in the products.
+If the intersection has size $i-s$, identical monomials have
+multiplicities $\binom{2s}{s-1}$ and $\binom{2s}{s}$, with ratio
+$s/(s+1)\le i/(i+1)$, including zero for $s=0$.
+Consequently
+\[
+ w_{i-1}w_{i+1}/w_i^2\le\exp(-1/(n+1)) .
+\]
+This holds also on truncation to an initial interval. From a mode
+$m_0$ each first outward ratio is at most one and subsequent ratios
+decrease by at least the displayed exponential factor. At distance
+$s$ the weight is thus at most
+$w_{m_0}\exp(-s(s-1)/(2(n+1)))$. On truncation to $i\le\tau$ use
+mode $\min(m_0,\tau)$.
+
+For $s\ge2$ the exponent in absolute value is at least $s^2/(8n)$.
+Divide by at least the modal mass and sum over at most $n+1$
+possibilities. By \eqref{small} the resulting tails, about the
+appropriate mode in either law, are bounded by
+\begin{align*}
+ \Pr(|i-m_0|\ge\epsilon n/16)&\le(n+1)e^{-L/2048}
+                                  \le2^{-L/4096},\\
+ \Pr(|i-m_0|\ge\epsilon n/4)&\le(n+1)e^{-L/128}
+                                  \le 2^{-L/128+L/4096}.
+\end{align*}
+The first estimate bounds the distance of the original mean from
+its mode by $\epsilon n/16+n2^{-L/4096}\le\epsilon n/8$.
+
+If there is no selection, each mode is at most
+$\tau-3\epsilon n/8$. The second tail bounds each violation. Summing
+over at most $2^{L/4096}$ centers gives the result.
+If $D$ is selected, its mode is at least $\tau-5\epsilon n/8$, even
+after truncation. Condition on $k_D\le\tau$. A violation at any
+different center forces
+\[
+ k_D<n+h-\tau\le\tau-7\epsilon n/4
+\]
+by \eqref{both}. Under this conditioning the second tail bounds
+\emph{all} remaining violations at once. The normalizing mass is
+now $W'$, however small its ratio to the original sum.
+
+To find the selection compute the inclusion probabilities
+$\pi_i=w_i^{\rm elt} E_{n-1}([m]\setminus\{i\})/E_n([m])$, using
+$w_i^{\rm elt}$ for the weight of element $i$. They lie in $[0,1]$
+and sum to $n$. Lay out successive half-open intervals of these
+lengths on $[0,n)$. A uniform $u\in[0,1)$ selects the intervals
+containing $u,u+1,\ldots,u+n-1$. There are exactly $n$ distinct
+intervals selected and each has inclusion probability its length.
+The fractional parts of endpoints cut $[0,1)$ into at most $m+1$
+pieces of constancy. Use their rational midpoints. This distribution
+reproduces the needed means. A selected center must have overlap at
+least $T$ on some representative. Apply Lemma~\ref{decode} to each
+and check proposed centers against $\sum_{i\in D}\pi_i\ge T$.
+
+Finally compute $W'$ by summing $w_i$ through $\tau$ for that
+center, or using the unrestricted sum. Elementary symmetric sums
+are coefficients of $\prod_i(1+w_i^{\rm elt} X)$ and need only
+successive polynomial multiplication through degree $n$. Clearing
+each element denominator once gives integer coefficients of bit
+length bounded by the sum of input bit lengths plus $O(m)$.
+The probabilities and interval sums likewise have polynomial length.
+\end{proof}
+
+\subsection{From one block to prescribed accuracy}
+Given positive rational weights on the full sequence, if
+$Np\le 2^{L/1024}$ use the estimate $W'$ for this block. Its error
+in base-two log is at most $4\cdot 2^{-L/256}\le1/(2048Np)$,
+using $L/256\ge13+L/1024$. In the other case enumerate
+$|\mathcal Z|\le2^{L/4096}<(Np)^{1/4}$ centers by the generator
+matrix. Subtract the sum of the upper tails beyond $\tau$ from the
+unrestricted sum exactly. No two violations coincide by \eqref{both}.
+These are integer calculations after denominator clearing and the
+answer is positive. No subtraction operation on positive circuit
+inputs is required. Multiplying the block estimates, ignoring loops,
+adds log errors to at most $1/(2048p)$. The time is polynomial in
+$N+p$ and the rational input length.
+
+\section{All real prices in one circuit}\label{sec:real}
+We first construct a network in log coordinates with binary
+$+,-,\min,\max$ and rational constants. Section~\ref{sec:lift}
+implements it by positive rational operations. Write
+$x(B)=\sum_{i\in B}x_i$.
+
+\subsection{Removing very large price gaps}
+Sort $x$ into $s_1\ge\cdots\ge s_N$, write $S_i$ for the prefix set
+with consistent tie breaking and $r_i$ for its matroid rank.
+Greedy takes an element exactly when feasible. It makes a maximal
+independent set in every prefix and therefore a basis $G$ attaining
+all $r_i$ simultaneously. For $i<N$ put
+\[
+ d_i=s_i-s_{i+1},\quad H=N+16p+32,\quad t_i=\min(d_i,H),\quad
+ D_{ij}(u)=\min(u,\max(0,x_j-s_{i+1})).
+\]
+For $u=d_i$ or $t_i$, this is $u$ times prefix membership, even
+at a zero gap. Define
+\[
+ x'_j=\sum_{i<N}D_{ij}(t_i)\in[0,NH],\qquad
+ C_0=r_Ns_N+\sum_{i<N}(d_i-t_i)r_i .
+\]
+For each basis $B$, the identity
+$x(B)=r_Ns_N+\sum_{i<N}d_i |B\cap S_i|$ gives
+$x(B)\le C_0+x'(B)$, with equality on $G$. A strict inequality
+requires a prefix with $d_i>H$ and a rank deficit at least one.
+Thus $x'(B)\le x'(G)-H$ in every changed term. Dividing the sum of
+these increases by at least the original greedy term gives
+\[
+ 0\le C_0+\lp Z(2^{x'})-\lp Z(2^x)\le 2^{N+1-H}
+\]
+by $\lp(1+z)\le 2z$ for $z\ge0$.
+
+Sorting can use a fixed insertion network. At each gap size $u$
+give the pair $D_{ij}(u),u-D_{ij}(u)$ to a Boolean circuit computing
+the unary rank by a greedy scan with the independence test. A bit
+and its complement have amplitude $u$. AND takes minimum on the
+first components and maximum on the second, OR reverses these,
+and NOT swaps. Constants use $0,u$. Summing the first components
+of the unary outputs gives $ur_i$ also at $u=0$, when every signal
+vanishes. Subtract the two such sums for the correction. The total
+rank $r_N$ is known. Thus this network never has to multiply an
+unbounded real by an approximate bit.
+
+\subsection{A finite calculation with a margin}
+Let $\beta$ be the largest power of two at most $1/(2048Np)$ and
+$J=4N+1$. For each shift $j=0,\ldots,J-1$ and each $x'_i$, test
+against thresholds
+\[
+ q=\beta(l+j/J),\qquad 0\le l<NH/\beta,\quad l\ \text{integer}.
+\]
+The number passed times $\beta$ gives a grid value $z_i\in[0,NH]$
+within $\beta$ of $x'_i$. At most one shift per coordinate has a
+threshold at distance less than $\beta/(4J)$ because the pooled
+spacing is $\beta/J$. Use
+\[
+ \max(0,\min(1,1/2+(4J/\beta)(x'_i-q)))
+\]
+and its complement. Integer multiplication here is repeated addition.
+For at least $J-N$ shifts all tests give the intended bits.
+
+At each shift use unit-amplitude Boolean pairs to count the passed
+tests and implement the following deterministic bit algorithm.
+Polynomial time gives polynomial circuits by unrolling the tape
+updates with polynomially many slots and steps.
+\begin{enumerate}
+\item Approximate $2^{z_i}$ by positive rationals of relative error
+at most $1/(8192Np)$. Each basis log weight changes by at most
+$1/(2048p)$, hence so does the log sum by termwise comparison.
+\item Use Section~\ref{sec:count}, then approximate the log of the
+resulting rational to $1/(2048p)$. Round to a mesh $\xi$ equal to a
+power of two in $[1/(4096p),1/(2048p)]$ and clip to $[0,N^2H+N]$,
+which contains the true grid log sum.
+\end{enumerate}
+For the bit bounds, split the exponent into integer and fractional
+parts and use binary shifting and the Taylor series for the exponential
+on the bounded part times $\ln 2$. For logarithms normalize to
+$1\le y\le2$ and use
+$\ln y=2\sum_{i\ge0}((y-1)/(y+1))^{2i+1}/(2i+1)$, also for $\ln2$.
+The ratio inside the power is at most $1/3$. The exponential tail
+on $[0,1]$ is bounded by twice the first omitted term after degree
+one. Rational interval bounds with these tails give the requested
+accuracies in polynomially many bits and operations, since
+$\ln2>1/2$ and the integer exponent is polynomially bounded.
+Use the same method for signed log constants by reciprocation.
+
+Return the rounded value in unary units of $\xi$, replacing each
+output bit $u$ by $\min(u,\xi)$ and summing. The length is polynomial.
+For Boolean strings outside the specified format give bounded defaults.
+For the exceptional shifts no Boolean interpretation is needed.
+Each good shift has error at most $1/(64p)+N\beta$ in log relative
+to the clipped input, the last term by comparing basis scores.
+Take the median by comparisons and add $C_0$. Including clipping,
+the resulting ideal real network has error below $1/(16p)$.
+
+\section{A stable positive implementation}\label{sec:lift}
+A near tie at a comparison is harmless for the value. Repeated
+derivative growth at ties could still be exponential. We give the
+details that keep this growth polynomial.
+
+\subsection{Layer accounting}
+Let $s\ge100$ be a polynomial integer bound on $p$, the gate count
+of the real network and the number of leaves of every sum tree,
+including repeated leaves. Expand each integer multiple literally.
+Between unrestricted networks of comparisons, the number of successive
+layers of sum or difference trees can be bounded by 16. To see the
+bound, after sorting form the gaps and offsets, then complementary
+prefix signals. After rank comparisons, sum the unary ranks and
+clipped contributions, difference the two rank sums and sum for
+$C_0$, including an independent tree for $r_Ns_N$. On the grid path
+subtract thresholds, sum the multiples, add the half and after
+clipping form the complements. The Boolean networks use comparisons
+and wire swaps only. Sum the clipped unary outputs and after median
+selection add $C_0$. These steps fit within 16 tree layers and 17
+comparison layers even with empty layers for alignment.
+
+Give every real gate, including readings, an additive value error
+at most $\Delta$, a dyadic number in $[s^{-82},s^{-80}]$.
+A comparison layer increases the largest discrepancy by at most
+$s\Delta$ by nonexpansion in maximum norm. A tree layer takes an
+incoming bound $D$ to at most $sD+2s\Delta$. For scalar differentials
+suppose a comparison row has absolute row sum at most $1+1/s$
+and each gate adds a source of magnitude at most one. A comparison
+layer takes an incoming bound $D$ to at most $3D+3s$ by
+$(1+1/s)^s<3$, and a tree layer to $sD+2s$. These bounds include
+intermediate nodes. Thus $s^{60}\Delta$ bounds all value errors
+and $s^{60}$ all such differentials starting with unit readings.
+For instance each of the 33 layers multiplies the preceding bound
+plus one by at most $4s$ in normalized units. Since
+$(4s)^{33}\cdot 2\le s^{60}$, the extra value error is below $1/(16p)$.
+
+\newpage
+\subsection{Comparisons with nearly nonexpanding log derivatives}
+Use multiplication and division for real addition and subtraction.
+Supply positive rationals for exponentiated constants within
+$\Delta/4$ in log. For a maximum with positive incoming values
+$X=2^x,Y=2^y$, take $k=256s$ and implement
+\begin{equation}\label{avg}
+ \frac1k\sum_{j=1}^k
+ \frac{X^{M+1}+(q_jY)^{M+1}}{X^M+(q_jY)^M},
+ \qquad q_j=1+\frac{j\Delta}{16k}.
+\end{equation}
+Use reciprocals of inputs and output for a minimum. Choose by
+doubling a power of two $M\ge k$ satisfying
+\[
+ M\Delta/(128k)\ge4(s^2+\lp M+10).
+\]
+This takes polynomial size even for products of $M$ copies, since
+the left side grows linearly in $M$ and $1/\Delta\le s^{82}$
+(for example a power between $s^{100}$ and $2s^{100}$ suffices).
+Implement each power with a tree on separate uses.
+
+Each shift in log is at most $\Delta/8$. At shifted gap of absolute
+size $u$ the deficit of the exact log ratio below the shifted maximum is
+\[
+ \lp(1+2^{-Mu})-\lp(1+2^{-(M+1)u})\le u2^{-Mu}\le 1/M .
+\]
+The first inequality follows by integration in the exponent.
+Allow independent primitive log faults of magnitude at most
+$M^{-6}$. Holding the incoming values fixed, each of the four
+powered terms in a ratio then acquires a log offset of magnitude
+at most $20M^{-5}$, including adjacent sum and quotient errors.
+Indeed a shifted input copy needs a constant reading, two uses
+and a product output, with at most five further errors for an
+input reciprocal. A power tree adds at most three errors per
+internal product. The output path through a sum and division adds
+at most six, which can be absorbed into the terms by distributing
+common factors. The averaging tree similarly perturbs the coefficient
+$1/k$ of each summand by at most $10(k+1)M^{-6}$ in log, counting
+the final scaling and possible reciprocal. These offsets depend
+only on faults. A positive sum changes in log by at most the largest
+summand log change. Thus the comparison error is below $\Delta$,
+as are ordinary gate and reading errors.
+
+For the derivative row put $t=x-y-\lp q_j$ and
+$\sigma(v)=1/(1+2^{-v})$. With the four offsets $a,b,c,d$ held fixed
+the first entry for a log ratio is
+\[
+ D_j=(M+1)\sigma((M+1)t+a-b)-M\sigma(Mt+c-d).
+\]
+The second is $1-D_j$ by homogeneity. Without offsets $|D_j|\le2$,
+since the difference of the two logistic values times $M$ is bounded
+in magnitude by $M|t|(\ln2)2^{-M|t|}$. The offsets change $D_j$ by
+at most $100M^{-4}$ by the derivative bound on $\sigma$. Thus the
+row norm is at most seven. For $|t|\ge\Delta/(128k)$ the row has
+distance at most $2^{-s^2}$ in absolute row sum from a selector.
+Indeed each logistic tail is at most $2^{1-M|t|}$, and the sum of
+the two entry errors is bounded by $2(2M+1)2^{1-M|t|}$.
+
+Consecutive log shifts differ by at least $\Delta/(32k)$ by the
+mean value theorem. At most one row can be exceptional. The log of
+the average has derivative a convex combination of the rows, with
+each coefficient at most $4/k$ because the shifted terms including
+coefficient errors are all within $\Delta$ in log of the common
+unshifted maximum minus $\lp k$. Hence its norm is at most
+$1+2^{-s^2}+24/k\le1+1/s$. The two reciprocal signs for a minimum
+preserve this estimate.
+
+Finally take any direction of maximum norm at most one in all
+prices and faults jointly. Holding incoming values fixed, the
+local derivative sources inside \eqref{avg} are polynomial in $M+k$.
+In log coordinates positive addition takes convex combinations,
+products and quotients add or subtract, and each reading or use
+adds at most one. Counting the expanded power trees as above gives
+a bound $100(M+k+1)$ on a whole gadget's local source, including
+reciprocals. Apply the layer estimate after scaling by this bound.
+Substitution of the resulting incoming differential bounds into
+each expanded tree also bounds every internal differential by a
+polynomial. Taking the supremum over directions gives the joint
+gradient norm. For instance $B=(s+M)^{100}$ dominates these bounds and $M^6$. The value errors above sum to less than $1/p$, proving
+part four of Theorem~\ref{main}.
+
+\appendix
+\section{Uniform construction of the evaluation spaces}\label{app}
+Explicit algorithms for this tower are established in
+\cite{Shum,GX}. Our direct argument supplies a polynomial bound in $m=Qn$ with one absolute exponent for all field sizes and tower levels.
+
+Write $K=k(x_1,\ldots,x_e)$, $x=x_1$, $D=x^r+x$, and $D_0$ for the
+finite zero divisor of $D$. Put
+\[
+ l=r^{e-1},\qquad C_1=erl,\qquad B_0=2C_1rl.
+\]
+The extension $K/k(x)$ has degree $l$. The equations give the upper
+bound and the $l$ places over one good value force equality. Every
+step therefore has degree $r$. At $P$ the pole orders of $x_i$ are
+$r^{e-i}$, since the right side defining $x_{i+1}^r+x_{i+1}$ has
+the same pole order as $x_i$. Thus $\deg D_0=rl$.
+The monomials
+\[
+ M_\nu=\prod_{i=2}^e x_i^{\nu_i},\quad 0\le\nu_i<r,\qquad
+ b_\nu=\sum_{i=2}^e\nu_i r^{e-i}
+\]
+form a basis over $k(x)$, with pole orders $0,\ldots,l-1$ in some
+order. Away from $D_0$ and $P$, all $x_i$ are regular with
+$x_i^r+x_i$ nonzero modulo the place. This follows inductively by
+writing the right side as $x_i^{r+1}/(x_i^r+x_i)$.
+At any place the pole order of $x_i$ is at most its total pole degree
+$[K:k(x_i)]\le l$, since one can adjoin variables in both directions
+and the backward equations also have degree at most $r$. Consequently
+$D^{C_1}M_\nu$ is regular at every finite place.
+
+\paragraph{An ambient space.}
+For $s\ge0$ let $W_s$ have $k$-basis
+\[
+ \frac{x^z M_\nu}{D^{C_1}},\qquad
+ 0\le z\le rC_1+\left\lfloor\frac{s-b_\nu}{l}\right\rfloor .
+\]
+Poles are bounded by $sP+2C_1D_0$. We claim $L(sP)\subseteq W_s$.
+For one step $X^r+X=A_0$ the trace-dual basis to
+$1,X,\ldots,X^{r-1}$ is
+$1+X^{r-1}, X^{r-2},\ldots,X,1$. Indeed the conjugates are $X+\beta$
+for $\beta\in\F_r$. Summing their powers gives zero through degree
+$r-2$ and one at $r-1$, by summing powers in the multiplicative
+group. The equation gives zero from $r$ through $2r-3$ and one at
+$2r-2$. In characteristic two this gives exactly the stated dual.
+By taking traces down one step at a time the products of the dual
+elements form a dual family $M_\nu^*$. Their expansions also make
+$D^{C_1}M_\nu^*$ regular at all finite places.
+
+For $f\in L(sP)$ the coefficients of $D^{C_1}f$ in the monomial
+basis are the traces of $D^{C_1}M_\nu^* f$ to $k(x)$. They are
+polynomials, since elements regular above the finite line are
+integral over $k[x]$ and their traces belong to this integrally
+closed ring. Nonzero summands have pole orders distinct modulo $l$,
+so there is no cancellation of the largest order at $P$.
+Its upper bound $s+C_1rl$ gives the asserted bounds on $z$.
+
+\paragraph{Removing finite poles.}
+Take the least power $q$ of $Q$ greater than $B_0$. For $f\in W_s$,
+\[
+ f\in L(sP)\quad\Longleftrightarrow\quad
+ f^q=g_0\quad\text{for some }g_0\in W_{qs}.
+\]
+The forward implication follows from the inclusion just proved.
+A finite pole of $f$ would yield one of order at least $q$, exceeding
+the total allowance $B_0$ for $g_0$. The condition at infinity is
+already imposed.
+
+This equation is linear over $k$ in both coefficient lists.
+It suffices to impose it in power series through degree $H_0-1$ at
+one good rational place $P_1$, where $H_0=1+q(s+B_0)$. Indeed the
+difference has pole divisor bounded by $qsP+2C_1qD_0$, so vanishing
+to order $H_0$ forces equality. Use the local parameter
+$x-x(P_1)$, valid by unramified splitting. All denominators in the
+recursion have nonzero constant term. At positive degree $v$ the
+left side of the tower equation gives the new coefficient plus, if
+$r$ divides $v$, the $r$th power of the already computed coefficient
+at $v/r$. This computes all series recursively.
+
+Solve the resulting system, project a solution basis to the first
+coefficient list and evaluate it at all good tuples. Row reduction
+gives the desired generator matrix. A field model can be found by
+trying binary monic polynomials of degree $b$ and testing divisors
+of positive degree at most $b/2$, in time polynomial in $Q$. Enumerate good
+tuples by successive field trials. Each prefix extends and the
+total number of prefixes is at most $en$. Since $s<n$ in the
+applications, $q\le QB_0$, $l\le n$, $e\le n$ and $r\le Q$, the
+numbers of coefficients, lengths of all series and operation counts
+are bounded by fixed polynomials in $m=Qn$. This proves the claimed
+uniformity, without any requirement that the block parameters
+remain fixed during construction.
+
+\section*{Proof status and contributions}
+William Bergamo directed the research, designed and refined the prompts,
+redirected the investigation and requested verification. OpenAI Astra
+developed the mathematics, drafted most of the text and wrote the
+verification code under his direction. A separate AI review challenged
+the argument. No human proof check is reported. This preprint has
+not been peer reviewed.
+
+The \repo{} contains the source, small computational checks and a
+statement-by-statement guide. Lean checks the abstract cap exchange
+argument, several implications for tails, selection and conditional
+loss, and a finite clipping inequality. The tower, decoding, rank and
+formulation arguments, algorithmic bounds and circuit construction
+are written proofs. Lean does not establish Theorem~\ref{main}.
+
+\clearpage
+\raggedright
+\begin{thebibliography}{99}
+\bibitem{AL} N. Anari, K. Liu, S. Oveis Gharan and C. Vinzant.
+\href{https://arxiv.org/abs/1811.01816}{Log-concave polynomials II.
+High-dimensional walks and an FPRAS for counting bases of a matroid}.
+arXiv:1811.01816.
+\bibitem{AV} N. Anari, S. Oveis Gharan and C. Vinzant.
+\href{https://arxiv.org/abs/1807.00929}{Log-concave polynomials I.
+Entropy and a deterministic approximation algorithm for counting bases
+of matroids}. arXiv:1807.00929.
+\bibitem{A} M. Aprile.
+\href{https://arxiv.org/abs/2106.12453}{Extended formulations for
+matroid polytopes through randomized protocols}. arXiv:2106.12453.
+\bibitem{binary} W. Bergamo.
+\href{https://doi.org/10.83249/me3h-dn40}{Strict nonnegative rank and
+the extension complexity of binary matroids}. Astra Papers 021, 2026.
+\bibitem{split} K. B\'erczi, T. Kir\'aly, T. Schwarcz, Y. Yamaguchi
+and Y. Yokoi. \href{https://arxiv.org/abs/2202.04371}{Hypergraph
+characterization of split matroids}. arXiv:2202.04371.
+\bibitem{FS} L. Ferroni and B. Schr\"oter.
+\href{https://arxiv.org/abs/2310.05487}{Face enumeration for split
+matroid polytopes}. arXiv:2310.05487.
+\bibitem{FGK} S. Fomin, D. Grigoriev and G. Koshevoy.
+\href{https://arxiv.org/abs/1307.8425}{Subtraction-free complexity,
+cluster transformations, and spanning trees}. arXiv:1307.8425.
+\bibitem{GX} V. Guruswami and C. Xing.
+\href{https://eccc.weizmann.ac.il/report/2020/172/download/}{Optimal
+rate list decoding over bounded alphabets using algebraic-geometric
+codes}. ECCC TR20-172, especially Sections 4.1 and 4.4.
+\bibitem{PP} N. Pelleriti and S. Pokutta.
+\href{https://arxiv.org/abs/2612.35578v1}{Exponential lower bounds
+for linear and semidefinite formulations and their approximations via
+bounded independence}. arXiv:2612.35578v1, Theorem 3.1 and Appendix D.
+\bibitem{R} T. Rothvo\ss.
+\href{https://arxiv.org/abs/1105.0036}{Some 0/1 polytopes need
+exponential size extended formulations}. arXiv:1105.0036.
+\bibitem{Shum} K. Shum, I. Aleshnikov, P. V. Kumar, H. Stichtenoth
+and V. Deolalikar. A low-complexity algorithm for the construction of
+algebraic-geometric codes better than the Gilbert--Varshamov bound.
+IEEE Transactions on Information Theory 47 (2001), 2225--2241.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,13 @@
+Checked 25 safe declarations across 1 local modules.
+Axioms used: #[propext, Classical.choice, Quot.sound]
+'Study022.clipped' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Study022.hit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Study022.rayLog' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Study022.rayBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Study022.noneCost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Study022.oneCost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Study022.meanMode' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Study022.uniqueCenter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Study022.twoCaps' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Study022.newElt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Study022.capExchange' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -265,3 +265,13 @@ references:
     url: "https://www.alphaxiv.org/abs/2612.strict-nonnegative-rank-binary-matroids"
     notes: "Astra Papers, study 021. Research preprint, version 1 dated 29 December 2026. Hexagon v1 at https://hexagonmath.org/2612.11143v1. Lean proofs of the finite claims of all numbered results. No peer review."
     filename: "papers/021-binary-matroids/paper.pdf"
+  - type: unpublished
+    title: "Stable weighted basis counting and exponential formulation size for explicit matroids"
+    authors:
+      - family-names: Bergamo
+        given-names: William
+    year: 2026
+    month: 12
+    url: "https://github.com/bugduino/astra-papers/tree/main/papers/022-stable-matroids"
+    notes: "Astra Papers, study 022. Research preprint, version 1 dated 30 December 2026. Partial Lean verification. No peer review."
+    filename: "papers/022-stable-matroids/paper.pdf"
