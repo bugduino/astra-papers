@@ -286,3 +286,13 @@ references:
     url: "https://www.alphaxiv.org/abs/2612.weighted-basis-counting-explicit-matroids"
     notes: "Astra Papers, study 022. Research preprint, version 1 dated 30 December 2026. Hexagon v1 at https://hexagonmath.org/2612.12213v1. Partial Lean verification. No peer review."
     filename: "papers/022-stable-matroids/paper.pdf"
+  - type: unpublished
+    title: "Sharp probe thresholds for binary matrix and tensor queries"
+    authors:
+      - family-names: Bergamo
+        given-names: William
+    year: 2026
+    month: 12
+    url: "https://github.com/bugduino/astra-papers/tree/main/papers/023-sharp-probe-bounds"
+    notes: "Astra Papers, study 023. Research preprint, version 1 dated 31 December 2026."
+    filename: "papers/023-sharp-probe-bounds/paper.pdf"

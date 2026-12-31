@@ -1,0 +1,8 @@
+Coordinate costs and the four-by-four example passed.
+Basis/translation pairs: 322560
+Maximum radius-one counts, denominators 16^k for k=1..4: [11, 130, 1688, 23776]
+Basis (1, 2, 4, 8) budget 0 optimal correlation 77/128 bound on square 7/8
+Basis (1, 2, 4, 8) budget 1 optimal correlation 7/8 bound on square 11/8
+Basis (3, 6, 12, 8) budget 0 optimal correlation 77/128 bound on square 7/8
+Basis (3, 6, 12, 8) budget 1 optimal correlation 7/8 bound on square 11/8
+Independent families: 1380 largest failure fraction: 1/2

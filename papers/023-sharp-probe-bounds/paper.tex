@@ -1,0 +1,877 @@
+\documentclass[11pt,a4paper]{article}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools}
+\usepackage[hmargin=27mm,vmargin=25mm,headheight=15pt,headsep=7mm]{geometry}
+\usepackage{microtype,booktabs,xcolor,fancyhdr}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{153D47}
+\definecolor{link}{HTML}{006660}
+\hypersetup{colorlinks=true,urlcolor=link,linkcolor=link,citecolor=link,
+ pdftitle={Sharp probe thresholds for binary matrix and tensor queries},pdfauthor={William Bergamo},
+ pdfsubject={Astra Papers 023. Preprint. Partial Lean verification. No peer review.}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Sharp probe thresholds}
+\fancyhead[R]{\small\color{ink}William Bergamo}
+\fancyfoot[L]{\small\color{ink}Astra Papers \enspace / \enspace 023\enspace / \enspace Preprint v1}
+\fancyfoot[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.25pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\F}{\mathbb F}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\repo}{\href{https://github.com/bugduino/astra-papers/tree/main/papers/023-sharp-probe-bounds}{Study 023 repository}}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks[1]
+\raggedbottom
+\fancypagestyle{opening}{\fancyhead{}\renewcommand{\headrulewidth}{0pt}}
+\begin{document}
+\thispagestyle{opening}
+\begin{center}
+{\Large\bfseries\color{ink} Sharp probe thresholds for binary matrix\\[3pt]
+and tensor queries\par}
+\medskip
+{\large William Bergamo}\\[2pt]
+Independent Researcher \quad $\cdot$ \quad 31 December 2026\\[2pt]
+{\small Preprint v1 \quad $\cdot$ \quad Partial Lean verification \quad $\cdot$ \quad No peer review}
+\end{center}
+\begin{abstract}
+Store a uniform binary $n\times n$ matrix in any fixed invertible linear
+coordinates, with $r$ additional bits computed arbitrarily from the matrix
+and read for free. Queries are independent uniform vectors over $\F_2$.
+With $r=o(n)$ the sharp probe fractions are $1/4$ for the bit $u^\top Mv$
+and $1/2$ for the entire vector $Mv$. Below these fractions by any fixed
+amount, the scalar correlation or the probability of a completely correct
+vector within budget is exponentially small in $n$. For every fixed
+$\eta>0$ and $r\le(1-\eta)n^2$, constant scalar advantage requires
+$\Omega_\eta(n^3/(n+r))$ expected primary bit probes, even with adaptive
+randomized access. This removes a logarithmic loss for arbitrary advice.
+For fixed-order tensors the sharp fraction for contracting $h$ factors is
+$2^{-h}$. The proof combines Fourier projection on advice classes with
+bounds on the number of independent coefficient vectors that survive
+random contraction.
+\end{abstract}
+
+\section{How many stored bits must be read?}
+A server holds a binary matrix $M$. A query specifies a set of rows and
+a set of columns. Return the parity of the entries at their intersections.
+Writing $u,v$ for the two indicator vectors makes the answer $u^\top Mv$
+over $\F_2$. With independent fair choices the selected rectangle covers
+a quarter of the matrix on average. If we want the parity in \emph{each}
+row for the selected columns, the answer is $Mv$ and the natural reading
+cost doubles.
+
+For example, let $u=(1,0,1,0)^\top$ and $v=(0,1,1,0)^\top$. Four entries
+give the single bit. Eight give all four row answers. Now allow the
+server to replace every stored entry by a parity of entries, provided
+the whole change of coordinates is invertible. Give it a small cache of
+arbitrary functions of the matrix, including nonlinear ones. After looking
+at the cache and the query, it may choose the first bit to read, use the
+answer to choose the next, and so on. Could it regularly save a fixed
+fraction of those four or eight probes as the dimensions grow?
+
+We show that the two natural fractions are sharp. More generally, we
+give a tradeoff between the size of the cache and the cost of predicting
+even one bit. The challenge is that different queries on the same matrix
+may follow different paths and exploit the same cached information.
+
+\subsection{Access model}
+Let $x\in\F_2^m$ be the primary bits. For a matrix, $m=n^2$ and
+$x=D\,\mathrm{vec}(M)$ for any invertible binary linear map $D$ chosen
+independently of the data and query. The data are uniform, so $x$ is
+uniform too. The reader knows $D$, the query and $A(x)\in\{0,1\}^r$.
+Preprocessing may choose any function $A$ before the query is sampled.
+The reader may compute without limit. Its only further access to the
+data is through probes of $x$. Charge the number $T$ of \emph{distinct}
+positions read, even if some are read repeatedly.
+
+All query vectors are independent, uniform and independent of the data.
+Randomness independent of both is allowed, including shared coins in
+preprocessing and reading. We may fix all tapes before the analysis and
+average afterwards. A data-dependent description of a basis cannot be
+supplied as additional free information.
+
+For a bit $b$ use sign $(-1)^b$. Let $G_t$ be the returned sign if the
+reader answers within $t$ probes, and zero otherwise, including on
+abstention. Write
+\[
+  \rho_t=\E[(-1)^b G_t]
+  =\Pr[\text{correct within }t]-\Pr[\text{incorrect within }t].
+\]
+Replacing a missing answer by a fair guess gives success
+$(1+\rho_t)/2$. For a vector, success requires the entire vector
+within budget. All cutoffs may be rounded down.
+
+\begin{theorem}[Matrix queries]\label{th:mat}
+For every fixed $0<\varepsilon<1/4$, if $r=o(n)$ then
+\begin{align*}
+ |\rho_{(1/4-\varepsilon)n^2}|&\le 2^{-\Omega_\varepsilon(n)}
+       &&\text{for } u^\top Mv,\\
+ \Pr[\text{correct }Mv,\ T\le(1/2-\varepsilon)n^2]
+       &\le 2^{-\Omega_\varepsilon(n)}.
+\end{align*}
+The second assertion holds for all $0<\varepsilon<1/2$.
+In ordinary coordinates truncating just above the respective fractions
+by any fixed amount gives success tending to one.
+
+For $0<\eta<1$ fixed and $r\le(1-\eta)n^2$, there is $a_\eta>0$ such that
+\[
+ t\le a_\eta\,\frac{n^3}{n+r}
+ \quad\Longrightarrow\quad
+ |\rho_t|\le 2^{-\Omega_\eta(n)}.
+\]
+Thus any fixed positive scalar advantage requires expected cost
+$\Omega_\eta(n^3/(n+r))$, where the implicit constant also depends on
+the advantage.
+\end{theorem}
+
+For a reader correct whenever it answers, $\rho_t$ is exactly its
+probability of answering within budget. For a general reader this
+quantity can be small because of cancellation. No assertion about
+accuracy on expensive paths is needed.
+
+\subsection{Comparison with earlier work}
+Chakraborty, Kamma and Larsen \cite[Theorem 1.3 and Section 5]{CKL}
+treat this one-bit problem over $\F_2$ with the entries of $M$ available
+and arbitrary redundancy. Their displayed tradeoff is
+$tr=\Omega(n^3/\log n)$ for $n\le r\le n^2/64$, and
+$t=\Omega(n^2/\log n)$ below $n$. Their proof also considers small
+average error. Their Boolean semiring results concern a different
+operation. In the systematic linear model Natarajan Ramamoorthy and
+Rashtchian \cite[Theorems 1 and 2]{RR} obtain the log-free order
+through rigidity of rank-one queries. Their input length is our $n^2$.
+An exact decoder with linear advice works on affine classes. A parity
+constant on a nonempty leaf there lies in the span of the advice
+forms and probed coordinates. A nonlinear bit such as $x_1x_2$ can
+instead leave a class of three points in a two-dimensional cube.
+The affine argument no longer applies.
+
+Theorem~\ref{th:mat} gives the log-free order for arbitrary free
+advice, in every invertible linear coordinate system, and controls
+average prediction advantage. The two sharp leading fractions concern
+the smaller regime $r=o(n)$. We make no matching upper-bound claim
+for the whole tradeoff. The lifting theorem of Garg et al.\
+\cite[Theorem 1.1]{G} gives general systematic lower bounds using
+min-entropy. Its premise of $2r$ bits of answer min-entropy needs at
+least $2r$ queries for binary answers. Its direct input-length divided
+by query-count scale is then at most $n^2/(2r)$ for $r>0$.
+Our argument uses the structure of the individual parities.
+
+\subsection{Tensors and the proof idea}
+Fix $d\ge1$. The data are now a uniform array with dimensions
+$n_1,\ldots,n_d$, total size $m=\prod_i n_i$ and minimum side
+$n=\min_i n_i\to\infty$. Identify arrays with vectors in a fixed order.
+Choose $h$ specified factors and contract each with an independent
+uniform binary vector. This sums over those indices with coefficients
+given by the product of the selected vector entries. The result is
+an array on the remaining factors, or a bit if $h=d$.
+
+\begin{theorem}[Tensor queries]\label{th:tensor}
+Under the same storage rules, for $r=o(n)$ and fixed
+$0<\varepsilon<2^{-h}$, use $t=(2^{-h}-\varepsilon)m$.
+For $1\le h<d$ the probability of the entire correct array within $t$
+is $2^{-\Omega_{d,\varepsilon}(n)}$ or smaller. For $h=d$ the same
+bound holds for $|\rho_t|$. The fraction $2^{-h}$ is sharp.
+
+For each fixed $0<\eta<1$, when $r\le(1-\eta)m$ the scalar correlation
+is $2^{-\Omega_{d,\eta}(n)}$ or smaller for
+$t\le a_{d,\eta}mn/(n+r)$ with $a_{d,\eta}>0$.
+\end{theorem}
+Theorem~\ref{th:mat} is the case $d=2$. There is no bounded aspect
+ratio requirement. In ordinary coordinates the fraction read exactly
+is the product of the fractions of ones in the $h$ vectors. Its mean
+is $2^{-h}$ and it concentrates there by the binomial tail bound and
+a union bound over the fixed number of factors. This proves sharpness
+from above, including the matrix example.
+
+Here are the two ingredients of the converse.
+\begin{enumerate}
+\item Fix the advice. A short transcript specifies a subcube. Its
+indicator has low Fourier degree. For several queries on the same
+input we will pay for the advice classes once, and reduce the problem
+to bounding the mass of a translated Hamming ball for a sum of query
+frequencies.
+\item Viewing each output coordinate as a form, contract its coefficients
+with the first query vector. Many labels can still be grouped into
+disjoint independent lists. We establish this by arranging Frobenius
+powers in blocks and tracking the vanishing order of minors. Repeating
+the argument yields the sharp fractions. For the larger advice range a
+second induction estimates a moment of sums of simple tensors.
+\end{enumerate}
+Bhrushundi et al.\ \cite[Theorem 3.4 and Lemma 3.6]{B} study zero
+sums and subspace incidence for random simple tensors. Here we need
+mass in a large ball after arbitrary linear mixing. Even a maximum
+atom bound $2^{-\Omega(kn)}$ for $k=o(n)$ would not by itself control
+a ball containing $2^{\Theta(n^2)}$ points in the matrix case.
+
+\section{Charging arbitrary advice once}\label{sec:fourier}
+For $y,x\in\F_2^m$ put $\chi_y(x)=(-1)^{\langle y,x\rangle}$ and
+$\widehat H(y)=\E_x H(x)\chi_y(x)$ under uniform measure. The characters
+are orthonormal since a nonzero binary linear form is fair. They form a
+basis by their number. Fourier degree is the largest Hamming weight
+$\wt(y)$ in the support, with the zero function allowed at every degree.
+
+Suppose a query $q$ asks for the sign $\chi_{f(q)}(x)$. For the scalar
+tensor problem,
+\[
+ f(q)=D^{-\top}(v_1\otimes\cdots\otimes v_d).
+\]
+In particular the map on frequencies is invertible. For $k$ independent
+queries and a radius $s$ let
+\[
+ p_k(s)=\max_{z\in\F_2^m}
+ \Pr\left[\wt\left(z+\sum_{j=1}^k f(q_j)\right)\le s\right].
+\]
+The center is fixed before sampling. Here $f$ and $p_k$ are defined
+conditional on a single choice of the tapes, in particular the same
+$D$ for all $k$ queries. For a randomized reader the lemma below
+applies tape by tape, or with any common upper bound on $p_k$.
+
+\begin{lemma}[Projection on advice classes]\label{lem:projection}
+For $k=1$ or any positive even $k$,
+\[
+               |\rho_t|\le \big(2^r p_k(kt)\big)^{1/(2k)} .
+\]
+\end{lemma}
+\begin{proof}
+Fix the tapes. For a fixed query and guessed advice value $a$, keep
+the transcripts ending in a bit within cost $t$ that are feasible
+with this advice. Each specifies a cylinder in the whole cube, fixing
+at most $t$ distinct bits. Two different such transcripts must disagree
+at a first branching probe, so these cylinders are disjoint even off
+the advice class. This argument places no halting requirement on a
+reader running with inconsistent advice.
+
+Put the transcript's sign on its cylinder and zero elsewhere, giving
+$G_{q,a}$ on the whole cube. It agrees with $G_t$ on the class.
+A cylinder indicator is a product of at most $t$ factors
+$(1\pm\chi_{e_i})/2$, where $e_i$ is a coordinate unit vector. Thus
+$G_{q,a}$ has degree at most $t$ and absolute value at most one.
+
+Write $B(x)=\E_q\chi_{f(q)}(x)G_t(x,q)$.
+For a fixed query tuple put $f=\sum_j f(q_j)$ and
+$H_a=\prod_j G_{q_j,a}$. The latter has degree at most $kt$ since
+multiplication adds frequencies in $\F_2^m$. Conditional independence
+at a single fixed $x$ gives
+\[
+ \E_x B(x)^k=\E_{q_1,\ldots,q_k}
+     \sum_a \E_x \one_{\{A=a\}}(x)\chi_f(x)H_a(x).
+\]
+Multiplication by $\chi_f$ translates the Fourier coefficients.
+Parseval and Cauchy--Schwarz bound each inner summand in absolute
+value by
+\[
+  \left(\sum_{y:\,\wt(y+f)\le kt}
+            \left|\widehat{\one_{\{A=a\}}}(y)\right|^2\right)^{1/2},
+\]
+since $\E H_a^2\le1$. Apply Cauchy--Schwarz over the advice values
+and tuples, using counting measure for the former and probability
+for the latter. We obtain
+\[
+ \left|\E_x B(x)^k\right|^2
+ \le 2^r p_k(kt)\sum_{a,y}
+          \left|\widehat{\one_{\{A=a\}}}(y)\right|^2
+ = 2^r p_k(kt).
+\]
+The equality follows because the classes partition the cube.
+Use $\rho_t=\E B$ on this tape and Jensen's inequality for even $k$,
+or take $k=1$ directly. Average the uniform bound over tapes.
+\end{proof}
+
+The factor $2^r$ enters only once. The $k$ tests share the same $x$
+and the same class. In particular we never multiply success probabilities
+averaged over the inputs in a class.
+
+\section{Independent lists after contraction}\label{sec:lists}
+The main algebraic step concerns independent forms on several blocks.
+This extra generality lets us contract a group of terms in one tensor
+factor and pass the new blocks to the next factor.
+
+Let $g,a,b\ge1$. Take $\ell>0$ linearly independent labels
+$M_i=(M_{i1},\ldots,M_{ig})$, each entry an $a\times b$ matrix over
+$\F_2$. For $1\le s\le b$, draw independent uniform binary
+$b\times s$ matrices $X_1,\ldots,X_g$. The contracted label is
+\[
+                   V_i=(M_{i1}X_1,\ldots,M_{ig}X_g).
+\]
+Let $N_L$ be the largest number of labels covered by $L$ disjoint
+lists such that the $V_i$ in each list are linearly independent over
+$\F_2$. Empty lists are allowed. The lists may be chosen after the
+contraction. For example, with $g=s=1$ and the matrix units as labels,
+every selected column produces a copy of the $a$ standard unit
+vectors. Exactly $a\,\wt(X_1)$ labels are covered with $L=b$.
+
+\begin{lemma}[Contraction]\label{lem:packing}
+The following estimates are uniform in $g$ and the original labels.
+\begin{align}
+ \Pr[N_b<(1/2-\delta)\ell]
+     &\le 2^{-\delta^2\ell/(2a)}
+       &&(s=1,\ 0<\delta<1/2),\label{eq:one}\\
+ \Pr[N_L<\ell/4]
+     &\le \min\{8/11,\,2^{-s\ell/(64a)}\}
+       &&(L=\lceil 2b/s\rceil).\label{eq:many}
+\end{align}
+\end{lemma}
+
+We use the following form of polynomial counting. Its advantage is
+that different polynomials may be used on different components without
+a union bound over the choices. Appendix~\ref{app:cut} proves it, including
+the multiplicity estimates at singular points.
+
+\begin{lemma}[Repeated cuts on a grid]\label{lem:cut}
+Let $E$ be a $q$-element subset of an algebraically closed field $K$,
+and $\mathcal B\subseteq E^v$. Fix $1\le p\le v$ and $U>0$.
+Suppose that for every prime ideal $P\subset K[z_1,\ldots,z_v]$
+of codimension less than $p$ there is $f\notin P$ of degree at most
+$D_0$ with $\ord_x f\ge U$ for every $x\in\mathcal B$. Here the order
+is the lowest total degree of a nonzero term in $f(x+z)$.
+Then
+\[
+                  |\mathcal B|/q^v\le (D_0/(qU))^p .
+\]
+\end{lemma}
+
+\begin{proof}[Proof of Lemma~\ref{lem:packing}]
+Use a binary basis of $E=\F_{2^s}$ to encode the $s$ bits of each
+row of $X_j$ by a single field element. Thus our random point consists
+of $g$ vectors $z_j\in E^b$, uniform on a grid of $v=gb$ coordinates.
+Work over an algebraic closure $K$ of $E$. Fix a prime $P$ of
+codimension $e$, and first work in the fraction field of the quotient
+by $P$, with $z_j$ denoting the coordinate residues.
+
+\paragraph{Rank at a generic point.}
+Let $b-\kappa_j$ be the dimension over $\F_2$ of the span of the
+entries of $z_j$. Bases selected within these spans together generate
+the fraction field over $K$. Its transcendence degree is $gb-e$, so
+$\sum_j\kappa_j\le e$. Map a label to the concatenation
+$W_i=(M_{ij}z_j)_j$. The map on the full binary label space has
+kernel dimension $a\sum_j\kappa_j$.
+
+For a vector $W$ write $W^{[u]}$ for entrywise $2^u$-th powers.
+The matrix with rows
+\[
+          (W_i^{[0]},W_i^{[1]},\ldots,W_i^{[b-1]})
+\]
+has rank at least $\ell-ae$ over the fraction field. Indeed, expand
+each entry in its block's chosen binary basis. For any $w$ independent
+basis elements $\xi_l$ in one block, the square matrix
+$(\xi_l^{2^u})_{l,\,0\le u<w}$ is invertible. A column dependence
+would give a nonzero additive polynomial of degree at most $2^{w-1}$
+vanishing on their $2^w$ binary combinations. Thus the powers recover
+all the binary coefficients by separate column operations in each
+block and output position. Binary matrix rank is unchanged by field
+extension.
+
+\paragraph{Certifying many lists.}
+Choose an integer $c\ge1$ with $Lc\ge b$ and use the first $Lc$
+powers. Take a nonzero minor of size $j\ge\ell-ae$.
+Group its columns by the $L$ consecutive intervals of $c$ powers.
+A Laplace expansion gives a partition of the chosen row labels among
+these groups for which every group minor is nonzero. In group $u$
+starting at power index $uc$, replace the powers by their counterparts
+starting at zero. The old determinant was the $2^{uc}$-th power
+of the new one. Injectivity suffices here, even if the fraction
+field is imperfect.
+
+Lift the resulting determinants to the polynomial ring by using the
+original variables and multiply them. The product $f$ lies outside
+$P$ and has degree at most $j\,2^{c-1}\le\ell\,2^{c-1}$.
+At a grid point a binary dependence of contracted labels persists
+in every Frobenius power. Hence the sum of the specialized ranks of
+these minors over $E$ is at most $N_L$, by choosing independent
+binary sublists within the groups. A square determinant has order at
+least its specialized nullity. Constant invertible row operations
+make that many rows vanish at the point, and each determinant term
+uses every row. Orders add upon multiplication. Therefore
+\[
+                       \ord_x f\ge j-N_L(x).
+\]
+
+\paragraph{Two parameter choices.}
+For \eqref{eq:one} take $c=1$, $L=b$ and
+$p=1+\lfloor\delta\ell/(2a)\rfloor$. For $e<p$ we have
+$j\ge(1-\delta/2)\ell$. On failure the order is at least
+$(1+\delta)\ell/2$. Lemma~\ref{lem:cut} gives $(1+\delta)^{-p}$
+as an upper bound. Use $\log_2(1+\delta)\ge\delta$.
+
+For \eqref{eq:many} take $c=\lceil s/2\rceil$ and
+$p=1+\lfloor\ell/(16a)\rfloor$. Then $j\ge15\ell/16$ and on failure
+the order is at least $11\ell/16$. Both choices of $p$ lie between
+one and $gb$ because $\ell\le gab$. The base of the power in
+Lemma~\ref{lem:cut} is now at most
+\[
+           (16/11)2^{c-1-s}\le \min\{8/11,2^{-s/4}\}.
+\]
+For the second inequality use $c\le(s+1)/2$ and $(16/11)^4\le8$.
+Since $p\ge\ell/(16a)$ the claim follows.
+\end{proof}
+
+\section{The sharp fractions}\label{sec:sharp}
+For a full output, the coefficient arrays of the $m$ primary bits
+are the columns of $D^{-1}$ reshaped as tensors. They form a basis.
+The rows of $D^{-\top}$ in the scalar frequency formula are these
+same arrays. Contracting them computes the coefficients left after
+the corresponding query vectors have been fixed.
+
+\begin{lemma}[Successive contractions]\label{lem:successive}
+Start with any basis of the $m$-dimensional tensor space. After
+contracting $h$ specified factors with independent uniform vectors,
+put $L_h$ equal to the product of the contracted dimensions, with
+$L_0=1$. For fixed $0<\alpha<2^{-h}$, except with probability
+$2^{-\Omega_{d,\alpha}(n)}$, at least
+$(2^{-h}-\alpha)m$ labels can be covered by $L_h$ disjoint lists,
+each independent after contraction.
+\end{lemma}
+\begin{proof}
+Start with one list. At any step fix the history and its chosen lists
+before revealing the next vector. Let $L$ be the current list budget,
+$b$ the next dimension and $a$ the product left after this step.
+Then $Lab=m$. Use $\delta=\alpha/4$. Lists of size less than
+$\delta m/L$ cost at most $\delta m$ labels altogether. For each
+other list apply \eqref{eq:one} with one block, using the next vector
+for every list. The probability of failure for each is at most
+$2^{-\delta^3 b/2}$ since $\ell\ge\delta ab$. By linearity, the
+expected total size of failing large lists is at most
+$m2^{-\delta^3 n/2}$. Markov's inequality bounds the probability
+of losing more than $\delta m$ this way by
+$\delta^{-1}2^{-\delta^3 n/2}$. This avoids a factor of $L$, which
+could be arbitrarily large relative to $n$.
+
+If the covered count was $S$, the new count is at least
+$(1/2-\delta)(S-2\delta m)\ge S/2-2\delta m$ on success, in at most
+$Lb$ lists. The accumulated loss is at most $4\delta m$ by summing
+the geometric series. A union bound over the $h$ stages proves the
+lemma. Lists can always be chosen by a fixed tie-breaking rule.
+\end{proof}
+
+\paragraph{All remaining entries.}
+For $h<d$, apply Lemma~\ref{lem:successive} with $\alpha=\varepsilon/2$.
+On its good event, after any transcript of cost
+$t\le(2^{-h}-\varepsilon)m$, the unprobed columns of the output map
+have rank at least
+\[
+           \frac{\varepsilon m}{2L_h}\ge\frac{\varepsilon n}{2}.
+\]
+Indeed at least $\varepsilon m/2$ covered labels remain, and the
+largest remaining list is independent. We now use the leaf-counting argument of Garg et al.\
+\cite[proof of Lemma 2.5]{G}. For one advice value and a feasible
+terminal transcript, temporarily ignore the advice constraint. On the full cylinder the unread bits are uniform,
+so a specified array answer has probability at most
+$2^{-\varepsilon n/2}$ by the size of a linear fiber. Intersecting
+the correct portion with the advice class can only reduce its mass.
+Sum over the disjoint cylinders for this advice value, then over at
+most $2^r$ values. Adding the exceptional probability proves the
+full-output assertion when $r=o(n)$.
+
+\paragraph{One bit.}
+Leave a shortest side for last and set $R=m/n$. After $d-1$
+contractions retain at least $(2^{1-d}-\varepsilon)m$ labels in
+$R$ lists by Lemma~\ref{lem:successive}. For $d=1$ the original
+basis suffices. For any fixed shift $z$, the final uniform vector
+makes the bits of $f(q)+z$ independent and fair \emph{within}
+each list. Let $S_j$ be the sum of their signs in list $j$.
+Weight at most $(2^{-d}-\varepsilon)m$ would force
+$\sum_j S_j\ge\varepsilon m$. Conditional on the earlier choices,
+H\"older's inequality and $\cosh x\le\exp(x^2/2)$ give
+\[
+ \E\exp\left(\theta\sum_j S_j\right)
+ \le \prod_{j=1}^R(\E\exp(\theta R S_j))^{1/R}
+ \le\exp(\theta^2 Rm/2).
+\]
+Using $\theta=\varepsilon/R$ bounds the conditional probability by
+$\exp(-\varepsilon^2 n/2)$. This and the exceptional probability
+bound $p_1(t)$ uniformly over centers. Apply
+Lemma~\ref{lem:projection} at $k=1$ to finish the small-advice proof.
+
+\begin{corollary}[Expected cost at prescribed success]\label{cor:cost}
+Let $r=o(n)$. Over allowed bases and readers with fixed success at
+least $p$, the infimum of $\E T/m$ is
+$(2p-1)2^{-d}+o(1)$ for a binary answer with $1/2<p\le1$,
+and $p\,2^{-h}+o(1)$ for the full array with $0<p\le1$ and $h<d$.
+\end{corollary}
+\begin{proof}
+Take the cutoff from Theorem~\ref{th:tensor}. Above it each run
+contributes at most one to correlation or success. Thus the probability
+of exceeding the cutoff is at least $2p-1-o(1)$ or $p-o(1)$ respectively.
+Multiply by the cutoff and then let $\varepsilon$ decrease to zero.
+Conversely use ordinary coordinates and answer exactly with probability
+$2p-1$ or $p$ respectively. Otherwise guess a fair bit or return an
+arbitrary array without probes.
+\end{proof}
+
+\section{Sums of queries in arbitrary coordinates}\label{sec:moment}
+For more advice we need several queries in Lemma~\ref{lem:projection}.
+To control the sum of their frequencies we prove a stronger inductive
+statement. It allows arbitrary subsets of independent forms and
+independent copies of the input space. These two features are needed
+even when the final application uses one copy and a full basis.
+
+Order the sides so that $n_d=n$, and keep $R=m/n$. In each of $g$
+copies take the sum of $k\ge1$ independent simple tensors
+$v_1\otimes\cdots\otimes v_d$ with independent uniform factors,
+including zero. All copies are independent. Denote the direct sum
+of the resulting arrays by $Q$. Let $A$ consist of $\ell$ independent
+binary linear forms on the entire direct sum. The forms can mix copies.
+
+\begin{lemma}[Exponential moment]\label{lem:moment}
+Put $c_d=2^{5-8d}$ and $\lambda=\min\{k/R,1\}$. For every fixed shift
+$z\in\F_2^\ell$,
+\begin{align}
+  \E\,2^{-\lambda\wt(AQ+z)}
+      &\le 2^{-c_d\lambda\ell}, \label{eq:moment}\\
+  \Pr[\wt(AQ+z)\le c_d\ell/2]
+      &\le 2^{-c_d\lambda\ell/2}. \label{eq:ball}
+\end{align}
+\end{lemma}
+\begin{proof}
+For a vector $y$ choose independent selector bits in $S$ with
+one-probability $(1-2^{-\lambda})/2$. Multiplication over coordinates
+gives
+\[
+          2^{-\lambda\wt(y)}=\E_S\chi_S(y).
+\]
+On a uniform simple tensor any character has nonnegative mean.
+Conditional on all but its last factor the mean is either zero or
+one. The same nonnegativity holds on independent sums, on independent
+blocks and after a linear map. Consequently the shift can be dropped
+for an upper bound on the moment, as can any number of independent
+summands while keeping $\lambda$ fixed. This uses the moment, without
+assuming monotonicity of ball probabilities. Reduce $k>R$ to $R$.
+
+For $d=1$ the vector $AQ$ is uniform, $\lambda=1$ and the mean
+is $(3/4)^\ell$. The case $\ell=0$ is trivial. For the induction
+let $d\ge2$ and $1\le k\le R$. Put
+\[
+       b=n_1,\qquad a=m/b,\qquad s=\min(b,k),\qquad h=\lfloor k/s\rfloor.
+\]
+Here $h$ counts groups of summands. We have $k/2\le sh\le k$ and
+$h\le R/b$ since $b$ divides $R$ and $k\le R$. Retain $h$ groups
+of $s$ summands per copy.
+
+\paragraph{First use of H\"older.}
+In one group fix the first-factor vectors $X$, one $b\times s$
+matrix in each copy. Contracting the coefficient arrays of $A$ with
+these vectors gives an array of forms $A_X$ on $gs$ copies of the
+remaining tensor space, precisely the contraction in Section~\ref{sec:lists}.
+Let $T'$ have one independent simple tensor in each smaller copy and set
+\[
+ F_X(S)=\E_{T'}\chi_S(A_XT')\in[0,1].
+\]
+The conditional character mean for the retained terms is the product
+of $F_{X_j}(S)$ for $h$ independent choices $X_j$. Apply H\"older
+on the \emph{selector}, then independence of the choices, to get
+\begin{align}
+ \E\,2^{-\lambda\wt(AQ+z)}
+ &\le \E_{X_1,\ldots,X_h}\prod_{j=1}^h
+               (\E_S F_{X_j}(S)^h)^{1/h} \notag\\
+ &=\left[\E_X
+       \big(\E_{Q'}2^{-\lambda\wt(A_XQ')}\big)^{1/h}\right]^h .
+ \label{eq:groups}
+\end{align}
+Here $Q'$ has $h$ independent summands in each smaller copy.
+Indeed raising $F_X$ to the $h$-th power uses independent draws
+of $T'$ with the \emph{same} $X$, and averaging over $S$ returns
+the exponential. This is what makes the induction work when $k>b$.
+
+\paragraph{Second use of H\"older.}
+Let $L=\lceil 2b/s\rceil$. On the good event of \eqref{eq:many},
+choose $L$ disjoint independent lists of sizes $\ell_j$ totaling
+at least $\ell/4$. Denote their forms by $A_j$. All dropped
+coordinates contribute nonnegative weight. H\"older on $Q'$ gives
+\[
+ \E_{Q'}2^{-\lambda\wt(A_XQ')}
+ \le\prod_{j=1}^L
+    \big(\E_{Q'}2^{-L\lambda\wt(A_jQ')}\big)^{1/L}
+ \le 2^{-c_{d-1}\lambda'\ell/(4L)},\qquad
+ \lambda'=\frac{h}{R/b}.
+\]
+Indeed $\lambda'\le1$ and $L\lambda\ge\lambda'$ by $Ls\ge b$ and
+$sh\le k$. The minimum side is still $n$, so $\lambda'$ is the
+parameter in the induction hypothesis. Only the forms within a list
+must be linearly independent. Their random values need not be independent.
+
+\paragraph{Averaging good and bad contractions.}
+Write $v=s\ell/R$, $t_0=c_{d-1}/12\le1/64$.
+Since $L\le3b/s$, the inner $h$-th root in \eqref{eq:groups} is
+at most $2^{-t_0v}$ on success and at most one otherwise. Failure
+has probability at most $\min\{8/11,2^{-v/64}\}$ since $a\le R$.
+Its contribution matters when $\ell$ is small.
+
+Set $u=t_0v$. For $u\ge2$ the mean of the root is at most
+$2\cdot 2^{-u}\le 2^{-u/2}$. For $0\le u\le2$, the success
+probability is at least $1/4$. Concavity of $1-2^{-u}$ gives a bound
+\[
+       1-(1-2^{-u})/4\le 1-3u/32\le2^{-3u/32}.
+\]
+Use the latter exponential in both ranges and raise to $h$ in
+\eqref{eq:groups}. As $sh\ge k/2$, the exponent gained is at least
+$c_{d-1}k\ell/(256R)$. This proves \eqref{eq:moment}. Apply Markov's
+inequality to the exponential to obtain \eqref{eq:ball}.
+\end{proof}
+
+\section{The tradeoff for arbitrary advice}\label{sec:larger}
+Take $g=1$, $A=D^{-\top}$ and $\ell=m$ in Lemma~\ref{lem:moment}.
+Put $c=c_d$. If $k$ is positive and even and $kt\le cm/2$, then
+\begin{equation}\label{eq:trade}
+  |\rho_t|\le 2^{(r-c\min(kn,m)/2)/(2k)}
+\end{equation}
+by Lemma~\ref{lem:projection}. For $r\le cm/4$ take the least even
+$k\ge\max\{2,4r/(cn)\}$. We have $k\le R+2\le3R$ and
+$r\le c\min(kn,m)/4$. Thus \eqref{eq:trade} is at most
+$2^{-cn/24}$. Also $k\le (4/c)(1+r/n)$, so
+\[
+                   \frac{cm}{2k}\ge \frac{c^2}{8}\frac{mn}{n+r}.
+\]
+For larger $r$, even the zero-radius estimate in \eqref{eq:ball}
+loses too much in the exponent. We next show that sufficiently many
+summands give nearly uniform point probabilities.
+
+\begin{lemma}[Point probabilities]\label{lem:atom}
+For $d\ge2$ there is an even integer $C=C(d)\ge2$ so that for one
+copy and $k=CR$,
+\[
+               |2^m\Pr[Q=y]-1|\le2^{-R}
+               \qquad\text{for every }y\in\F_2^m .
+\]
+\end{lemma}
+\begin{proof}
+Flatten $Q$ as the product of an $R\times k$ matrix whose columns
+are independent simple tensors on the first $d-1$ factors, and an
+independent uniform $k\times n$ matrix of last factors. For a subspace
+of codimension $j\ge1$ in the first space, the membership probability
+of one column is at most
+\[
+                        2^{-c'\max(1,nj/R)}
+\]
+for a constant $c'>0$ depending only on $d$. Indeed apply
+\eqref{eq:moment} at order $d-1$, with one term and $j$ independent
+annihilators. The smaller problem has minimum side at least $n$
+and total size $R$, and the exponential equals one on membership.
+For the constant bound, a nonzero multilinear form of order $d-1$
+equals one with probability at least $2^{-(d-1)}$. This follows
+inductively by making one nonzero coefficient of its last vector
+evaluate to one and then using a fair last bit.
+
+Let $J$ be the deficiency of the first matrix from row rank $R$.
+If $J\ge j$, some $R-j$ columns span all the columns, padding a basis
+if needed. For each fixed set of indices, condition on those columns
+and apply the membership bound to the remaining independent ones.
+There are at most $\binom{CR}{R}\le(eC)^R$ choices. Therefore
+\[
+ \Pr[J\ge j]\le (eC)^R 2^{-c'(C-1)\max(R,nj)}
+       \le 2^{-3R-2nj},\qquad 1\le j\le R,
+\]
+on taking $c'(C-1)\ge5+\log_2(eC)$. The conditional probability
+of $y$ is exactly $2^{-m}$ for $J=0$ and at most $2^{-m+nJ}$
+otherwise. The scaled absolute deviation is bounded by
+$\sum_{j=1}^R2^{nj}\Pr[J\ge j]\le2^{-R}$.
+\end{proof}
+
+\paragraph{Completion of Theorem~\ref{th:tensor}.}
+Take $k=CR$ as in Lemma~\ref{lem:atom}, or $k=2$ if $d=1$, when the
+sum is already uniform and $R=1$. An invertible linear change preserves
+the pointwise upper bound. Let $H_2(x)=-x\log_2 x-(1-x)\log_2(1-x)$,
+extended by continuity. For $0\le x\le1/2$ a binary ball of radius
+$xm$ contains at most $2^{mH_2(x)}$ points. Under independent bits
+of mean $x$ about its center each such point has mass at least
+$2^{-mH_2(x)}$. Hence for $kt\le m/2$,
+\[
+       |\rho_t|\le\left[(1+2^{-R})
+                   2^{r-m+mH_2(kt/m)}\right]^{1/(2k)} .
+\]
+For $cm/4<r\le(1-\eta)m$ we have $mn/(n+r)\le4n/c$. Choose a
+positive $a_{d,\eta}\le c^2/8$ so small that
+$x=4Ca_{d,\eta}/c\le1/2$ and $H_2(x)\le\eta/2$, using $C=2$ for
+$d=1$. At $t\le a_{d,\eta}mn/(n+r)$ the exponent after taking the
+root is at most $(1-\eta m/2)/(2CR)=-\Omega_{d,\eta}(n)$.
+This completes the proof in every range. For success $1/2+\gamma$
+of a total bit answer, $2\gamma\le|\rho_t|+\Pr[T>t]$. Thus
+$\E T\ge t(2\gamma-|\rho_t|)$, giving the stated expected lower bound.
+
+\paragraph{A full-output consequence.}
+The same larger-advice cutoff also makes the probability of a completely
+correct cheap partial contraction exponentially small. Given its answer,
+contract the remaining factors against fresh independent uniform vectors
+and return the resulting bit, with zero sign for a missing answer.
+The scalar correlation on a fixed answered run, averaged over these
+extra vectors, equals the mean character of its error array. It is
+one for zero error and nonnegative for every error by averaging the
+last vector first. Thus this scalar correlation dominates the original
+cheap success probability. This reduction alone would lose the sharp
+fraction for partial contraction in Section~\ref{sec:sharp}.
+
+\paragraph{Scope.}
+Caching $r$ ordinary entries and skipping them when encountered
+gives expected cost $(m-r)2^{-h}$, since each entry is selected
+with probability $2^{-h}$. This elementary bound matches the order for
+$r=O(n)$. For $n\ll r\le(1-\eta)m$ our bounds do not determine the
+optimal cost. At $r=m$ one may store the entire input in the free
+bits. A single query-dependent advice bit could also give the answer.
+A nonlinear bijection of the primary bits falls outside the proof,
+which relies on linearity to obtain a parity for each query. The
+results concern static bit probes with specified storage. They do
+not give a general circuit lower bound or decide P versus NP.
+
+
+\section*{Verification and contributions}
+The \repo{} contains the source, reproducible finite tests and a map
+from the statements here to Lean 4.19.0. Lean checks 13 named results,
+including a finite projection inequality under the coefficient
+hypotheses, the energy identity for a partition given an orthogonal
+transform, and parts of the cost and exponent arguments. The reader
+reduction, the polynomial and rank arguments, the probability estimates
+and the main theorems as a whole rely on the written proofs. Finite
+checks exercise examples and possible failure modes.
+
+William Bergamo directed the investigation, designed and refined the
+prompts, redirected the research and requested verification. OpenAI
+Astra developed the mathematics, drafted the paper and wrote the
+verification code under his direction. A separate AI review challenged
+the results. No human proof check is reported. This preprint has not
+been peer reviewed.
+
+\appendix
+\section{Polynomial counting with multiplicity}\label{app:cut}
+We prove Lemma~\ref{lem:cut}. The idea is to keep a budget for global
+degrees and a separate weight at every grid point. A cut multiplies
+the first by at most its degree and the second by at least its order
+at the point. At singularities it matters that the same list of
+components works for both estimates.
+
+Write $S=K[z_1,\ldots,z_v]$ and let $\mathfrak m_x$ be the ideal
+of a point $x$. For an ideal $I$ define
+\[
+  H_I(N)=\dim_K\operatorname{im}(S_{\le N}\longrightarrow S/I),
+  \qquad
+  L_I(x,N)=\dim_K S/(I+\mathfrak m_x^N).
+\]
+Here $S_{\le N}$ consists of polynomials of total degree at most $N$.
+For prime $P$, let $j$ be the transcendence degree over $K$ of the
+fraction field of $S/P$. Its codimension is $v-j$. Define $D(P)$
+and $\mu(P,x)$ as $j!$ times the coefficients of $N^j$ in the
+respective eventual polynomials.
+
+\paragraph{Existence of the weights.}
+Use the monomial order by total degree with lexicographic tiebreak.
+For $H$, omit the monomial ideal of highest terms of nonzero elements
+of $I$ and count the remaining monomials up to degree $N$.
+For $L$, translate $x$ to zero, omit the ideal of lowest terms and
+count degrees below $N$. The retained monomials give bases. For
+independence take the extreme term of a relation. Terms in
+$\mathfrak m_0^N$ cannot affect a lowest term of degree less than $N$.
+For spanning cancel successively the offending extreme terms, working
+modulo $\mathfrak m_0^N$ in the local case. Within the truncation
+there are only finitely many monomials.
+
+Each monomial ideal has finitely many generators. Otherwise one could
+choose an infinite sequence of exponent vectors with none above an
+earlier one coordinatewise. Successively extracting nondecreasing
+subsequences in each coordinate contradicts this. Lifting highest-term
+generators and doing the same reduction also proves finite generation
+of arbitrary ideals. Increasing ideal chains stabilize by applying
+finite generation to their union. Inclusion-exclusion over monomial
+generators now gives eventual polynomials for both counts. For each
+intersection subtract the degree of the least common multiple from
+the degree cutoff.
+
+We have $L_I(x,N)\le H_I(N-1)$ by translation.
+For a prime $P$, $H_P(N)$ has order $N^j$. A maximal algebraically
+independent subset of the coordinate residues gives the lower bound.
+The fraction field is a finite extension of the rational function
+field in these $j$ residues. In a field basis containing $1$, represent
+multiplication by the coordinate residues by matrices over that
+rational function field. Clear their entries by one polynomial
+denominator $h$. Multiplying all products of at most $N$ generators
+by $h^N$ gives vectors of polynomials of degree $O(N)$ in $j$
+variables, proving the upper bound. This includes $j=0$.
+Thus $D(P)>0$, $\mu(P,x)\ge0$ and $\mu(P,x)=0$ off the variety,
+since an element nonzero at $x$ is a unit modulo $\mathfrak m_x^N$.
+For the zero prime both weights equal one, by the monomial counts.
+
+\paragraph{One cut.}
+For $j\ge1$ and $f\notin P$ of degree $D_f$, there is a finite list
+of primes $P_i$ of dimension $j-1$ containing $P+(f)$, with repetitions
+allowed, such that simultaneously
+\begin{equation}\label{eq:local}
+ \sum_i D(P_i)\le D_fD(P),\qquad
+ \sum_i\mu(P_i,x)\ge(\ord_x f)\mu(P,x)\quad\text{for all }x .
+\end{equation}
+Start at $I=P+(f)$, with an empty list for the unit ideal. At a proper
+nonprime ideal take $u,w\notin I$ with $uw\in I$ and split into
+$I+(u)$ and $(I:u)=\{g:gu\in I\}$. Both are strictly larger. The
+binary tree is finite, since an infinite finitely branching tree has
+an infinite path, contradicting stabilization. At each split,
+\begin{align*}
+ H_I(N)&\ge H_{I+(u)}(N)+H_{(I:u)}(N-\deg u),\\
+ L_I(x,N)&\le L_{I+(u)}(x,N)+L_{(I:u)}(x,N).
+\end{align*}
+Indeed multiplication by $u$ embeds $S/(I:u)$ into $S/I$ with
+quotient $S/(I+(u))$. For the first bound account for the degree
+shift in the kernel of the quotient map. For the second, after local
+truncation the multiplication map still surjects onto that kernel,
+which suffices.
+
+At the root, multiplication by $f$ is injective modulo $P$. Locally
+the image of multiplication by $f$ after truncation factors through
+$S/(P+\mathfrak m_x^{N-t})$ for $t=\ord_x f$. Hence for large $N$,
+\begin{align*}
+ H_{P+(f)}(N)&\le H_P(N)-H_P(N-D_f),\\
+ L_{P+(f)}(x,N)&\ge L_P(x,N)-L_P(x,N-t).
+\end{align*}
+The first inequality and the tree show that all prime leaves have
+dimension at most $j-1$. Compare coefficients of $N^{j-1}$ in the
+two chains of bounds and multiply by $(j-1)!$. Fixed degree shifts
+on the leaves do not change these leading coefficients. Leaves of
+smaller dimension contribute zero. This proves \eqref{eq:local}.
+
+\paragraph{The grid.}
+For every prime of dimension $j$,
+\begin{equation}\label{eq:grid}
+                     \sum_{x\in E^v}\mu(P,x)\le q^j D(P).
+\end{equation}
+The powers $\mathfrak m_x^N$ for distinct grid points are pairwise
+comaximal. Modulo their intersection every polynomial has a
+representative of degree at most $q(N-1)+v(q-1)$. Indeed let
+$h_i=\prod_{c\in E}(z_i-c)$. If a monomial $z^\beta$ has
+$\sum_i\lfloor\beta_i/q\rfloor\ge N$, choose integers $c_i\ge0$
+with $\sum_i c_i=N$ and $qc_i\le\beta_i$. Subtract
+$z^{\beta-qc}\prod_i h_i^{c_i}$, which vanishes to order at least
+$N$ on the grid, to reduce the degree. Remaining monomials satisfy
+the bound. The Chinese remainder map onto the direct sum of
+$S/(P+\mathfrak m_x^N)$ is therefore onto even on these representatives
+and factors through their image modulo $P$. This gives
+$\sum_x L_P(x,N)\le H_P(q(N-1)+v(q-1))$. Compare the top coefficients.
+
+\paragraph{Iteration.}
+Start with the zero prime and at each node of codimension less than $p$
+choose the polynomial from the hypothesis of Lemma~\ref{lem:cut}.
+Apply \eqref{eq:local} to form the next list. After $p$ rounds total
+degree is at most $D_0^p$ and each point of $\mathcal B$ carries local
+weight at least $U^p$. All final dimensions equal $v-p$. Summing
+\eqref{eq:grid} gives $|\mathcal B|U^p\le q^{v-p}D_0^p$, as required.
+\hfill$\square$
+
+\begin{thebibliography}{9}
+\bibitem{B} A. Bhrushundi, P. Harsha, P. Hatami, S. Kopparty and M. Kumar.
+\href{https://www.math.toronto.edu/swastik/multilinearforms.pdf}{On
+multilinear forms: bias, correlation, and tensor rank}. APPROX/RANDOM
+2020. Numbering follows the linked author version.
+\bibitem{CKL} D. Chakraborty, L. Kamma and K. G. Larsen.
+\href{https://cs.au.dk/~larsen/papers/BooleanMatrixVectorLB.pdf}{Tight
+cell probe bounds for succinct Boolean matrix-vector multiplication}.
+STOC 2018. See also \href{https://arxiv.org/abs/1711.04467}{arXiv:1711.04467}.
+\bibitem{G} S. Garg, S. He, Y. Li, P. A. Papakonstantinou and X. Yang.
+\href{https://arxiv.org/abs/2609.18024}{Systematic data structure lower
+bounds via the query-with-sketch model}. arXiv:2609.18024, 2026.
+\bibitem{RR} S. Natarajan Ramamoorthy and C. Rashtchian.
+\href{https://doi.org/10.4230/LIPIcs.ITCS.2020.35}{Equivalence of
+systematic linear data structures and matrix rigidity}. ITCS 2020,
+LIPIcs 151, Article 35.
+\end{thebibliography}
+\end{document}
