@@ -2,7 +2,7 @@
 
 **William Bergamo** · Study 023 · Research preprint · 31 December 2026 · Version 1 · Not peer reviewed
 
-[Paper](paper.pdf) · [alphaXiv](https://www.alphaxiv.org/abs/2612.binary-matrix-tensor-probe-thresholds) · [DOI](https://doi.org/10.83249/sejf-1576) · [LaTeX](paper.tex) · [Partial Lean verification](lean/README.md) · [Python checks](code/README.md) · [Prior work](PRIOR-WORK.md) · [BibTeX](CITATION.bib)
+[Paper](paper.pdf) · [alphaXiv](https://www.alphaxiv.org/abs/2612.binary-matrix-tensor-probe-thresholds) · [DOI](https://doi.org/10.83249/sejf-1576) · [Hexagon v1](https://hexagonmath.org/2612.13405v1) · [LaTeX](paper.tex) · [Partial Lean verification](lean/README.md) · [Python checks](code/README.md) · [Prior work](PRIOR-WORK.md) · [BibTeX](CITATION.bib)
 
 ## How much of a matrix must you read to answer one bit?
 
