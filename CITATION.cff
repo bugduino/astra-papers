@@ -114,7 +114,7 @@ references:
     month: 12
     doi: "10.83249/swgz-rz76"
     url: "https://www.alphaxiv.org/abs/2612.code-tensors-after-contractionv2"
-    notes: "Astra Papers, study 011. Research preprint, version 3 dated 30 December 2026. Partial Lean verification. No peer review."
+    notes: "Astra Papers, study 011. Research preprint, version 3 dated 30 December 2026. Partial Lean verification. No peer review. Hexagon v2, https://hexagonmath.org/2612.08487v2."
     filename: "papers/011-code-tensors/paper.pdf"
   - type: unpublished
     title: "Code tensors after contraction: Arithmetic circuits and low-rank terms across many cuts"
