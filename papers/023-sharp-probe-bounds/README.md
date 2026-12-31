@@ -2,7 +2,7 @@
 
 **William Bergamo** · Study 023 · Research preprint · 31 December 2026 · Version 1 · Not peer reviewed
 
-[Paper](paper.pdf) · [LaTeX](paper.tex) · [Partial Lean verification](lean/README.md) · [Python checks](code/README.md) · [Prior work](PRIOR-WORK.md) · [BibTeX](CITATION.bib)
+[Paper](paper.pdf) · [alphaXiv](https://www.alphaxiv.org/abs/2612.binary-matrix-tensor-probe-thresholds) · [DOI](https://doi.org/10.83249/sejf-1576) · [LaTeX](paper.tex) · [Partial Lean verification](lean/README.md) · [Python checks](code/README.md) · [Prior work](PRIOR-WORK.md) · [BibTeX](CITATION.bib)
 
 ## How much of a matrix must you read to answer one bit?
 
@@ -33,4 +33,4 @@ Compile the single source with pdfLaTeX three times for settled references. The 
 
 William Bergamo directed the investigation, designed and refined the prompts and requested verification. OpenAI Astra developed the mathematics, drafted the paper and wrote the code under his direction. A separate AI review challenged the arguments. No human proof check is reported. This preprint has not been peer reviewed.
 
-Please use the [BibTeX entry](CITATION.bib) for this edition.
+The [DOI](https://doi.org/10.83249/sejf-1576) is the preferred identifier for this preprint. The [BibTeX entry](CITATION.bib) cites version 1.

@@ -293,6 +293,7 @@ references:
         given-names: William
     year: 2026
     month: 12
-    url: "https://github.com/bugduino/astra-papers/tree/main/papers/023-sharp-probe-bounds"
+    doi: "10.83249/sejf-1576"
+    url: "https://www.alphaxiv.org/abs/2612.binary-matrix-tensor-probe-thresholds"
     notes: "Astra Papers, study 023. Research preprint, version 1 dated 31 December 2026."
     filename: "papers/023-sharp-probe-bounds/paper.pdf"
