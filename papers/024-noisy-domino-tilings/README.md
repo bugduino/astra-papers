@@ -2,7 +2,7 @@
 
 **William Bergamo** · Study 024 · Research preprint · 1 January 2027 · Version 1 · Not peer reviewed
 
-[Paper](paper.pdf) · [LaTeX](paper.tex) · [Partial Lean verification](lean/README.md) · [Python and C++ checks](code/README.md) · [Prior work](PRIOR-WORK.md) · [BibTeX](CITATION.bib)
+[Paper](paper.pdf) · [alphaXiv](https://www.alphaxiv.org/abs/2701.noisy-domino-tilings-probabilistic-circuits) · [DOI](https://doi.org/10.83249/f8w4-wa33) · [Hexagon v1](https://hexagonmath.org/2701.00985v1) · [LaTeX](paper.tex) · [Partial Lean verification](lean/README.md) · [Python and C++ checks](code/README.md) · [Prior work](PRIOR-WORK.md) · [BibTeX](CITATION.bib)
 
 ## What happens if you mix up two boards?
 

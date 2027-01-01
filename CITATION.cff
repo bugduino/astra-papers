@@ -304,6 +304,7 @@ references:
         given-names: William
     year: 2027
     month: 1
-    url: "https://github.com/bugduino/astra-papers/tree/main/papers/024-noisy-domino-tilings"
-    notes: "Astra Papers, study 024. Research preprint, version 1 dated 1 January 2027. Partial Lean verification. No peer review."
+    doi: "10.83249/f8w4-wa33"
+    url: "https://www.alphaxiv.org/abs/2701.noisy-domino-tilings-probabilistic-circuits"
+    notes: "Astra Papers, study 024. Research preprint, version 1 dated 1 January 2027. Hexagon v1 at https://hexagonmath.org/2701.00985v1. Partial Lean verification. No peer review."
     filename: "papers/024-noisy-domino-tilings/paper.pdf"
