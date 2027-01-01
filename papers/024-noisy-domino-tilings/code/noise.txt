@@ -1,0 +1,11 @@
+n=2 tilings=2 m=2 diagonal counts=[1, 1]
+2x2 flip=0 mean contrast=1/2 support=2
+2x2 flip=1/8 mean contrast=9/32 support=16
+2x2 flip=1/4 mean contrast=1/8 support=16
+2x2 flip=1/2 mean contrast=0 support=16
+n=4 tilings=36 m=4 diagonal counts=[1, 1, 8, 8, 9, 9]
+n=6 tilings=6728 m=5 diagonal counts=[22, 22, 192, 320, 320, 742, 742, 840, 840, 2688]
+K_3 trees=3 flip=1/4 squared L2=5392/19683
+K_4 trees=16 flip=1/4 squared L2=1723/2916
+K_5 trees=125 flip=1/4 squared L2=4657143153363479776/5631351470947265625
+All checks passed.

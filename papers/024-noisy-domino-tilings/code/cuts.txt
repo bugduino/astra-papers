@@ -1,0 +1,7 @@
+4x4 grid: 36 matchings, cuts modulo complement
+|A| cuts max_count attaining_cuts A_mask covered_vertices_mask
+8 735471 24 4 0x78f 0x33
+9 1307504 20 72 0x8ff 0xff
+10 1961256 25 4 0xaff 0xff
+11 2496144 25 16 0xbff 0xff
+12 1352078 25 12 0x9c3a74 0xcccc

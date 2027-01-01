@@ -1,0 +1,470 @@
+\documentclass[11pt,a4paper]{article}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools}
+\usepackage[hmargin=27mm,vmargin=25mm,headheight=15pt,headsep=7mm]{geometry}
+\usepackage{microtype,booktabs,xcolor,fancyhdr}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{153D47}
+\definecolor{link}{HTML}{006660}
+\hypersetup{colorlinks=true,urlcolor=link,linkcolor=link,citecolor=link,
+ pdftitle={Noisy domino tilings and the size of probabilistic circuits},pdfauthor={William Bergamo},
+ pdfsubject={Astra Papers 024. Preprint. Partial Lean verification. No peer review.}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Noisy domino tilings}
+\fancyhead[R]{\small\color{ink}William Bergamo}
+\fancyfoot[L]{\small\color{ink}Astra Papers \enspace / \enspace 024\enspace / \enspace Preprint v1}
+\fancyfoot[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.25pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\F}{\mathbb F}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\repo}{\href{https://github.com/bugduino/astra-papers/tree/main/papers/024-noisy-domino-tilings}{Study 024 repository}}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks[1]
+\raggedbottom
+\fancypagestyle{opening}{\fancyhead{}\renewcommand{\headrulewidth}{0pt}}
+\begin{document}
+\thispagestyle{opening}
+\begin{center}
+{\Large\bfseries\color{ink} Noisy domino tilings and the size of probabilistic circuits\par}
+\medskip
+{\large William Bergamo}\\[2pt]
+Independent Researcher \quad $\cdot$ \quad 1 January 2027\\[2pt]
+{\small Preprint v1 \quad $\cdot$ \quad Partial Lean verification \quad $\cdot$ \quad No peer review}
+\end{center}
+
+\newcommand{\TV}{d_{\mathrm{TV}}}
+\newcommand{\aff}{\mathcal A}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\law}{P_{n,\tau}}
+\newcommand{\eps}{\varepsilon}
+\begin{abstract}
+Choose a uniform domino tiling of an even $n$ by $n$ square and independently flip each edge indicator with probability $\tau$. For every fixed $0\le\tau<1/2$ and every fixed total variation tolerance below one, the minimum number of balanced products in a mixture approximating this law is $2^{\Theta(n)}$. Each product may split the $N=2n(n-1)$ bits differently, with at least a third on either side. Both factors are arbitrary, and the mixture may output invalid tilings. The same size order holds for nonnegative decomposable probabilistic circuits with univariate leaves, even without determinism. Yet expectations of products of nonnegative one-bit tables admit polynomial-time exact evaluation for rational data. Positive tables also admit a stable subtraction-free circuit with division. We bound the probability of each boundary pattern on the finite square, then detect dependence after noise by swapping one side of two independent samples. The swap test also gives a fixed-error exponential lower bound in the number of vertices for the uniform spanning-tree benchmark on complete graphs.
+\end{abstract}
+
+\section{Can a small mixture explain a random tiling?}
+
+On a $2$ by $2$ board there are two tilings. Put the horizontal edges on the left of a table and the vertical edges on the right. The only possible pairs of bit strings are
+\[
+             (11,00)\quad\text{and}\quad(00,11),
+\]
+each with probability $1/2$. Drawing the two sides independently from their marginals misses half the time. A mixture can repair this by first choosing a direction and then filling in the two sides independently given the direction.
+
+Now flip each bit with probability $1/4$. Every string is possible. There is still a way to see the dependence. Draw two boards and exchange their right sides. Before the exchange, a board with more horizontal edges tends to have fewer vertical edges. After the exchange, that relation disappears. For instance, a horizontal and a vertical bit have covariance $-1/4$ before noise and $-1/16$ after noise. Swapping makes it zero.
+
+On a large board the model can choose the most convenient division of the edges, even a different one for each component. Our main result says that it must still pay for exponentially many choices in the width of the board. The challenge is to find enough evidence of dependence \emph{for every division}, without assuming that distant dominoes are independent. This matters for probabilistic circuits. Both a determinant and a small decomposable circuit would allow fast marginal queries. Here the determinant works, while even approximating the distribution by such a circuit fails at every subexponential size in the width.
+
+\subsection{Statement and scale}
+
+Let $n\ge2$ be even. The vertices of $G_n$ are the squares of the board, indexed by $[n]^2$, and the $N=2n(n-1)$ edges $E$ join nearest neighbors. A tiling is a perfect matching $M$. Write $\mu_n$ for the uniform law of its incidence vector. The law $\law$ is obtained by flipping each of the $N$ bits independently with probability $\tau\in[0,1/2]$. It has full support when $\tau>0$.
+
+A \emph{balanced product} is a probability law $R_A R_B$ for some partition $E=A\sqcup B$ with $\min(|A|,|B|)\ge N/3$. There are no restrictions on dependence within either factor. Write $Q=\sum_{j=1}^k\lambda_j R_j$ for a convex mixture of such products. We use
+\[
+ \TV(P,Q)=\tfrac12\sum_z |P(z)-Q(z)|,\qquad
+ \aff(P,Q)=\sum_z\sqrt{P(z)Q(z)} .
+\]
+Set
+\[
+ t=\left\lceil\frac{n-1}{384}\right\rceil,\quad
+ r=\frac{63}{64},\quad \beta=1-2\tau,\quad
+ a=\frac{-\log(8127/8192)}{\log128}.
+\]
+Let $m$ be the least positive integer with $m(m-1)\ge N/3$.
+All logarithms are natural. The constants are chosen for a short uniform proof.
+
+\begin{theorem}\label{th:main}
+For every such $Q$,
+\begin{align}
+ 1-\TV(\law,Q)&\le \aff(\law,Q)
+       \le \sqrt{k}\exp(-a^2\beta^4 t/128), \label{eq:noisy}\\
+ \aff(\mu_n,Q)&\le\sqrt{k r^t}. \label{eq:clean}
+\end{align}
+An exact mixture of $\binom{m}{\lfloor m/2\rfloor}$ products suffices on a single diagonal cut. For $\tau<1/2$ that many are necessary for exact representation on \emph{that cut}.
+\end{theorem}
+
+For fixed $\tau<1/2$ and $\eps\in[0,1)$ the minimum $k$ at distance at most $\eps$ is therefore $2^{\Theta(n)}=2^{\Theta(\sqrt N)}$. Indeed $k\ge (1-\eps)^2\exp(a^2\beta^4 t/64)$ and $m=\sqrt{2/3}\,n+O(1)$. For $k=2^{o(n)}$ the distance tends to one. At $\tau=1/2$ one product suffices. The inequalities allow $\tau$ to vary with $n$, but we make no matching rate claim near $1/2$.
+
+\paragraph{Proof guide.}
+Think of the color of a matching edge as a message shared by the two sides at each vertex where they meet. Section~\ref{sec:cut} shows that no particular list of messages on $t$ suitable vertices is likely. Section~\ref{sec:box} supplies the finite-grid estimates behind this fact. Section~\ref{sec:swap} explains how two noisy boards reveal the messages in aggregate. Section~\ref{sec:upper} cuts off a triangle to obtain the upper bound. Sections~\ref{sec:pc} and~\ref{sec:compute} compare circuit models and evaluation costs. Section~\ref{sec:tree} applies the same swap argument to a classical benchmark.
+
+\subsection{What changes relative to prior work?}
+
+Martens and Medabalimi \cite[Theorems 37--40]{mm} decompose complete and decomposable sum-product networks into balanced products and prove an exponential lower bound for uniform spanning trees of the complete graph. Their result includes pointwise limits at bounded size. For each fixed input dimension, this rules out arbitrarily accurate approximation at that size. The allowed error might still shrink with dimension. Section~\ref{sec:tree} gives an explicit exponentially small upper bound on overlap for small mixtures on their very same distribution.
+
+Zhang, Juba and Van den Broeck \cite[Theorems 1--4]{pgc} give efficient inference and exact separations for probabilistic generating circuits. For simulation with negative parameters see Agarwal and Bl\"aser \cite[Theorem 8.1]{dem} and Broadrick, Zhang and Van den Broeck \cite[Theorem 3]{bro}. Gon\c calves and Zuidberg Dos M\'artires \cite[Theorem 4.1]{map} separate non-monotone and nonnegative decomposable models for exact representation. Leland and Choi \cite[Theorem 4.1]{lc} give a total variation lower bound for \emph{deterministic} decomposable approximators on a different family, at tolerances up to $1/16$ minus an inverse-polynomial margin. Here we permit overlapping sum branches, any fixed tolerance below one and, on the grid, independent bit noise. We separate efficient evaluation from nonnegative decomposable representation. We make no lower bound claim for signed circuits.
+
+Boundary decompositions of dimer states appear, for example, in St\'ephan, Misguich and Pasquier \cite[Sections 2.3 and 4.5]{ste} for geometric cuts. A prescribed seam does not control a coloring that scatters both colors across the board. We use the classical finite dimer determinant \cite{ken}, a uniform avoidance estimate for separated edges, and the two-copy transposition quantity studied in database alignment \cite{swap}. The weighted diamond algorithm and the method of retaining leading terms are described in prior work \cite{propp}. The role of the algorithm here is to exhibit efficient positive evaluation on the same family and to check its output stability in an explicit fault model.
+
+\section{Every balanced cut has many unpredictable choices}\label{sec:cut}
+
+Color the edges $A$ and $B$. A vertex incident to both colors is \emph{mixed}. At such a vertex, let the clean bit be one if the matching uses color $A$ there, zero otherwise.
+
+\begin{lemma}\label{lem:pattern}
+For each balanced cut there are $t$ mixed vertices, separated by at least $128$ along one common coordinate, whose vector $S$ of clean bits satisfies
+$\Pr[S=s]\le r^t$ for every $s\in\{0,1\}^t$.
+\end{lemma}
+\begin{proof}
+Each color touches at least $(n-1)/3$ rows. Count its edge ends, using at most $4n$ per row and at least $2N/3$ in all. A row touching both colors contains a mixed vertex, since otherwise the horizontal path forces the same color at every vertex of the row. If fewer than $(n-1)/3$ rows touch both, there is a row of each pure color. Then every column contains a mixed vertex. In either case we have at least $(n-1)/3$ mixed vertices with distinct values of one common coordinate.
+
+Keep the smallest coordinate and discard those less than $128$ ahead. Repeat. Each step consumes at most $128$ distinct integers, so we can retain $t$ vertices. For a prescribed $s$ choose at each one an incident edge of the \emph{other} color than the specified match. All those edges must be absent.
+
+Here is the quantitative step. Write the chosen edges as $(b_j,w_j)$ in black-white parity order, indexed by increasing selected coordinate. The matrix $K$ in Lemma~\ref{lem:box} has entries $c_j=K_{b_j w_j}$ of modulus one on them. By that lemma, avoidance has probability
+\[
+ \det D,\qquad D_{ij}=\delta_{ij}-(K^{-1})_{w_i b_j} c_j .
+\]
+Each $D_{ii}$ lies in $[0,35/36]$. For $i\ne j$ the coordinate gap is at least $128|i-j|-2\ge126|i-j|$, so $|D_{ij}|\le 8/(126|i-j|)$. Every row has squared norm at most
+\[
+ (35/36)^2+2(8/126)^2\sum_{\ell=1}^\infty \ell^{-2}
+ \le (35/36)^2+256/126^2 < r^2 .
+\]
+Here the sum is at most $1+\int_1^\infty x^{-2}\,dx$. Hadamard's determinant inequality gives the result. Squaring the decay makes the row estimate independent of the number of selected vertices.
+\end{proof}
+
+\paragraph{Why the clean law is hard.}
+For a product $R=R_A R_B$, let $a_s$ be the probability that the $A$-degrees on those vertices equal $s$ and $b_s$ the probability that the $B$-degrees equal $\one-s$. Both lists sum to at most one. For the class $D_s$ of tilings of pattern $s$, $R(D_s)\le a_s b_s$. By Cauchy--Schwarz inside each class and then across classes,
+\[
+ \aff(\mu_n,R)\le \sum_s\sqrt{\mu_n(D_s)a_s b_s}
+ \le r^{t/2}\sum_s\sqrt{a_s b_s}\le r^{t/2}.
+\]
+In the opening example the corresponding maximum atom is $1/2$, so the bound is $1/\sqrt 2$, attained by concentrating on one tiling. This proof allows $R$ to place arbitrary mass outside the tilings.
+
+\paragraph{One component at a time.}
+For any target $P$, if $\aff(P,R_j)\le b$ separately for all $j$, then
+\begin{equation}\label{eq:mix}
+ 1-\TV(P,Q)=\sum_z\min(P(z),Q(z))\le\aff(P,Q)
+ \le\sum_j\sqrt{\lambda_j}\aff(P,R_j)\le\sqrt{k}\,b .
+\end{equation}
+The middle inequality uses subadditivity of the square root, the last Cauchy--Schwarz. This proves \eqref{eq:clean} and explains why cuts need never be aligned across components.
+
+\section{An avoidance estimate up to the edge of the board}\label{sec:box}
+
+For a horizontal edge put $K_{bw}=1$, for a vertical edge put $K_{bw}=\mathrm i=\sqrt{-1}$, and use zero elsewhere. Rows are black and columns white. We give the finite calculation because the mixed vertices could all be close to the boundary.
+
+\begin{lemma}\label{lem:box}
+For distinct edges $(b_j,w_j)$ of weights $c_j=K_{b_j w_j}$,
+\[
+ \Pr_{\mu_n}[\text{all listed edges absent}]
+   =\det[\delta_{ij}-(K^{-1})_{w_i b_j}c_j]_{ij}.
+\]
+Every edge has inclusion probability at least $1/36$. If $w$ and $b$ differ by $d>0$ in a specified coordinate then $|(K^{-1})_{wb}|\le8/d$.
+\end{lemma}
+\begin{proof}
+\emph{Matching signs.}
+We recall the determinant argument \cite[Theorem 2 and Corollary 3]{ken}. Along an alternating cycle of length $2l$ the permutation sign changes by $(-1)^{l-1}$. Traverse edges with weight $K_{bw}$ going from black to white and its reciprocal going back. The product around each face is $-1$ and interior edges cancel. If the cycle encloses $I$ interior vertices and $F$ faces, the number of enclosed edges including the boundary is $2F+l$ by counting face sides. Euler's formula gives $F=l-1+I$. Interior vertices are matched in pairs because the boundary vertices are already matched along the cycle. Thus the weight ratio is $(-1)^{l-1}$, canceling the sign. Decomposing the difference of two tilings into cycles proves that every matching term has the same phase. Horizontal tilings exist, so $K$ is invertible.
+
+Deleting entries removes exactly the matchings that use them. Divide the new determinant by the old one and use $\det(I-UV)=\det(I-VU)$ on the update $\sum_j c_j e_{b_j} e_{w_j}^{\mathsf T}$, where $e_v$ is a coordinate vector. This proves the formula. In particular the inclusion probability is $K_{bw}(K^{-1})_{wb}$. The avoidance matrix need not be Hermitian.
+
+\medskip\noindent
+\emph{Inverse entries.}
+Let $H$ be the adjacency matrix of the path on $[n]$, $h=n+1$, and
+$T=H\otimes I_n+\mathrm i I_n\otimes H$. In parity order its off-diagonal blocks are $K,K^{\mathsf T}$, so the white-black block of $T^{-1}$ is $K^{-1}$. Diagonalize the second coordinate as in the sine basis calculation of \cite[Section 4.1]{ken}. The orthonormal eigenvectors and eigenvalues of $H$ are
+\[
+ \phi_j(y)=\sqrt{2/h}\sin(\pi jy/h),\qquad a_j=2\cos(\pi j/h),\qquad 1\le j\le n .
+\]
+This follows from the sine addition formula, zero endpoint values and the geometric sum for the squared norm. Since $h$ is odd, $a_j\ne0$. Thus
+\[
+ (T^{-1})_{(x,y),(x',y')}=\sum_{j=1}^n\phi_j(y)\phi_j(y')G_{a_j}(x,x'),
+ \qquad G_b=(H+\mathrm i bI_n)^{-1}.
+\]
+For $b=a_j$ put $q=\exp(-\operatorname{arsinh}(|b|/2))$,
+$z=\mathrm i\operatorname{sgn}(b)q$, $u=\min(x,x')$, $v=\max(x,x')$. Then
+\begin{equation}\label{eq:path}
+ G_b(x,x')=\frac{z^{v-u}}{z-z^{-1}}\,
+ \frac{(1-z^{2u})(1-z^{2(h-v)})}{1-z^{2h}}.
+\end{equation}
+Indeed $z+z^{-1}=-\mathrm i b$. For fixed $x'$ the expression vanishes at $x=0,h$ and is a combination of $z^x,z^{-x}$ on either side of $x'$. Thus it satisfies the homogeneous recurrence there. At $x=x'$ put $U=z^{2x'}$, $V=z^{2(h-x')}$. The numerator of the two neighboring terms plus $\mathrm i b$ times the central term is
+\[
+ z(1-U/z^2)(1-V)+z(1-U)(1-V/z^2)
+ -(z+z^{-1})(1-U)(1-V)=(z-z^{-1})(1-UV),
+\]
+which equals the denominator. This verifies the inverse.
+
+\medskip\noindent
+\emph{Decay.}
+We have $1-z^{2h}=1+q^{2h}\ge1$ and $|z-z^{-1}|=q+q^{-1}\ge2$. Hence $|G_b|\le2q^d$ for $d=v-u$. On $[0,1]$, $\operatorname{arsinh}(s)\ge s/2$, and the chord bound for the sine gives $|\cos(\pi j/h)|\ge 2|j-h/2|/h$. For $d>0$,
+\[
+ |(T^{-1})_{(x,y),(x',y')}|
+ \le\frac4h\sum_{j=1}^n e^{-d|j-h/2|/h}
+ \le\frac4{h\sinh(d/(2h))}\le\frac8d .
+\]
+The middle step sums over all half-integer offsets. Interchanging coordinates takes $T$ to $\mathrm i\overline T$, leaving the absolute inverse estimate unchanged.
+
+\medskip\noindent
+\emph{Adjacent entries.}
+For a horizontal edge $v=u+1$ the first factor of \eqref{eq:path} is $q^2/(1+q^2)$. For every integer $l\ge1$, $1-z^{2l}\ge1-q^4$ since odd $l$ gives a plus sign and even $l$ is at least two. Using $1-q^2=q|b|$ gives
+\[
+ G_b(u,u+1)\ge \frac{q^2(1-q^4)^2}{(1+q^2)(1+q^{2h})}
+ =q^4 b^2\frac{1+q^2}{1+q^{2h}}\ge b^2/36 .
+\]
+Here $q\ge\sqrt2-1$ and $(\sqrt2-1)^4>1/36$. Summing against $\phi_j(y)^2$ gives the claim since $\sum_j\phi_j(y)^2 a_j^2=(H^2)_{yy}\ge1$. For a vertical edge the factor $\mathrm i$ cancels the inverse multiplier $-\mathrm i$ after coordinate exchange.
+\end{proof}
+
+\section{How to detect the boundary through noise}\label{sec:swap}
+
+The clean proof loses its disjoint classes as soon as bits can flip. We instead compare two ways to pair observations. Write $x,z$ for possible left sides, $y,w$ for right sides. For a law $P$ on pairs set $L_{xy}=\sqrt{P(x,y)}$ and define
+\[
+ C(P)=\sum_{x,z,y,w} L_{xy}L_{zw}L_{xw}L_{zy}
+     =\tr((LL^{\mathsf T})^2).
+\]
+This is the affinity of two independent copies with their right-swapped law. It is the transposition case of the cycle calculation in Cullina, Mittal and Kiyavash \cite[Definition 1 and Lemma 2]{swap}.
+
+\begin{lemma}\label{lem:swap}
+For every product $R$ across the given cut and every real statistic $T(x,z,y,w)$ that changes sign when $y,w$ are exchanged,
+\[
+ \aff(P,R)^4\le C(P)\le \E_{P\otimes P}\exp(-\lambda T)
+ \quad\text{for all real }\lambda .
+\]
+\end{lemma}
+\begin{proof}
+Write $u,v$ for the square roots of the two factor laws. These are unit vectors. By Cauchy--Schwarz,
+\[
+ (u^{\mathsf T}Lv)^2\le u^{\mathsf T}LL^{\mathsf T}u
+ =\sum_{x,z}u_xu_z(LL^{\mathsf T})_{xz}\le \sqrt{C(P)} .
+\]
+For the other inequality apply $2ab\le a^2+b^2$ termwise with
+$a=L_{xy}L_{zw}e^{-\lambda T/2}$ and $b=L_{xw}L_{zy}e^{\lambda T/2}$. The two sums of squares agree by swapping $y,w$.
+\end{proof}
+
+\begin{proof}[Proof of \eqref{eq:noisy}]
+Fix the cut of one product. Draw two independent clean tilings and their noisy observations. Let $S,S'$ be the patterns from Lemma~\ref{lem:pattern} and $D$ their Hamming distance. First we bound how often the messages can nearly agree. Condition on $S=s$ and put $s_0=\log128$. By independence and the atom bound,
+\[
+ \E[e^{-s_0D}\mid S=s]\le r^t \sum_{s'\in\{0,1\}^t}128^{-d_H(s,s')}
+   =\big(r(1+1/128)\big)^t=(8127/8192)^t .
+\]
+Concavity of $x^{b/s_0}$ for $0<b\le s_0$ now gives
+\begin{equation}\label{eq:hamming}
+ \E e^{-bD}\le e^{-abt}\quad(0\le b\le s_0).
+\end{equation}
+
+At the $i$th vertex let $X_i$ count observed ones on incident $A$-edges and let $Y_i$ be the \emph{negative} of the count on incident $B$-edges. Use primes for the second sample. The statistic
+\[
+ T=\sum_{i=1}^t T_i,\qquad T_i=(X_i-X_i')(Y_i-Y_i')
+\]
+is computable from observations alone and changes sign under the swap. Condition on the two clean tilings. On a side with $d$ incident edges and clean count $j$ the expected observed count is $\tau d+\beta j$. The offset cancels on subtraction. Since $B$ has complementary clean counts and we negated them, both differences have conditional mean $\beta(S_i-S_i')$. Their noises are independent. Thus
+\[
+ \E[T_i\mid\text{tilings}]=\beta^2\one_{\{S_i\ne S_i'\}} .
+\]
+The $T_i$ are conditionally independent since no edge touches two selected vertices. Each lies in $[-4,4]$ since the product of the two incident degrees is at most four.
+
+For any $U\in[-4,4]$, $\log\E e^{-\lambda U}\le-\lambda\E U+8\lambda^2$. Indeed its second derivative is the variance of $U$ under exponential reweighting, at most $16$. Apply this bound conditionally and then average using \eqref{eq:hamming}.
+\[
+ \E e^{-\lambda T}\le e^{8\lambda^2t}\E e^{-\lambda\beta^2 D}
+ \le \exp\big((8\lambda^2-a\lambda\beta^2)t\big)
+ \qquad(0\le\lambda\beta^2\le\log128).
+\]
+Choose $\lambda=a\beta^2/16$, which lies in range since $0<a<1$. The exponent is $-a^2\beta^4 t/32$. Taking fourth roots in Lemma~\ref{lem:swap} and applying \eqref{eq:mix} proves the assertion.
+\end{proof}
+
+\paragraph{Why a fourth power?}
+The mean signal loses one factor of $\beta$ on each side, then concentration squares the signal. As a check, take $t$ independent fair bits on one side with their complements on the other and flip all bits independently. A single observed pair has probabilities $(1\pm\beta^2)/4$ twice each. Affinity with the uniform product is therefore
+\[
+ \left(\frac{\sqrt{1+\beta^2}+\sqrt{1-\beta^2}}2\right)^t
+ =\exp\big(-t\beta^4/8+O(t\beta^8)\big)\qquad(\beta\to0).
+\]
+This example concerns a fixed pairing. It explains a limitation of arguments using only complementary bits and a bound on atom masses.
+
+\section{An exact construction on a diagonal cut}\label{sec:upper}
+
+\begin{proof}[Proof of the upper bound and fixed-cut assertion in Theorem~\ref{th:main}]
+Let $A$ consist of edges internal to the triangle $x+y\le m+1$ and let $B$ contain the rest. The diagonals in this triangle have lengths $1,\ldots,m$. There are $2j$ edges between lengths $j$ and $j+1$, so $|A|=m(m-1)$. By minimality and $m\le n$, $N/3\le |A|\le N/2$. Exactly the $m$ vertices of the last diagonal are mixed.
+
+Record the subset of that diagonal matched towards the shorter diagonals. It has size $\lfloor m/2\rfloor$. Indeed all vertices on a diagonal have the same parity, alternating from one diagonal to the next. Balancing the two parity classes on the $A$-matched vertices requires
+$(m-1)-(m-2)+\cdots+(-1)^m 1=\lfloor m/2\rfloor$
+vertices on the last diagonal. Given the subset, each side has prescribed degrees at every vertex. Any two solutions on the separate sides combine to a tiling, so the conditional uniform law is a product. Independent channels preserve this product, giving the upper bound.
+
+To see that every subset of this size occurs, order vertices on a diagonal by increasing first coordinate. On a diagonal of length $j$ in the top triangle, a vertex of index $i$ has neighbors of indices $i-1,i$ on the shorter diagonal when those indices exist. For any $\lfloor j/2\rfloor$ vertices to be matched inward, choose an omitted index $h$. Send indices below $h$ to themselves and indices above $h$ to $i-1$. This is injective and leaves $\lfloor(j-1)/2\rfloor$ vertices free on the shorter diagonal. Repeat to length one.
+
+The remaining $\lceil m/2\rceil$ vertices must go outward. While lengths increase, match each free vertex to the same index on the next diagonal. This leaves $\lceil(j+1)/2\rceil$ vertices free there if $\lceil j/2\rceil$ were free here. At length $n$ exactly $n/2$ are free, including when $m=n$. Rotate the board by $180$ degrees and apply the shrinking rule just proved.
+
+Finally, arrange the probabilities as a matrix with $A$-strings as rows and $B$-strings as columns. Distinct subsets use disjoint rows and disjoint columns. Each gives one nonzero rank-one block, so the ordinary rank is the number of subsets. Flipping acts by tensor powers of the matrix
+$\left(\begin{smallmatrix}1-\tau&\tau\\\tau&1-\tau\end{smallmatrix}\right)$
+on the two sides. These are invertible for $\tau<1/2$. Since a product on this cut has rank one, the count is exact.
+\end{proof}
+
+For $n=4$ we have $m=4$. The six subsets occur with multiplicities $1,1,8,8,9,9$ among the $36$ tilings. They are far from equiprobable. The rank calculation alone would say little about approximation, even on this cut.
+
+\section{From products to probabilistic circuits}\label{sec:pc}
+
+We use nonnegative univariate tables and scalar constants of empty scope as leaves. Sums have nonnegative weights. A product is \emph{decomposable} if its children use disjoint sets of variables, called scopes. A sum is \emph{smooth} if its children have the same scope. The root has all variables and represents a normalized probability mass function. Internal nodes need not be normalized. Gates can be shared and sum branches may overlap on any input. Count nodes and wires, with products binarized at linear cost.
+
+\begin{corollary}\label{cor:pc}
+At fixed $\tau<1/2$ and fixed total variation error below one, the minimum size of a nonnegative decomposable probabilistic circuit for $\law$ is $2^{\Theta(n)}$.
+\end{corollary}
+\begin{proof}
+We detail the balanced decomposition \cite[Theorem 38]{mm} to account for sharing. First smooth every sum by multiplying each deficient child on its incoming branch by constant-one tables on the missing variables. This uses at most $O(N)$ extra work per wire and preserves decomposability. Missing root variables can be padded too.
+
+Call a scope large if it exceeds $2N/3$. Start at the root with context $1$ and process gates from parents to children. A context at a gate depends only on variables outside its scope and accounts for products with the gate still to be expanded. At a large sum send the context to all children, multiplied by their weights. At a large product follow the larger child, multiplying the context by the other child. Add all arriving contexts before processing a shared gate. Both rules preserve the represented sum by distributivity.
+
+Sum children stay large. A chosen product child has scope greater than $N/3$. If it is no longer large, emit its function times the new context and stop that branch. Each emission is across a balanced cut. Large gates cannot be leaves, so all terms eventually exit. There is at most one emission per large binary product gate, regardless of the number of paths reaching it. Drop zero terms, normalize each factor separately and take the term masses as mixture weights. Theorem~\ref{th:main} absorbs the polynomial smoothing cost.
+
+For the converse, process edges in order of the row of their earlier endpoint, breaking ties in a fixed order. Track the matched status of vertices that meet both processed and future edges. Only two consecutive rows can be active. A decision to use an edge must find both endpoints free, and a vertex leaving the active set must be matched. New vertices start free. These rules characterize the clean tilings. At most $2^{2n}$ states per step suffice.
+
+Count accepting completions backward from the final state. Discard zero counts and at each decision weight the two branches by the fraction of completions using that branch. The weights telescope to the uniform probability of each clean tiling. For each branch multiply the table for the observed bit given the decision by the remaining circuit at the successor state. This product is decomposable and the sum smooth. Sharing successor states gives $O(N2^{2n})$ gates and wires, and each count has at most $N+1$ bits.
+\end{proof}
+
+\section{Efficient evaluation on the same square}\label{sec:compute}
+
+For nonnegative tables $f_e(0),f_e(1)$ consider
+\[
+ F(f)=\E_{Z\sim\law}\prod_{e\in E} f_e(Z_e).
+\]
+Indicators impose evidence, all-one tables leave bits free, and $f_e(0)=1$, $f_e(1)=X_e$ give the probability generating polynomial. Put
+\[
+ A_e=(1-\tau)f_e(0)+\tau f_e(1),\qquad
+ B_e=\tau f_e(0)+(1-\tau)f_e(1).
+\]
+These are the expected local factors for clean bits zero and one. For each edge $e$ with black endpoint $b$ set
+\begin{equation}\label{eq:local}
+ W_e=B_e\prod_{\substack{g\ni b\\g\ne e}} A_g .
+\end{equation}
+Every black vertex chooses exactly one matching edge. Therefore, writing $Z(W)=\sum_M\prod_{e\in M}W_e$,
+\begin{equation}\label{eq:evidence}
+ F(f)=Z(W)/Z(\one).
+\end{equation}
+Grouping by black vertices avoids division by an evidence factor that could be zero.
+
+\begin{theorem}\label{th:eval}
+For rational $\tau$ and nonnegative rational tables, $F$ can be computed exactly in polynomial bit time. Its generating polynomial has a polynomial-size signed arithmetic circuit without variable division. For fixed rational $\tau$ and positive tables there is also a polynomial-time uniform $O(n^3)$-gate circuit using only positive constants, addition, multiplication and division. In the implementation below, independent or adversarial perturbations of each leaf, gate result and wire use by a factor in $[e^{-\eta},e^\eta]$ change the output log by $O(n^3\eta)$.
+\end{theorem}
+
+\begin{proof}
+\emph{Signed evaluation.}
+Replace $\mathrm i$ on vertical edges by $(-1)^x$ in column $x$, keeping horizontal signs positive. Each unit face still has ratio $-1$, so the cycle proof of Lemma~\ref{lem:box} applies. The determinant with entries multiplied by $W_e$ divided by the unweighted determinant gives \eqref{eq:evidence}, including zeros. Clear denominators by a common product of the input denominators to a fixed power since \eqref{eq:local} has bounded degree. Matrix entries then have polynomial bit length. So do all minors, by the determinant expansion. Exact elimination with pivoting uses ratios of such minors as entries of successive Schur complements and detects a singular matrix by a missing pivot. This proves the bit bound. Conditional probabilities follow by taking ratios when the conditioning event has positive mass.
+
+For a signed circuit of polynomial size, a $d$ by $d$ determinant can for example be computed from traces of the first $d$ powers. The coefficients $c_j$ of $\det(I+zD)$ satisfy $c_0=1$ and
+$j c_j=\sum_{l=1}^j(-1)^{l-1} c_{j-l}\tr(D^l)$
+by logarithmic differentiation. Here $c_d=\det D$ and each $1/j$ is a rational constant. The reciprocal unweighted determinant is a precomputable rational constant as well.
+
+\medskip\noindent
+\emph{Positive evaluation.}
+We spell out the weighted reduction and leading-term construction of Propp \cite[Sections 1.2, 2, 5 and 9, item 1]{propp}. This also fixes the implementation for the error analysis.
+
+Take the order-$p$ diamond on half-integer lattice points $(x,y)$ with $|x|+|y|\le p$, joined to nearest neighbors. Mark unit cells whose integer centers $(i,j)$ satisfy $|i|+|j|\le p-1$ and $i+j\equiv p-1\pmod2$. In coordinates $i+j,i-j$ there are $p$ choices each, giving $p^2$ cells. Every edge belongs to one marked cell. Indeed its two candidate centers are adjacent and exactly one has the right parity, with the inward center selected at the boundary. Interior vertices meet two marked cells and vertices in the outer layer one.
+
+In each cell with cyclic weights $a,b,c,d$, record $\Delta=ac+bd$ and replace each weight by its opposite divided by $\Delta$. Delete the outer layer. The old matching sum is the product of all recorded factors times the matching sum on the smaller diamond. To check this, prescribe which corners are matched inside each marked cell. Complementing each prescription covers every surviving vertex once and no deleted vertex. For zero prescribed corners the old local sum is one and the new sum is $1/\Delta$. For all four the sums are $\Delta$ and one. For two adjacent corners the new opposite edge contributes the old weight divided by $\Delta$. The remaining cases contribute zero on both sides. Multiplying and summing proves the identity. Iterate to the empty diamond.
+
+Start with $p=n$. The central square $|x|,|y|< n/2$ carries weights $W_e$. Give horizontal edges in the top and bottom caps and vertical edges in the side caps weight one, meaning both endpoints are in the same cap. Give every remaining edge weight $u>0$. Each cap consists, along its chosen direction, of even paths with unique perfect matchings. The four caps are disjoint since both absolute coordinates cannot exceed $n/2$. At $u=0$ the surviving sum is exactly $Z(W)$.
+
+At every operation retain the lowest exponent of $u$ and its positive coefficient. Products add exponents and quotients subtract them. Sums select the smaller exponent, adding coefficients on ties. Positivity precludes cancellation, even at intermediate poles. The exponents start at zero or one and their maximum absolute value can at most double at each gate. Thus a generator can compute them in polynomial time and build only the coefficient circuit. The cost is $O(\sum_{p=1}^n p^2)=O(n^3)$, including a binary product tree of the recorded factors. Divide by the positive constant $Z(\one)$, computable as above. In the preprocessing omit zero terms when $\tau=0$. All retained values are positive.
+
+\medskip\noindent
+\emph{Faults.}
+Use separate copies of the bounded-size expression \eqref{eq:local} for each edge, separate diamond edge leaves, one calculation per marked cell and the final product tree. First consider the full circuit at $u>0$. Insert faults one at a time in computational order, treating the tree of recorded factors last. Every suffix after a layer is still exact and computes a matching sum in the outgoing weights. If some weights change by log amounts $\delta_i$, that sum changes by at most $\sum_i|\delta_i|$ in log, because every monomial uses each weight at most once.
+
+For a single edit within one cell, the log of its recorded factor changes by at most $\eta$. Indeed, multiplication adds logs, the two pairs are disjoint and log-sum-exp is 1-Lipschitz in the maximum norm. Each of at most four outgoing log weights changes by at most $2\eta$, allowing for both numerator and denominator. Thus even a shared cell input costs at most $9\eta$ at the output. A fault at a single outgoing use can also be charged this way. An initial weight edit costs at most its absolute log change by the matching-sum bound. Each local preprocessing expression has bounded size and log sensitivity since it uses positive sums and products. Tree edits and normalization cost at most $\eta$ per use. Telescoping gives the stated bound.
+
+Finally, for each fixed positive input and fixed finite faults the exponents in $u$ are unchanged. Strictly losing summands are discarded, and any wire contracted in the coefficient circuit can carry its fault at the final use along the corresponding path in the full circuit, leaving bypassed gates exact. Taking the leading coefficients as $u\downarrow0$ proves the same bound. This controls output sensitivity only. Intermediate dynamic range and floating-point underflow are outside this model.
+\end{proof}
+
+\paragraph{Why division matters.}
+Fix $\tau<1/2$. For a division-free circuit using nonnegative constants, sums and products to compute a polynomial $G$ within any fixed multiplicative factor $C\ge1$ of the generating polynomial $F(1,X)$ on the entire positive orthant, size $2^{\Omega(n)}$ is necessary. To see this, growth in one variable with all others set to one forces multilinearity. To recover the coefficient at any bit vector $z$, set $X_e=L^{2z_e-1}$, divide by $L^{|z|}$ and let $L$ tend to infinity. Only the monomial indexed by $z$ survives. The coefficient at $z$ is between $\law(z)/C$ and $C\law(z)$, including when $\law(z)=0$. Normalization gives overlap at least $C^{-2}$.
+
+Prune zero and unused gates. Every monomial at a useful gate divides some output monomial, by following a path to the root and choosing sibling monomials at products. Consequently every gate is multilinear and product children use disjoint variables. Replace $X_e$ by the table for bit one and pad missing variables at sums with indicators of bit zero. Constants have empty scope. By induction the result computes the coefficient table, with at most polynomial overhead. Every variable occurs at the root by Lemma~\ref{lem:box} for $\tau=0$ and by full support otherwise. Normalize and apply Corollary~\ref{cor:pc}. Exponential savings from division have other classical examples \cite{fgk}. Our comparison here is for this distribution and this positive-input approximation guarantee.
+
+\section{A benchmark where noise has the opposite effect}\label{sec:tree}
+
+The swap test can replace a requirement of exact support in an older lower bound. Let $U_l$ be the uniform spanning tree of the complete graph on $l\ge3$ vertices, represented by $M=\binom l2$ undirected edge bits. Balance is measured in these $M$ bits. This is the benchmark of Martens and Medabalimi \cite{mm}, also studied in the context of determinantal point processes \cite{zh}.
+
+The noisy comparison below is included as a control. Convergence follows from Addario-Berry et al.\ \cite[Theorem 4.1]{plant}. In their planted-tree and independent-edge models take background density $\tau/(1-\tau)$ and independently retain each present edge with probability $1-\tau$. Tree edges are then observed with probability $1-\tau$, other edges with probability $\tau$, and the comparison law has the same one-bit marginals. Total variation contracts under this thinning. Their second-moment bound on pages 9--10 also gives the stated order for fixed rates by retaining the Taylor remainder. We give a direct proof below.
+
+\begin{theorem}\label{th:tree}
+For some absolute $c>0$ and every mixture of $k$ balanced products,
+\[
+ 1-\TV(U_l,Q)\le\aff(U_l,Q)\le\sqrt{k}\,e^{-cl}.
+\]
+Thus for every fixed total variation tolerance below one, the minimum mixture count and the minimum nonnegative decomposable circuit size are both $2^{\Theta(l)}$. In contrast, after independent flips at any fixed $0<\tau<1/2$, the distance to the product of the noisy one-bit marginals is $O_\tau(l^{-1/2})$.
+\end{theorem}
+\begin{proof}
+\emph{Many opportunities for isolation.}
+Fix a balanced coloring. At least $l/10$ vertices have at least $(l-1)/100$ edges of each color. Otherwise, count $A$-incidences. Their number is at least $l(l-1)/3$. If $u$ vertices have fewer than $(l-1)/100$ incident $B$-edges, the same count is at most
+$(u+l/10+l/100)(l-1)$.
+Thus $u>l/5$, and the symmetric class has size greater than $l/5$ too. Each cross edge between the classes uses a minority incidence at one endpoint. There are more than $l^2/25$ such edges but fewer than $l^2/100$ available minority incidences, a contradiction.
+
+Draw independent trees $T,T'$. Let $Z$ count vertices with no $A$-edge in $T$ and no $B$-edge in $T'$. At each of the indicated vertices a sufficient event is that it is a leaf in each tree, attached by a $B$-edge in the first and an $A$-edge in the second. By the Pr\"ufer code, a vertex is a leaf with probability $(1-1/l)^{l-2}\ge e^{-1}$ and its neighbor given this event is uniform by symmetry. Thus $\E Z\ge \gamma l$ for $\gamma=1/(10\cdot 100^2 e^2)$.
+
+The two trees are distributed as a uniform spanning tree on two copies of the complete graph identified at one vertex. Indeed a spanning tree restricts to a spanning tree in each copy and every pair works. Compute $Z$ with the original vertex labels in each copy. Changing one edge bit affects at most two terms even off the support. Apply the uniform spanning tree concentration bound of Pemantle and Peres \cite[Theorem 1.1]{pp} to the Hamming 1-Lipschitz function $-Z/2$ on the $2l-1$ vertex graph. It gives
+\[
+ \Pr[Z=0]\le\exp\left(-\frac{(\E Z)^2}{32(2l-1)}\right)
+ \le e^{-\gamma^2 l/64}.
+\]
+The right-swapped law assigns probability one to $Z=0$, since the relevant halves there belong to one connected tree. By Cauchy--Schwarz on this event $C(U_l)\le\sqrt{\Pr[Z=0]}$. Lemma~\ref{lem:swap} and \eqref{eq:mix} give the claim with $c=\gamma^2/512$. The circuit reduction in Section~\ref{sec:pc} applies without change.
+
+\medskip\noindent
+\emph{Upper bound.}
+For a vertex set $S$ and root $r\in S$, let $H(S,r)$ be the sum of edge monomials of trees on $S$, with singleton value one. Fix $u\in S\setminus\{r\}$ when possible. The component $B$ containing $u$ after removing $r$ attaches to $r$ by one edge $rv$. Hence
+\[
+ H(S,r)=\sum_{u\in B\subseteq S\setminus\{r\}}
+ H(S\setminus B,r)\sum_{v\in B} X_{rv} H(B,v).
+\]
+Every tree has a unique such decomposition. Tabulating the pairs $B\subseteq S$ uses at most $3^l$ choices times polynomial overhead. The products have disjoint variable sets. Padding omitted edges by bit-zero indicators and normalizing as in Section~\ref{sec:compute} gives a circuit of size $2^{O(l)}$, hence also a mixture of that order.
+
+\medskip\noindent
+\emph{Failure of the lower bound under fixed noise.}
+Let $P$ denote the flipped law, $Q_*$ the product of its marginals, and $R$ the product of $M$ Bernoulli$(\tau)$ laws. For one bit let $g$ be the likelihood ratio of Bernoulli$(1-\tau)$ to Bernoulli$(\tau)$ and $b=\E_R(g-1)^2$. By symmetry each clean edge has probability $p=2/l$. Thus
+\[
+ \frac{P}{R}=\E_T\prod_{e\in T}g_e,\qquad
+ \frac{Q_*}{R}=\prod_e (1+p(g_e-1)).
+\]
+The products of $g_e-1$ indexed by different edge subsets are orthogonal under $R$. Expansion gives
+\[
+ \E_R\left(\frac{P-Q_*}{R}\right)^2
+   =\sum_{F\subseteq E(K_l)} b^{|F|}
+     \big(\Pr[F\subseteq T]-p^{|F|}\big)^2.
+\]
+If $F$ is a forest with component sizes $s_i$ including isolated vertices, its inclusion probability is $l^{-|F|}\prod_i s_i$. Indeed contract the components. Each tree on the components admits $\prod_i s_i^{\deg(i)}$ lifts. Summing by Pr\"ufer codes gives $l^{h-2}\prod_i s_i$ for $h$ components, also valid for $h=1$ by direct count. Divide by $l^{l-2}$. Since $s_i\le 2^{s_i-1}$ the probability is at most $p^{|F|}$, with equality for matchings. A cyclic set has probability zero.
+
+Every contributing set thus contains an adjacent pair. Sum first over such pairs and then over all remaining bits to bound the last display by
+\[
+ l\binom{l-1}2(bp^2)^2(1+bp^2)^{M-2}
+ \le 8b^2 e^{2b}/l .
+\]
+Cauchy--Schwarz bounds total variation by half the square root. In this example the degree grows with the graph and an edge is increasingly unlikely to be present. The finite-square proof relied on a uniform lower bound for edge probabilities and bounded degrees.
+\end{proof}
+
+\section*{Scope, verification and contributions}
+
+The grid result concerns distributions and nonnegative decomposable models. It gives no separation for unrestricted Boolean computation. The constants are conservative and the exact fixed-cut count does not determine the optimum over changing cuts.
+
+The \repo{} contains the proofs and reproducible checks. Lean 4 verifies the finite affinity and mixture inequalities, the clean class bound under stated hypotheses, the swap inequality with a supplied moment bound, and parts of the row and noise calculations. The grid estimates, probability arguments supplying those hypotheses, asymptotics, constructions, stability and tree application rely on the written proofs. Finite checks are illustrative. This preprint has partial formal verification and has not been peer reviewed.
+
+William Bergamo directed the project, developed the research prompts and set the review and publication criteria. OpenAI Astra working in Codex developed the mathematical arguments, searched the literature, drafted the text and produced the code and partial formalization. Separate AI reviewers challenged the proofs and contributed refinements, including the swap argument and the spanning-tree comparison. No human mathematical verification is reported.
+
+\begin{thebibliography}{99}
+\bibitem{plant} L.~Addario-Berry, O.~Angel, G.~Lugosi, M.~Z.~R\'acz and T.~Schramm.
+\href{https://arxiv.org/abs/2602.07669}{The statistical threshold for planted matchings and spanning trees}. 2026.
+\bibitem{dem} S.~Agarwal and M.~Bl\"aser.
+\href{https://arxiv.org/abs/2404.02912}{Probabilistic generating circuits---demystified}. 2024.
+\bibitem{bro} O.~Broadrick, H.~Zhang and G.~Van den Broeck.
+\href{https://arxiv.org/abs/2402.09085}{Polynomial semantics of tractable probabilistic circuits}. 2024.
+\bibitem{swap} D.~Cullina, P.~Mittal and N.~Kiyavash.
+\href{https://arxiv.org/abs/1805.03829}{Fundamental limits of database alignment}. 2018.
+\bibitem{fgk} S.~Fomin, D.~Grigoriev and G.~Koshevoy.
+\href{https://arxiv.org/abs/1307.8425}{Subtraction-free complexity, cluster transformations, and spanning trees}. 2014.
+\bibitem{map} J.~R.~L.~Gon\c calves and P.~Zuidberg Dos M\'artires.
+\href{https://arxiv.org/abs/2612.18359}{Mapping the succinctness of non-monotone probabilistic circuits}. 2026.
+\bibitem{ken} R.~Kenyon.
+\href{https://arxiv.org/abs/0910.3129}{Lectures on dimers}. 2009.
+\bibitem{lc} J.~Leland and Y.~Choi.
+\href{https://arxiv.org/abs/2506.01281v2}{On the hardness of approximating distributions with tractable probabilistic models}. 2025.
+\bibitem{mm} J.~Martens and V.~Medabalimi.
+\href{https://arxiv.org/abs/1411.7717}{On the expressive efficiency of sum product networks}. 2015.
+\bibitem{pp} R.~Pemantle and Y.~Peres.
+\href{https://arxiv.org/abs/1108.0687}{Concentration of Lipschitz functionals of determinantal and other strong Rayleigh measures}. 2011.
+\bibitem{propp} J.~Propp.
+\href{https://arxiv.org/abs/math/0111034}{Generalized domino-shuffling}. 2001.
+\bibitem{ste} J.-M.~St\'ephan, G.~Misguich and V.~Pasquier.
+\href{https://arxiv.org/abs/1108.1699}{R\'enyi entanglement entropies in quantum dimer models: from criticality to topological order}. 2011.
+\bibitem{zh} H.~Zhang, S.~Holtzen and G.~Van den Broeck.
+\href{https://proceedings.mlr.press/v124/zhang20c.html}{On the relationship between probabilistic circuits and determinantal point processes}. UAI, 2020.
+\bibitem{pgc} H.~Zhang, B.~Juba and G.~Van den Broeck.
+\href{https://starai.cs.ucla.edu/papers/ZhangICML21.pdf}{Probabilistic generating circuits}. ICML, 2021.
+\end{thebibliography}
+\end{document}
