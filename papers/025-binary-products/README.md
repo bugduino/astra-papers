@@ -2,7 +2,7 @@
 
 **William Bergamo** · Study 025 · Research preprint · 2 January 2027 · Version 1 · Not peer reviewed
 
-[Paper](paper.pdf) · [alphaXiv](https://www.alphaxiv.org/abs/2701.binary-matrix-products-arbitrary-storage) · [DOI](https://doi.org/10.83249/ameg-za97) · [LaTeX](paper.tex) · [Partial Lean verification](lean/README.md) · [Python checks](code/README.md) · [Prior work](PRIOR-WORK.md) · [BibTeX](CITATION.bib)
+[Paper](paper.pdf) · [alphaXiv](https://www.alphaxiv.org/abs/2701.binary-matrix-products-arbitrary-storage) · [DOI](https://doi.org/10.83249/ameg-za97) · [Hexagon v1](https://hexagonmath.org/2701.01609v1) · [LaTeX](paper.tex) · [Partial Lean verification](lean/README.md) · [Python checks](code/README.md) · [Prior work](PRIOR-WORK.md) · [BibTeX](CITATION.bib)
 
 ## How much of a matrix do you have to read?
 
