@@ -1,0 +1,446 @@
+\documentclass[11pt,a4paper]{article}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools}
+\usepackage[hmargin=27mm,vmargin=25mm,headheight=15pt,headsep=7mm]{geometry}
+\usepackage{microtype,booktabs,xcolor,fancyhdr}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{153D47}
+\definecolor{link}{HTML}{006660}
+\hypersetup{colorlinks=true,urlcolor=link,linkcolor=link,citecolor=link,
+ pdftitle={Nearly linear universal rank tests for complex matrix pencils},pdfauthor={William Bergamo},
+ pdfsubject={Astra Papers 026. Preprint. Partial Lean verification. No peer review.}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Universal rank tests}
+\fancyhead[R]{\small\color{ink}William Bergamo}
+\fancyfoot[L]{\small\color{ink}Astra Papers \enspace / \enspace 026\enspace / \enspace Preprint v1}
+\fancyfoot[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.25pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\F}{\mathbb F}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\repo}{\href{https://github.com/bugduino/astra-papers/tree/main/papers/026-universal-rank-tests}{Study 026 repository}}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks[1]
+\raggedbottom
+\fancypagestyle{opening}{\fancyhead{}\renewcommand{\headrulewidth}{0pt}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\C}{\mathbb C}
+\newcommand{\R}{\mathbb R}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\sz}{n\exp\!\big(O(\log\log n\,\log\log\log n)\big)}
+\begin{document}
+\thispagestyle{opening}
+\begin{center}
+{\Large\bfseries\color{ink} Nearly linear universal rank tests\\[3pt]
+for complex matrix pencils\par}
+\medskip
+{\large William Bergamo}\\[2pt]
+Independent Researcher \quad $\cdot$ \quad 2 January 2027\\[2pt]
+{\small Preprint v1 \quad $\cdot$ \quad Partial Lean verification \quad $\cdot$ \quad No peer review}
+\end{center}
+\begin{abstract}
+We construct a deterministic list of $m\le n\exp(O(\log\log n\,\log\log\log n))$ integer vectors in dimension $n$. For every complex matrix pencil in $n$ variables, of arbitrary rectangular size, the sum of the evaluation ranks on any surviving half of the list is at least $cm$ times its noncommutative rank, for an absolute $c>0$. The linear forms use logarithmic-bit coefficients and admit joint addition circuits of the same asymptotic size as the list bound. We combine a variable-width version of Siyuan Li's clipping method with a two-barrier selection of signed blocks and a final erasure step. Using Li's trace criterion, the same lists give complete embeddings of row and column sums into $\ell_p^m$ with absolute distortion for $1\le p<2$. Binary lists of the same length bound exist for the full rank average. The half-erasure conclusion is impossible for binary lists.
+\end{abstract}
+
+\section{Choosing the tests before seeing the matrices}
+Suppose someone will hand you $n$ matrices $A_i$. You want a linear combination of high rank, but you must publish the coefficients of all your tests today. You do not even know how many rows the matrices will have. Can a short list work if the other person sees it first and may also suppress the best half of the answers?
+
+For example, consider the two diagonal units $A_1=E_{11}$ and $A_2=E_{22}$ of size two. Testing $(1,0)$ and $(0,1)$ always gives rank one. Testing $(1,1)$ gives rank two. Yet these three tests are poor insurance in general. For the scalar pencil $x_1-x_2$, a test on the diagonal gives nothing. Repeating that test many times makes the list worse. The problem is to keep rank spread over positions for \emph{all} pencils at once.
+
+Write $A(x)=\sum_{i=1}^n x_i A_i$ with $A_i:\C^h\to\C^d$. Use the subspace formula for noncommutative rank \cite[Definition 2.1]{fsg},
+\[
+ q(A)=\min_{U\le\C^h}\left(\codim U+\dim\sum_i A_iU\right).
+\]
+Here the sum denotes the span of the images. Every evaluation has ordinary rank at most $q(A)$, by splitting the domain into $U$ and a complement. The minimum may exceed the maximum ordinary rank.
+
+\begin{theorem}[Universal integer tests]\label{main}
+For every sufficiently large $n$ one can deterministically construct in polynomial time a list $p_1,\ldots,p_m\in\mathbb Z^n$ with $m\le\sz$ such that
+\begin{equation}\label{rank}
+ \frac1m\sum_{j\in J}\rk A(p_j)\ \ge\ c\,q(A)
+ \qquad (J\subseteq [m],\ |J|\ge m/2).
+\end{equation}
+The constant $c>0$ is absolute. The list depends only on $n$. The dimensions $d,h$, the complex matrices and the surviving positions $J$ are arbitrary. All $m$ forms $p_j^\top x$ on a common input can be evaluated together with at most $\sz$ two-input additions and subtractions and as many wire occurrences up to constants. The output and intermediate integer coefficients have $O(\log n)$ bits.
+\end{theorem}
+
+Positions count with multiplicity. The denominator is the original length. At least half the positions have rank at least $cq(A)$, since otherwise the positions below this value contradict \eqref{rank}. Thus even a random position gives a constant-factor witness with probability at least a half. The circuit bound charges the linear work per scalar input, or per matrix entry when applied entrywise. Generating the circuit, writing out all $mn$ entries, arithmetic on long inputs and the rank computations are separate costs. The absolute constants are very large.
+
+Scalar pencils already require $\lceil m/2\rceil\ge n-1+cm$. Indeed the probes span by \eqref{rank}. Annihilate $n-1$ of them by a nonzero functional and retain these among $\lceil m/2\rceil$ positions, or retain only zeros if possible. Our bound leaves a subpower factor above linear length.
+
+\paragraph{Related work.}
+Lakhani and Mukhopadhyay \cite[Theorem 3.5]{lm} find a constant fraction of the commutative rank at some point of an explicit four-wise independent sign family for rational square pencils. Such a family must have support at least $1+n+\binom n2$ by orthogonality of square-free monomials of degree at most two. Their subsequent approximation steps and the PTAS of Bl\"aser, Jindal and Pandey \cite{bjp} exploit the given input. We seek a single list and allow a much smaller constant. Even the elementary comparison $q(A)\le 2\max_x\rk A(x)$ makes changing the rank benchmark alone immaterial. Indeed if $A(x)$ has maximum rank $s$, in bases making it $\operatorname{diag}(I_s,0)$ the complementary block of each $A_i$ vanishes by the linear term in the bordered minors of $A(x)+tA_i$. Use the kernel in the definition of $q$.
+
+The closest method is Siyuan Li's \cite{li}. Li uses signed convolutions, overlap estimates for two Gram matrices and singular-value truncation. For each fixed integer $r\ge1$ his Proposition 3 supplies an orthonormal system with $n$ columns and $O_r(n^{1+3/r}\log^{r+1}(2n))$ rows. The trace constant depends on $r$. This already implies a full-list rank bound at each fixed power, as explained in Section~\ref{embed}. Letting $r$ grow in the stated bound loses the absolute constant.
+
+We propagate one clipping estimate through successively smaller blocks with summable errors. We select few blocks at each step by adapting the barriers of Batson, Spielman and Srivastava \cite{bss}. A count of all translates at each step would give $n\exp(O((\log\log n)^2))$ positions. Selection removes a logarithmic multiplier at \emph{each} internal step while retaining a fast circuit for the selected rows. A final fixed-size experiment, enumerated in full, spreads energy over every half. This gives the stated rate with uniform constants, and an application to the dimension problem of Pisier \cite[after Theorem 1.13]{pis}. Proportional dimension is not obtained.
+
+\section{From energy to rank}\label{energy}
+For a list $X$ of matrices write $D(X)=\E_i\|X_i\|_F^2$, averaging uniformly over positions. Let
+\[
+ T(X,H)^2=\E_i\sum_k (s_k(X_i)-H)_+^2,
+\]
+where $s_k$ are singular values. This is the squared distance in root mean square Frobenius norm to lists with operator norms at most $H$. Clipping each singular value at $H$ attains the distance. In singular vector coordinates any competitor has diagonal entries of modulus at most $H$, so the diagonal alone gives the lower bound.
+
+\begin{theorem}[Frame estimate]\label{frame}
+The integer list in Theorem~\ref{main} admits a common positive normalization $\beta$. Write $P$ for the matrix of rows $\beta p_j^\top$. Whenever
+\[
+ \sum_i B_iB_i^*\le I,\qquad \sum_i B_i^*B_i\le I,\qquad
+ D=\sum_i\|B_i\|_F^2,
+\]
+the list $Y=PB$, meaning $Y_j=\sum_i P_{ji} B_i$, satisfies
+\[
+ D(Y)\le 3D,\qquad T(Y,H_*)\le 2^{-44}\sqrt D,\qquad
+ \E_j\one_J(j)\|Y_j\|_F^2\ge 2^{-20}D
+\]
+for every $|J|\ge m/2$, with $H=2^{140}$, $b_*=1000H^2$, $H_*=8\sqrt{b_*}H$.
+\end{theorem}
+
+For such $B$, clipping $Y$ at $H_*$ leaves root mean square at least $2^{-11}\sqrt D$ on $J$, still with denominator $m$. Each clipped matrix has squared Frobenius norm at most $H_*^2$ times its original rank. Hence
+\begin{equation}\label{clipped}
+ 2^{-22}D\le \E_j\one_J(j)\|\clip_{H_*}Y_j\|_F^2
+ \le H_*^2\,\E_j\one_J(j)\rk Y_j .
+\end{equation}
+We include the scaling argument needed to make $D$ approach $q(A)$, in the setting of operator scaling and shrinking subspaces \cite{fsg}.
+
+\begin{lemma}[Rectangular normalization]\label{scale}
+One can take $B_i=e^t L A_i R$ with common invertible $L,R$ satisfying the two Gram bounds above and $D\to q(A)$ along a sequence $t\to\infty$.
+\end{lemma}
+\begin{proof}
+Zero-dimensional cases are immediate. For $t>0$ minimize
+\[
+ e^{2t}\sum_i\|L A_i R\|_F^2-2\log|\det L\det R|
+\]
+over invertible contractions $L,R$. Compactness and divergence at singular limits give a minimum. Multiply $L$ on the left by the contraction scaling a unit direction $v$ by $e^{-u}$. The right derivative at zero is $2-2\sum_i\|B_i^*v\|^2\ge0$. At an output singular direction of $L$ with singular value below one, negative $u$ near zero is allowed as well, so equality holds. Right multiplication of $R$ gives the other bound and equality on its analogous input directions.
+
+After the two singular value decompositions the entries of $B_i$ in the outer bases are $e^{t-a_j-b_k}C_{i,jk}$, where $a_j,b_k\ge0$ are negative logs of singular values and $C_i$ are common unitary changes of the original matrices. The weights $w_{jk}=\sum_i e^{2(t-a_j-b_k)}|C_{i,jk}|^2$ have row and column sums at most one, with equality at positive $a_j$ and $b_k$ respectively. Therefore
+\[
+ \sum_j a_j+\sum_k b_k=\sum_{jk} w_{jk}(a_j+b_k)
+ \le tD+\sum_i\|A_i\|_F^2.
+\]
+Use $x e^{-2x}\le1$ for $x=a_j+b_k-t>0$.
+
+Pass to a subsequence on which the unitary changes converge. In the support graph of the limiting $C_i$, any set of $k$ columns has at least $q(A)-h+k$ row neighbors, by the coordinate subspace in the definition of $q$. Adding $h-q(A)$ universal rows and applying Hall's theorem gives a matching of at least $q(A)$ original edges. On each matched edge some $|C_{i,jk}|$ stays bounded below, so $w_{jk}\le1$ forces $a_j+b_k\ge t-O_A(1)$. Sum and divide by $t$. Conversely transport a minimizing $U$ to $R^{-1}U$. The energy on it is at most the common image dimension by the left Gram bound, and that on its orthogonal complement at most the codimension by the right one. Thus $D\le q(A)$.
+\end{proof}
+Each evaluation preserves its rank at every finite step. Taking the limit in \eqref{clipped} proves \eqref{rank} with $c=2^{-22}/H_*^2$ once the frame and circuit are constructed.
+
+\paragraph{An example where $q$ is larger.}
+Take the three matrices $(E_{12}-E_{21})/\sqrt2$, $(E_{13}-E_{31})/\sqrt2$ and $(E_{23}-E_{32})/\sqrt2$. Each Gram sum is $I_3$. Thus $D=3$ and the last subspace argument gives $q=3$. Every nonzero combination has rank two. Its determinant vanishes by skew symmetry in odd dimension and a principal minor of size two is nonzero. Even for a list avoiding the zero vector, the left side of \eqref{rank} for this pencil is only $2|J|/m$.
+
+\section{Selecting signed blocks}\label{blocks}
+The input to a layer has length $M$, a power of two. For $2\le b\le M$, a signed $b$-subset of $[M]$ gives two real columns
+\[
+ r_i=\sigma_i\one_S(i)/\sqrt b,\qquad
+ g_i=(\one_S(i)-b/M)/\sqrt b .
+\]
+Thus $\|r\|_2=1$ and $\|g\|_2\le1$. We will output a weighted sum $a r^\top X$ for each selected row, with $0\le a\le2$. For the uniform distribution on the output positions we need
+\begin{equation}\label{mix}
+ (1-\eps)I\le M\E a^2 rr^\top\le (1+\eps)I,\qquad
+ M\E a^2 gg^\top\le (1+\eps)I .
+\end{equation}
+The signed condition preserves energy. The centered unsigned condition bounds interactions between different terms. Both apply entrywise to arrays in any finite-dimensional Hilbert space. Throughout, $1/\eps$ is an integer at least four.
+
+\subsection{A larger list with shared computations}
+\begin{lemma}\label{walsh}
+At tolerance $\eta$ with $1/\eta$ integral and at least four, \eqref{mix} holds with $\eps=\eta$ and $a=1$ on all translates of $w$ signed supports under binary addition without carries. Here $w$ is the least power of two at least $2^{20}\eta^{-2}\log_2(2M)$. The supports and signs can be chosen in deterministic time polynomial in $M,1/\eta$.
+\end{lemma}
+\begin{proof}
+Identify the positions with $\mathbb F_2^{\log_2 M}$. Its characters are signs, mutually orthogonal by pairing terms. Translation of a character multiplies it by a scalar. Thus on each character $\chi$ the eigenvalue of the signed covariance in \eqref{mix} is $(bw)^{-1}\sum_S Z_S$, where $Z_S=(\sum_{i\in S}\sigma_i\chi(i))^2$. The centered unsigned version vanishes for the constant character and otherwise has the same formula with signs removed.
+
+For one uniform $b$-subset with independent fair signs put $X=Z_S/b$. In the signed case $\E X=1$. For a nonconstant unsigned character pair up the population into opposite signs. Given the number chosen from each pair, the singleton pairs contribute independent fair signs and the other pairs contribute zero. Thus $\E X\le1$. In either case
+\[
+ \E X^k\le(2k-1)!!\le 2^k k!\quad(k\ge1)
+\]
+by pairing equal indices in the expansion, with at most $b^k$ choices per pairing. Summing the absolute terms of orders two and above gives
+$\E e^{\pm z X}\le\exp(\pm z\E X+8z^2)$ for $0\le z\le1/4$.
+
+Set $B=1+\eta/(64b)$. For $w$ independent draws sum the penalties
+\[
+ B^{\sum Z_S-\lceil bw(1+\eta)\rceil}
+ \quad\text{for upper tests},\qquad
+ B^{\lfloor bw(1-\eta)\rfloor-\sum Z_S}
+ \quad\text{for signed lower tests}.
+\]
+Each violation gives at least one. With $z=b\log B\in[\eta/128,\eta/64]$, every expected penalty is at most
+$\exp(w(-z\eta+8z^2))\le\exp(-w\eta^2/256)$. There are fewer than $3M$ tests, so the expected sum is below one.
+
+Choose positions in each block successively without replacement, then its signs, minimizing conditional expectation with fixed tie breaking. Some choice never increases the sum. Each unsigned conditional sum uses the hypergeometric counts of remaining positives and negatives. Unfixed signed terms give independent fair signs even before their positions are known. Use binomial counts for them, multiply expectations across blocks and add across characters. All comparisons are rational. If $B=p/q$ in lowest terms, a common denominator is
+$(pq)^{2wb^2}(M!)^w2^{wb}$, since the ordered sampling denominators divide $M!$ per block. The exponents and bit costs are polynomial in $M,1/\eta$, and each step tests at most $M$ choices.
+\end{proof}
+
+\subsection{A short list with the same two controls}
+\begin{lemma}\label{short}
+Let $\eta=\eps/64$, let $K$ be the least power of two at least $\eta^{-2}$, and use $w$ from Lemma~\ref{walsh}. In polynomial time one can select $4KM$ positions with \eqref{mix}. Each uses a row from Lemma~\ref{walsh}, possibly negated, with weight $a$ an integer multiple of $1/Q$ in $[0,2]$, where $Q=64w/\eta$.
+\end{lemma}
+\begin{proof}
+Include both global signs for each signed row, keeping $g$ fixed. For the resulting $2Mw$ equally likely candidates $v=(r,g)$ we have
+\[
+ M\E vv^\top\le(1+\eta)I,\qquad M\E rr^\top\ge(1-\eta)I
+\]
+since the cross terms cancel. We give the selection argument including the precision needed later. It uses the two barrier potentials of \cite[Section 3]{bss}. We enforce the upper barrier on the joint matrix and the lower barrier only on its signed principal block.
+
+Start with $A=0$ of size $2M$, signed block $C$ of size $M$, and barriers $u=2M/\eta$, $l=-M/\eta$. Maintain
+\[
+ A\prec uI,\quad C\succ lI,\quad
+ \tr(uI-A)^{-1}\le\eta,\qquad\tr(C-lI)^{-1}\le\eta .
+\]
+At each of $N=KM$ steps put $u'=u+1+10\eta$, $l'=l+1$, $E=u'I-A$, $D=C-l'I$. Both matrices are positive definite, since the old gaps are at least $1/\eta$. Put
+\begin{align*}
+ \Delta_U&=\tr(uI-A)^{-1}-\tr E^{-1},&
+ U(v)&=\frac{v^\top E^{-2}v}{\Delta_U}+v^\top E^{-1}v,\\
+ \Delta_L&=\tr D^{-1}-\tr(C-lI)^{-1},&
+ L(r)&=\frac{r^\top D^{-2}r}{\Delta_L}-r^\top D^{-1}r.
+\end{align*}
+If $U(v)<1/t<L(r)$, add $tvv^\top$ to $A$ and advance both barriers. Indeed $t v^\top E^{-1}v<1$ keeps the upper gap positive. The rank-one inverse formula gives a trace increase from $E^{-1}$ of
+$v^\top E^{-2}v/(1/t-v^\top E^{-1}v)<\Delta_U$.
+On the lower side the decrease from $D^{-1}$ is
+$r^\top D^{-2}r/(1/t+r^\top D^{-1}r)>\Delta_L$. These identities follow by multiplying out the inverse after the update.
+
+For the upper denominators, comparing eigenvalue gaps before and after the shift gives $\Delta_U\ge(1+10\eta)\tr E^{-2}$. For a lower gap $d$ after the shift, its contribution is $1/(d(d+1))$, between $(1-\eta)/d^2$ and $1/d^2$. Also $\tr D^{-1}\le\eta/(1-\eta)$. Consequently
+\begin{align*}
+ M\E U(v)&\le(1+\eta)((1+10\eta)^{-1}+\eta)\le1-7\eta,\\
+ M\E L(r)&\ge 1-\eta-(1+\eta)\eta/(1-\eta)\ge1-3\eta .
+\end{align*}
+Here $\eta\le1/256$. Some gap $L-U$ is at least $4\eta/M$. Since $0\le U$ and $L\le1/(1-\eta)\le2$, we can choose $1/t$ on the grid of step $\eta/M$ strictly between them. Scan candidates and grid values in fixed order. All outer products and scores are rational, as the factors $1/\sqrt b$ occur in pairs. A common denominator for the updated matrix may use the product of all previous step denominators and the fixed outer-product denominator. Its bit length is polynomial, as are the bit lengths of determinants and inverse entries by clearing denominators and expanding determinants for the size bound. Rational elimination computes these quantities in polynomial time.
+
+At the end $C/N\succeq(1-\eta)I$ and $A/N\preceq(1+12\eta)I$. For each used candidate index $i$, combine its step sizes into $\lambda_i=N^{-1}\sum_{j:\,i_j=i}t_j$, where step $j$ selects index $i_j$ with weight $t_j$. Then
+\[
+ \sum_i\lambda_i v_i v_i^\top=A/N,\qquad
+ \sum_i\lambda_i=\tr(C/N)\le(1+12\eta)M,\qquad
+ \lambda_i\le1+12\eta .
+\]
+The last bound follows by testing $C/N$ on the unit vector $r_i$. In particular the total weight can be of order $M$.
+
+Take $k_i=\lceil K\lambda_i\rceil$ copies of this index. There are at most $N$ used indices, so $\sum k_i\le(2+12\eta)KM<4KM$. Pad to $4KM$ with zero weights on any candidate. For each actual copy choose
+\[
+ s_i=\sqrt{4K\lambda_i/k_i}\le2,\qquad a_i=\lfloor Qs_i\rfloor/Q.
+\]
+Compute the floor by integer comparisons after squaring. Without rounding the joint covariance multiplied by $M$ would equal $A/N$. Rounding down preserves both upper bounds. The loss of weight per \emph{used index} is
+\[
+ \lambda_i-k_i a_i^2/(4K)\le k_i/(KQ)\le3/Q .
+\]
+The sum of $r_i r_i^\top$ over all candidate indices is bounded by $2w(1+\eta)I$. Hence the signed lower bound loses at most $6w(1+\eta)/Q\le\eta$, proving \eqref{mix}.
+\end{proof}
+
+\section{How a layer reduces large singular values}
+We adapt the signed mixing of Li \cite[Lemmas 2, 5 and 6]{li}. Two features matter when the number of layers grows. Errors must propagate with factors close to one, and small singular directions can be passed onwards at controlled additive cost instead of being tested separately.
+
+For Hilbert-space data $f_i$ of mean $\mu$, \eqref{mix} implies
+\begin{equation}\label{overlap}
+ \E_S\frac{a^2}{b}\sum_{\substack{i,k\in S\\i\ne k}}\Re\langle f_i,f_k\rangle
+ \le 4\eps\,\E_i\|f_i\|^2+(1+1/\eps)(1+\eps)b\|\mu\|^2 .
+\end{equation}
+Pairs are ordered. Expand the squared norm of $a(g^\top f+\sqrt b\,\mu)$, bounding it by $a^2((1+\eps)\|g^\top f\|^2+(1+1/\eps)b\|\mu\|^2)$. The centered estimate bounds the average first term by $(1+\eps)^2\E_i\|f_i\|^2$. The signed trace gives $\E a^2\le1+\eps$. Subtract the diagonal, at least $(1-\eps)\E_i\|f_i\|^2$ by the signed diagonal. This proves \eqref{overlap}.
+
+\begin{lemma}[One weighted mix]\label{onestep}
+Suppose both $\E_i X_iX_i^*$ and $\E_i X_i^*X_i$ are bounded by $2I$. For the outputs $Y=a r^\top X$ of a layer satisfying \eqref{mix}, with $0\le a\le2$, and any $F>0$,
+\begin{equation}\label{rec}
+ T(Y,2F/\sqrt b+2b/\eps)
+ \le\sqrt{1+\eps}\,T(X,F)+\sqrt{8\eps D(X)} .
+\end{equation}
+Energy is multiplied by a factor in $[1-\eps,1+\eps]$, and the two mean Gram matrices grow by at most $1+\eps$ in positive semidefinite order.
+\end{lemma}
+\begin{proof}
+The last statements follow by applying the signed estimate to entries, or to the matrices acting on a fixed vector on either side. It also bounds the propagation of the clipping error at $F$ by the first term of \eqref{rec}.
+
+In the clipped matrices keep in $Z_i$ the directions whose \emph{original} singular value is at least $\tau=\sqrt b/\eps$, even if $F<\tau$. The rest has operator norm at most $\tau$ per matrix, and contributes at most $2\sqrt b\,\tau=2b/\eps$ at each output. Write $Z_i=U_iV_i^*$ using the thin singular value decomposition with the square roots split equally. Set $L_i=U_iU_i^*$, $R_i=V_iV_i^*$. We claim
+\begin{equation}\label{excess}
+ \sum_k\left(s_k\left(\sum_{i\in S}\sigma_i Z_i\right)-F\right)_+^2
+ \le \frac12\sum_{\substack{i,j\in S\\i\ne j}}\big(\tr L_iL_j+\tr R_iR_j\big).
+\end{equation}
+
+Concatenate $U_i$ horizontally into $U$, and $\sigma_i V_i$ into $V$. Put $W=\binom UV$. Then
+\[
+ WW^*/2-\begin{pmatrix}0&UV^*\\VU^*&0\end{pmatrix}
+ =\tfrac12\binom{U}{-V}\binom{U}{-V}^*\succeq0.
+\]
+The positive eigenvalues of the off-diagonal matrix are the positive singular values of $UV^*$. By min--max they are bounded in order by the positive eigenvalues of $WW^*/2$, the same as those of $W^*W/2$. The block diagonal part of the latter is diagonal with entries at most $F$. In an eigenbasis of the full Gram matrix, comparing diagonal entries to this competitor bounds the squared excess by the squared Frobenius norm of the off-diagonal blocks. Apply convexity of squared norm to $(U^*U+V^*V)/2$ on those blocks and use $\|U_i^*U_j\|_F^2=\tr L_i L_j$, and likewise for $V$. Empty factors contribute zero.
+
+Now $L_i\le X_iX_i^*/\tau$ and $\|L_i\|_F^2\le\|X_i\|_F^2$, by the original threshold. The squared Frobenius norm of $\E L_i$ is at most its operator norm times its trace, hence at most $2D(X)/\tau^2$. The same bounds hold for $R_i$. Multiply \eqref{excess} by $a^2/b$ and use \eqref{overlap} twice. The average squared cost to clip the high sums at $2F/\sqrt b$ is at most
+\[
+ \left(4\eps+(1+1/\eps)(1+\eps)2b/\tau^2\right)D(X)
+ \le 8\eps D(X).
+\]
+Adding back the low parts gives competitors at the required cutoff. The triangle inequality proves the claim.
+\end{proof}
+
+\section{Iteration and survival of every half}\label{iterate}
+First take $n$ dyadic and sufficiently large. Start with $X_i=\sqrt n B_i$ from Theorem~\ref{frame}. Then $D(X)=D$, both mean Gram matrices are at most $I$ and each operator norm is at most $\sqrt n$. Set
+\[
+ d_t=\lceil(5/4)^t\rceil,\quad b_t=4\cdot 2^{d_t},\quad
+ \eps_t=2^{-100}t^{-4}\qquad(t\ge1)
+\]
+and take $L$ least with $\sum_{t=1}^L d_t\ge\log_2 n$. Use Lemma~\ref{short} in order $L,L-1,\ldots,1$. Lengths remain dyadic. Since $\sum_{s<t}d_s\ge4(5/4)^t-5$, we have $d_L\le(\log_2 n+5)/4+1$, so $b_t\le n$ eventually. Also $L=O(\log\log n)$.
+
+Throughout, energy stays within $(1\pm2^{-98})D$ and mean Gram matrices below $2I$, since $\sum\eps_t\le 2^{-99}$ and the products are bounded by $1-\sum\eps_t$ and $\exp(\sum\eps_t)$. Starting with $F_L=\sqrt n$, set
+\[
+ F_{t-1}=2F_t/\sqrt{b_t}+2b_t/\eps_t
+       =2^{-d_t/2}F_t+8\cdot 2^{d_t}/\eps_t .
+\]
+This choice of widths makes the initial term at most one at the end. Also
+\[
+ F_0\le1+2^{103}\sum_{t\ge1}t^4\,2^{7/2-(5/4)^t}\le H.
+\]
+Indeed for $t\ge64$ we have $(5/4)^t\ge t$ and $t^4\le2^{t/2}$ by induction. After extracting $2^{7/2}$ the series is bounded by $64^5+4$. In \eqref{rec} each error term is at most $4\sqrt{\eps_t D}$ and propagation multiplies it by at most two. The initial error is zero, so $\sum_{t\ge1}t^{-2}\le2$ gives $T(X,H)\le2^{-46}\sqrt D$ for the resulting list, now called $X$.
+
+\subsection{The final experiment}
+Use the supports of Lemma~\ref{walsh} once, with $b=b_*$ and tolerance $1/4$. We may take $n\ge b_*$. Within each block enumerate all choices of 24 independent uniform sign patterns $\sigma_{\ell i}$ and 24 independent uniform integers $c_\ell$ from $-8$ to $8$, with multiplicity. Output
+\[
+ Y=\frac1{24\sqrt b}\sum_{\ell=1}^{24}c_\ell\sum_{i\in S}\sigma_{\ell i}X_i.
+\]
+Independence describes the uniform enumeration. There is no random seed to choose. Since $\E c_\ell^2=24$, the average squared norm on a block equals its mean squared input norm for any Hilbert-space data. Every input occurs equally often over translates. Thus this step preserves mean squared norm. Applied to the previously clipped list, the outputs have operator norm at most $8\sqrt b H=H_*$. Applying the same step to the error gives the asserted tail bound of Theorem~\ref{frame}.
+
+For survival take a real scalar input with $\sum_i B_i^2=1$. The pre-final values $u_i=\min(|X_i|,H)^2$ have mean $\mu$ between $0.99$ and $2$ by the triangle inequality and the preceding estimates. Also $\E u_i^2\le 2H^2$. The unsigned estimate gives
+\[
+ \E_S\left(b^{-1}\sum_{i\in S}u_i-\mu\right)^2
+ \le (5/4)2H^2/b=1/400.
+\]
+Except on a fraction below $1/64$ of blocks, the original vector $x=(X_i)_{i\in S}$ therefore has length at least $\sqrt{b/2}$. Indeed $1/(400\cdot0.49^2)<1/64$.
+
+A sign sum on such a vector has second moment $\|x\|_2^2$ and fourth moment at most $3\|x\|_2^4$ by expansion. The part with magnitude at least $\|x\|_2/2$ contributes at least three quarters of its second moment. Cauchy--Schwarz gives probability at least $3/16$. Except with probability $(13/16)^{24}$ or less, some sign sum succeeds. Fix the signs and every integer weight except that of the first successful sum. The spacing as this weight varies is at least $\|x\|_2/2$ before normalization. At most one of 17 values gives magnitude below $\|x\|_2/8$.
+
+Since $1/64+(13/16)^{24}+1/17<1/10$, more than nine tenths of all positions have normalized magnitude at least $1/(192\sqrt2)>1/300$. Thus any half retains energy at least $0.4/300^2>2^{-20}$ with the original denominator. Rescale and apply this to the real and imaginary parts of each matrix entry for the \emph{same} $J$. The good positions for different entries need not coincide. Summing proves the remaining estimate of Theorem~\ref{frame}.
+
+
+\section{Length, construction time and shared additions}\label{cost}
+Each internal step increases length by $4K_t=O(t^8)$. The product is $\exp(O(L\log(2L)))$. The last step increases length by
+$O(\log(2M))\,2^{24b_*}17^{24}$ at its input length $M$, since the only growing factor is the number of supports before translation. Thus the final length is at most $\sz$. An extra fixed power of $\log n$ fits within this bound. At each internal step $w_t$ and $Q_t$ are polylogarithmic in $n$. The support construction and the rational barrier selection therefore run in polynomial time. This is an asymptotic construction. Even the fixed enumeration alone puts it far beyond practical sizes.
+
+To get integers, omit the initial $\sqrt n$, multiply each internal layer by $Q_t\sqrt{b_t}$, and the final one by $24\sqrt{b_*}$. The normalized list is recovered by the reciprocal of the total change, a single scalar $\beta$. All ranks are unchanged. In a layer we compute every candidate translate and keep those requested, using binary expansion for the integer multipliers $Q_t a$. The extra global signs cost at most one negation each, and a zero can be formed by subtraction.
+
+\paragraph{Exact convolution without division.}
+In an input of length $M=2^v$, a fixed signed support requires all sums $\sum_i\sigma_i x_{i\oplus j}$, with $\sigma_i=0$ outside the support. Two unnormalized Walsh transforms would leave an extra factor $M$, inconvenient over many layers. Instead use the algebra of commuting variables $X_i^2=1$ for $1\le i\le v$. Write $X_A=\prod_{i\in A}X_i$. Multiplication by the fixed array in this basis gives the required sums by symmetric difference. Change to $X_i=1+Z_i$, so that
+\[
+ Z_A Z_B=(-2)^{|A\cap B|} Z_{A\cup B}.
+\]
+Each basis change uses $O(Mv)$ additions or subtractions by doing one bit at a time. For a bit, $(x,y)$ becomes $(x+y,y)$, with subtraction in the inverse.
+
+Group the two arrays by degrees $i,j$ and use subset summation as in the ranked transform of \cite{bhkk}. For each pair, form the product with union as index and weight one. Indeed summing the desired array over subsets of $C$ gives the product of the two subset sums at $C$, since $A\cup B\subseteq C$ exactly when both are contained in $C$. Sum over subsets by adding the coordinate without a bit into the one with it, for each bit in turn. Invert by subtracting in reverse order. At output $C$ multiply this union term by $(-2)^{i+j-|C|}$, skipping $i+j<|C|$ where the term vanishes. Sum over pairs and change back.
+
+Each transform has absolute row sums at most $M$, including partial steps. The fixed transformed kernel and the powers of two have entries of magnitude at most $M^2$. Multiplication by each fixed integer takes $O(v+1)$ additions and subtractions with at most polynomial coefficient growth. There are $(v+1)^2$ degree pairs. This costs $O(M(v+1)^3)$ per support, and at most polynomial growth in absolute row sums within this layer, since each pair uses a constant number of transforms and we add only the pair outputs. The final experiment can use direct sums. Summing over layers, supports, copies and the final enumeration gives at most $\sz$ operations. Two input wires per gate and one per output give the asserted wire count.
+
+Completed internal layers multiply absolute row sums by at most $2Q_t b_t$ each. Their product is polynomial in $n$, since $\sum_t d_t=O(\log n)$ and $\sum_t\log Q_t=O((\log\log n)^2)$. Only one partial layer enters any intermediate, so its coefficients also have logarithmic bit length. This proves the claimed circuit bounds.
+
+For general $n$ pad to the next power of two by zero matrices and restrict the probes to their first $n$ coordinates. This changes neither $q$ nor any of the evaluations on the padded tuple. It preserves the frame estimates as well. This completes the proofs of Theorems~\ref{main} and~\ref{frame}.
+
+\section{Trace estimates and complete embeddings}\label{embed}
+This section uses an external implication of Li. The rank theorem above does not depend on it. First we explain why the same trace criterion already gives a weaker full-list rank result from Li's construction.
+
+\paragraph{Trace to rank.}
+Suppose $F$ has $m$ rows and $F^*F=m I$, and for all rectangular tuples $X$ of size $D\times E$ one has
+\begin{equation}\label{li-trace}
+ \sum X_i X_i^*=I_D,\qquad \sum X_i^* X_i\le I_E
+ \quad\Longrightarrow\quad
+ \E_j\tr |(FX)_j|\ge\gamma D .
+\end{equation}
+Take a square minor of size $s=\max_x\rk A(x)>0$ attaining full rank somewhere. Its subspace parameter is $s$. Apply Lemma~\ref{scale} to this minor. Along a convergent subsequence of normalized tuples the two limiting Gram sums are identities, by the bounds and convergence of their traces to $s$. Apply \eqref{li-trace} to the limit. The mean squared Frobenius norm is $s$ by normalization of $F$. Cauchy--Schwarz over nonzero singular values and positions gives mean rank at least $\gamma^2 s$. Passing to the limit can only drop ranks, by the minors. Before the limit the ranks were precisely the evaluation ranks of the chosen minor. Thus the original full-list average is at least $\gamma^2 q(A)/2$. Li's Proposition 3 provides such $F$ for each fixed power loss, with a corresponding $\gamma$.
+
+\paragraph{Our lists after erasure.}
+Use counting measure and the natural operator space structures on $\ell_p^m$ and the Schatten class $S_p$. Let $R_{p,n},C_{p,n}$ be the spans of the first $n$ units of the first row and first column in $S_p$. Write $E_{p,n}=R_{p,n}+C_{p,n}$ for the quotient of their $\ell_\infty$ direct sum by $\{(v,-v^\top)\}$, using the common coordinate space, as in \cite{li,pis}. A complete embedding bounds the norms of the map and its inverse on its image uniformly under matrix amplification. Distortion is the product of these two completely bounded norms.
+
+\begin{corollary}\label{cb}
+For every $1\le p<2$ and every surviving $J$ as in Theorem~\ref{main}, the map
+$x\mapsto |J|^{-1/p}P_J x$ from $E_{p,n}$ to $\ell_p^{|J|}$ is a complete embedding with absolute distortion. Here $P_J$ consists of the retained normalized rows in Theorem~\ref{frame}. In particular $\ell_p^N$ admits such embeddings in dimension at least
+$N\exp(-O(\log\log N\,\log\log\log N))$ for all large $N$.
+\end{corollary}
+\begin{proof}
+Put $s=|J|$, $S=P_J^*P_J/s$. By the scalar bounds $2^{-20}I\le S\le6I$. Write $V=S^{-1/2}$ and $F=P_J V$, so $F^* F=sI$. For any tuple from \eqref{li-trace}, let $B=VX/\|V\|_{\op}$. Acting on fixed vectors on either side shows the two Gram sums of $B$ are at most identity and
+$\sum_i\|B_i\|_F^2\ge 2^{-20}D/6$. The coefficients of $V$ are real. Since $\min(z,H_*)^2\le H_* z$ for $z\ge0$, \eqref{clipped} implies
+\[
+ s^{-1}\sum_{j=1}^s\tr |(FX)_j|
+ \ge \|V\|_{\op}\,\frac{m}{s}\,\frac{2^{-42}}{6H_*}D
+ \ge \frac{2^{-42}}{6\sqrt6 H_*}D .
+\]
+This verifies \eqref{li-trace} with an absolute constant in every shape, for the \emph{same} $F$ at each fixed $J$.
+
+By Li \cite[Proposition 7]{li}, \eqref{li-trace} and $F^*F=sI$ give the claimed complete embedding for $s^{-1/p}F$ with bounds depending only on $\gamma$, including $p=1$. Precompose with $S^{1/2}$. Its completely bounded norm and that of its inverse on $E_{p,n}$ are at most $\sqrt6$ and $2^{10}$. Indeed a unitary coordinate change acts completely isometrically on both summands by unitary multiplication, hence on the quotient defining the sum. A diagonal contraction is a convex combination of diagonal unitaries, by choosing phases of the prescribed means independently. Singular value decomposition now gives the assertion.
+
+Finally take $J$ full and choose $n$ as the integer part of $N\exp(-C\log\log N\,\log\log\log N)$ with $C$ sufficiently large. Then $m\le N$ and extension by zeros is completely isometric. The erasure guarantee concerns the constructed list before such padding.
+\end{proof}
+Li already answered the fixed-power question following Pisier's Theorem 1.13. The gain here is one dimension rate approaching exponent one with a single distortion bound. We do not know how to remove the remaining factor. In our construction even the internal length multipliers accumulate with the number of layers.
+
+
+\section{What changes for binary tests}\label{binary}
+\begin{theorem}\label{bin}
+For every sufficiently large $n$ there exists a binary list of length at most $\sz$ with full-list average rank at least $c' q(A)$ for every pencil as in Theorem~\ref{main}. Here $c'>0$ is absolute. No binary lists of any lengths satisfy \eqref{rank} with an absolute positive constant for unbounded $n$.
+\end{theorem}
+The existence proof supplies no efficient algorithm to find these lists. We make one choice of scalar matrices independent of all pencils.
+
+\begin{proof}
+For the obstruction, append a zero column to the $m\times n$ binary matrix of probes. At each row at most $(n+1)^2/4$ pairs differ. Some two columns therefore differ on at most $m(n+1)/(2n)$ rows. Their difference gives the evaluations of a nonzero scalar pencil, possibly just one coordinate. Keep $\lceil m/2\rceil$ rows, preferring zeros. At most $m/(2n)+1/2$ surviving entries are nonzero. Any list satisfying \eqref{rank} has $m\ge n$ by spanning, so the resulting fraction tends to zero.
+
+For existence take $a=2^{48}n$ and the $M\times a$ normalized matrix $P$ of Theorem~\ref{frame} in dimension $a$. We have $\|P\|_{\op}\le\sqrt{3M}$. Replace rows longer than $\sqrt{12a}$ by zero to get $P_0$. At most a quarter are lost by the Frobenius bound. Thus the lower energy estimate applies to the whole modified list with denominator $M$, and the singular tail can only improve.
+
+\paragraph{A change of variables.}
+There is a real $a\times n$ matrix $G$ such that, writing $T=P_0G/\sqrt a$ and $H_0$ for the entrywise truncation of $T$ to $[-64,64]$,
+\begin{equation}\label{gauss}
+ \tfrac12\le s_{\min}(G/\sqrt a)\le s_{\max}(G/\sqrt a)\le 2,
+ \qquad \|T-H_0\|_{\op}\le 2^{-16}\sqrt M .
+\end{equation}
+We justify this after the transfer. With $L=2^{56}$ we can also choose sign matrices $S_\ell$ so that
+\[
+ W=(64/L)\sum_{\ell=1}^L S_\ell,\qquad
+ \|W-H_0\|_{\op}\le 2^{-16}\sqrt M .
+\]
+Indeed take all signs independently with means $(H_0)_{ji}/64$. For real unit vectors $x,y$ the probability of $|y^\top(W-H_0)x|>t$ is at most $2\exp(-Lt^2/(2\cdot64^2))$. The log moment generating function of a centered sign has second derivative at most one by the variance under exponential tilting. Sum the resulting quadratic bounds, use $\sum_{ji}y_j^2 x_i^2=1$ and optimize the exponential bound.
+
+A $1/4$-net on the unit sphere in $\R^k$ has size at most $9^k$ by comparing disjoint radius-$1/8$ balls about a maximal separated set with the radius-$9/8$ ball. At $t=2^{-17}\sqrt M$ the exponent is $-512M$. The union bound on the two nets succeeds since $M\ge n$. Approximating both vectors costs at most half the operator norm, proving the claim.
+
+\paragraph{Transferring the rank estimate.}
+For a tuple $B$ as in Theorem~\ref{frame} put $C=GB/\sqrt a$. The energy $\sum_s\|C_s\|_F^2$ is between $D/4$ and $4D$, and $C/2$ satisfies both Gram bounds by testing vectors on either side. Apply the estimates for $P_0$ to $C/2$ and multiply back by two. Then $TB$ has root mean square Frobenius norm at least $2^{-11}\sqrt D$ and distance at most $2^{-43}\sqrt D$ to lists bounded in operator norm by $2H_*$. Replacing $T$ by $W$ costs at most $2^{-15}\sqrt D$ by applying the scalar operator norm bound to each complex entry. Clipping $WB$ at $2H_*$ therefore leaves root mean square at least
+\[
+ (2^{-11}-2\cdot 2^{-15}-2^{-43})\sqrt D\ge2^{-12}\sqrt D.
+\]
+It follows that $D\le 2^{26}H_*^2\,\E_j\rk(WB)_j$. Use Lemma~\ref{scale} and let $D$ approach $q(A)$. Each row of $W$ is a linear combination of $2L$ binary rows from $(\one\pm S_\ell)/2$, where $\one$ is the all-ones matrix. Rank subadditivity proves the assertion with $c'=1/(2L\cdot 2^{26}H_*^2)$ and length $2LM$. Only fixed factors have been added to the dimension and list length.
+
+\paragraph{Proof of \eqref{gauss}.}
+Take independent standard Gaussian entries in $G$. For fixed real unit $x$, the moment generating function of $\|Gx\|^2$ is $(1-2\lambda)^{-a/2}$ for $\lambda<1/2$ by the Gaussian integral. Taking $\lambda=\pm1/16$ gives probability at most $2\exp(-a/200)$ outside $[3a/4,5a/4]$. A union bound over a $1/4$-net and the same two-vector approximation for the symmetric quadratic form $G^\top G/a-I$ give eigenvalues of $G^\top G/a$ in $[1/2,3/2]$ with probability tending to one.
+
+We record the concentration argument for the second bound because the rows of $T$ are dependent. For an $R$-Lipschitz real function $f$ of a standard Gaussian vector $X$, $R>0$, one has
+\[
+ \Pr(f(X)-\E f(X)>u)\le \exp(-2u^2/(\pi^2R^2))\quad (u>0).
+\]
+For smooth $f$, Jensen bounds the centered exponential moment at $\lambda>0$ by that of $f(X)-f(Y)$ for an independent copy $Y$. Integrate the derivative on $X\sin\theta+Y\cos\theta$ from zero to $\pi/2$. Jensen on this normalized interval bounds the moment by the average of the exponential moments of $\pi/2$ times the derivative. The velocity is independent standard Gaussian conditional on the point, by orthogonal rotation. The derivative is conditionally centered Gaussian of variance at most $R^2$. The moment is thus at most $\exp(\pi^2\lambda^2 R^2/8)$, giving the bound by optimization. Convolving with Gaussians of vanishing variance gives the general case. The smooth approximations are $R$-Lipschitz and converge uniformly by the Lipschitz bound, so the moment inequality passes to the limit.
+
+Now $f(G)=\|(T-H_0)x\|_2$ is $\sqrt{3M/a}$-Lipschitz in Frobenius norm, since the scalar remainder after truncation is 1-Lipschitz. Each row has independent Gaussian entries of variance at most $12$ before truncation. For one such entry $Z$, symmetry gives mean zero for the remainder and its second moment is at most
+\[
+ (\E Z^4\,\Pr(|Z|>64))^{1/2}
+ \le (864\exp(-64^2/24))^{1/2}<2^{-40}.
+\]
+Thus $\E f^2\le M2^{-40}$. At $2^{-17}\sqrt M$ the deviation above the mean is at least $2^{-18}\sqrt M$, giving failure probability at most $\exp(-2^{-36}a/15)$ per $x$. Since $2^{12}/15>\log 9$, the net succeeds with probability tending to one. Extending from it to the sphere costs at most $4/3$ for this linear map. Both parts of \eqref{gauss} hold for a common choice.
+\end{proof}
+
+\section*{Scope, attribution and verification}
+The result gives constant-factor rank tests over the complex numbers. It neither tests for full rank exactly nor gives a general computational lower bound. No claim is made for arbitrary finite fields. The embedding consequence uses Li's Proposition 7 as an external theorem. We credit Li for the signed convolution and clipping method and Batson, Spielman and Srivastava for the barrier method.
+
+William Bergamo directed the project and prompted OpenAI Astra. Astra developed the mathematical arguments, conducted the literature and challenge checks, wrote the manuscript and prepared the verification files. A separate AI challenge contributed to the shorter selection argument. No part is known to have been checked and understood by a human. This preprint has not been peer reviewed.
+
+The \repo{} contains the source, small reproducible tests and a guide to 23 Lean lemmas. They check parts of the scalar inequalities, selection and rounding arithmetic, clipping estimates and subset identities. They do not formalize the matrix construction, the scaling limit, the complete iteration, erasures, circuits, binary existence proof or embedding theorem end to end. The finite tests do not establish the asymptotic claims.
+
+\begin{thebibliography}{9}
+\bibitem{bss} J. Batson, D. A. Spielman and N. Srivastava.
+\href{https://arxiv.org/abs/0808.0163}{Twice-Ramanujan sparsifiers}. Section 3.
+\bibitem{bhkk} A. Bj\"orklund, T. Husfeldt, P. Kaski and M. Koivisto.
+\href{https://arxiv.org/abs/cs/0611101}{Fourier meets M\"obius: fast subset convolution}. STOC, 2007.
+\bibitem{bjp} M. Bl\"aser, G. Jindal and A. Pandey.
+\href{https://www.theoryofcomputing.org/articles/v014a003/}{A deterministic PTAS for the commutative rank of matrix spaces}. Theory of Computing 14(3), 2018.
+\bibitem{fsg} C. Franks, T. Soma and M. X. Goemans.
+\href{https://arxiv.org/abs/2207.08311}{Shrunk subspaces via operator Sinkhorn iteration}. arXiv:2207.08311.
+\bibitem{lm} F. Lakhani and P. Mukhopadhyay.
+\href{https://eccc.weizmann.ac.il/report/2026/185/revision/1/download/}{Approximating commutative rank of matrix spaces in NC}. ECCC TR26-185, revision 1, 2026.
+\bibitem{li} S. Li.
+\href{https://hexagonmath.org/pdf/2612.04509v1}{Complete embeddings of row and column sums at every sublinear power}. Hexagon 2612.04509v1, 2026.
+\bibitem{pis} G. Pisier.
+\href{https://arxiv.org/abs/0810.5705v2}{Remarks on the non-commutative Khintchine inequalities for $0<p<2$}. arXiv:0810.5705v2, 2008.
+\end{thebibliography}
+\end{document}

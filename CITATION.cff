@@ -318,3 +318,13 @@ references:
     url: "https://github.com/bugduino/astra-papers/tree/main/papers/025-binary-products"
     notes: "Astra Papers, study 025. Research preprint, version 1 dated 2 January 2027. Partial Lean verification. No peer review."
     filename: "papers/025-binary-products/paper.pdf"
+  - type: unpublished
+    title: "Nearly linear universal rank tests for complex matrix pencils"
+    authors:
+      - family-names: Bergamo
+        given-names: William
+    year: 2027
+    month: 1
+    url: "https://github.com/bugduino/astra-papers/tree/main/papers/026-universal-rank-tests"
+    notes: "Astra Papers, study 026. Research preprint, version 1 dated 2 January 2027. Partial Lean verification. No peer review."
+    filename: "papers/026-universal-rank-tests/paper.pdf"

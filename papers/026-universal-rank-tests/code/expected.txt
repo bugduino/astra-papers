@@ -1,0 +1,8 @@
+Exact signed XOR convolution cross-checks 316
+Binary 4 3 largest min retained support for coordinate/pair scalar tests 0
+Binary 5 3 largest min retained support for coordinate/pair scalar tests 1
+Binary 4 4 largest min retained support for coordinate/pair scalar tests 0
+Binary tables checked 102400
+Numerical complex block inequalities (incl. cancellation) 1200
+Arithmetic margins passed incl. growth schedule through 499.
+Grouped selection, dimension 4 updates 262144 passed
