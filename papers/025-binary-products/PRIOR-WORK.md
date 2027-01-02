@@ -1,0 +1,20 @@
+# Which storage assumption changes?
+
+The question here is the cost of certifying the **whole** binary product after preprocessing a matrix into arbitrary bits. The decoder must be right on every input. An input-specific certificate may instead be chosen with full knowledge of both inputs. Neither condition follows from high average success.
+
+## Arbitrary storage
+
+* [Gál and Miltersen, Theorems 5–6](https://doi.org/10.1016/j.tcs.2007.02.047) give distance and list-based erasure arguments. Their distance tradeoff has the scale of the input length for the product of time and one plus redundancy. Theorem 1.1 here forces a constant fraction of the full input at redundancy proportional to the side length. Counting compatible matrices alone has a limitation. A family varying in only $w$ columns has $2^{nw}$ matrices, yet the entire family agrees with probability $2^{-w^2}$ on a batch of width $w$. The weighted argument tracks which answers survive successive mergers.
+* [Wang and Yin, Definition 1 and Lemma 4](https://arxiv.org/pdf/1404.5743#page=4) develop certificates and a richness lemma. Our certificate is in that model with unit cells and fixed free information. One must distinguish a cheap certificate for each input from a method of finding one. The volume argument in Section 4 uses disjointness in the entire ambient cube, even when some bit strings represent no input.
+* [Clifford, Grønlund and Larsen, Section 3](https://arxiv.org/pdf/1504.01836#page=8) treat static matrix-vector multiplication with word probes and allow significant error. The calculation uses a factor of 2048 inside the space logarithm. Dropping that factor and treating the logarithm as tending to zero at minimal space would give a misleading comparison. At near-minimal space over the binary field with logarithmic words, the calculation gives an order-$n$ word lower bound. Our near-minimal space lower bound for one exact vector with $O(n)$ extra bits gives order $n^2$ bit reads. Simulating a charged word probe by reading its bits loses the word width.
+* [Natarajan Ramamoorthy and Rashtchian, Theorems 2–3](https://doi.org/10.4230/LIPIcs.ITCS.2020.35) relate systematic linear data structures to rigidity and also study arbitrary charged storage with high error for a scalar query. The general scalar bound has a different scale and error regime. The systematic linear theorem uses restrictions on the encoding.
+
+## Systematic storage and earlier work
+
+* [Chakraborty, Kamma and Larsen, Section 5](https://arxiv.org/pdf/1711.04467) study binary scalar queries with literal matrix entries and extra information. The vector problem implies that scalar problem under the same storage rules. The Boolean semiring results in that paper concern another operation.
+* [Garg et al., Theorem 1.1](https://arxiv.org/pdf/2609.18024#page=2) lift conditional answer min-entropy in systematic storage. Arbitrary permutations can force all output bits on a small, exceptional assignment for each fixed query. Section 1.2 gives an example. This tests the direct premise, without ruling out refinements of the method.
+* [Study 023, Theorem 1.1](https://doi.org/10.83249/sejf-1576) permits arbitrary advice alongside an invertible linear primary basis. It treats success on cheap paths and scalar prediction. An arbitrary injection need not contain any linear primary basis. This paper gives an exponential lower tail for exact whole-output certificates in that wider storage model, and different limiting fractions for certificates and decoders for sufficiently wide batches.
+
+## Limits of the comparison
+
+The full result concerns the combination of arbitrary injection, low redundancy, exponential tails, and the half versus full distinction. The width for the decoder has the right logarithmic order in inverse slack by direct entry storage. The precise optimal width and the best cost throughout the intermediate redundancy range are not established here. We make no priority claim for the certificate definition, erasures, entropy inequalities or cell sampling, and no claim to settle a named open problem or separate P and NP.

@@ -1,0 +1,336 @@
+\documentclass[11pt,a4paper]{article}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools}
+\usepackage[hmargin=27mm,vmargin=25mm,headheight=15pt,headsep=7mm]{geometry}
+\usepackage{microtype,booktabs,xcolor,fancyhdr}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{153D47}
+\definecolor{link}{HTML}{006660}
+\hypersetup{colorlinks=true,urlcolor=link,linkcolor=link,citecolor=link,
+ pdftitle={Certifying and computing binary matrix products under arbitrary storage},pdfauthor={William Bergamo},
+ pdfsubject={Astra Papers 025. Preprint. Partial Lean verification. No peer review.}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Binary matrix products under arbitrary storage}
+\fancyhead[R]{\small\color{ink}William Bergamo}
+\fancyfoot[L]{\small\color{ink}Astra Papers \enspace / \enspace 025\enspace / \enspace Preprint v1}
+\fancyfoot[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.25pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\F}{\mathbb F}
+\newcommand{\logt}{\log_2}
+\newcommand{\repo}{\href{https://github.com/bugduino/astra-papers/tree/main/papers/025-binary-products}{Study 025 repository}}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks[1]
+\raggedbottom
+\fancypagestyle{opening}{\fancyhead{}\renewcommand{\headrulewidth}{0pt}}
+\begin{document}
+\thispagestyle{opening}
+\begin{center}
+{\Large\bfseries\color{ink} Certifying and computing binary matrix products\\[3pt]
+under arbitrary storage\par}
+\medskip
+{\large William Bergamo}\\[2pt]
+Independent Researcher \quad $\cdot$ \quad 2 January 2027\\[2pt]
+{\small Preprint v1 \quad $\cdot$ \quad Partial Lean verification \quad $\cdot$ \quad No peer review}
+\end{center}
+\begin{abstract}
+Encode an $n\times n$ binary matrix $M$ injectively in $n^2+r$ bits by any fixed rule. How many bits determine $MX$ over the binary field for an independent uniform $n\times w$ query $X$ and uniform $M$? With $1\le w\le n$, even a certificate chosen knowing both inputs requires $\Omega(n^2\,nw/(r+nw))$ bits except with probability $2^{-\Omega(nw)}$. Up to $\min(r,n^2/16)$ fixed positions may be read free. For every fixed $0<\varepsilon<1/2$, sufficiently large batch width and $r\le\gamma_\varepsilon nw$, the certificate lower bound rises to $(1/2-\varepsilon)n^2$, whereas an everywhere-correct adaptive decoder needs more than $(1-\varepsilon)n^2$ bits, with exponentially small exceptions. Here all $r$ extra bits may be free. Storing the Hamming weight makes the half bound sharp. Logarithmic width in $1/\varepsilon$ suffices for the decoder bound and is necessary up to constants. The proof tracks common answers as storage positions are hidden and uses disjoint transcript volumes to distinguish decoding from certification.
+\end{abstract}
+
+\section{What can the stored bits tell us?}
+Suppose you know that a two-by-two matrix contains exactly two ones. Someone points to both entries of the top row, and you read two ones. You now know the entire matrix. For instance,
+\[
+ M=\begin{pmatrix}1&1\\0&0\end{pmatrix},\qquad
+ X=\begin{pmatrix}1&1\\0&1\end{pmatrix},\qquad
+ MX=\begin{pmatrix}1&0\\0&0\end{pmatrix}.
+\]
+The two positions certify the answer. A reader trying to \emph{find} such positions could see one zero and one one on the first two reads. The other entries could still be in either order. Since this $X$ is invertible, that ambiguity changes the answer.
+
+The same distinction persists for essentially incompressible data and batches much narrower than the matrix. We allow a storage designer to replace every bit by an arbitrary function of the input. We prove that in the low-redundancy regime the best universal leading fractions for sufficiently wide batches are one half for certificates and one for decoders. In particular, even a fixed number of query columns, chosen large enough for the desired accuracy, suffices.
+
+\subsection{Model and results}
+Put $m=n^2$, $A=nw$ and $s=m+r$, with $r\ge0$ integral and $1\le w\le n$.
+Fix any injection $E:\F_2^{n\times n}\to\{0,1\}^s$ and a set of $f\le r$ free positions \emph{before} drawing either input. Draw $M\in\F_2^{n\times n}$ and $X\in\F_2^{n\times w}$ independently and uniformly. Each probe reads one stored bit. Query access, computation and reads of the free bits cost nothing. All products use $\F_2$. Count distinct charged positions.
+
+For a pair $(M,X)$, a \emph{certificate} is a set of charged positions such that every $M'$ agreeing with $M$ on those encoded bits and all free bits satisfies $M'X=MX$. Write $h$ for its minimum size. The positions can depend on both inputs. They carry no promise beyond the values displayed. A \emph{decoder} chooses its next position from the query and what it has seen, and must terminate with the correct product on every input. Write $T$ for its cost. Its transcript supplies a certificate, so $h\le T$. All decoder bounds include zero-error randomization with almost sure termination. The input set is finite, so almost every fixed tape works on every input and we can average.
+
+\begin{theorem}[All batch widths]\label{th:all}
+For $f\le\min(r,m/16)$ and all sufficiently large $n$, uniformly in the parameters and encoding,
+\[
+ \Pr\{h\le 2^{-21}m A/(r+A)\}\le 2^{-A/1024}.
+\]
+There is also a bound of $2^{-A/32}$ at cost $A/(64\logt(32s/m))$.
+\end{theorem}
+For a single vector with $r=O(n)$ this forces a constant fraction of the full matrix even if the storage rule is nonlinear. The small constants in the proof serve to cover all widths and redundancies at once.
+
+\begin{theorem}[Half and full thresholds]\label{th:main}
+Fix $0<\varepsilon<1/2$. For each row below there are positive $\gamma,c$ depending only on $\varepsilon$. For sufficiently large $n$, the stated probability is at most $2^{-c A}$ if $f\le r\le\gamma A$ and the width satisfies the indicated bound.
+\[
+\begin{array}{lll}
+\toprule
+ & \text{Event} & \text{Sufficient width}\\
+\midrule
+\text{Certificate}& h\le(1/2-\varepsilon)m &
+ w\ge (\lceil9/\varepsilon\rceil-1)\logt(8/\varepsilon)\\
+\text{Decoder}& T\le(1-\varepsilon)m &
+ w\ge 2\lceil\logt(64/\varepsilon)\rceil\\
+\bottomrule
+\end{array}
+\]
+For the decoder one can take both $\gamma,c$ at least a universal constant times $\varepsilon^2/\logt^2(2/\varepsilon)$.
+\end{theorem}
+
+\paragraph{Why these fractions?}
+Store the entries and the number of ones in $\lceil\logt(m+1)\rceil$ free bits. Displaying all positions of the less frequent symbol certifies the entire matrix using at most $\lfloor m/2\rfloor$ charged bits on every input. Even a single free flag for weight $\lfloor m/2\rfloor$ suffices on that layer, which has probability at least $1/(m+1)$ since its binomial coefficient is maximal. This rules out an exponentially small probability for the event $h\le m/2$ at redundancy one. Reading the entire entry array always costs $m$. Thus one and the same storage scheme exhibits the gap between the two rows.
+
+In entry storage alone, omitting a bit in column $j$ is safe exactly when row $j$ of $X$ vanishes, by flipping the bit. Hence $h$ and the optimal decoder cost both equal $n$ times the number of nonzero rows of $X$. The fraction saved converges in probability to $2^{-w}$ for fixed $w$. Therefore $\varepsilon<2^{-w}$ is impossible for the decoder conclusion. Forcing a specific $\lceil\varepsilon n\rceil$ rows to vanish already has probability $2^{-w\lceil\varepsilon n\rceil}$. The all-zero query has probability $2^{-A}$ and needs no reads under any encoding.
+
+\paragraph{The idea of the proof.}
+Hide a small random set of positions. If it misses a certificate, every matrix still consistent with the visible bits gives the same answer. Counting how many matrices remain is too crude. For example, varying just $w$ columns gives $2^{nw}$ matrices whose answers all agree whenever the corresponding $w$ rows of $X$ vanish, an event of probability $2^{-w^2}$.
+
+Instead we track the \emph{graph of the common linear map} on the vectors where the remaining matrices agree. Hiding a bit merges two sets. Different graphs cost a dimension on at least one side. Equal graphs fit in a small part of the storage cube, where entropy limits how often two comparably weighted neighbors meet. A power of the set size handles the uneven mergers created by nonlinear storage. For certificates, converting this power back to probability loses a root. For decoders, disjoint paths let us discard the troublesome small sets without paying for how unlikely it was to miss the path. This is where the two fractions separate.
+
+\subsection{Relation to earlier bounds}
+The certificate model follows Wang and Yin \cite[Definition 1]{WY}. G\'al and Miltersen \cite[Theorems 5--6]{GM} use erasures for arbitrary storage. Their distance estimate gives a bound of order $m$ on the product of worst-case time and $r+1$ for constant relative distance. Even at $r=n$ that scale would give only order $n$ reads. The present argument uses the evolution of agreement under a succession of erasures.
+
+Clifford, Gr{\o}nlund and Larsen \cite[Theorem 3]{CGL} treat arbitrary storage with word probes and allow error. In their proof the logarithm involves $2048Sb/(n^2\logt|\F|)$ for $S$ words of $b$ bits, with $b\ge\logt n$ and $b\ge\logt|\F|$. The factor inside the logarithm matters when the space ratio tends to one. For the binary field the calculation at that ratio gives $\Omega(\min\{n,n^2/b\})$ word probes, of order $n$ for logarithmic words. Natarajan Ramamoorthy and Rashtchian \cite[Theorems 2--3]{RR} distinguish systematic linear storage from a general charged model for a single parity. Their general lower bound also allows error.
+
+For direct access to matrix entries, Chakraborty, Kamma and Larsen \cite[Theorem 1.3]{CKL} give a binary scalar tradeoff with a logarithmic loss, hence also a whole-vector bound. Study 023 \cite[Theorem 1.1]{B} allows an invertible linear primary basis and arbitrary free advice, proves sharp small-advice constants and treats prediction. Here even the primary bits may be nonlinear. We require exact whole answers throughout each certified set. Neither the single parity $u^\top Mv$ nor a bounded-error answer follows by this argument.
+
+Garg et al.\ \cite[Theorem 1.1]{G} use conditional answer min-entropy in systematic storage. Arbitrary permutations pose a difficulty for a direct use of the premise on encoded coordinates. For example, store the first row $x$ literally. For each later row, when $x\ne0$, store its dot product with $x$ as the first coordinate in a basis of row measurements completed as a function of $x$. When $x=0$ store entries. This is a bijection. For \emph{each} fixed nonzero query vector, specifying that vector as the first row and specifying the $n-1$ selected products forces the whole answer with $2n-1$ bits. Such exceptional assignments coexist with our distributional lower bound.
+
+\section{How agreement changes when a bit disappears}
+For a nonempty family $F$ of matrices, define
+\[
+ D_F=\{x:\ Mx\text{ is constant over }M\in F\},\qquad
+ G_F=\{(x,y):\ Mx=y\text{ for every }M\in F\}.
+\]
+Thus $G_F$ is a subspace and projection to the first coordinate is an isomorphism onto $D_F$. Put $k_F=\dim D_F$. All products agree precisely when the $w$ independent columns of $X$ belong to $D_F$, with probability $2^{-w(n-k_F)}$. Several facts will be useful.
+\begin{itemize}
+\item Fixing $G_F$ fixes the map on $k_F$ basis vectors. Completing a basis leaves at most $2^{m-n k_F}$ matrices compatible with the graph, including every member of every family with this graph.
+\item $G_{F\cup F'}=G_F\cap G_{F'}$ for nonempty families. If the graphs differ, the intersection has smaller dimension than at least one of them. The common output values are part of the graph. For instance, two distinct singletons have the same domain and different graphs.
+\end{itemize}
+
+Choose a cutoff $0<\delta<1$. Give $F$ weight
+\[
+ g(F)=
+ \begin{cases}
+  2^{-w(n-k_F)}&F\ne\varnothing,\ k_F\ge(1-\delta)n,\\
+  0&\text{otherwise}.
+ \end{cases}
+\]
+Call $G_F$ its label when $g(F)>0$. For every fixed set of $t$ hidden charged positions, a visible pattern $u$ defines a fiber $F_u$ of matrices whose stored bits match that pattern. Write $\ell_u=|F_u|$. Keep the empty fibers. The free-bit pattern indexes separate cubes of dimension $d=s-f-t$. Choose an integer $p\ge2$ and set
+\[
+ b_u=\ell_u^p g(F_u),\qquad W_t=2^{-(p-1)t}\sum_u b_u .
+\]
+The sum runs over all slices. Initially $W_0=2^m$ by injectivity. On hiding one more charged coordinate, each of its edges $uv$ merges the endpoints. After removing the old normalization the edge contributes
+\[
+ B_{uv}=2^{1-p}(\ell_u+\ell_v)^p g(F_u\cup F_v).
+\]
+
+\begin{lemma}[One random coordinate]\label{lem:contraction}
+Let $0<\beta<1$, $L=p\logt(1/\beta)\ge8$, $z_0=\beta^p=2^{-L}$, and
+\[
+ \rho=\max\left\{2^{1-p}(1+\beta)^p,\
+       \left(\frac{1+2^{-w/(p-1)}}2\right)^{p-1}\right\}.
+\]
+As long as $d\ge m/2$, conditional on any current set of hidden bits, hiding a uniform remaining charged position gives
+\[
+ \E[W_{t+1}\mid\text{current set}]
+ \le \rho\left(1+\frac{4\delta}{L z_0}\right)W_t .
+\]
+\end{lemma}
+
+\begin{proof}
+\emph{Edges with different labels.}
+If either endpoint is empty the ratio to $b_u+b_v$ is at most $2^{1-p}$, taking zero for a zero denominator. If a nonempty endpoint fails the cutoff, the union fails too. Otherwise, when the labels differ, orient the edge so the dimension falls from the $u$ side. Relative to $g(F_u)$ the union weight falls by a factor at least $2^w$, and it cannot increase from the $v$ side. H\"older's inequality gives
+\[
+ B_{uv}\le 2^{1-p}(2^{-w/p} b_u^{1/p}+b_v^{1/p})^p
+ \le \left(\frac{1+2^{-w/(p-1)}}2\right)^{p-1}(b_u+b_v).
+\]
+The orientation can change from edge to edge.
+
+\emph{Edges with the same positive label.}
+Let $z=\min(b_u,b_v)/\max(b_u,b_v)$. The ratio of $B_{uv}$ to the larger weight is
+\[
+ F(z)=2^{1-p}(1+z^{1/p})^p .
+\]
+For $z\le z_0$ it is at most $\rho$. For $z\ge z_0$ it is at most $\rho\sqrt{z/z_0}$, since $(1+t)/\sqrt t$ decreases on $(0,1]$. To sum these remaining edges, let $H_2$ be binary entropy in bits and put
+\[
+ Q_{uv}=(b_u+b_v)H_2\left(\frac{b_u}{b_u+b_v}\right)
+\]
+on equal positive labels and zero elsewhere. Dividing $Q_{uv}$ by the larger weight gives at least $z\logt(1+1/z)$ by keeping just the smaller weight's entropy term. For $z_0\le z\le1$,
+\[
+ \sqrt z\logt(1+1/z)\ge (L/2)\sqrt{z_0}.
+\]
+Indeed up to $z=\sqrt{z_0}$ the logarithm is at least $L/2$. Above it, the logarithm is at least one and $2^{L/4}\ge L/2$ for $L\ge8$, by equality at eight and increasing ratio thereafter. Thus every edge satisfies
+\begin{equation}\label{eq:edge}
+ B_{uv}\le \rho(b_u+b_v)+\frac{2\rho}{L z_0}Q_{uv}.
+\end{equation}
+
+\emph{Why the second term is small.}
+Within one free-bit slice take one label and normalize its weights to a probability distribution on a $d$-bit word $Z$, setting all other weights to zero. At most $2^{\delta m}$ vertices carry this label, since each contains a distinct compatible matrix. Hence $H(Z)\le\delta m$ by the support bound. Grouping by all bits except bit $i$, the normalized sum of the $Q_{uv}$ for this label in direction $i$ is exactly $H(Z_i\mid Z_{-i})$. A pair with only one endpoint in the label contributes zero. Summing over directions,
+\[
+ \sum_i H(Z_i\mid Z_{-i})\le\sum_i H(Z_i\mid Z_1,\ldots,Z_{i-1})=H(Z).
+\]
+The inequality follows by concavity of binary entropy on conditional mixtures, and the identity by factoring joint probabilities into successive conditional probabilities. The support bound follows from Jensen's inequality for the logarithm of reciprocal probability. Restoring each label's mass and summing over labels and slices gives
+$\sum_{uv}Q_{uv}\le\delta m\sum_u b_u$.
+Each vertex occurs in $d$ edges. Sum \eqref{eq:edge}, divide by $d$, use $m/d\le2$ and restore the old normalization.
+\end{proof}
+
+\section{Turning agreement into certificate bounds}
+Hide $t$ distinct charged positions uniformly without replacement, independently of both inputs. Write $P_t$ for the probability that all matrices in the resulting fiber of $M$ give the same answer on $X$. If the factor in Lemma~\ref{lem:contraction} is at most $\eta$ throughout the process, iteration gives $\E W_t\le2^m\eta^t$.
+
+\begin{lemma}[The loss from small fibers]\label{lem:holder}
+Under these assumptions,
+\[
+ P_t\le 2^{-\delta A}+2^{r(1-1/p)}\eta^{t/p}.
+\]
+\end{lemma}
+\begin{proof}
+Fix the hidden set. Below the dimension cutoff agreement costs at most $2^{-\delta A}$ in probability. Above it the contribution equals $2^{-m}\sum_u\ell_u g(F_u)$. By H\"older, using $g\le1$ and at most $2^{s-t}$ visible patterns,
+\[
+ \sum_u\ell_u g(F_u)
+ \le (2^{(p-1)t}W_t)^{1/p}\left(\sum_u g(F_u)\right)^{1-1/p}
+ \le (2^{(p-1)t}W_t)^{1/p}2^{(s-t)(1-1/p)}.
+\]
+The powers involving $t$ cancel. Divide by $2^m$, average over the hidden set and apply concavity of the $p$th root.
+\end{proof}
+
+For each pair with $h\le H$, fix a minimum certificate before the hides. There are $D=s-f\ge m$ charged positions. The chance of avoiding the certificate is at least
+\begin{equation}\label{eq:avoid}
+ q_H=\prod_{i=0}^{t-1}\left(1-\frac{H}{D-i}\right)
+\end{equation}
+when the factors are nonnegative. Avoidance forces agreement. Consequently $\Pr(h\le H)q_H\le P_t$. This comparison keeps the query independent in the calculation of $P_t$ even though the certificate can depend on the query.
+
+\subsection{One vector or more}
+\begin{proof}[Proof of Theorem~\ref{th:all}]
+First suppose $r+A\le m/1024$. Take $p=2$, $\beta=1/16$, $L=8$, $\delta=1/512$. Then $\rho\le3/4$ and the contraction is at most $15/16$. Hide $t=128(r+A)\le m/8$ positions. Lemma~\ref{lem:holder} gives
+\[
+ P_t\le 2^{-A/512}+2^{r/2}(15/16)^{t/2}
+ \le 2^{-A/512}+2^{-A},
+\]
+using $(15/16)^{t/2}\le\exp(-t/32)$. For $H=2^{-21}m A/(r+A)$ the denominators in \eqref{eq:avoid} are at least $3m/4$. The inequality $-\logt(1-v)\le3v$ for $0\le v\le1/2$ gives $q_H\ge2^{-4tH/m}=2^{-A/4096}$. The claimed tail follows for large $A$.
+
+Here is a second test, valid for every $r$. Retain a uniform set of $\ell=\lfloor m/8\rfloor$ charged positions together with the free bits. For each fixed retained set there are at most $2^{3m/16}$ visible patterns. Thus the probability that $M$ lies in a fiber smaller than $2^{3m/4}$ is at most $2^{-m/16}$. Every larger fiber has $k_F\le n/4$ by the graph count. Agreement has probability at most $2^{-m/16}+2^{-3A/4}$.
+
+A certificate of size $h\le A/(64\logt(32s/m))$ fits in the retained positions with probability at least $(m/(32s))^h\ge2^{-A/64}$. Indeed each successive inclusion factor $(\ell-i)/(D-i)$ has numerator at least $m/32$ for large $m$. Dividing the agreement bound by this probability gives the second assertion since $A\le m$. When $r+A\ge m/1024$,
+\[
+ \logt(32s/m)\le5+2r/m\le5122(r+A)/m.
+\]
+Now $64\cdot5122<2^{21}$, proving the first assertion in the remaining regime.
+\end{proof}
+
+\subsection{How to reach one half}
+\begin{proof}[Proof of the certificate part of Theorem~\ref{th:main}]
+Write
+\[
+ \alpha=\frac{1+\varepsilon/2}{2},\qquad
+ \sigma=\frac{1+\varepsilon}{2},\qquad
+ \Delta=\logt(\sigma/\alpha)>0 .
+\]
+Our aim is to make the probability of agreement decay like $\alpha^t$ while a short certificate survives with probability at least $\sigma^t$. Choose
+\[
+ p=\lceil9/\varepsilon\rceil,\quad \beta=\varepsilon/8,\quad
+ L=p\logt(1/\beta),\quad z_0=2^{-L},\quad \delta=Lz_0/4 .
+\]
+Here $L\ge8$ and $\delta\le\varepsilon$ since $L/4\le 2^{L/2}$ and $\beta^{p/2}\le\varepsilon$. The width assumption gives $2^{-w/(p-1)}\le\beta$. Both terms in $\rho$ are at most $2((1+\beta)/2)^p$. Also
+\[
+ \left(\frac{1+\varepsilon/2}{1+\beta}\right)^p
+ \ge (1+\varepsilon/3)^p\ge1+p\varepsilon/3\ge4 .
+\]
+Consequently $\rho\le\alpha^p/2$ and Lemma~\ref{lem:contraction} gives $\eta=\alpha^p$.
+
+Take $t=\lfloor\delta A/2\rfloor$. For large $n$, $\delta A/4\le t\le\varepsilon m$. With $H=(1/2-\varepsilon)m$, each factor in \eqref{eq:avoid} is at least $1-(1/2-\varepsilon)/(1-\varepsilon)\ge\sigma$. Thus
+\[
+ \Pr(h\le H)\le 2^{t-\delta A}+2^{r-\Delta t}.
+\]
+Taking $r\le\delta\Delta A/8$ works, for instance with $c=\delta\Delta/16$ for all sufficiently large $n$. This proof permits overlapping certificates on different inputs.
+\end{proof}
+
+\section{Why an exact reader must see almost everything}
+For a decoder, retaining the root in Lemma~\ref{lem:holder} would cost too much. We use the geometry of the paths to control small fibers specifically on runs that avoid the hidden positions.
+
+\begin{lemma}[Volume on a missed path]\label{lem:leaf}
+Fix $X$ and an everywhere-correct deterministic decoder. On runs of cost at most an integer $H$, pad the distinct charged positions to $H$ using a fixed rule on the path. Let $E_0$ denote avoidance of these positions by the $t$ hides, with $H+t\le D$. For $\lambda>0$, writing $\ell$ for the size of the hidden fiber of $M$,
+\[
+ \Pr_{M,\mathrm{hides}}\{T\le H,\ E_0,\ \ell<2^{t-\lambda t}\}
+ \le q_H\,2^{r-\lambda t}.
+\]
+\end{lemma}
+\begin{proof}
+Partition the cheap runs by free pattern, deterministic path and outcomes of the padding reads. A resulting leaf fixes $f+H$ bits, so its ambient subcube has $2^{s-f-H}$ strings. Distinct leaves are disjoint even on strings outside the image of the injection. Indeed for fixed free bits, a string consistent with both paths would force the same next action up to a first disagreement, including the decision to stop. After stopping the padding positions are fixed by the path. Only leaves reached on valid inputs are needed.
+
+For a fixed leaf the probability of avoiding its $H$ positions is exactly $q_H$. For any such hidden set, there are at most $2^{s-f-H-t}$ visible patterns in the leaf. The small fibers there contain in total at most
+\[
+ 2^{s-f-H-t} 2^{t-\lambda t}=2^{s-f-H}2^{-\lambda t}
+\]
+matrices. Average first for this leaf, then sum its volume and those of the other leaves, at most $2^s$ altogether. Dividing by $2^m$ proves the assertion. This order of summation retains the common factor $q_H$ even though different runs avoid different sets.
+\end{proof}
+
+\begin{proof}[Proof of the decoder part of Theorem~\ref{th:main}]
+Set $a=\logt(2/\varepsilon)$ and $\eta=2^{-a-2}=\varepsilon/8$. To obtain contraction $\eta$ take
+\[
+ b=\lceil\logt(8/\eta)\rceil,\quad p=b^2+1,\quad
+ \beta=2^{-2b/p},\quad L=2b,\quad z_0=2^{-2b},\quad \delta=Lz_0/4 .
+\]
+For $j\ge b^2$,
+\[
+ T_j^*=\left(\frac{1+2^{-2b/j}}{2}\right)^j
+ =2^{-b}\cosh(b\ln(2)/j)^j < 2\cdot 2^{-b}.
+\]
+Indeed $\cosh v\le\exp(v^2/2)$ term by term since $(2i)!\ge2^i i!$, and $(\ln 2)^2/2<\ln 2$. At $w\ge2b$ the two terms in $\rho$ are at most $2T_p^*$ and $T_{p-1}^*$ respectively. Hence $\rho\le\eta/2$, and the entropy factor in Lemma~\ref{lem:contraction} is two.
+
+Let $\lambda=1/(p-1)$, $\tau=\delta/(2a)$,
+$t=\lfloor\tau A\rfloor$ and $H=\lfloor(1-\varepsilon)m\rfloor$. Here $b\le a+6$ and $2^{-b}\le\varepsilon/64$, so $\tau\le\varepsilon/4$. For sufficiently large $n$ we have $\tau A/2\le t\le\varepsilon m/4$. The dimension condition holds, and \eqref{eq:avoid} yields $q_H\ge(\varepsilon/2)^t=2^{-at}$.
+
+Write $\pi=\Pr(T\le H)$. The joint probability of a cheap run and avoidance is $\pi q_H$. On this event the whole hidden fiber follows the path, hence agrees on the answer. Lemma~\ref{lem:leaf} bounds the small-fiber part. For the other fibers we may drop the path and avoidance restrictions and use the original independent draw. Below the cutoff we pay at most $2^{-\delta A}$. Above the cutoff, when $\ell_u\ge2^{t-\lambda t}$,
+\[
+ \ell_u g(F_u)\le 2^{(p-1)\lambda t}\,2^{-(p-1)t}\ell_u^p g(F_u).
+\]
+Summing, dividing by $2^m$ and averaging therefore gives at most $2^t\eta^t$. Divide by $q_H$ to conclude
+\[
+ \pi\le 2^{r-\lambda t}+2^{at-\delta A}+(2^{a+1}\eta)^t.
+\]
+At $\gamma=\lambda\tau/4$ these terms are at most $2^{-\lambda\tau A/4}$, $2^{-\delta A/2}$ and $2^{-t}$, respectively. Take $c=\lambda\tau/8$ for sufficiently large $n$. Since $2^{-b}>\varepsilon/128$, $\lambda\tau=2^{-2b}/(4ab)$ has the claimed order.
+\end{proof}
+
+\section{Boundary cases and scope}
+\begin{corollary}[No redundant bits]\label{cor:zero}
+If $r=0$, the decoder conclusion of Theorem~\ref{th:main} holds for certificates too. In this case $w\ge\lceil\logt(8/\varepsilon)\rceil$ suffices.
+\end{corollary}
+\begin{proof}
+The encoding is bijective. Every fiber after $t$ hides has exactly $2^t$ elements. Track the uniform mean of $g$ on the remaining cube. On an edge of different positive labels, twice the merged weight is at most $2/(2^w+1)$ times the sum of the old weights, since that sum is at least $(2^w+1)$ times the merged weight. A failed cutoff kills the merger. On equal positive labels the two weights coincide, so $Q_{uv}$ equals their sum. The entropy estimate from Lemma~\ref{lem:contraction}, now with vertex weights $g$, bounds the mean contraction by $2/(2^w+1)+2\delta$ when $d\ge m/2$. Choose $\delta=\varepsilon/16$ to make it at most $3\varepsilon/8$. Take $t=\lfloor\delta A/(2a)\rfloor$ as before. There is no small-fiber loss and $P_t\le2^{-\delta A}+(3\varepsilon/8)^t$. Dividing by $(\varepsilon/2)^t$ proves the conclusion.
+\end{proof}
+
+For an injective affine encoding, even with redundancy, fixing a set of positions including the free bits leaves a translate of a kernel. If it certifies a particular answer, every kernel direction $N$ satisfies $NX=0$. Thus the positions work for every matrix at this query. An unbounded decoder can pick a smallest working set from $X$ alone, so the decoder theorem again applies to certificates. The one-bit weight flag on page~\pageref{th:main} illustrates why a nonlinear redundant bit changes this argument.
+
+For large space it is useful to distinguish the two resources once more. If $s\ge2m$, put $B=\min\{m,\lfloor\logt(s/m)\rfloor\}$. Partition the entries into blocks of at most $B$ bits and store all value indicators per block. This fits since $\lceil m/B\rceil 2^B\le s$. One true indicator per block certifies the whole matrix. At $w=\Theta(n)$ this matches the logarithmic certificate bound in Theorem~\ref{th:all} up to constants and rounding. Conversely for $w=n$, any fixed invertible query requires at least $m$ worst-case reads by an exact decoder with no free bits, simply by counting its leaves.
+
+The bounds concern independent uniform inputs. A free flag for $M=0$ can make every query cheap on that one matrix. An answer that happens to be right need not be constant on its transcript. The argument gives no corresponding bound for such runs or for a single scalar projection of the product. It also leaves a gap for intermediate redundancy and narrow batches. The results are about probes with free computation and have no implication here for separating complexity classes.
+
+\section*{Proof materials and contributions}
+The \repo{} contains the source, finite checks, Lean files and a statement-by-statement guide. Lean checks parts of the common graph argument, column counting, a ratio inequality for equal-label edges, aggregation given an entropy budget, small-fiber arithmetic and other deductions. The entropy argument on labeled cubes, probability estimates and complete theorems rely on the written proofs. Finite tests illustrate the distinctions between models.
+
+William Bergamo directed the investigation, developed and refined the prompts, steered the research and set the publication criteria. OpenAI Astra developed the mathematical arguments, drafted the text and produced the code and partial formalization. Separate AI reviews challenged the proofs and prior-work comparisons. No human mathematical review is reported. This preprint has not been peer reviewed.
+
+\begin{thebibliography}{9}
+\bibitem{B} W. Bergamo. \href{https://doi.org/10.83249/sejf-1576}{Sharp probe thresholds for binary matrix and tensor queries}. Astra Papers 023, preprint, 2026.
+\bibitem{CKL} D. Chakraborty, L. Kamma and K. G. Larsen.
+\href{https://arxiv.org/abs/1711.04467}{Tight cell probe bounds for succinct Boolean matrix-vector multiplication}. STOC 2018.
+\bibitem{CGL} R. Clifford, A. Gr{\o}nlund and K. G. Larsen.
+\href{https://arxiv.org/abs/1504.01836}{New unconditional hardness results for dynamic and online problems}. FOCS 2015. Theorem numbering follows the linked version.
+\bibitem{GM} A. G\'al and P. B. Miltersen. \href{https://doi.org/10.1016/j.tcs.2007.02.047}{The cell probe complexity of succinct data structures}. Theoretical Computer Science 379 (2007), 405--417.
+\bibitem{G} S. Garg, S. He, Y. Li, P. A. Papakonstantinou and X. Yang.
+\href{https://arxiv.org/abs/2609.18024}{Systematic data structure lower bounds via the query-with-sketch model}. 2026.
+\bibitem{RR} S. Natarajan Ramamoorthy and C. Rashtchian.
+\href{https://doi.org/10.4230/LIPIcs.ITCS.2020.35}{Equivalence of systematic linear data structures and matrix rigidity}. ITCS 2020, Article 35.
+\bibitem{WY} Y. Wang and Y. Yin. \href{https://arxiv.org/abs/1404.5743}{Certificates in data structures}. 2014.
+\end{thebibliography}
+\end{document}

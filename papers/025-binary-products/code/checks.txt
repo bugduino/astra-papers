@@ -1,0 +1,6 @@
+entries mean certificate 3 optimal mean decoder 3
+permutation mean certificate 99/32 optimal mean decoder 99/32
+flag mean certificate 141/64 optimal mean decoder 309/128
+weight mean certificate 75/64 optimal mean decoder 219/128
+mixed mean certificate 549/256 optimal mean decoder 75/32
+All checks passed.

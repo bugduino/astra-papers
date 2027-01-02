@@ -308,3 +308,13 @@ references:
     url: "https://www.alphaxiv.org/abs/2701.noisy-domino-tilings-probabilistic-circuits"
     notes: "Astra Papers, study 024. Research preprint, version 1 dated 1 January 2027. Hexagon v1 at https://hexagonmath.org/2701.00985v1. Partial Lean verification. No peer review."
     filename: "papers/024-noisy-domino-tilings/paper.pdf"
+  - type: unpublished
+    title: "Certifying and computing binary matrix products under arbitrary storage"
+    authors:
+      - family-names: Bergamo
+        given-names: William
+    year: 2027
+    month: 1
+    url: "https://github.com/bugduino/astra-papers/tree/main/papers/025-binary-products"
+    notes: "Astra Papers, study 025. Research preprint, version 1 dated 2 January 2027. Partial Lean verification. No peer review."
+    filename: "papers/025-binary-products/paper.pdf"
