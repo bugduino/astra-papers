@@ -16,7 +16,7 @@ One extra number makes the difference visible. Store the number of ones. Showing
 
 Write $m=n^2$ for the number of matrix bits, $w$ for the batch width and $r$ for the extra storage. The matrix and query are independent and uniform. The storage rule can be nonlinear.
 
-* **One or more queries.** Except with probability exponentially small in $nw$, even certificates need order $m\,nw/(r+nw)$ bits or more. At most $r$ preselected bits, capped at $m/16$, are free. In particular one query with $O(n)$ extra bits already costs a constant fraction of the grid.
+* **One or more queries.** Except with probability exponentially small in $nw$, even certificates require $\Omega(m \cdot nw/(r+nw))$ bits. At most $r$ preselected bits, capped at $m/16$, are free. In particular one query with $O(n)$ extra bits already costs a constant fraction of the grid.
 * **Wider batches.** For any fixed small positive $\varepsilon$, once $w$ is sufficiently large and $r\le\gamma_\varepsilon nw$, the two lower bounds rise to $(1/2-\varepsilon)m$ for certificates and $(1-\varepsilon)m$ for everywhere-correct decoders, with exponentially small exceptions. All $r$ extra bits may be free. Width logarithmic in $1/\varepsilon$ suffices for decoders.
 * **No extra bits.** Even certificates need nearly all the bits for sufficiently wide batches. A single additional flag can already prevent an exponential tail at half the grid.
 
