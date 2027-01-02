@@ -315,7 +315,8 @@ references:
         given-names: William
     year: 2027
     month: 1
-    url: "https://github.com/bugduino/astra-papers/tree/main/papers/025-binary-products"
+    doi: "10.83249/ameg-za97"
+    url: "https://www.alphaxiv.org/abs/2701.binary-matrix-products-arbitrary-storage"
     notes: "Astra Papers, study 025. Research preprint, version 1 dated 2 January 2027. Partial Lean verification. No peer review."
     filename: "papers/025-binary-products/paper.pdf"
   - type: unpublished
