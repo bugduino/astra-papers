@@ -2,7 +2,7 @@
 
 **William Bergamo** · Study 026 · Research preprint · 2 January 2027 · Version 1 · Not peer reviewed
 
-[Paper](paper.pdf) · [alphaXiv](https://www.alphaxiv.org/abs/2701.universal-rank-tests-matrix-pencils) · [DOI](https://doi.org/10.83249/1pjq-gn11) · [LaTeX](paper.tex) · [Partial Lean verification](lean/README.md) · [Python checks](code/README.md) · [Prior work](PRIOR-WORK.md) · [BibTeX](CITATION.bib)
+[Paper](paper.pdf) · [alphaXiv](https://www.alphaxiv.org/abs/2701.universal-rank-tests-matrix-pencils) · [DOI](https://doi.org/10.83249/1pjq-gn11) · [Hexagon v1](https://hexagonmath.org/2701.01612v1) · [LaTeX](paper.tex) · [Partial Lean verification](lean/README.md) · [Python checks](code/README.md) · [Prior work](PRIOR-WORK.md) · [BibTeX](CITATION.bib)
 
 ## Can you choose all the tests before seeing a single matrix?
 

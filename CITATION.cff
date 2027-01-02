@@ -328,5 +328,5 @@ references:
     month: 1
     doi: "10.83249/1pjq-gn11"
     url: "https://www.alphaxiv.org/abs/2701.universal-rank-tests-matrix-pencils"
-    notes: "Astra Papers, study 026. Research preprint, version 1 dated 2 January 2027. Partial Lean verification. No peer review."
+    notes: "Astra Papers, study 026. Research preprint, version 1 dated 2 January 2027. Hexagon v1 at https://hexagonmath.org/2701.01612v1. Partial Lean verification. No peer review."
     filename: "papers/026-universal-rank-tests/paper.pdf"
