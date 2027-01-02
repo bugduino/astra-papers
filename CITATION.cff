@@ -326,6 +326,7 @@ references:
         given-names: William
     year: 2027
     month: 1
-    url: "https://github.com/bugduino/astra-papers/tree/main/papers/026-universal-rank-tests"
+    doi: "10.83249/1pjq-gn11"
+    url: "https://www.alphaxiv.org/abs/2701.universal-rank-tests-matrix-pencils"
     notes: "Astra Papers, study 026. Research preprint, version 1 dated 2 January 2027. Partial Lean verification. No peer review."
     filename: "papers/026-universal-rank-tests/paper.pdf"

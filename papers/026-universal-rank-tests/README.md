@@ -2,7 +2,7 @@
 
 **William Bergamo** · Study 026 · Research preprint · 2 January 2027 · Version 1 · Not peer reviewed
 
-[Paper](paper.pdf) · [LaTeX](paper.tex) · [Partial Lean verification](lean/README.md) · [Python checks](code/README.md) · [Prior work](PRIOR-WORK.md) · [BibTeX](CITATION.bib)
+[Paper](paper.pdf) · [alphaXiv](https://www.alphaxiv.org/abs/2701.universal-rank-tests-matrix-pencils) · [DOI](https://doi.org/10.83249/1pjq-gn11) · [LaTeX](paper.tex) · [Partial Lean verification](lean/README.md) · [Python checks](code/README.md) · [Prior work](PRIOR-WORK.md) · [BibTeX](CITATION.bib)
 
 ## Can you choose all the tests before seeing a single matrix?
 
@@ -37,4 +37,4 @@ Compile `paper.tex` with pdfLaTeX three times. It needs no separate bibliography
 
 William Bergamo directed and prompted the project. OpenAI Astra developed the mathematical arguments, reviewed the literature, wrote the paper and prepared the code. A separate AI challenge helped improve the selection argument. No human mathematical check is known. The preprint has not been peer reviewed.
 
-Please use the [BibTeX entry](CITATION.bib) for this edition.
+The [DOI](https://doi.org/10.83249/1pjq-gn11) is the preferred identifier for this preprint. The [BibTeX entry](CITATION.bib) cites version 1.
